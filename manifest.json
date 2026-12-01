@@ -48,6 +48,7 @@
         "styles/components.css",
         "styles/subject-icons.css",
         "styles/header-menus.css",
+        "styles/quick-settings.css",
         "styles/pages/home.css",
         "styles/pages/courses.css",
         "styles/pages/assignments.css",
@@ -59,6 +60,7 @@
       "js": [
         "shared/settings.js",
         "shared/icons.js",
+        "shared/settings-ui.js",
         "selectors/schoology.js",
         "content/core.js",
         "content/page-detect.js",
@@ -69,6 +71,7 @@
         "content/navigation.js",
         "content/header-menus.js",
         "content/command-palette.js",
+        "content/quick-settings.js",
         "content/shortcuts.js",
         "content/pages/home.js",
         "content/pages/courses.js",

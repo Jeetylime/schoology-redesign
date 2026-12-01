@@ -79,6 +79,7 @@
     SGYR.state.active = false;
     stopPageModules();
     SGYR.safe('palette stop', () => SGYR.palette.stop());
+    SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
     SGYR.safe('navigation stop', () => SGYR.navigation.stop());
     SGYR.safe('header menus stop', () => SGYR.headerMenus.stop());
     SGYR.safe('destinations stop', () => SGYR.destinations.stop());
@@ -118,6 +119,7 @@
     SGYR.safe('navigation start', () => SGYR.navigation.start());
     SGYR.safe('header menus start', () => SGYR.headerMenus.start());
     SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
+    SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     startPageModules(page);
     SGYR.observer.onUrlChange(onUrlChange);
     SGYR.appearance.setFlag('ready', 'true');

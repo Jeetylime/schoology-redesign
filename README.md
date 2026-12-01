@@ -62,6 +62,9 @@ shortcut is also ignored inside rich-text editors (where `Ctrl K` inserts a link
 
 ### Settings
 
+- **Display settings button** (round sliders button, bottom-right of every
+  Schoology page, or *Display settings* in the command palette): theme, text
+  size, density, reduced motion, enhanced focus, shortcuts, turn off.
 - **Toolbar popup**: on/off, theme, text size, density, reduced motion,
   enhanced focus, shortcuts.
 - **Options page** (popup → *All settings*, or right-click the toolbar icon →

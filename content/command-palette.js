@@ -82,6 +82,14 @@
         run: () => showHelp()
       },
       {
+        id: 'action-quick-settings',
+        group: 'Actions',
+        title: 'Display settings',
+        icon: 'sliders',
+        keywords: 'theme text size density motion quick settings',
+        run: () => SGYR.quickSettings && SGYR.quickSettings.open()
+      },
+      {
         id: 'action-settings',
         group: 'Actions',
         title: 'Open Schoology Redesign settings',
