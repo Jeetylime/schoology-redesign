@@ -1,0 +1,164 @@
+/*
+ * Schoology Redesign — messages (/messages, /messages/sent,
+ * /messages/view/:id).
+ *
+ * Depends on: #center-top .page-title-wrapper, .search-box-container,
+ *   input#message-search-box, #tabs-wrapper ul.tabs.primary,
+ *   form#privatemsg-list #more-actions, table.privatemsg-list > tbody > tr
+ *   (td > .form-item checkbox, td.privatemsg-list-subject (.picture,
+ *   .wrapper > a.subject-link, p.privatemsg-list-body), p.names-date,
+ *   td.delete-button > a.delete-btn), a[href*="messages/new"].
+ */
+
+html.sgyr[data-sgyr-page="messages"] #center-top .page-title-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-3);
+}
+
+html.sgyr[data-sgyr-page="messages"] #center-top .search-box-container {
+  float: none !important;
+  margin: 0 !important;
+}
+
+html.sgyr #message-search-box {
+  min-width: min(280px, 100%);
+}
+
+html.sgyr[data-sgyr-page="messages"] #center-top {
+  border-bottom: 0 !important;
+  margin-bottom: var(--sgyr-space-2) !important;
+}
+
+html.sgyr form#privatemsg-list #more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  margin: 0 0 var(--sgyr-space-3) !important;
+}
+
+html.sgyr a[href*="messages/new"].link-btn {
+  background: var(--sgyr-accent) !important;
+  border-color: var(--sgyr-accent) !important;
+  color: var(--sgyr-text-on-accent) !important;
+}
+
+html.sgyr a[href*="messages/new"].link-btn:hover {
+  background: var(--sgyr-accent-hover) !important;
+}
+
+html.sgyr table.privatemsg-list {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface) !important;
+}
+
+/* Drupal's floating copy of the header row; the real header stays. */
+html.sgyr form#privatemsg-list table.sticky-header {
+  display: none !important;
+}
+
+html.sgyr table.privatemsg-list > thead th {
+  padding: var(--sgyr-space-2) var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-border) !important;
+  background: var(--sgyr-surface-2) !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-align: left;
+}
+
+html.sgyr table.privatemsg-list > tbody > tr {
+  background: transparent !important;
+}
+
+html.sgyr table.privatemsg-list > tbody > tr > td {
+  padding: var(--sgyr-pad-row) var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  background: transparent !important;
+  vertical-align: middle;
+}
+
+html.sgyr table.privatemsg-list > tbody > tr:last-child > td {
+  border-bottom: 0 !important;
+}
+
+html.sgyr table.privatemsg-list > tbody > tr:hover > td {
+  background: var(--sgyr-surface-2) !important;
+}
+
+/* Schoology's own layout is kept: a floated avatar with the subject,
+   a one-line preview (ellipsis) and sender/date flowing beside it. */
+html.sgyr table.privatemsg-list td.privatemsg-list-subject .picture {
+  margin: 2px var(--sgyr-space-3) 0 0 !important;
+}
+
+html.sgyr table.privatemsg-list td.privatemsg-list-subject .picture img {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+html.sgyr table.privatemsg-list a.subject-link {
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  line-height: var(--sgyr-lh-snug);
+  text-decoration: none !important;
+  overflow-wrap: anywhere;
+}
+
+html.sgyr table.privatemsg-list a.subject-link:hover {
+  color: var(--sgyr-link) !important;
+  text-decoration: underline !important;
+}
+
+html.sgyr table.privatemsg-list p.privatemsg-list-body {
+  margin: 2px 0 0 !important;
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr table.privatemsg-list p.names-date {
+  margin: 2px 0 0 !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr table.privatemsg-list p.names-date :is(a, span) {
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr table.privatemsg-list td.delete-button {
+  width: 44px;
+  text-align: center;
+}
+
+/* The delete icon is a sprite: keep its size; accessibility.css extends the
+   hit area with a pseudo-element. */
+html.sgyr table.privatemsg-list a.delete-btn {
+  border-radius: var(--sgyr-radius-sm);
+}
+
+html.sgyr table.privatemsg-list a.delete-btn:hover {
+  background-color: var(--sgyr-danger-soft);
+}
+
+/* Thread view */
+html.sgyr[data-sgyr-subpage="thread"] #main-content-wrapper :is(.privatemsg-message, .message-body) {
+  max-width: var(--sgyr-reading-width);
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr table.privatemsg-list > tbody > tr > td:first-child {
+    width: 32px;
+    padding-right: 0 !important;
+  }
+}

@@ -1,0 +1,239 @@
+/*
+ * Schoology Redesign — lifecycle.
+ *
+ * document_start
+ *   1. Classify the URL. Evaluation and sign-in pages: stop here, touch nothing.
+ *   2. Add `sgyr-pending` to <html> (hides the page for the few milliseconds
+ *      settings take to load; a 400 ms timer always removes it).
+ *   3. Load settings. Enabled → add `sgyr` + appearance attributes (CSS is
+ *      already injected, so the redesign paints first time). Disabled → clear.
+ * DOMContentLoaded
+ *   4. Verify the Schoology shell (#header, main#wrapper) and re-check for
+ *      evaluation markers. Fail → remove everything.
+ *   5. Start shared modules, then the page modules that match the page.
+ * Afterwards
+ *   - Settings changes apply live; turning the redesign off tears down
+ *     everything (owned nodes, patched attributes, listeners, observers).
+ *   - In-page navigation restarts only the page modules.
+ *   - If the extension is disabled or reloaded, the orphaned script notices
+ *     (chrome.runtime.id disappears) and tears down.
+ */
+(() => {
+  'use strict';
+
+  const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
+  if (SGYR.bootstrap) return;
+
+  // Page modules (content/pages/*.js) load before this file and push
+  // themselves onto SGYR.pages.
+  const PAGE_MODULES = (SGYR.pages = SGYR.pages || []);
+  const PENDING_TIMEOUT = 400;
+
+  let running = false;
+  let activeModules = [];
+  let pendingTimer = 0;
+  let invalidationTimer = 0;
+  let unsubscribeSettings = null;
+  let orphaned = false;
+
+  /** Page module shape: { id, match(page) -> bool, start(page), stop(), onSettings?(next, prev) } */
+  function registerPage(module) {
+    if (!PAGE_MODULES.includes(module)) PAGE_MODULES.push(module);
+  }
+
+  function whenRoot(callback) {
+    if (document.documentElement) {
+      callback(document.documentElement);
+      return;
+    }
+    const mo = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      mo.disconnect();
+      callback(document.documentElement);
+    });
+    mo.observe(document, { childList: true });
+  }
+
+  function setPageFlags(page) {
+    SGYR.appearance.setFlag('page', page ? page.type : null);
+    SGYR.appearance.setFlag('subpage', page && page.sub ? page.sub : null);
+  }
+
+  function startPageModules(page) {
+    activeModules = PAGE_MODULES.filter((module) => SGYR.safe(module.id + ' match', () => module.match(page)));
+    for (const module of activeModules) {
+      SGYR.safe(module.id + ' start', () => module.start(page));
+    }
+  }
+
+  function stopPageModules() {
+    for (const module of activeModules) {
+      if (module.stop) SGYR.safe(module.id + ' stop', () => module.stop());
+    }
+    activeModules = [];
+  }
+
+  function stopSession() {
+    if (!running) return;
+    running = false;
+    SGYR.state.active = false;
+    stopPageModules();
+    SGYR.safe('palette stop', () => SGYR.palette.stop());
+    SGYR.safe('navigation stop', () => SGYR.navigation.stop());
+    SGYR.safe('destinations stop', () => SGYR.destinations.stop());
+    SGYR.safe('a11y stop', () => SGYR.a11y.stop());
+    SGYR.session.end();
+    SGYR.observer.disconnectAll();
+    SGYR.dom.removeOwned();
+    SGYR.dom.restoreAttrs();
+  }
+
+  /** Remove every trace of the redesign from this page. */
+  function standDown(reason) {
+    if (reason) SGYR.log.debug('Standing down:', reason);
+    stopSession();
+    clearTimeout(pendingTimer);
+    whenRoot(() => SGYR.appearance.clear());
+  }
+
+  function startSession() {
+    if (running || orphaned) return;
+    const settings = SGYR.state.settings;
+    if (!settings || !settings.enabled) return;
+    const page = SGYR.page.detect();
+    if (page.type === 'excluded') return standDown(page.reason);
+    if (!SGYR.page.verifyDom()) return standDown('Schoology page shell not found');
+    if (SGYR.page.isEvaluationDom()) return standDown('evaluation interface detected');
+
+    SGYR.state.page = page;
+    SGYR.appearance.apply(settings);
+    SGYR.appearance.activate();
+    setPageFlags(page);
+    running = true;
+    SGYR.state.active = true;
+
+    SGYR.safe('a11y start', () => SGYR.a11y.start());
+    SGYR.safe('destinations start', () => SGYR.destinations.start());
+    SGYR.safe('navigation start', () => SGYR.navigation.start());
+    SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
+    startPageModules(page);
+    SGYR.observer.onUrlChange(onUrlChange);
+    SGYR.appearance.setFlag('ready', 'true');
+
+    // A test player could be injected after load: re-check once everything settled.
+    window.addEventListener('load', () => {
+      if (SGYR.page.isEvaluationDom()) standDown('evaluation interface detected after load');
+    }, { once: true, signal: SGYR.session.signal });
+
+    if (settings.debug) {
+      SGYR.log.debug('Page', page, 'modules', activeModules.map((m) => m.id));
+    }
+    return undefined;
+  }
+
+  function onUrlChange() {
+    const next = SGYR.page.detect();
+    const prev = SGYR.state.page || {};
+    if (next.type === 'excluded') return standDown(next.reason);
+    if (next.type === prev.type && next.sub === prev.sub && next.id === prev.id) return undefined;
+    stopPageModules();
+    SGYR.state.page = next;
+    setPageFlags(next);
+    startPageModules(next);
+    return undefined;
+  }
+
+  function restartSession() {
+    stopSession();
+    SGYR.dom.onReady(startSession);
+  }
+
+  function onSettingsChange(next, prev) {
+    if (orphaned) return;
+    SGYR.state.settings = next;
+    if (!next.enabled) {
+      standDown('turned off in settings');
+      return;
+    }
+    const page = SGYR.page.detect();
+    if (page.type === 'excluded') return;
+    if (!running) {
+      SGYR.state.page = page;
+      whenRoot(() => {
+        SGYR.appearance.apply(next);
+        SGYR.appearance.activate();
+        setPageFlags(page);
+      });
+      SGYR.dom.onReady(startSession);
+      if (prev && !prev.enabled) SGYR.dom.onReady(() => SGYR.a11y.announce('Schoology Redesign turned on.'));
+      return;
+    }
+    SGYR.appearance.apply(next);
+    const shortcutsChanged = JSON.stringify(next.shortcuts) !== JSON.stringify(prev.shortcuts) || next.shortcutsEnabled !== prev.shortcutsEnabled;
+    if (shortcutsChanged) {
+      // Shortcut hints are rendered into several components; rebuild cleanly.
+      restartSession();
+      return;
+    }
+    for (const module of activeModules) {
+      if (module.onSettings) SGYR.safe(module.id + ' settings', () => module.onSettings(next, prev));
+    }
+  }
+
+  function extensionAlive() {
+    try {
+      return !!(globalThis.chrome && chrome.runtime && chrome.runtime.id);
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function watchForOrphaning() {
+    const check = () => {
+      if (extensionAlive()) return;
+      orphaned = true;
+      clearInterval(invalidationTimer);
+      document.removeEventListener('visibilitychange', check);
+      if (unsubscribeSettings) unsubscribeSettings();
+      standDown('extension disabled or reloaded');
+    };
+    invalidationTimer = setInterval(check, 3000);
+    document.addEventListener('visibilitychange', check);
+  }
+
+  async function init() {
+    const page = SGYR.page.detect();
+    SGYR.state.page = page;
+    if (page.type === 'excluded') return; // Never touch evaluation or sign-in pages.
+
+    whenRoot((html) => {
+      html.classList.add(SGYR.appearance.PENDING_CLASS);
+      pendingTimer = setTimeout(() => html.classList.remove(SGYR.appearance.PENDING_CLASS), PENDING_TIMEOUT);
+    });
+
+    const settings = await SGYR.settingsStore.load();
+    SGYR.state.settings = settings;
+    unsubscribeSettings = SGYR.settingsStore.onChange(onSettingsChange);
+    watchForOrphaning();
+
+    if (!settings.enabled) {
+      standDown();
+      return;
+    }
+    whenRoot(() => {
+      SGYR.appearance.apply(settings);
+      SGYR.appearance.activate();
+      setPageFlags(page);
+      clearTimeout(pendingTimer);
+    });
+    SGYR.dom.onReady(startSession);
+  }
+
+  SGYR.bootstrap = Object.freeze({
+    init,
+    registerPage,
+    restart: restartSession,
+    standDown,
+    get running() { return running; }
+  });
+})();

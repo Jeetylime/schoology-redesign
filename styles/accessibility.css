@@ -1,0 +1,169 @@
+/*
+ * Schoology Redesign — accessibility layer (loaded last so it wins).
+ *
+ *  - Visible focus on every focusable element (WCAG 2.4.7 / 2.4.11).
+ *  - Enhanced focus setting: thicker ring plus a halo.
+ *  - Reduced motion: OS preference or the setting.
+ *  - Minimum target sizes for small Schoology controls (WCAG 2.5.8).
+ *  - Forced colours (Windows High Contrast) support.
+ */
+
+/* Utilities ------------------------------------------------------------- */
+html.sgyr .sgyr-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+html.sgyr [data-sgyr-owned][hidden],
+html.sgyr [data-sgyr-owned] [hidden] {
+  display: none !important;
+}
+
+/* Focus ------------------------------------------------------------------ */
+html.sgyr :focus-visible {
+  outline: var(--sgyr-focus-width) solid var(--sgyr-focus-color) !important;
+  outline-offset: var(--sgyr-focus-offset) !important;
+  box-shadow: var(--sgyr-focus-halo);
+}
+
+/* Elements that are focused programmatically and not keyboard targets. */
+html.sgyr :is(#main, #main-inner, [tabindex="-1"]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Inside the palette search row the row itself shows focus. */
+html.sgyr .sgyr-palette__input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html.sgyr[data-sgyr-focus="enhanced"] {
+  --sgyr-focus-width: 3px;
+  --sgyr-focus-offset: 3px;
+  --sgyr-focus-halo: 0 0 0 7px color-mix(in srgb, var(--sgyr-focus-color) 28%, transparent);
+}
+
+html.sgyr[data-sgyr-focus="enhanced"] .sgyr-palette__search:focus-within {
+  box-shadow: inset 0 -4px 0 var(--sgyr-accent);
+}
+
+/* Skip link: visible when focused, above everything. */
+html.sgyr #body > a.skip:focus,
+html.sgyr #body > a.skip:focus-visible {
+  position: absolute !important;
+  top: var(--sgyr-space-2) !important;
+  left: var(--sgyr-space-2) !important;
+  z-index: 1000 !important;
+  width: auto !important;
+  height: auto !important;
+  clip: auto !important;
+  clip-path: none !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-accent) !important;
+  color: var(--sgyr-text-on-accent) !important;
+  font-weight: var(--sgyr-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Target size: small Schoology links and icon controls ------------------- */
+html.sgyr #body #main-content-wrapper .upcoming-calendar-link a,
+html.sgyr #body #main-content-wrapper .refresh-button,
+html.sgyr #body #main-content-wrapper .navbtn {
+  min-height: var(--sgyr-target-min);
+  min-width: var(--sgyr-target-min);
+}
+
+/* Sprite-based icon controls keep their drawn size (enlarging them would
+   reveal neighbouring sprite glyphs); an invisible pseudo-element extends
+   the clickable area to at least 24 × 24 px instead. */
+html.sgyr #body #main-content-wrapper :is(.folder-expander, .delete-btn) {
+  position: relative;
+}
+
+html.sgyr #body #main-content-wrapper :is(.folder-expander, .delete-btn)::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+/* Reduced motion --------------------------------------------------------- */
+html.sgyr[data-sgyr-motion="reduce"] *,
+html.sgyr[data-sgyr-motion="reduce"] *::before,
+html.sgyr[data-sgyr-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.sgyr[data-sgyr-motion="reduce"] {
+  --sgyr-dur-fast: 0ms;
+  --sgyr-dur-base: 0ms;
+  --sgyr-dur-slow: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sgyr {
+    --sgyr-dur-fast: 0ms;
+    --sgyr-dur-base: 0ms;
+    --sgyr-dur-slow: 0ms;
+  }
+
+  html.sgyr [data-sgyr-owned],
+  html.sgyr [data-sgyr-owned] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Forced colours (Windows High Contrast) --------------------------------- */
+@media (forced-colors: active) {
+  html.sgyr :focus-visible {
+    outline: 3px solid Highlight !important;
+    box-shadow: none !important;
+  }
+
+  html.sgyr :is(.sgyr-card, .sgyr-badge, .sgyr-button, .sgyr-kbd, .sgyr-palette, .sgyr-nav-panel, .sgyr-nav-toggle, .sgyr-task, .sgyr-stat, #center-inner) {
+    border: 1px solid CanvasText !important;
+    forced-color-adjust: auto;
+  }
+
+  html.sgyr .sgyr-palette__option[aria-selected="true"],
+  html.sgyr .sgyr-nav-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText !important;
+  }
+
+  html.sgyr .sgyr-palette__option[aria-selected="true"] * {
+    color: HighlightText !important;
+  }
+
+  html.sgyr .sgyr-icon {
+    color: CanvasText;
+  }
+
+  html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) > li.active a {
+    border-bottom: 3px solid Highlight !important;
+  }
+}
+
+/* Print: drop extension chrome --------------------------------------------- */
+@media print {
+  html.sgyr :is(#sgyr-nav, .sgyr-palette, .sgyr-dash-actions) {
+    display: none !important;
+  }
+}

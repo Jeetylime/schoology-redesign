@@ -1,0 +1,827 @@
+/*
+ * Schoology Redesign — components.
+ *
+ * Part 1: extension-owned primitives (.sgyr-*).
+ * Part 2: command palette and shortcut help (extension-owned).
+ * Part 3: shared Schoology components, restyled in place:
+ *   .link-btn, .form-submit, ol.sgy-tabbed-navigation, ul.tabs.primary,
+ *   #past-selector, ul.s-edge-feed (activity feeds on Home and course
+ *   Updates), #edge-filters, .popups-box.
+ */
+
+/* ===================================================================== */
+/* 1. Primitives                                                          */
+/* ===================================================================== */
+
+html.sgyr .sgyr-icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+html.sgyr .sgyr-muted {
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-card {
+  box-sizing: border-box;
+  background: var(--sgyr-surface);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  box-shadow: var(--sgyr-shadow-sm);
+}
+
+html.sgyr .sgyr-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sgyr-space-2);
+  box-sizing: border-box;
+  min-height: var(--sgyr-control-h);
+  padding: 0 var(--sgyr-space-4);
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text) !important;
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--sgyr-shadow-sm);
+  transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-button:hover {
+  background: var(--sgyr-surface-2);
+  border-color: var(--sgyr-control-border);
+}
+
+html.sgyr .sgyr-button--primary {
+  background: var(--sgyr-accent);
+  border-color: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent) !important;
+}
+
+html.sgyr .sgyr-button--primary:hover {
+  background: var(--sgyr-accent-hover);
+  border-color: var(--sgyr-accent-hover);
+}
+
+html.sgyr .sgyr-button--ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--sgyr-text-2) !important;
+}
+
+html.sgyr .sgyr-button--ghost:hover {
+  background: var(--sgyr-surface-3);
+  border-color: transparent;
+}
+
+html.sgyr .sgyr-button .sgyr-kbd {
+  margin-left: var(--sgyr-space-1);
+}
+
+html.sgyr .sgyr-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sgyr-radius-md);
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-icon-button:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text-2);
+  font-family: var(--sgyr-font-sans);
+  font-size: 12px;
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+html.sgyr .sgyr-kbd + .sgyr-kbd {
+  margin-left: 3px;
+}
+
+/* Status badge: always icon + text, never colour alone. */
+html.sgyr .sgyr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 2px 9px 2px 7px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-badge .sgyr-icon {
+  width: 14px;
+  height: 14px;
+}
+
+html.sgyr .sgyr-badge--danger {
+  background: var(--sgyr-danger-soft);
+  border-color: var(--sgyr-danger-border);
+  color: var(--sgyr-danger);
+}
+
+html.sgyr .sgyr-badge--warning {
+  background: var(--sgyr-warning-soft);
+  border-color: var(--sgyr-warning-border);
+  color: var(--sgyr-warning);
+}
+
+html.sgyr .sgyr-badge--success {
+  background: var(--sgyr-success-soft);
+  border-color: var(--sgyr-success-border);
+  color: var(--sgyr-success);
+}
+
+html.sgyr .sgyr-badge--info {
+  background: var(--sgyr-info-soft);
+  border-color: var(--sgyr-info-border);
+  color: var(--sgyr-info);
+}
+
+html.sgyr .sgyr-section-title {
+  margin: 0;
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-lg);
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: var(--sgyr-lh-tight);
+  letter-spacing: var(--sgyr-heading-tracking);
+}
+
+html.sgyr .sgyr-eyebrow {
+  margin: 0;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Disclosure button used for "show original" / collapsible lists. */
+html.sgyr .sgyr-disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  min-height: var(--sgyr-target-min);
+  padding: 6px 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: var(--sgyr-radius-sm);
+  background: transparent;
+  color: var(--sgyr-link);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-disclosure:hover {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-disclosure .sgyr-icon {
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-disclosure[aria-expanded="true"] .sgyr-icon {
+  transform: rotate(180deg);
+}
+
+/* ===================================================================== */
+/* 2. Command palette                                                     */
+/* ===================================================================== */
+
+html.sgyr .sgyr-palette {
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(600px, calc(100vh - 80px));
+  margin: max(8vh, 16px) auto auto;
+  padding: 0;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-raised);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+  font-size: var(--sgyr-text-md);
+  line-height: var(--sgyr-lh-snug);
+  letter-spacing: var(--sgyr-letter-spacing);
+  box-shadow: var(--sgyr-shadow-lg);
+  overflow: hidden;
+}
+
+html.sgyr .sgyr-palette[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html.sgyr .sgyr-palette::backdrop {
+  background: var(--sgyr-overlay, rgba(15, 18, 25, 0.45));
+}
+
+html.sgyr .sgyr-palette__search {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 60px;
+  padding: 0 var(--sgyr-space-2) 0 var(--sgyr-space-4);
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-palette__search:focus-within {
+  box-shadow: inset 0 -2px 0 var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-palette__search-icon {
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-palette__input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-lg);
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html.sgyr .sgyr-palette__input::placeholder {
+  color: var(--sgyr-text-muted);
+  opacity: 1;
+}
+
+html.sgyr .sgyr-palette__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-palette__list[hidden],
+html.sgyr .sgyr-palette__empty[hidden],
+html.sgyr .sgyr-help[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-palette__group + .sgyr-palette__group {
+  margin-top: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-palette__group-label {
+  padding: var(--sgyr-space-2) var(--sgyr-space-3) var(--sgyr-space-1);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-palette__option {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 48px;
+  padding: 6px var(--sgyr-space-3);
+  border-radius: var(--sgyr-radius-md);
+  color: var(--sgyr-text);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-palette__option[aria-selected="true"] {
+  background: var(--sgyr-accent-soft);
+  box-shadow: inset 3px 0 0 var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-palette__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+}
+
+html.sgyr .sgyr-palette__option[aria-selected="true"] .sgyr-palette__icon {
+  background: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent);
+}
+
+html.sgyr .sgyr-palette__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-palette__title {
+  font-weight: var(--sgyr-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+html.sgyr .sgyr-palette__title mark {
+  background: transparent;
+  color: inherit;
+  font-weight: var(--sgyr-weight-bold);
+  text-decoration: underline;
+  text-decoration-color: var(--sgyr-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+html.sgyr .sgyr-palette__subtitle {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+  overflow-wrap: anywhere;
+}
+
+html.sgyr .sgyr-palette__meta {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-palette__empty {
+  margin: 0;
+  padding: var(--sgyr-space-8) var(--sgyr-space-4);
+  color: var(--sgyr-text-muted);
+  text-align: center;
+}
+
+html.sgyr .sgyr-palette__empty strong {
+  display: block;
+  margin-bottom: var(--sgyr-space-1);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-palette__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sgyr-space-2) var(--sgyr-space-5);
+  padding: var(--sgyr-space-3) var(--sgyr-space-4);
+  border-top: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-palette__footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-palette__footer .sgyr-kbd + .sgyr-kbd {
+  margin-left: 0;
+}
+
+html.sgyr .sgyr-help {
+  padding: var(--sgyr-space-2) var(--sgyr-space-3) var(--sgyr-space-4);
+}
+
+html.sgyr .sgyr-help__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-3);
+  margin-bottom: var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-help__title {
+  margin: 0;
+  font-size: var(--sgyr-text-lg);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-help__subtitle {
+  margin: var(--sgyr-space-5) 0 var(--sgyr-space-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-help__list {
+  margin: 0;
+}
+
+html.sgyr .sgyr-help__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-4);
+  min-height: 40px;
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-help__row dt {
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr .sgyr-help__row dd {
+  display: flex;
+  flex: none;
+  margin: 0;
+}
+
+html.sgyr .sgyr-help__note {
+  margin: var(--sgyr-space-4) 0 0;
+  font-size: var(--sgyr-text-sm);
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr .sgyr-palette {
+    width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    margin-top: 8px;
+  }
+
+  html.sgyr .sgyr-palette__footer {
+    display: none;
+  }
+}
+
+/* ===================================================================== */
+/* 3. Shared Schoology components                                         */
+/* ===================================================================== */
+
+/* Buttons --------------------------------------------------------------- */
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) .link-btn:not(.view-info),
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) :is(input, button).form-submit,
+html.sgyr .popups-box :is(input, button).form-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 14px !important;
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface) !important;
+  background-image: none !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  box-shadow: var(--sgyr-shadow-sm) !important;
+  cursor: pointer;
+  transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) .link-btn:not(.view-info):hover,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) :is(input, button).form-submit:hover {
+  background: var(--sgyr-surface-2) !important;
+  border-color: var(--sgyr-control-border) !important;
+}
+
+/* Primary actions: submitting work and posting. */
+html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"]),
+html.sgyr .popups-box :is(input.form-submit[value="Submit"], input.form-submit[value="Post"]) {
+  background: var(--sgyr-accent) !important;
+  border-color: var(--sgyr-accent) !important;
+  color: var(--sgyr-text-on-accent) !important;
+}
+
+html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"]):hover {
+  background: var(--sgyr-accent-hover) !important;
+  border-color: var(--sgyr-accent-hover) !important;
+}
+
+html.sgyr #body #main-content-wrapper :is(input.form-submit, button.form-submit)[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Tabs ------------------------------------------------------------------ */
+html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 var(--sgyr-space-5) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-border) !important;
+  background: transparent !important;
+  list-style: none;
+}
+
+html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) > li {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) > li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0 var(--sgyr-space-4) !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-sm) var(--sgyr-radius-sm) 0 0 !important;
+  background: transparent !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-medium) !important;
+  letter-spacing: var(--sgyr-letter-spacing) !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) > li a:hover {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) > li.active a,
+html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) > li a.active {
+  color: var(--sgyr-text) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  box-shadow: inset 0 -3px 0 var(--sgyr-accent) !important;
+}
+
+/* Segmented "Current / Past" switch (Grades, My Courses). */
+html.sgyr #body #past-selector ul,
+html.sgyr #body .courses-tabs-wrapper ul {
+  display: inline-flex;
+  gap: 0;
+  margin: 0;
+  padding: 3px !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-3) !important;
+  list-style: none;
+}
+
+html.sgyr #body #past-selector li,
+html.sgyr #body .courses-tabs-wrapper li {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Higher specificity than the generic .link-btn rule above. */
+html.sgyr #body #main-content-wrapper #past-selector .link-btn:not(.view-info) {
+  min-height: 34px;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--sgyr-text-2) !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #body #main-content-wrapper #past-selector .link-btn.active:not(.view-info) {
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  box-shadow: var(--sgyr-shadow-sm), 0 0 0 1px var(--sgyr-border) !important;
+}
+
+/* Activity feed (Home and course Updates) -------------------------------- */
+html.sgyr #body ul.s-edge-feed {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+html.sgyr #body ul.s-edge-feed > li {
+  margin: 0 !important;
+  padding: var(--sgyr-pad-card) 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  background: transparent !important;
+}
+
+html.sgyr #body ul.s-edge-feed > li:last-child {
+  border-bottom: 0 !important;
+}
+
+html.sgyr #body ul.s-edge-feed .edge-item {
+  background: transparent !important;
+}
+
+html.sgyr #body ul.s-edge-feed :is(.profile-picture img, .edge-left img) {
+  border-radius: 50%;
+}
+
+html.sgyr #body ul.s-edge-feed .edge-sentence {
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-md);
+  line-height: var(--sgyr-lh-snug);
+}
+
+html.sgyr #body ul.s-edge-feed .edge-sentence :is(.long-username a, a) {
+  font-weight: var(--sgyr-weight-semibold);
+  text-decoration: none;
+}
+
+html.sgyr #body ul.s-edge-feed :is(.update-body, .edge-main) {
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-md) !important;
+  line-height: var(--sgyr-lh-body);
+}
+
+html.sgyr #body ul.s-edge-feed .update-body {
+  display: block;
+  max-width: var(--sgyr-reading-width);
+  margin-top: var(--sgyr-space-2);
+}
+
+html.sgyr #body ul.s-edge-feed .edge-footer {
+  margin-top: var(--sgyr-space-3);
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr #body ul.s-edge-feed .edge-footer :is(a, span, button) {
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr #body ul.s-edge-feed .edge-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sgyr-target-min);
+}
+
+html.sgyr #body ul.s-edge-feed :is(.show-more-link, .show-more, a.show-more-link) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sgyr-target-min);
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr #body ul.s-edge-feed .s-comments-post-form,
+html.sgyr #body ul.s-edge-feed .feed-comments {
+  background: var(--sgyr-surface-2) !important;
+  border-radius: var(--sgyr-radius-md);
+}
+
+/* Feed filter ("Most Recent ▾") */
+html.sgyr #body #edge-filters {
+  position: relative;
+}
+
+html.sgyr #body #edge-filters-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--sgyr-radius-sm);
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr #body #edge-filters-btn:hover {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr #body #edge-filters-menu {
+  background: var(--sgyr-surface) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  box-shadow: var(--sgyr-shadow-md) !important;
+  color: var(--sgyr-text);
+}
+
+html.sgyr #body #edge-filters-menu .edge-filter-option {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr #body #edge-filters-menu .edge-filter-option:hover,
+html.sgyr #body #edge-filters-menu .edge-filter-option.active {
+  background: var(--sgyr-surface-3) !important;
+}
+
+/* Drupal popups (submission dialog, etc.) — surfaces and text only. */
+html.sgyr .popups-box {
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  box-shadow: var(--sgyr-shadow-lg) !important;
+}
+
+html.sgyr .popups-box .popups-title {
+  background: transparent !important;
+  color: var(--sgyr-text) !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+}
+
+/* The grade-info button draws a clipped sprite <img>; it keeps Schoology's
+   own box model and only gets a rounded, themed frame. */
+html.sgyr #body #main-content-wrapper .link-btn.view-info {
+  border-radius: var(--sgyr-radius-sm) !important;
+  border-color: var(--sgyr-border-strong) !important;
+}
+
+/* Secondary tabs as a segmented switch ("Current / Archived" on My Courses). */
+html.sgyr #body #secondary-tabs-wrapper {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #body ul.tabs.secondary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 var(--sgyr-space-4) !important;
+  padding: 3px !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-3) !important;
+  list-style: none;
+}
+
+html.sgyr #body ul.tabs.secondary > li,
+html.sgyr #body ul.tabs.secondary .link-wrapper {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #body ul.tabs.secondary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 var(--sgyr-space-4) !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr #body ul.tabs.secondary :is(li.active a, a.active) {
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  box-shadow: var(--sgyr-shadow-sm), 0 0 0 1px var(--sgyr-border-strong) !important;
+}
+
+/* Right-column section headings: keep Schoology's rule, in theme colours. */
+html.sgyr #right-column :is(h2, h3) {
+  color: var(--sgyr-text) !important;
+  border-color: var(--sgyr-divider) !important;
+}

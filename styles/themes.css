@@ -1,0 +1,167 @@
+/*
+ * Schoology Redesign — themes.
+ *
+ * content/settings.js sets:
+ *   data-sgyr-scheme   = light | dark      (theme setting resolved against the OS)
+ *   data-sgyr-contrast = standard | more   (the "High contrast" theme)
+ * The OS "Increase contrast" preference (prefers-contrast: more) strengthens
+ * whichever palette is active. Windows High Contrast / forced colours is
+ * handled in accessibility.css.
+ */
+
+/* Dark ---------------------------------------------------------------- */
+/* Layered greys rather than inverted colours: the canvas is darkest,
+   surfaces step up in lightness, borders replace most shadows, and the
+   accent is lightened for text but kept saturated for filled buttons. */
+html.sgyr[data-sgyr-scheme="dark"] {
+  color-scheme: dark;
+
+  --sgyr-bg: #0e1015;
+  --sgyr-surface: #161920;
+  --sgyr-surface-2: #1b1f27;
+  --sgyr-surface-3: #242934;
+  --sgyr-surface-raised: #1d212a;
+  --sgyr-overlay: rgba(0, 0, 0, 0.62);
+
+  --sgyr-text: #e8eaee;
+  --sgyr-text-2: #c4c9d2;
+  --sgyr-text-muted: #9ba3af;
+  --sgyr-text-on-accent: #ffffff;
+  --sgyr-link: #93abff;
+  --sgyr-link-hover: #b8c7ff;
+
+  --sgyr-border: #272c36;
+  --sgyr-border-strong: #353b47;
+  --sgyr-control-border: #6d7582;
+  --sgyr-divider: #20242c;
+
+  --sgyr-accent: #4a66e0;
+  --sgyr-accent-hover: #5a75ea;
+  --sgyr-accent-soft: rgba(110, 138, 255, 0.14);
+  --sgyr-accent-soft-strong: rgba(110, 138, 255, 0.24);
+  --sgyr-accent-soft-text: #b3c3ff;
+  --sgyr-accent-2: #4fd1c1;
+
+  --sgyr-danger: #ff9187;
+  --sgyr-danger-soft: rgba(255, 110, 97, 0.12);
+  --sgyr-danger-border: rgba(255, 110, 97, 0.38);
+  --sgyr-warning: #f3bd5a;
+  --sgyr-warning-soft: rgba(243, 189, 90, 0.12);
+  --sgyr-warning-border: rgba(243, 189, 90, 0.36);
+  --sgyr-success: #66d6a0;
+  --sgyr-success-soft: rgba(102, 214, 160, 0.12);
+  --sgyr-success-border: rgba(102, 214, 160, 0.34);
+  --sgyr-info: #86b4ff;
+  --sgyr-info-soft: rgba(134, 180, 255, 0.12);
+  --sgyr-info-border: rgba(134, 180, 255, 0.34);
+
+  --sgyr-shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.35);
+  --sgyr-shadow-md: 0 1px 0 rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.32);
+  --sgyr-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  --sgyr-focus-color: #93abff;
+}
+
+/* High contrast (light) ----------------------------------------------- */
+html.sgyr[data-sgyr-contrast="more"][data-sgyr-scheme="light"] {
+  --sgyr-bg: #ffffff;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #ffffff;
+  --sgyr-surface-3: #e8e8e8;
+  --sgyr-surface-raised: #ffffff;
+  --sgyr-text: #000000;
+  --sgyr-text-2: #000000;
+  --sgyr-text-muted: #1f1f1f;
+  --sgyr-link: #0b2ea8;
+  --sgyr-link-hover: #000000;
+  --sgyr-border: #1f1f1f;
+  --sgyr-border-strong: #000000;
+  --sgyr-control-border: #000000;
+  --sgyr-divider: #5c5c5c;
+  --sgyr-accent: #0b2ea8;
+  --sgyr-accent-hover: #001a75;
+  --sgyr-accent-soft: #ffffff;
+  --sgyr-accent-soft-strong: #e3e8ff;
+  --sgyr-accent-soft-text: #0b2ea8;
+  --sgyr-danger: #9b0000;
+  --sgyr-danger-soft: #ffffff;
+  --sgyr-danger-border: #9b0000;
+  --sgyr-warning: #6b3d00;
+  --sgyr-warning-soft: #ffffff;
+  --sgyr-warning-border: #6b3d00;
+  --sgyr-success: #00592e;
+  --sgyr-success-soft: #ffffff;
+  --sgyr-success-border: #00592e;
+  --sgyr-info: #0b2ea8;
+  --sgyr-info-soft: #ffffff;
+  --sgyr-info-border: #0b2ea8;
+  --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: none;
+  --sgyr-shadow-lg: 0 0 0 2px #000000;
+  --sgyr-focus-color: #000000;
+  --sgyr-focus-width: 3px;
+  --sgyr-focus-halo: 0 0 0 6px #ffd400;
+}
+
+/* High contrast (dark) ------------------------------------------------ */
+html.sgyr[data-sgyr-contrast="more"][data-sgyr-scheme="dark"] {
+  --sgyr-bg: #000000;
+  --sgyr-surface: #000000;
+  --sgyr-surface-2: #000000;
+  --sgyr-surface-3: #262626;
+  --sgyr-surface-raised: #000000;
+  --sgyr-text: #ffffff;
+  --sgyr-text-2: #ffffff;
+  --sgyr-text-muted: #e6e6e6;
+  --sgyr-link: #ffe066;
+  --sgyr-link-hover: #ffffff;
+  --sgyr-border: #e6e6e6;
+  --sgyr-border-strong: #ffffff;
+  --sgyr-control-border: #ffffff;
+  --sgyr-divider: #a6a6a6;
+  --sgyr-accent: #ffe066;
+  --sgyr-accent-hover: #fff0a8;
+  --sgyr-accent-soft: #000000;
+  --sgyr-accent-soft-strong: #333000;
+  --sgyr-accent-soft-text: #ffe066;
+  --sgyr-text-on-accent: #000000;
+  --sgyr-danger: #ff9e9e;
+  --sgyr-danger-soft: #000000;
+  --sgyr-danger-border: #ff9e9e;
+  --sgyr-warning: #ffd166;
+  --sgyr-warning-soft: #000000;
+  --sgyr-warning-border: #ffd166;
+  --sgyr-success: #7dffb6;
+  --sgyr-success-soft: #000000;
+  --sgyr-success-border: #7dffb6;
+  --sgyr-info: #9cc3ff;
+  --sgyr-info-soft: #000000;
+  --sgyr-info-border: #9cc3ff;
+  --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: none;
+  --sgyr-shadow-lg: 0 0 0 2px #ffffff;
+  --sgyr-focus-color: #ffe066;
+  --sgyr-focus-width: 3px;
+  --sgyr-focus-halo: 0 0 0 6px rgba(255, 224, 102, 0.35);
+}
+
+/* OS "increase contrast" strengthens the standard palettes -------------- */
+@media (prefers-contrast: more) {
+  html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="light"] {
+    --sgyr-text-2: #1f242b;
+    --sgyr-text-muted: #3a404a;
+    --sgyr-border: #9aa1ac;
+    --sgyr-border-strong: #5f6672;
+    --sgyr-control-border: #4b515c;
+    --sgyr-divider: #b9bec7;
+  }
+
+  html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"] {
+    --sgyr-text-2: #e1e4ea;
+    --sgyr-text-muted: #c4c9d2;
+    --sgyr-border: #4d5462;
+    --sgyr-border-strong: #6d7584;
+    --sgyr-control-border: #9aa2b0;
+    --sgyr-divider: #3a404c;
+  }
+}

@@ -1,0 +1,175 @@
+/*
+ * Schoology Redesign — base element styles.
+ *
+ * Depends on: #body, #header, #main-content-wrapper, #sidebar-left,
+ * #right-column, .s-rte (teacher-authored rich text), .popups-box.
+ *
+ * Fonts and colours are applied broadly; sizes are applied to the body and
+ * then tuned per component, so Schoology widgets with intentional sizes are
+ * not distorted.
+ */
+
+html.sgyr {
+  background: var(--sgyr-bg) !important;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html.sgyr body {
+  background: var(--sgyr-bg) !important;
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+  font-size: var(--sgyr-text-md);
+  line-height: var(--sgyr-lh-body);
+  letter-spacing: var(--sgyr-letter-spacing);
+  word-spacing: var(--sgyr-word-spacing);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html.sgyr #body {
+  background: transparent;
+  min-width: 0 !important;
+}
+
+/* One typeface everywhere (Schoology sets Roboto/Open Sans per component).
+   Code keeps a monospace face. */
+html.sgyr #body :is(div, span, p, a, li, dt, dd, td, th, label, h1, h2, h3, h4, h5, h6, input, textarea, select, button, strong, em, b, i, small, time, caption, legend, blockquote, article, section, aside, nav, header, footer, ol, ul, table),
+html.sgyr :is(.popups-box, .popups-box *):not(code, pre, kbd, samp) {
+  font-family: inherit;
+}
+
+html.sgyr #body :is(code, pre, kbd, samp) {
+  font-family: var(--sgyr-font-mono);
+}
+
+/* With a readability font chosen, it also wins over teacher-set fonts. */
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte :is(p, span, li, div, td, font, strong, em, b, i, a) {
+  font-family: var(--sgyr-font-body) !important;
+}
+
+/* Text spacing settings reach every text element. */
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body :is(p, li, td, th, dd, dt, span, a, label, div) {
+  letter-spacing: var(--sgyr-letter-spacing) !important;
+  word-spacing: var(--sgyr-word-spacing) !important;
+}
+
+html.sgyr:not([data-sgyr-line-height="standard"]) #body :is(p, li, td, dd, dt, label, .s-rte, .s-rte div) {
+  line-height: var(--sgyr-lh-body) !important;
+}
+
+/* Headings ------------------------------------------------------------- */
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--sgyr-text);
+  line-height: var(--sgyr-lh-tight);
+  letter-spacing: var(--sgyr-heading-tracking);
+  text-wrap: balance;
+}
+
+/* Links ---------------------------------------------------------------- */
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left, #site-navigation-footer) a {
+  color: var(--sgyr-link);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  transition: color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left, #site-navigation-footer) a:hover {
+  color: var(--sgyr-link-hover);
+}
+
+/* Links inside running text are underlined, never colour-only (WCAG 1.4.1). */
+html.sgyr #body .s-rte a,
+html.sgyr #body .s-rte a:hover {
+  text-decoration: underline;
+}
+
+/* Rich text (assignment descriptions, posts, pages) --------------------- */
+html.sgyr #body .s-rte {
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-md);
+  overflow-wrap: anywhere;
+}
+
+/* Schoology sizes rich-text blocks at 12–13px; follow the reading size
+   instead (teacher-set inline sizes on spans are kept). */
+html.sgyr #body .s-rte :is(p, li, div, td, th, blockquote, dd, dt) {
+  font-size: inherit;
+  line-height: var(--sgyr-lh-body);
+}
+
+html.sgyr #body .s-rte :is(p, ul, ol, blockquote) {
+  margin-block: 0 var(--sgyr-paragraph-gap);
+}
+
+html.sgyr #body .s-rte img {
+  max-width: 100%;
+  height: auto;
+}
+
+html.sgyr #body .s-rte table {
+  max-width: 100%;
+}
+
+/* In dark and high-contrast themes, teacher-set text/background colours
+   would often be unreadable (e.g. black text on the dark surface). */
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte :is(p, span, li, div, font, strong, em, b, i, u, h1, h2, h3, h4, h5, h6, td, th)[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte font[color] {
+  color: inherit !important;
+}
+
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte :is(p, span, li, div, font, strong, em, b, i, u, td, th, table)[style*="background"] {
+  background-color: transparent !important;
+}
+
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte :is(table, td, th)[style*="border"] {
+  border-color: var(--sgyr-border-strong) !important;
+}
+
+/* Form controls in page content ---------------------------------------- */
+html.sgyr #body #main-content-wrapper :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), select, textarea),
+html.sgyr .popups-box :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input:not([type]), select, textarea) {
+  background-color: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  border: 1px solid var(--sgyr-control-border);
+  border-radius: var(--sgyr-radius-sm);
+  font-size: var(--sgyr-text-md);
+  line-height: var(--sgyr-lh-snug);
+  padding: 7px 10px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+html.sgyr #body #main-content-wrapper :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input:not([type]), select),
+html.sgyr .popups-box :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input:not([type]), select) {
+  min-height: var(--sgyr-control-h);
+}
+
+html.sgyr #body #main-content-wrapper :is(input, select, textarea)::placeholder,
+html.sgyr .popups-box :is(input, textarea)::placeholder {
+  color: var(--sgyr-text-muted);
+  opacity: 1;
+}
+
+html.sgyr #body #main-content-wrapper :is(input[type="checkbox"], input[type="radio"]),
+html.sgyr .popups-box :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--sgyr-accent);
+  width: 18px;
+  height: 18px;
+}
+
+/* Misc ----------------------------------------------------------------- */
+html.sgyr ::selection {
+  background: var(--sgyr-accent-soft-strong);
+  color: var(--sgyr-text);
+}
+
+html.sgyr #body hr {
+  border: 0;
+  border-top: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr #body :is(.gray, .grey, .gray-text) {
+  color: var(--sgyr-text-muted) !important;
+}

@@ -1,0 +1,431 @@
+/*
+ * Schoology Redesign — controls shared by the popup and the options page.
+ * These pages put class="sgyr" on <html> so tokens.css/themes.css apply,
+ * and content/settings.js applies the user's theme/text settings to them.
+ */
+
+html.sgyr {
+  background: var(--sgyr-bg);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+}
+
+html.sgyr body {
+  margin: 0;
+  font-size: var(--sgyr-text-md);
+  line-height: var(--sgyr-lh-body);
+  letter-spacing: var(--sgyr-letter-spacing);
+  word-spacing: var(--sgyr-word-spacing);
+  -webkit-font-smoothing: antialiased;
+}
+
+html.sgyr :is(h1, h2, h3, h4) {
+  margin: 0;
+  line-height: var(--sgyr-lh-tight);
+  letter-spacing: var(--sgyr-heading-tracking);
+}
+
+html.sgyr a {
+  color: var(--sgyr-link);
+  text-underline-offset: 0.18em;
+}
+
+html.sgyr :focus-visible {
+  outline: var(--sgyr-focus-width) solid var(--sgyr-focus-color);
+  outline-offset: var(--sgyr-focus-offset);
+  box-shadow: var(--sgyr-focus-halo);
+}
+
+html.sgyr[data-sgyr-focus="enhanced"] {
+  --sgyr-focus-width: 3px;
+  --sgyr-focus-offset: 3px;
+  --sgyr-focus-halo: 0 0 0 7px color-mix(in srgb, var(--sgyr-focus-color) 28%, transparent);
+}
+
+html.sgyr .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html.sgyr fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+html.sgyr legend,
+html.sgyr .field-label {
+  display: block;
+  margin: 0 0 var(--sgyr-space-2);
+  padding: 0;
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .hint {
+  margin: var(--sgyr-space-1) 0 0;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+/* Switch ---------------------------------------------------------------- */
+html.sgyr .switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-4);
+  min-height: 48px;
+  cursor: pointer;
+}
+
+html.sgyr .switch-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.sgyr .switch-row__title {
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .switch-row__hint {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr input[type="checkbox"][role="switch"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-control-border);
+  cursor: pointer;
+  transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr input[type="checkbox"][role="switch"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr input[type="checkbox"][role="switch"]:checked {
+  background: var(--sgyr-accent);
+}
+
+html.sgyr input[type="checkbox"][role="switch"]:checked::before {
+  transform: translateX(18px);
+}
+
+html.sgyr[data-sgyr-contrast="more"][data-sgyr-scheme="dark"] input[type="checkbox"][role="switch"]:checked::before {
+  background: #000000;
+}
+
+/* Segmented radio group -------------------------------------------------- */
+html.sgyr .segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .segmented label {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.sgyr .segmented input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+html.sgyr .segmented .segmented__face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--sgyr-space-3);
+  border-radius: 7px;
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  text-align: center;
+  pointer-events: none;
+}
+
+html.sgyr .segmented input:checked + .segmented__face {
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font-weight: var(--sgyr-weight-semibold);
+  box-shadow: var(--sgyr-shadow-sm), 0 0 0 1px var(--sgyr-border-strong);
+}
+
+html.sgyr .segmented label:has(input:focus-visible) .segmented__face {
+  outline: var(--sgyr-focus-width) solid var(--sgyr-focus-color);
+  outline-offset: 1px;
+}
+
+html.sgyr .segmented .sgyr-icon {
+  flex: none;
+}
+
+/* Choice cards (radio with description) ---------------------------------- */
+html.sgyr .choice-list {
+  display: grid;
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr .choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sgyr-space-3);
+  padding: var(--sgyr-space-3) var(--sgyr-space-4);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  cursor: pointer;
+}
+
+html.sgyr .choice:hover {
+  border-color: var(--sgyr-border-strong);
+}
+
+html.sgyr .choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--sgyr-accent);
+}
+
+html.sgyr .choice:has(input:checked) {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--sgyr-accent);
+}
+
+html.sgyr .choice__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.sgyr .choice__title {
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .choice__desc {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+/* Stepper ------------------------------------------------------------------ */
+html.sgyr .stepper {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr .stepper button {
+  width: 44px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+html.sgyr .stepper button:hover:not([aria-disabled="true"]) {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .stepper button[aria-disabled="true"] {
+  color: var(--sgyr-text-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+html.sgyr .stepper output {
+  display: grid;
+  place-items: center;
+  min-width: 68px;
+  border-inline: 1px solid var(--sgyr-border);
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons ------------------------------------------------------------------ */
+html.sgyr .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sgyr-space-2);
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 var(--sgyr-space-4);
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--sgyr-shadow-sm);
+}
+
+html.sgyr .button:hover {
+  background: var(--sgyr-surface-2);
+  border-color: var(--sgyr-control-border);
+}
+
+html.sgyr .button--primary {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent);
+}
+
+html.sgyr .button--primary:hover {
+  border-color: var(--sgyr-accent-hover);
+  background: var(--sgyr-accent-hover);
+}
+
+html.sgyr .button--danger {
+  border-color: var(--sgyr-danger-border);
+  color: var(--sgyr-danger);
+}
+
+html.sgyr .button--danger:hover {
+  background: var(--sgyr-danger-soft);
+  border-color: var(--sgyr-danger);
+}
+
+html.sgyr .button--ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+html.sgyr .button--ghost:hover {
+  background: var(--sgyr-surface-3);
+  border-color: transparent;
+}
+
+html.sgyr .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html.sgyr kbd.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text-2);
+  font-family: var(--sgyr-font-sans);
+  font-size: 12px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0;
+}
+
+html.sgyr kbd.key + kbd.key {
+  margin-left: 3px;
+}
+
+html.sgyr .sgyr-icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Preferences ------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html.sgyr *,
+  html.sgyr *::before,
+  html.sgyr *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html.sgyr[data-sgyr-motion="reduce"] *,
+html.sgyr[data-sgyr-motion="reduce"] *::before,
+html.sgyr[data-sgyr-motion="reduce"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (forced-colors: active) {
+  html.sgyr input[type="checkbox"][role="switch"] {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    forced-color-adjust: none;
+  }
+
+  html.sgyr input[type="checkbox"][role="switch"]::before {
+    background: ButtonText;
+    box-shadow: none;
+  }
+
+  html.sgyr input[type="checkbox"][role="switch"]:checked {
+    background: Highlight;
+  }
+
+  html.sgyr input[type="checkbox"][role="switch"]:checked::before {
+    background: HighlightText;
+  }
+
+  html.sgyr .segmented input:checked + .segmented__face,
+  html.sgyr .choice:has(input:checked) {
+    outline: 2px solid Highlight;
+  }
+
+  html.sgyr :focus-visible {
+    outline-color: Highlight;
+  }
+}

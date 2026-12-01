@@ -1,0 +1,211 @@
+/*
+ * Schoology Redesign — calendar (FullCalendar v1 inside #fcalendar).
+ *
+ * Depends on: body.s-hide-center-top, #fcalendar > table.fc-header
+ *   (td.fc-header-left/center/right, span.fc-button[role=tab],
+ *   .active-tab / .fc-state-active), .fc-content .fc-view,
+ *   table.fc-border-separate (th.fc-widget-header, td.fc-widget-content,
+ *   .fc-day-number, .fc-other-month, .fc-today / .fc-state-highlight),
+ *   div.fc-event (.fc-event-inner, .fc-event-title), .fc-agenda-*.
+ * Course colours on events are kept (they identify courses); text inside
+ * them stays dark because their backgrounds are always pale.
+ */
+
+html.sgyr[data-sgyr-page="calendar"] #fcalendar {
+  font-size: var(--sgyr-text-sm);
+}
+
+/* Toolbar ------------------------------------------------------------------ */
+html.sgyr #fcalendar table.fc-header {
+  width: 100%;
+  margin: 0 0 var(--sgyr-space-4) !important;
+  border-collapse: separate;
+}
+
+html.sgyr #fcalendar .fc-header td {
+  padding: 0 !important;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+html.sgyr #fcalendar .fc-header-center {
+  padding: 0 var(--sgyr-space-4) !important;
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-xl) !important;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: var(--sgyr-heading-tracking);
+}
+
+html.sgyr #fcalendar .fc-header-center :is(span, a, h2) {
+  font-size: inherit !important;
+}
+
+html.sgyr #fcalendar .fc-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 36px;
+  min-width: 36px;
+  margin: 0 !important;
+  padding: 0 var(--sgyr-space-3) !important;
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: 0 !important;
+  background: var(--sgyr-surface) !important;
+  background-image: none !important;
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+html.sgyr #fcalendar .fc-button + .fc-button {
+  margin-left: -1px !important;
+}
+
+html.sgyr #fcalendar .fc-button:first-of-type,
+html.sgyr #fcalendar .fc-button.fc-corner-left {
+  border-top-left-radius: var(--sgyr-radius-md) !important;
+  border-bottom-left-radius: var(--sgyr-radius-md) !important;
+}
+
+html.sgyr #fcalendar .fc-button:last-of-type,
+html.sgyr #fcalendar .fc-button.fc-corner-right {
+  border-top-right-radius: var(--sgyr-radius-md) !important;
+  border-bottom-right-radius: var(--sgyr-radius-md) !important;
+}
+
+html.sgyr #fcalendar #fc-tab-today {
+  margin-left: var(--sgyr-space-2) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+}
+
+html.sgyr #fcalendar .fc-button:hover {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #fcalendar .fc-button:is(.active-tab, .fc-state-active) {
+  position: relative;
+  z-index: 1;
+  border-color: var(--sgyr-accent) !important;
+  background: var(--sgyr-accent-soft) !important;
+  color: var(--sgyr-accent-soft-text) !important;
+}
+
+html.sgyr #fcalendar .fc-button .fc-button-inner,
+html.sgyr #fcalendar .fc-button .fc-button-content {
+  background: transparent !important;
+  border: 0 !important;
+  color: inherit !important;
+}
+
+/* Grid --------------------------------------------------------------------- */
+html.sgyr #fcalendar .fc-content {
+  overflow: hidden;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr #fcalendar :is(table.fc-border-separate, .fc-agenda-days, .fc-agenda-slots, .fc-agenda-allday) {
+  border-color: var(--sgyr-border) !important;
+}
+
+html.sgyr #fcalendar :is(.fc-widget-header, .fc-widget-content) {
+  border-color: var(--sgyr-divider) !important;
+}
+
+html.sgyr #fcalendar th.fc-widget-header {
+  padding: var(--sgyr-space-2) 0 !important;
+  background: var(--sgyr-surface-2) !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+html.sgyr #fcalendar td.fc-widget-content {
+  background: var(--sgyr-surface) !important;
+}
+
+html.sgyr #fcalendar .fc-day-number {
+  padding: var(--sgyr-space-1) var(--sgyr-space-2) !important;
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr #fcalendar .fc-other-month .fc-day-number {
+  color: var(--sgyr-text-muted) !important;
+  opacity: 0.7;
+}
+
+/* Today: tinted cell plus Schoology's own "(Today)" text — not colour alone. */
+html.sgyr #fcalendar td:is(.fc-today, .fc-state-highlight) {
+  background: var(--sgyr-accent-soft) !important;
+}
+
+html.sgyr #fcalendar td.fc-today .fc-day-number {
+  color: var(--sgyr-accent-soft-text) !important;
+  font-weight: var(--sgyr-weight-bold);
+}
+
+/* Events ------------------------------------------------------------------- */
+html.sgyr #fcalendar .fc-event {
+  margin-bottom: 2px;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-sm) !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  font-size: var(--sgyr-text-xs) !important;
+  line-height: 1.35 !important;
+}
+
+html.sgyr #fcalendar .fc-event .fc-event-inner {
+  padding: 2px 6px !important;
+  border: 0 !important;
+  border-radius: inherit;
+}
+
+html.sgyr #fcalendar .fc-event :is(.fc-event-title, .fc-event-time, a, span) {
+  color: #1d1f24 !important;
+  font-size: var(--sgyr-text-xs) !important;
+}
+
+html.sgyr #fcalendar .fc-event .fc-event-title {
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #fcalendar .fc-event {
+  box-shadow: none;
+}
+
+/* Agenda (week/day) */
+html.sgyr #fcalendar .fc-agenda-axis {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr #fcalendar table.fc-header,
+  html.sgyr #fcalendar table.fc-header > tbody,
+  html.sgyr #fcalendar table.fc-header > tbody > tr {
+    display: block;
+  }
+
+  html.sgyr #fcalendar .fc-header td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--sgyr-space-2);
+    margin-bottom: var(--sgyr-space-2);
+  }
+
+  html.sgyr #fcalendar .fc-content {
+    overflow-x: auto;
+  }
+}

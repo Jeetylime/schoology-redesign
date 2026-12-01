@@ -1,0 +1,155 @@
+/*
+ * Schoology Redesign — assignment and material pages.
+ *
+ * Depends on: body.s_grade_item_assignment page shell,
+ *   #center-top .content-top-upper-wrapper, nav[aria-label="Breadcrumb"],
+ *   .course-material-navigator, h1, .grade-item-header-buttons,
+ *   #main-inner .assignment-details > p.due-date, .info-container .info-body,
+ *   p.posted-time, #right-column .right-block-big-wrapper (Submissions),
+ *   .submit-assignment a.dropbox-submit.
+ * Extension-owned: .sgyr-assignment-due.
+ */
+
+/* Breadcrumb + Prev/Next band above material titles. Its wrapper is a
+   full-bleed grey bar in Schoology; only the inner card is kept. */
+html.sgyr #center-top > div:has(> .content-top-upper-wrapper) {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #center-top .content-top-upper-wrapper {
+  margin: 0 0 var(--sgyr-space-4) !important;
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr[data-sgyr-page="assignment"] #center-top h1,
+html.sgyr[data-sgyr-page="material"] #center-top h1 {
+  max-width: var(--sgyr-reading-width);
+}
+
+/* Grade chip in the title row */
+html.sgyr #center-top .grade-item-header-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr #center-top .grade-item-header-buttons > div:has(> span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-2);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+/* Due line + status badge */
+html.sgyr #main-inner .assignment-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2) var(--sgyr-space-3);
+  margin: 0 0 var(--sgyr-space-5) !important;
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr #main-inner .assignment-details p.due-date {
+  margin: 0 !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+/* Description */
+html.sgyr #main-inner .info-container {
+  margin: 0 0 var(--sgyr-space-5) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #main-inner .info-container .info-body {
+  max-width: var(--sgyr-reading-width);
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-md) !important;
+  line-height: var(--sgyr-lh-body) !important;
+}
+
+html.sgyr #main-inner .info-container .info-body :is(h1, h2, h3, h4) {
+  margin: 1.4em 0 0.5em !important;
+  font-size: var(--sgyr-text-lg) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+html.sgyr #main-inner :is(p.posted-time, .posted-time) {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr #main-inner .attachments-file,
+html.sgyr #main-inner .attachments-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  min-height: 40px;
+}
+
+/* Submissions panel */
+html.sgyr #right-column .right-block-big-wrapper {
+  margin: 0 0 var(--sgyr-space-5) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #right-column .right-block-big-wrapper > h3,
+html.sgyr #right-column h3.h3-med-flat {
+  margin: 0 0 var(--sgyr-space-3) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-transform: none !important;
+}
+
+html.sgyr #right-column .right-block-big {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #right-column .submit-assignment a.dropbox-submit {
+  width: 100%;
+  min-height: 44px;
+  font-size: var(--sgyr-text-md) !important;
+}
+
+html.sgyr #right-column :is(.dropbox-submissions, .submissions-list, .submission-list) {
+  font-size: var(--sgyr-text-sm);
+}
+
+/* Comments */
+html.sgyr #main-inner :is(#s_comments, .s-comments-wrapper, .comments-wrapper) {
+  max-width: var(--sgyr-reading-width);
+}
+
+html.sgyr #main-inner :is(.s_comments_level, .comment-thread) textarea,
+html.sgyr #main-inner form[id*="comment"] textarea {
+  width: 100% !important;
+  min-height: 88px;
+}

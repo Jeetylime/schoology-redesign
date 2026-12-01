@@ -1,0 +1,285 @@
+/*
+ * Schoology Redesign — core runtime: namespace, logging, safe execution,
+ * session lifecycle, DOM construction, ownership and attribute patching,
+ * and date helpers.
+ *
+ * Ownership model
+ *  - Every element the extension creates carries `data-sgyr-owned`.
+ *  - Every attribute the extension sets on a Schoology element goes through
+ *    `SGYR.dom.patchAttr`, which remembers the original value.
+ *  - `SGYR.dom.removeOwned()` + `SGYR.dom.restoreAttrs()` undo everything.
+ */
+(() => {
+  'use strict';
+
+  const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
+  if (SGYR.dom) return;
+
+  const PREFIX = '[Schoology Redesign]';
+
+  SGYR.state = SGYR.state || { settings: null, page: null, active: false };
+  SGYR.diagnostics = SGYR.diagnostics || { missing: [], errors: [] };
+
+  /* ------------------------------------------------------------------ */
+  /* Logging                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function debugEnabled() {
+    return !!(SGYR.state.settings && SGYR.state.settings.debug);
+  }
+
+  SGYR.log = Object.freeze({
+    debug(...args) {
+      if (debugEnabled()) console.debug(PREFIX, ...args);
+    },
+    warn(...args) {
+      if (debugEnabled()) console.warn(PREFIX, ...args);
+    },
+    error(...args) {
+      SGYR.diagnostics.errors.push({ message: String(args[0]), at: Date.now() });
+      console.error(PREFIX, ...args);
+    }
+  });
+
+  /** Run `fn`, containing any error so one enhancement never breaks another. */
+  SGYR.safe = function safe(label, fn) {
+    try {
+      return fn();
+    } catch (err) {
+      SGYR.log.error(label + ' failed:', err);
+      return undefined;
+    }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Session lifecycle                                                   */
+  /* ------------------------------------------------------------------ */
+
+  // One AbortController per active session. Every listener the extension adds
+  // to the page uses `SGYR.session.signal`, so ending the session removes them.
+  let controller = new AbortController();
+  const cleanups = [];
+
+  SGYR.session = Object.freeze({
+    get signal() {
+      return controller.signal;
+    },
+    onCleanup(fn) {
+      cleanups.push(fn);
+    },
+    end() {
+      controller.abort();
+      while (cleanups.length) {
+        const fn = cleanups.pop();
+        SGYR.safe('cleanup', fn);
+      }
+      controller = new AbortController();
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* DOM helpers                                                         */
+  /* ------------------------------------------------------------------ */
+
+  const OWNED_ATTR = 'data-sgyr-owned';
+  const patches = new Map(); // Element -> Map(attrName -> original value | null)
+
+  function appendChildren(el, children) {
+    for (const child of children.flat(Infinity)) {
+      if (child === null || child === undefined || child === false) continue;
+      el.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+  }
+
+  /**
+   * Create an element. Page-derived text must be passed as children or `text`
+   * (always inserted as text nodes — never parsed as HTML).
+   *
+   * props: class, text, dataset{}, on{event: fn}, any attribute, or boolean
+   * properties such as hidden/disabled.
+   */
+  function h(tag, props, ...children) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const [key, value] of Object.entries(props)) {
+        if (value === undefined || value === null || value === false) continue;
+        if (key === 'class') el.className = value;
+        else if (key === 'text') el.textContent = value;
+        else if (key === 'dataset') Object.assign(el.dataset, value);
+        else if (key === 'on') {
+          for (const [type, handler] of Object.entries(value)) {
+            el.addEventListener(type, handler, { signal: SGYR.session.signal });
+          }
+        } else if (value === true) el.setAttribute(key, '');
+        else el.setAttribute(key, String(value));
+      }
+    }
+    appendChildren(el, children);
+    return el;
+  }
+
+  function owned(el) {
+    el.setAttribute(OWNED_ATTR, '');
+    return el;
+  }
+
+  function isOwned(node) {
+    if (!node) return false;
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    return !!(el && el.closest && el.closest('[' + OWNED_ATTR + ']'));
+  }
+
+  /** Set (or with value === null, remove) an attribute on a page element, remembering the original. */
+  function patchAttr(el, name, value) {
+    if (!el || !el.setAttribute) return;
+    let record = patches.get(el);
+    if (!record) {
+      record = new Map();
+      patches.set(el, record);
+    }
+    if (!record.has(name)) record.set(name, el.hasAttribute(name) ? el.getAttribute(name) : null);
+    if (value === null) el.removeAttribute(name);
+    else if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+  }
+
+  function restoreAttr(el, name) {
+    const record = patches.get(el);
+    if (!record || !record.has(name)) return;
+    const original = record.get(name);
+    if (original === null) el.removeAttribute(name);
+    else el.setAttribute(name, original);
+    record.delete(name);
+    if (!record.size) patches.delete(el);
+  }
+
+  function restoreAttrs() {
+    for (const [el, record] of patches) {
+      for (const [name, original] of record) {
+        if (original === null) el.removeAttribute(name);
+        else el.setAttribute(name, original);
+      }
+    }
+    patches.clear();
+  }
+
+  function removeOwned() {
+    document.querySelectorAll('[' + OWNED_ATTR + ']').forEach((node) => node.remove());
+  }
+
+  function text(el) {
+    return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function visuallyHidden(content) {
+    return h('span', { class: 'sgyr-visually-hidden' }, content);
+  }
+
+  function icon(name, options) {
+    return SGYR.icons.svg(name, options);
+  }
+
+  function onReady(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn, { once: true });
+    } else {
+      fn();
+    }
+  }
+
+  /** Same-origin path for a link, or '' if the href points elsewhere. */
+  function localPath(href) {
+    try {
+      const url = new URL(href, location.origin);
+      return url.origin === location.origin ? url.pathname + url.search + url.hash : '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  SGYR.dom = Object.freeze({
+    OWNED_ATTR,
+    h,
+    owned,
+    isOwned,
+    patchAttr,
+    restoreAttr,
+    restoreAttrs,
+    removeOwned,
+    text,
+    visuallyHidden,
+    icon,
+    onReady,
+    localPath
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Dates                                                               */
+  /* ------------------------------------------------------------------ */
+
+  const DAY = 24 * 60 * 60 * 1000;
+
+  function startOfDay(date) {
+    const d = new Date(date.getTime());
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  /** Whole calendar days from `now` to `date` in local time (negative = past). */
+  function dayDiff(date, now) {
+    return Math.round((startOfDay(date) - startOfDay(now || new Date())) / DAY);
+  }
+
+  const fmtDay = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const fmtLongDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const fmtTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const fmtRelative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+
+  function relativeDay(date, now) {
+    const diff = dayDiff(date, now);
+    return fmtRelative.format(diff, 'day');
+  }
+
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+  /**
+   * Parse a due date the way Schoology displays it, e.g.
+   *   "Due Wednesday, December 2, 2026 at 6:59 pm"
+   *   "This was due on Saturday, November 14, 2026 at 6:59 pm"
+   *   "Due: Saturday, November 14, 2026 at 6:59 pm"
+   * Returns a local Date, or null. Schoology's text is authoritative: the
+   * `data-start` attribute on To-Do items is not the due time.
+   */
+  function parseSchoologyDate(value) {
+    const match = /(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),\s*(\d{4})(?:\s+at\s+(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?)?/i.exec(value || '');
+    if (!match) return null;
+    const month = MONTHS.indexOf(match[1].toLowerCase());
+    let hour = 23;
+    let minute = 59;
+    if (match[4]) {
+      hour = (Number(match[4]) % 12) + (match[6].toLowerCase() === 'p' ? 12 : 0);
+      minute = Number(match[5]);
+    }
+    const date = new Date(Number(match[3]), month, Number(match[2]), hour, minute);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function greeting(now) {
+    const hour = (now || new Date()).getHours();
+    if (hour < 5) return 'Good evening';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  SGYR.time = Object.freeze({
+    DAY,
+    startOfDay,
+    dayDiff,
+    relativeDay,
+    greeting,
+    parseSchoologyDate,
+    formatDay: (d) => fmtDay.format(d),
+    formatLongDay: (d) => fmtLongDay.format(d),
+    formatTime: (d) => fmtTime.format(d)
+  });
+})();

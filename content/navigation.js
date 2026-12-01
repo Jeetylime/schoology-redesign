@@ -1,0 +1,150 @@
+/*
+ * Schoology Redesign — global navigation.
+ *
+ * The native React header is restyled by CSS (styles/layout.css). On narrow
+ * screens its text destinations (Courses, Groups, Resources, Grades) are
+ * hidden by CSS and offered instead in an extension-owned, clearly labelled
+ * "Menu" disclosure that lives *outside* the React tree (inserted before
+ * #header), so React never sees it. Icon controls (search, apps, messages,
+ * notifications, profile) stay in the native header at every width.
+ *
+ * Keyboard: the Menu button toggles the panel (Enter/Space), Escape closes
+ * it and returns focus to the button, Tab moves through the links in DOM
+ * order, and the panel closes when focus leaves it.
+ */
+(() => {
+  'use strict';
+
+  const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
+  if (SGYR.navigation) return;
+
+  const { h, owned, icon } = SGYR.dom;
+  const NARROW_QUERY = '(max-width: 47.99em)';
+
+  let container = null;
+  let toggle = null;
+  let panel = null;
+  let courseList = null;
+  let mediaQuery = null;
+
+  const PRIMARY = ['home', 'courses', 'groups', 'resources', 'grades', 'mastery', 'calendar', 'messages'];
+
+  function isCurrent(url) {
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const target = url.replace(/\/+$/, '');
+    if (target === '/home') return path === '/home' || path.startsWith('/home/');
+    return path === target || path.startsWith(target + '/');
+  }
+
+  function navLink(dest) {
+    const link = h('a', { class: 'sgyr-nav-link', href: dest.url }, icon(dest.icon, { size: 20 }), h('span', null, dest.title));
+    if (isCurrent(dest.url)) link.setAttribute('aria-current', 'page');
+    return h('li', null, link);
+  }
+
+  function renderCourses(dir) {
+    if (!courseList) return;
+    const items = (dir && dir.courses) || [];
+    courseList.replaceChildren(...items.map((course) => {
+      const label = course.section ? course.title + ' · ' + course.section : course.title;
+      const link = h('a', { class: 'sgyr-nav-link sgyr-nav-link--course', href: course.url }, icon('book', { size: 18 }), h('span', null, label));
+      if (location.pathname.startsWith('/course/' + course.id)) link.setAttribute('aria-current', 'page');
+      return h('li', null, link);
+    }));
+    const heading = panel && panel.querySelector('.sgyr-nav-heading');
+    if (heading) heading.hidden = !items.length;
+    courseList.hidden = !items.length;
+  }
+
+  function setOpen(open, options) {
+    if (!toggle || !panel) return;
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    if (open === isOpen) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    SGYR.appearance.setFlag('nav-open', open ? 'true' : null);
+    if (open) {
+      SGYR.destinations.ensureFresh().then(renderCourses);
+    } else if (options && options.restoreFocus) {
+      toggle.focus();
+    }
+  }
+
+  function build() {
+    const paletteCombo = SGYR.state.settings && SGYR.state.settings.shortcutsEnabled ? SGYR.state.settings.shortcuts.palette : '';
+    const searchButton = h('button', {
+      type: 'button',
+      class: 'sgyr-nav-search',
+      on: { click: () => { setOpen(false); SGYR.palette && SGYR.palette.open(); } }
+    }, icon('search', { size: 20 }), h('span', null, 'Search or jump to…'));
+    if (paletteCombo) {
+      searchButton.append(h('kbd', { class: 'sgyr-kbd', 'aria-hidden': 'true' }, SGYR.settingsStore.shortcuts.comboText(paletteCombo)));
+      searchButton.setAttribute('aria-keyshortcuts', SGYR.settingsStore.shortcuts.comboAria(paletteCombo));
+    }
+
+    const primary = h('ul', { class: 'sgyr-nav-list' },
+      SGYR.destinations.STATIC.filter((d) => PRIMARY.includes(d.id)).map(navLink));
+
+    courseList = h('ul', { class: 'sgyr-nav-list sgyr-nav-list--courses', 'aria-labelledby': 'sgyr-nav-courses-heading', hidden: true });
+
+    panel = h('nav', { id: 'sgyr-nav-panel', class: 'sgyr-nav-panel', 'aria-label': 'Main menu', hidden: true },
+      h('div', { class: 'sgyr-nav-panel__inner' },
+        searchButton,
+        primary,
+        h('h2', { class: 'sgyr-nav-heading', id: 'sgyr-nav-courses-heading', hidden: true }, 'Your courses'),
+        courseList));
+
+    toggle = h('button', {
+      type: 'button',
+      id: 'sgyr-nav-toggle',
+      class: 'sgyr-nav-toggle',
+      'aria-expanded': 'false',
+      'aria-controls': 'sgyr-nav-panel',
+      on: { click: () => setOpen(toggle.getAttribute('aria-expanded') !== 'true') }
+    }, icon('menu', { size: 22 }), h('span', { class: 'sgyr-nav-toggle__label' }, 'Menu'));
+
+    container = owned(h('div', { id: 'sgyr-nav', class: 'sgyr-nav' }, toggle, panel));
+
+    container.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        event.preventDefault();
+        setOpen(false, { restoreFocus: true });
+      }
+    }, { signal: SGYR.session.signal });
+
+    container.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !container.contains(event.relatedTarget)) setOpen(false);
+    }, { signal: SGYR.session.signal });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (container && !container.contains(event.target)) setOpen(false);
+    }, { signal: SGYR.session.signal, capture: true });
+
+    return container;
+  }
+
+  function start() {
+    const header = SGYR.sel.q('global.header');
+    if (!header || !header.parentNode) return;
+    const nav = build();
+    header.parentNode.insertBefore(nav, header);
+
+    mediaQuery = window.matchMedia(NARROW_QUERY);
+    mediaQuery.addEventListener('change', (event) => {
+      if (!event.matches) setOpen(false);
+    }, { signal: SGYR.session.signal });
+
+    SGYR.destinations.load().then(renderCourses);
+    SGYR.destinations.onUpdate(renderCourses);
+  }
+
+  function stop() {
+    container = null;
+    toggle = null;
+    panel = null;
+    courseList = null;
+    mediaQuery = null;
+  }
+
+  SGYR.navigation = Object.freeze({ start, stop, close: () => setOpen(false) });
+})();

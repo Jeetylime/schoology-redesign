@@ -1,0 +1,542 @@
+/*
+ * Schoology Redesign — courses.
+ *
+ * Depends on:
+ *   course shell  #sidebar-left > #content-left-top .profile-picture,
+ *                 nav#left-nav ul.menu > li > .link-wrapper > a[role=tab] (a.active),
+ *                 #course-materials-dropdown, #menu-s-apps > #menu-s-apps-list
+ *                 > .app-link-wrapper > a.app-link (.app-logo img, .app-title),
+ *                 #content-left .left-block-wrapper (Information)
+ *   materials     #course-profile-materials, .materials-top, .materials-filter-wrapper,
+ *                 #folder-contents-table > tbody > tr (.material-row-folder, .type-*)
+ *                 > td.folder-contents-cell, .folder-expander, .item-info,
+ *                 .item-body, .item-subtitle, .course-material-navigator
+ *   course list   ul.courses-listing > li.course-item > p.course-info,
+ *                 .sections-list a
+ *   dashboard     .course-dashboard .sgy-card, .sgy-card-context, .sgy-card-subcontext
+ * Extension-owned: .sgyr-apps-toggle.
+ */
+
+/* ===================================================================== */
+/* Course sidebar                                                          */
+/* ===================================================================== */
+
+html.sgyr #sidebar-left #content-left-top {
+  margin: 0 0 var(--sgyr-space-4) !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #sidebar-left #content-left-top .profile-picture img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 160px;
+  object-fit: cover;
+  border-radius: var(--sgyr-radius-lg);
+  box-shadow: var(--sgyr-shadow-sm);
+}
+
+html.sgyr #sidebar-left #content-left-top .profile-picture {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+html.sgyr #sidebar-left :is(#left-nav, #menu-s-apps, .left-block-wrapper) {
+  box-sizing: border-box;
+  margin: 0 0 var(--sgyr-space-4) !important;
+  padding: var(--sgyr-space-2) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface) !important;
+  box-shadow: var(--sgyr-shadow-sm);
+}
+
+html.sgyr #sidebar-left :is(#content-left, #content-left-top, #left-nav, .left-block-wrapper, #menu-s-apps) {
+  width: auto !important;
+}
+
+html.sgyr #sidebar-left #content-left {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #left-nav :is(ul.menu, #menu-s-main) {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  list-style: none;
+}
+
+html.sgyr #left-nav ul.menu > li {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  list-style: none;
+}
+
+html.sgyr #left-nav .link-wrapper {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #left-nav .link-wrapper > a {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  box-sizing: border-box;
+  min-height: 40px;
+  margin: 1px 0 !important;
+  padding: 0 var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background-color: transparent !important;
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-medium) !important;
+  line-height: 1.25 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #left-nav .link-wrapper > a:hover {
+  background-color: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+/* Current section: background + weight + leading bar (not colour alone). */
+html.sgyr #left-nav .link-wrapper > a.active {
+  background-color: var(--sgyr-accent-soft) !important;
+  color: var(--sgyr-accent-soft-text) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  box-shadow: inset 3px 0 0 var(--sgyr-accent) !important;
+}
+
+/* Section icon (sprite on the first span): keep its drawn size, drop the
+   negative offsets Schoology uses to hang it outside the link. */
+html.sgyr #left-nav .link-wrapper > a > span:first-child {
+  flex: none;
+  position: static !important;
+  float: none !important;
+  margin: 0 !important;
+}
+
+/* The Materials folder-menu arrow sits at the end of the row. */
+html.sgyr #left-nav .link-wrapper > a > .materials-dropdown-arrow {
+  order: 3;
+  position: static !important;
+  float: none !important;
+  margin: 0 0 0 auto !important;
+}
+
+/* Materials folder quick-menu (Schoology's own dropdown) */
+html.sgyr #left-nav .course-materials-dropdown {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #left-nav .link-wrapper.course-materials-left-menu > a + div,
+html.sgyr #left-nav .link-wrapper > a > div {
+  border: 0 !important;
+}
+
+/* Apps disclosure (extension-owned button + Schoology's list) */
+html.sgyr .sgyr-apps-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--sgyr-space-3);
+  border: 0;
+  border-radius: var(--sgyr-radius-md);
+  background: transparent;
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-apps-toggle:hover {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-apps-toggle .sgyr-icon {
+  margin-left: auto;
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-apps-toggle[aria-expanded="true"] .sgyr-icon {
+  transform: rotate(180deg);
+}
+
+html.sgyr .sgyr-apps-toggle__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr #menu-s-apps[data-sgyr-collapsed="true"] > #menu-s-apps-list {
+  display: none !important;
+}
+
+html.sgyr #menu-s-apps-list {
+  margin-top: var(--sgyr-space-1);
+}
+
+html.sgyr #menu-s-apps .app-link-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #menu-s-apps a.app-link {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 36px;
+  padding: 2px var(--sgyr-space-3) !important;
+  border-radius: var(--sgyr-radius-md);
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr #menu-s-apps a.app-link:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #menu-s-apps .app-logo {
+  flex: none;
+  float: none !important;
+  margin: 0 !important;
+}
+
+html.sgyr #menu-s-apps .app-logo img {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+html.sgyr #menu-s-apps .app-title {
+  float: none !important;
+  margin: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+/* Information block */
+html.sgyr #sidebar-left .left-block-wrapper {
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr #sidebar-left .left-block-wrapper h3 {
+  margin: 0 0 var(--sgyr-space-2) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+html.sgyr #sidebar-left .left-block-wrapper :is(dt, dd, p) {
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+/* Narrow: sidebar becomes a compact top block */
+@media (max-width: 47.99em) {
+  html.sgyr #sidebar-left #content-left-top {
+    display: none !important;
+  }
+
+  html.sgyr #left-nav ul.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  html.sgyr #left-nav ul.menu > li {
+    flex: 1 1 auto;
+  }
+}
+
+/* ===================================================================== */
+/* Materials                                                               */
+/* ===================================================================== */
+
+html.sgyr #course-profile-materials .materials-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2) var(--sgyr-space-3);
+  margin: 0 0 var(--sgyr-space-3) !important;
+  padding: 0 0 var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  background: transparent !important;
+}
+
+html.sgyr #course-profile-materials .materials-filter-wrapper {
+  position: static !important;
+  float: none !important;
+  margin: 0 0 0 auto !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #course-profile-materials .materials-filter-wrapper * {
+  border-color: transparent !important;
+}
+
+html.sgyr #course-profile-materials .materials-filter-wrapper :is(a, span, div) {
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr #folder-contents-table {
+  width: 100% !important;
+  border-collapse: collapse;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #folder-contents-table > tbody > tr {
+  background: transparent !important;
+}
+
+html.sgyr #folder-contents-table > tbody > tr > td.folder-contents-cell {
+  padding: var(--sgyr-pad-row) var(--sgyr-space-2) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  background: transparent !important;
+  vertical-align: top;
+}
+
+html.sgyr #folder-contents-table > tbody > tr:last-child > td.folder-contents-cell {
+  border-bottom: 0 !important;
+}
+
+html.sgyr #folder-contents-table > tbody > tr:hover > td.folder-contents-cell {
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr #folder-contents-table .item-info,
+html.sgyr #folder-contents-table .materials-folder {
+  font-size: var(--sgyr-text-md);
+}
+
+html.sgyr #folder-contents-table :is(.item-info, .materials-folder) > div > a,
+html.sgyr #folder-contents-table .item-title a {
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  line-height: var(--sgyr-lh-snug);
+  text-decoration: none !important;
+}
+
+html.sgyr #folder-contents-table :is(.item-info, .materials-folder) > div > a:hover,
+html.sgyr #folder-contents-table .item-title a:hover {
+  color: var(--sgyr-link) !important;
+  text-decoration: underline !important;
+}
+
+html.sgyr #folder-contents-table .item-body {
+  max-width: var(--sgyr-reading-width);
+  margin-top: var(--sgyr-space-1) !important;
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr #folder-contents-table .item-body a {
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr #folder-contents-table :is(.item-subtitle, .item-due, .due-date, .folder-description) {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+/* Hide the "0 lesson plans" counters Schoology already marks hidden. */
+html.sgyr #folder-contents-table .lesson-plan-hidden {
+  display: none !important;
+}
+
+/* Material navigator (Prev / Next) and breadcrumb */
+html.sgyr #center-top .course-material-navigator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-3);
+}
+
+html.sgyr #center-top nav[aria-label="Breadcrumb"] {
+  margin-bottom: var(--sgyr-space-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr #center-top nav[aria-label="Breadcrumb"] a {
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+/* Course "Upcoming" column */
+html.sgyr #course-events h3#event-selector {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  margin: 0 0 var(--sgyr-space-2) !important;
+  padding: 0 0 var(--sgyr-space-2) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+/* ===================================================================== */
+/* My Courses (/courses)                                                   */
+/* ===================================================================== */
+
+html.sgyr ul.courses-listing {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--sgyr-gap-sm);
+  margin: var(--sgyr-space-4) 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  list-style: none;
+}
+
+html.sgyr ul.courses-listing > li.course-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sgyr-space-3);
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: var(--sgyr-space-4) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr ul.courses-listing .course-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--sgyr-space-2);
+  margin: 0 !important;
+}
+
+html.sgyr ul.courses-listing .course-info > span:first-child {
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: var(--sgyr-lh-snug);
+}
+
+html.sgyr ul.courses-listing :is(.course-code, .dep-code) {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+}
+
+html.sgyr ul.courses-listing .sections-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sgyr-space-1);
+}
+
+html.sgyr ul.courses-listing .section-item {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.sgyr ul.courses-listing .sections-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  min-height: 40px;
+  padding: 0 var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text) !important;
+  font-weight: var(--sgyr-weight-medium);
+  text-decoration: none !important;
+}
+
+html.sgyr ul.courses-listing .sections-list a:hover {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+}
+
+/* ===================================================================== */
+/* Course Dashboard (home tab)                                             */
+/* ===================================================================== */
+
+html.sgyr .course-dashboard .sgy-card {
+  overflow: hidden;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  background: var(--sgyr-surface) !important;
+  box-shadow: var(--sgyr-shadow-sm) !important;
+  transition: box-shadow var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .course-dashboard .sgy-card:hover {
+  border-color: var(--sgyr-border-strong) !important;
+  box-shadow: var(--sgyr-shadow-md) !important;
+}
+
+html.sgyr .course-dashboard .sgy-card-context {
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr .course-dashboard .sgy-card-context :is(div, span) {
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: var(--sgyr-lh-snug) !important;
+}
+
+/* Schoology splits long titles into pieces at widths measured for its own
+   font; with other fonts/sizes a piece can be clipped. Joining the pieces
+   inline always shows the whole course name. */
+html.sgyr .course-dashboard .sgy-multiline-ellipsis__split-part {
+  display: inline !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+}
+
+html.sgyr .course-dashboard .sgy-card-context .sgy-card-subcontext {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-regular);
+}

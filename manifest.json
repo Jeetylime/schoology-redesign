@@ -1,0 +1,82 @@
+{
+  "manifest_version": 3,
+  "name": "Schoology Redesign",
+  "short_name": "Schoology Redesign",
+  "version": "1.0.0",
+  "description": "A modern, accessible, responsive student interface for Schoology. Everything runs on your device — no tracking, no network calls.",
+  "minimum_chrome_version": "114",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "action": {
+    "default_title": "Schoology Redesign",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://schoology.wcasd.net/*", "https://*.schoology.com/*"],
+      "run_at": "document_start",
+      "all_frames": false,
+      "css": [
+        "styles/fonts.css",
+        "styles/tokens.css",
+        "styles/themes.css",
+        "styles/base.css",
+        "styles/layout.css",
+        "styles/components.css",
+        "styles/pages/home.css",
+        "styles/pages/courses.css",
+        "styles/pages/assignments.css",
+        "styles/pages/grades.css",
+        "styles/pages/calendar.css",
+        "styles/pages/messages.css",
+        "styles/accessibility.css"
+      ],
+      "js": [
+        "shared/settings.js",
+        "shared/icons.js",
+        "selectors/schoology.js",
+        "content/core.js",
+        "content/page-detect.js",
+        "content/settings.js",
+        "content/observer.js",
+        "content/accessibility.js",
+        "content/destinations.js",
+        "content/navigation.js",
+        "content/command-palette.js",
+        "content/shortcuts.js",
+        "content/pages/home.js",
+        "content/pages/courses.js",
+        "content/pages/assignments.js",
+        "content/pages/grades.js",
+        "content/pages/calendar.js",
+        "content/pages/messages.js",
+        "content/bootstrap.js",
+        "content/content.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/fonts/*"],
+      "matches": ["https://schoology.wcasd.net/*", "https://*.schoology.com/*"]
+    }
+  ]
+}

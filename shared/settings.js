@@ -1,0 +1,396 @@
+/*
+ * Schoology Redesign — shared settings schema, validation, storage and
+ * keyboard-shortcut helpers.
+ *
+ * Loaded by: content scripts, popup, options page and the service worker
+ * (via importScripts). It must not touch the DOM.
+ */
+(() => {
+  'use strict';
+
+  const root = globalThis;
+  const SGYR = (root.SGYR = root.SGYR || {});
+  if (SGYR.settingsStore) return;
+
+  const STORAGE_KEY = 'sgyrSettings';
+  const SCHEMA_VERSION = 1;
+
+  /* ------------------------------------------------------------------ */
+  /* Keyboard shortcut actions                                           */
+  /* ------------------------------------------------------------------ */
+
+  // "Mod" means Command on macOS and Control everywhere else.
+  // Defaults avoid browser-reserved combinations and single-key shortcuts.
+  const SHORTCUT_ACTIONS = Object.freeze([
+    { id: 'palette', label: 'Open the command palette', defaultCombo: 'Mod+KeyK' },
+    { id: 'home', label: 'Go to Home', defaultCombo: 'Alt+Shift+Digit1', url: '/home' },
+    { id: 'courses', label: 'Go to My Courses', defaultCombo: 'Alt+Shift+Digit2', url: '/courses' },
+    { id: 'grades', label: 'Go to Grade Report', defaultCombo: 'Alt+Shift+Digit3', url: '/grades/grades' },
+    { id: 'calendar', label: 'Go to Calendar', defaultCombo: 'Alt+Shift+Digit4', url: '/calendar' },
+    { id: 'messages', label: 'Go to Messages', defaultCombo: 'Alt+Shift+Digit5', url: '/messages' },
+    { id: 'toggleTheme', label: 'Switch between light and dark theme', defaultCombo: 'Alt+Shift+KeyD' },
+    { id: 'help', label: 'Show keyboard shortcuts', defaultCombo: 'Alt+Shift+Slash' }
+  ]);
+
+  /* ------------------------------------------------------------------ */
+  /* Settings schema                                                     */
+  /* ------------------------------------------------------------------ */
+
+  const TEXT_SCALE_STEPS = Object.freeze([1, 1.125, 1.25, 1.375, 1.5, 1.625, 1.75]);
+
+  const SCHEMA = Object.freeze({
+    enabled: { type: 'boolean', default: true },
+    theme: { type: 'enum', values: ['system', 'light', 'dark', 'contrast'], default: 'system' },
+    // Theme to return to when high contrast is switched off.
+    baseTheme: { type: 'enum', values: ['system', 'light', 'dark'], default: 'system' },
+    textScale: { type: 'number', min: 1, max: 1.75, default: 1 },
+    lineHeight: { type: 'enum', values: ['standard', 'relaxed', 'loose'], default: 'standard' },
+    letterSpacing: { type: 'enum', values: ['normal', 'wide', 'wider'], default: 'normal' },
+    font: { type: 'enum', values: ['standard', 'readable', 'dyslexic'], default: 'standard' },
+    readingWidth: { type: 'enum', values: ['narrow', 'standard', 'wide', 'full'], default: 'standard' },
+    density: { type: 'enum', values: ['comfortable', 'standard', 'compact'], default: 'standard' },
+    responsiveNav: { type: 'boolean', default: true },
+    reduceMotion: { type: 'boolean', default: false },
+    enhancedFocus: { type: 'boolean', default: false },
+    shortcutsEnabled: { type: 'boolean', default: true },
+    shortcuts: { type: 'shortcuts' },
+    debug: { type: 'boolean', default: false }
+  });
+
+  // Human-readable labels shared by the popup and the options page.
+  const LABELS = Object.freeze({
+    theme: { system: 'System', light: 'Light', dark: 'Dark', contrast: 'High contrast' },
+    lineHeight: { standard: 'Standard', relaxed: 'Relaxed', loose: 'Loose' },
+    letterSpacing: { normal: 'Normal', wide: 'Wide', wider: 'Widest (WCAG text spacing)' },
+    font: { standard: 'Standard', readable: 'Readable (Atkinson Hyperlegible)', dyslexic: 'Dyslexia-friendly (OpenDyslexic)' },
+    readingWidth: { narrow: 'Narrow (about 60 characters)', standard: 'Standard (about 72 characters)', wide: 'Wide (about 90 characters)', full: 'Full width' },
+    density: { comfortable: 'Comfortable', standard: 'Standard', compact: 'Compact' }
+  });
+
+  function clamp(n, min, max) {
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function nearestStep(n) {
+    let best = TEXT_SCALE_STEPS[0];
+    for (const step of TEXT_SCALE_STEPS) {
+      if (Math.abs(step - n) < Math.abs(best - n)) best = step;
+    }
+    return best;
+  }
+
+  function normalize(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const out = {};
+    for (const [key, def] of Object.entries(SCHEMA)) {
+      const value = src[key];
+      switch (def.type) {
+        case 'boolean':
+          out[key] = typeof value === 'boolean' ? value : def.default;
+          break;
+        case 'enum':
+          out[key] = def.values.includes(value) ? value : def.default;
+          break;
+        case 'number':
+          out[key] = typeof value === 'number' && Number.isFinite(value)
+            ? nearestStep(clamp(value, def.min, def.max))
+            : def.default;
+          break;
+        case 'shortcuts':
+          out[key] = normalizeShortcuts(value);
+          break;
+        default:
+          break;
+      }
+    }
+    out.version = SCHEMA_VERSION;
+    return out;
+  }
+
+  function defaults() {
+    return normalize({});
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Shortcut combos                                                     */
+  /* ------------------------------------------------------------------ */
+
+  const MODIFIER_ORDER = ['Mod', 'Ctrl', 'Alt', 'Shift', 'Meta'];
+  const CODE_PATTERN = /^(Key[A-Z]|Digit[0-9]|Slash|Period|Comma|Semicolon|Quote|BracketLeft|BracketRight|Backslash|Minus|Equal|Backquote)$/;
+
+  const CODE_LABELS = {
+    Slash: '/', Period: '.', Comma: ',', Semicolon: ';', Quote: "'",
+    BracketLeft: '[', BracketRight: ']', Backslash: '\\', Minus: '-',
+    Equal: '=', Backquote: '`'
+  };
+
+  const CODE_SPOKEN = {
+    Slash: 'Slash', Period: 'Period', Comma: 'Comma', Semicolon: 'Semicolon',
+    Quote: 'Quote', BracketLeft: 'Left bracket', BracketRight: 'Right bracket',
+    Backslash: 'Backslash', Minus: 'Minus', Equal: 'Equals', Backquote: 'Backtick'
+  };
+
+  // Browser/editor shortcuts the extension must never take over.
+  const RESERVED = new Set([
+    'Mod+KeyT', 'Mod+KeyW', 'Mod+KeyN', 'Mod+KeyL', 'Mod+KeyR', 'Mod+KeyQ',
+    'Mod+KeyD', 'Mod+KeyF', 'Mod+KeyG', 'Mod+KeyP', 'Mod+KeyS', 'Mod+KeyH',
+    'Mod+KeyJ', 'Mod+KeyO', 'Mod+KeyU', 'Mod+KeyE', 'Mod+KeyC', 'Mod+KeyV',
+    'Mod+KeyX', 'Mod+KeyA', 'Mod+KeyZ', 'Mod+KeyY', 'Mod+KeyB', 'Mod+KeyI',
+    'Mod+KeyM', 'Mod+Equal', 'Mod+Minus', 'Mod+Digit0',
+    'Mod+Shift+KeyT', 'Mod+Shift+KeyN', 'Mod+Shift+KeyW', 'Mod+Shift+KeyI',
+    'Mod+Shift+KeyJ', 'Mod+Shift+KeyC', 'Mod+Shift+KeyB', 'Mod+Shift+KeyZ',
+    'Mod+Shift+KeyO', 'Mod+Shift+KeyM', 'Mod+Shift+KeyQ', 'Mod+Shift+KeyR',
+    'Mod+Shift+KeyA', 'Mod+Shift+KeyD', 'Mod+Shift+KeyF',
+    'Alt+KeyF', 'Alt+KeyE', 'Alt+KeyD'
+  ]);
+  for (let i = 1; i <= 9; i += 1) RESERVED.add('Mod+Digit' + i);
+
+  // Shortcuts used by operating systems (ChromeOS, Windows) — allowed but warned.
+  const OS_WARN = new Set([
+    'Alt+Shift+KeyM', 'Alt+Shift+KeyN', 'Alt+Shift+KeyS', 'Alt+Shift+KeyL',
+    'Alt+Shift+KeyT', 'Alt+Shift+KeyB', 'Alt+Shift+KeyI', 'Alt+Shift+KeyA'
+  ]);
+
+  function isMac() {
+    try {
+      const nav = root.navigator;
+      if (!nav) return false;
+      if (nav.userAgentData && nav.userAgentData.platform) {
+        return /mac/i.test(nav.userAgentData.platform);
+      }
+      return /Mac|iPhone|iPad/.test(nav.platform || nav.userAgent || '');
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function parseCombo(combo) {
+    if (typeof combo !== 'string' || !combo) return null;
+    const parts = combo.split('+');
+    const code = parts.pop();
+    const mods = new Set(parts);
+    for (const m of mods) if (!MODIFIER_ORDER.includes(m)) return null;
+    if (!CODE_PATTERN.test(code)) return null;
+    return { mods, code };
+  }
+
+  function canonicalCombo(combo) {
+    const parsed = parseCombo(combo);
+    if (!parsed) return '';
+    const mods = MODIFIER_ORDER.filter((m) => parsed.mods.has(m));
+    return [...mods, parsed.code].join('+');
+  }
+
+  function isValidCombo(combo) {
+    const parsed = parseCombo(combo);
+    if (!parsed) return false;
+    // Require a non-Shift modifier: no single-character shortcuts (WCAG 2.1.4).
+    return parsed.mods.has('Mod') || parsed.mods.has('Ctrl') || parsed.mods.has('Alt') || parsed.mods.has('Meta');
+  }
+
+  /** Returns { level: 'error'|'warning'|'', message } for a combo. */
+  function comboProblem(combo) {
+    const c = canonicalCombo(combo);
+    if (!c || !isValidCombo(c)) {
+      return { level: 'error', message: 'Use at least one of Ctrl, Alt or ' + (isMac() ? 'Command' : 'Windows') + ' together with a letter, number or punctuation key.' };
+    }
+    // Ctrl is checked like Command/Mod: on macOS Ctrl+letter often means
+    // something in text editing or the OS, and on other systems it is Mod.
+    if (RESERVED.has(c) || RESERVED.has(canonicalCombo(c.replace(/(^|\+)Ctrl(\+|$)/, '$1Mod$2')))) {
+      return { level: 'error', message: 'That shortcut belongs to the browser or text editing. Choose a different one.' };
+    }
+    if (OS_WARN.has(c)) {
+      return { level: 'warning', message: 'Some operating systems (for example ChromeOS) already use this shortcut.' };
+    }
+    return { level: '', message: '' };
+  }
+
+  function normalizeShortcuts(value) {
+    const src = value && typeof value === 'object' ? value : {};
+    const out = {};
+    const used = new Set();
+    for (const action of SHORTCUT_ACTIONS) {
+      let combo = src[action.id];
+      if (combo === '') {
+        out[action.id] = '';
+        continue;
+      }
+      combo = typeof combo === 'string' ? canonicalCombo(combo) : '';
+      if (!combo || comboProblem(combo).level === 'error') combo = action.defaultCombo;
+      if (used.has(combo)) combo = '';
+      if (combo) used.add(combo);
+      out[action.id] = combo;
+    }
+    return out;
+  }
+
+  function eventToCombo(event) {
+    if (!event || !event.code) return '';
+    if (/^(Shift|Control|Alt|Meta|OS)(Left|Right)?$/.test(event.code)) return '';
+    const mods = [];
+    const mac = isMac();
+    if (mac) {
+      if (event.metaKey) mods.push('Mod');
+      if (event.ctrlKey) mods.push('Ctrl');
+    } else {
+      if (event.ctrlKey) mods.push('Mod');
+      if (event.metaKey) mods.push('Meta');
+    }
+    if (event.altKey) mods.push('Alt');
+    if (event.shiftKey) mods.push('Shift');
+    return canonicalCombo([...mods, event.code].join('+'));
+  }
+
+  function codeLabel(code) {
+    if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+    if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+    return CODE_LABELS[code] || code;
+  }
+
+  /** Visual key caps, e.g. ['⌘', 'K'] or ['Ctrl', 'K']. */
+  function comboKeys(combo) {
+    const parsed = parseCombo(combo);
+    if (!parsed) return [];
+    const mac = isMac();
+    const names = mac
+      ? { Mod: '⌘', Ctrl: '⌃', Alt: '⌥', Shift: '⇧', Meta: '⌘' }
+      : { Mod: 'Ctrl', Ctrl: 'Ctrl', Alt: 'Alt', Shift: 'Shift', Meta: 'Win' };
+    const keys = MODIFIER_ORDER.filter((m) => parsed.mods.has(m)).map((m) => names[m]);
+    keys.push(codeLabel(parsed.code));
+    return keys;
+  }
+
+  function comboText(combo) {
+    const keys = comboKeys(combo);
+    return isMac() ? keys.join('') : keys.join('+');
+  }
+
+  /** Words a screen reader can say, e.g. "Command K". */
+  function comboSpoken(combo) {
+    const parsed = parseCombo(combo);
+    if (!parsed) return '';
+    const mac = isMac();
+    const names = mac
+      ? { Mod: 'Command', Ctrl: 'Control', Alt: 'Option', Shift: 'Shift', Meta: 'Command' }
+      : { Mod: 'Control', Ctrl: 'Control', Alt: 'Alt', Shift: 'Shift', Meta: 'Windows' };
+    const words = MODIFIER_ORDER.filter((m) => parsed.mods.has(m)).map((m) => names[m]);
+    const code = parsed.code;
+    words.push(/^Key|^Digit/.test(code) ? codeLabel(code) : (CODE_SPOKEN[code] || code));
+    return words.join(' ');
+  }
+
+  /** Value for the aria-keyshortcuts attribute, e.g. "Control+K". */
+  function comboAria(combo) {
+    const parsed = parseCombo(combo);
+    if (!parsed) return '';
+    const mac = isMac();
+    const names = { Mod: mac ? 'Meta' : 'Control', Ctrl: 'Control', Alt: 'Alt', Shift: 'Shift', Meta: 'Meta' };
+    const keys = MODIFIER_ORDER.filter((m) => parsed.mods.has(m)).map((m) => names[m]);
+    keys.push(codeLabel(parsed.code));
+    return keys.join('+');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Storage                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function area() {
+    const storage = root.chrome && root.chrome.storage;
+    return storage ? storage.local : null;
+  }
+
+  async function load() {
+    const local = area();
+    if (!local) return defaults();
+    try {
+      const result = await local.get(STORAGE_KEY);
+      return normalize(result ? result[STORAGE_KEY] : undefined);
+    } catch (err) {
+      return defaults();
+    }
+  }
+
+  async function save(partial) {
+    const local = area();
+    const current = await load();
+    const patch = partial && typeof partial === 'object' ? partial : {};
+    const merged = Object.assign({}, current, patch);
+    if (patch.shortcuts) merged.shortcuts = Object.assign({}, current.shortcuts, patch.shortcuts);
+    const next = normalize(merged);
+    if (local) await local.set({ [STORAGE_KEY]: next });
+    return next;
+  }
+
+  async function reset() {
+    const local = area();
+    const current = await load();
+    // Resetting keeps the redesign switched on/off as the user left it.
+    const next = normalize({ enabled: current.enabled });
+    if (local) await local.set({ [STORAGE_KEY]: next });
+    return next;
+  }
+
+  function onChange(callback) {
+    const events = root.chrome && root.chrome.storage && root.chrome.storage.onChanged;
+    if (!events) return () => {};
+    const listener = (changes, areaName) => {
+      if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
+      callback(normalize(changes[STORAGE_KEY].newValue), normalize(changes[STORAGE_KEY].oldValue));
+    };
+    events.addListener(listener);
+    return () => {
+      try { events.removeListener(listener); } catch (err) { /* context gone */ }
+    };
+  }
+
+  /** Small key/value helper for non-settings data (UI state, discovered courses). */
+  const kv = {
+    async get(key, fallback) {
+      const local = area();
+      if (!local) return fallback;
+      try {
+        const result = await local.get(key);
+        return result && key in result ? result[key] : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    },
+    async set(key, value) {
+      const local = area();
+      if (!local) return;
+      try { await local.set({ [key]: value }); } catch (err) { /* ignore */ }
+    },
+    async remove(key) {
+      const local = area();
+      if (!local) return;
+      try { await local.remove(key); } catch (err) { /* ignore */ }
+    }
+  };
+
+  SGYR.settingsStore = Object.freeze({
+    STORAGE_KEY,
+    SCHEMA,
+    LABELS,
+    TEXT_SCALE_STEPS,
+    SHORTCUT_ACTIONS,
+    defaults,
+    normalize,
+    load,
+    save,
+    reset,
+    onChange,
+    kv,
+    shortcuts: Object.freeze({
+      isMac,
+      parseCombo,
+      canonicalCombo,
+      isValidCombo,
+      comboProblem,
+      eventToCombo,
+      comboKeys,
+      comboText,
+      comboSpoken,
+      comboAria
+    })
+  });
+})();

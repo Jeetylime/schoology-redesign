@@ -1,0 +1,157 @@
+/*
+ * Schoology Redesign — grades (/grades/grades, /course/:id/student_grades).
+ *
+ * Depends on: #past-selector, .download-grade-wrapper,
+ *   ul.s-grades-course-list > li.s-grades-course-item > .gradebook-course
+ *   > div > a[role=button] (course toggle), .gradebook-course-grades > table
+ *   > tbody > tr.report-row (.course-row | .period-row | .category-row |
+ *   .item-row) > th.title-column, td.grade-column, td.comment-column,
+ *   .due-date, .summary-course .course-grade-wrapper.
+ * Values are only restyled, never changed.
+ */
+
+html.sgyr #main-inner .download-grade-wrapper {
+  float: right;
+  margin: 0 0 var(--sgyr-space-3) var(--sgyr-space-3) !important;
+}
+
+html.sgyr ul.s-grades-course-list {
+  margin: var(--sgyr-space-4) 0 0 !important;
+  padding: 0 !important;
+  list-style: none;
+  clear: both;
+}
+
+html.sgyr ul.s-grades-course-list > li.s-grades-course-item {
+  margin: 0 0 var(--sgyr-space-2) !important;
+  padding: 0 !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface) !important;
+  overflow: hidden;
+}
+
+html.sgyr .gradebook-course > div > a[role="button"] {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 48px;
+  padding: 0 var(--sgyr-space-4) !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-decoration: none !important;
+  background-color: transparent !important;
+}
+
+html.sgyr .gradebook-course > div > a[role="button"]:hover {
+  background-color: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr .gradebook-course-grades {
+  padding: 0 var(--sgyr-space-2) var(--sgyr-space-3) !important;
+  border-top: 1px solid var(--sgyr-divider);
+  background: transparent !important;
+}
+
+html.sgyr .gradebook-course-grades > table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Schoology lays each cell out with an inner .td-content-wrapper that owns
+   the padding and separator line (and absolutely positions the sprite
+   expander). Cell box models are left alone; only type and colour change. */
+html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) {
+  background: transparent !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+}
+
+html.sgyr .gradebook-course-grades .td-content-wrapper {
+  border-color: var(--sgyr-divider) !important;
+}
+
+html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) :is(span, a) {
+  font-size: inherit;
+}
+
+html.sgyr .gradebook-course-grades tr.report-row:hover > :is(th, td) {
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr .gradebook-course-grades tr.period-row > :is(th, td) {
+  background: var(--sgyr-surface-2) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+html.sgyr .gradebook-course-grades tr.category-row > :is(th, td) {
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+html.sgyr .gradebook-course-grades tr.course-row > :is(th, td) {
+  font-size: var(--sgyr-text-lg) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+html.sgyr .gradebook-course-grades th.title-column {
+  text-align: left;
+}
+
+html.sgyr .gradebook-course-grades th.title-column [role="button"] {
+  border-radius: var(--sgyr-radius-sm);
+  cursor: pointer;
+}
+
+html.sgyr .gradebook-course-grades th.title-column a {
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr .gradebook-course-grades .due-date {
+  margin-left: var(--sgyr-space-2);
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  white-space: nowrap;
+}
+
+html.sgyr .gradebook-course-grades td.grade-column {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html.sgyr .gradebook-course-grades td.comment-column {
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+/* Grade text keeps Schoology's own colouring but meets contrast in dark. */
+html.sgyr[data-sgyr-scheme="dark"] .gradebook-course-grades td.grade-column :is(span, div) {
+  filter: brightness(1.35);
+}
+
+html.sgyr .gradebook-course .summary-course {
+  margin: var(--sgyr-space-3) var(--sgyr-space-3) 0 !important;
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2) !important;
+  font-size: var(--sgyr-text-md) !important;
+}
+
+html.sgyr .gradebook-course .summary-course .course-grade-text {
+  color: var(--sgyr-text-2) !important;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+/* Wide tables scroll inside their card instead of the page. */
+@media (max-width: 47.99em) {
+  html.sgyr .gradebook-course-grades {
+    overflow-x: auto;
+  }
+
+  html.sgyr .gradebook-course-grades td.comment-column {
+    min-width: 120px;
+  }
+}

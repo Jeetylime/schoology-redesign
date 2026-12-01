@@ -1,0 +1,632 @@
+/*
+ * Schoology Redesign — header and page shell.
+ *
+ * Depends on (verified on every inspected page):
+ *   #header > header > nav[aria-label="Header Navigation"] > ul (left, right)
+ *   #header a[href="/home"] (logo), [aria-haspopup] menu buttons,
+ *   main#wrapper > #container > #sidebar-left, #main-content-wrapper
+ *   #center-wrapper > #center-inner > #center-top, #content-wrapper > #center
+ *   #center > #main, #right-column; #site-navigation-footer
+ * React class names are never used.
+ */
+
+/* ===================================================================== */
+/* Header                                                                 */
+/* ===================================================================== */
+
+html.sgyr #header {
+  position: relative;
+  z-index: var(--sgyr-z-header);
+  background: var(--sgyr-surface) !important;
+  border-bottom: 1px solid var(--sgyr-border);
+}
+
+html.sgyr #header > header {
+  box-sizing: border-box;
+  /* Schoology fixes the header at 980px, which forces sideways scrolling on
+     phones and at high zoom. */
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  min-height: var(--sgyr-header-h);
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] {
+  box-sizing: border-box;
+  max-width: var(--sgyr-layout-max);
+  min-height: var(--sgyr-header-h);
+  margin: 0 auto;
+  padding: 0 var(--sgyr-space-6);
+  align-items: center;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul {
+  align-items: center;
+  gap: 2px;
+  height: auto;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li {
+  height: auto;
+  margin: 0;
+}
+
+/* Text and icon controls become calm, rounded hit areas. */
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > :is(button, a:not([href="/home"])),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border-radius: var(--sgyr-radius-md);
+  background: transparent;
+  color: var(--sgyr-text-2);
+  font-size: 16px;
+  font-weight: var(--sgyr-weight-medium);
+  text-decoration: none;
+  transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease), color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+/* Schoology's React header chooses which items fit using viewport
+   breakpoints, not by measuring text, so it cannot adapt to the reading
+   settings (labels would overlap). Its labels keep a fixed 16px size and
+   normal spacing; browser zoom still scales it, and the header adapts to
+   that through its breakpoints. The extension's own Menu panel scales. */
+html.sgyr #header nav[aria-label="Header Navigation"] :is(li, a, button, span, div) {
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > :is(button, a:not([href="/home"])):hover,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > button[aria-expanded="true"],
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button[aria-expanded="true"] {
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+}
+
+/* Icon-only controls on the right are square. */
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li > :is(button[aria-label], a[aria-label]),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li > div > button[aria-label] {
+  width: 40px;
+  padding: 0;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] svg {
+  color: currentColor;
+}
+
+/* Schoology's header icons are sprite symbols with hard-coded #333 strokes
+   and a cyan accent. On dark surfaces, invert them and rotate the hue back so
+   the icon turns light grey and the accent stays blue. Carets use
+   currentColor and are left alone. */
+html.sgyr[data-sgyr-scheme="dark"] #header nav[aria-label="Header Navigation"] > ul:last-of-type svg:has(use:not([href*="caret"]):not([*|href*="caret"])) {
+  filter: invert(1) hue-rotate(180deg) brightness(1.1);
+}
+
+html.sgyr[data-sgyr-scheme="dark"][data-sgyr-contrast="more"] #header nav[aria-label="Header Navigation"] > ul:last-of-type svg:has(use:not([href*="caret"]):not([*|href*="caret"])) {
+  filter: invert(1) grayscale(1) brightness(1.6);
+}
+
+/* Logo */
+html.sgyr #header a[href="/home"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--sgyr-space-2) 0 0;
+  border-radius: var(--sgyr-radius-md);
+}
+
+/* The logo image is supplied by the district; give it a light plate in dark themes so it stays legible. */
+html.sgyr[data-sgyr-scheme="dark"] #header a[href="/home"] img {
+  background: #ffffff;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+/* Header menus (Courses, Groups, Grades, Apps, Search, Messages,
+   Notifications, profile) are React panels with hard-coded light colours and
+   hashed class names. They keep their own light palette; in dark themes they
+   become a light "island" (light tokens + dark text) so nothing inside them
+   inherits light-on-light text. */
+html.sgyr[data-sgyr-scheme="dark"] #header [role="menu"],
+html.sgyr[data-sgyr-scheme="dark"] #header [role="dialog"] {
+  --sgyr-text: #16181d;
+  --sgyr-text-2: #3b414b;
+  --sgyr-text-muted: #5c6370;
+  --sgyr-link: #2747c7;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #f8f9fb;
+  --sgyr-surface-3: #eef0f4;
+  --sgyr-border: #e1e4ea;
+  --sgyr-focus-color: #3451d1;
+  color: #16181d;
+  color-scheme: light;
+}
+
+/* ===================================================================== */
+/* Narrow-screen menu (extension-owned, inserted before #header)          */
+/* ===================================================================== */
+
+html.sgyr #sgyr-nav {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--sgyr-header-h);
+  z-index: var(--sgyr-z-nav);
+  pointer-events: none;
+}
+
+html.sgyr .sgyr-nav-toggle {
+  pointer-events: auto;
+  position: absolute;
+  top: 50%;
+  left: var(--sgyr-space-3);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-nav-toggle:hover {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-nav-toggle[aria-expanded="true"] {
+  background: var(--sgyr-accent-soft);
+  border-color: var(--sgyr-accent);
+  color: var(--sgyr-accent-soft-text);
+}
+
+html.sgyr .sgyr-nav-panel {
+  pointer-events: auto;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100vh - var(--sgyr-header-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--sgyr-surface);
+  border-bottom: 1px solid var(--sgyr-border);
+  box-shadow: var(--sgyr-shadow-lg);
+}
+
+html.sgyr .sgyr-nav-panel[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-nav-panel__inner {
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) var(--sgyr-space-5);
+}
+
+html.sgyr .sgyr-nav-search {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: var(--sgyr-space-2);
+  padding: 0 var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: var(--sgyr-text-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-nav-search > span {
+  flex: 1;
+}
+
+html.sgyr .sgyr-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.sgyr .sgyr-nav-list[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 48px;
+  padding: 0 var(--sgyr-space-3);
+  border-radius: var(--sgyr-radius-md);
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-medium);
+  text-decoration: none !important;
+}
+
+html.sgyr .sgyr-nav-link .sgyr-icon {
+  flex: none;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-nav-link:hover {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-nav-link[aria-current="page"] {
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text) !important;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-nav-link[aria-current="page"] .sgyr-icon {
+  color: currentColor;
+}
+
+html.sgyr .sgyr-nav-link--course {
+  min-height: 44px;
+  font-weight: var(--sgyr-weight-regular);
+}
+
+html.sgyr .sgyr-nav-heading {
+  margin: var(--sgyr-space-4) var(--sgyr-space-3) var(--sgyr-space-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Below 768px: text destinations move into the Menu. */
+@media (max-width: 47.99em) {
+  html.sgyr[data-sgyr-nav="collapsible"] #sgyr-nav {
+    display: block;
+  }
+
+  html.sgyr[data-sgyr-nav="collapsible"] #header nav[aria-label="Header Navigation"] {
+    padding-left: calc(var(--sgyr-space-3) + 96px);
+    padding-right: var(--sgyr-space-3);
+  }
+
+  /* Courses / Groups / Resources (and Grades) are in the Menu. The last item
+     stays: at narrow widths Schoology itself renders a "More" menu there that
+     holds Search, Apps and Calendar, which must remain reachable. */
+  html.sgyr[data-sgyr-nav="collapsible"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li:not(:first-child):not(:last-child) {
+    display: none !important;
+  }
+
+  html.sgyr #header nav[aria-label="Header Navigation"] {
+    padding-left: var(--sgyr-space-3);
+    padding-right: var(--sgyr-space-3);
+  }
+
+  /* District wordmark and profile name hide; the "P" mark and avatar stay. */
+  html.sgyr #header a[href="/home"] > div {
+    display: none !important;
+  }
+
+  html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li:last-child button {
+    font-size: 0;
+    gap: 0;
+    padding: 0 4px;
+  }
+}
+
+/* Below 480px: Calendar is also in the Menu; icon controls tighten. */
+@media (max-width: 29.99em) {
+  html.sgyr[data-sgyr-nav="collapsible"] #header nav[aria-label="Header Navigation"] > ul:last-of-type > li:has(> a[href="/calendar"]) {
+    display: none !important;
+  }
+
+  html.sgyr[data-sgyr-nav="collapsible"] #header nav[aria-label="Header Navigation"] {
+    padding-left: calc(var(--sgyr-space-2) + 52px);
+  }
+
+  html.sgyr[data-sgyr-nav="collapsible"] .sgyr-nav-toggle {
+    left: var(--sgyr-space-2);
+    padding: 0 10px;
+  }
+
+  html.sgyr[data-sgyr-nav="collapsible"] .sgyr-nav-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type {
+    gap: 0;
+  }
+}
+
+/* ===================================================================== */
+/* Page shell                                                             */
+/* ===================================================================== */
+
+html.sgyr #wrapper {
+  background: transparent !important;
+  padding: 0;
+  min-width: 0 !important;
+  /* Invisible tooltips (e.g. Immersive Reader) hang past the right edge and
+     would cause sideways scrolling at 320px. clip (not hidden) creates no
+     scroll container, so sticky positioning and vertical overflow are
+     unaffected. */
+  overflow-x: clip;
+}
+
+html.sgyr #container {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sgyr-gap);
+  width: auto !important;
+  max-width: var(--sgyr-layout-max);
+  margin: 0 auto !important;
+  padding: var(--sgyr-space-6) var(--sgyr-space-6) var(--sgyr-space-12);
+  background: transparent !important;
+  min-width: 0 !important;
+}
+
+html.sgyr #container::after {
+  display: none;
+}
+
+html.sgyr #sidebar-left {
+  float: none !important;
+  flex: 0 0 var(--sgyr-sidebar-w);
+  width: var(--sgyr-sidebar-w) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+html.sgyr #sidebar-left.hidden {
+  display: none !important;
+}
+
+html.sgyr #main-content-wrapper {
+  float: none !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+html.sgyr :is(#center-wrapper, #content-wrapper) {
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* The content "sheet": one quiet surface around the page content. */
+html.sgyr #center-inner {
+  box-sizing: border-box;
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: var(--sgyr-pad-card) calc(var(--sgyr-pad-card) + 4px) !important;
+  background: var(--sgyr-surface) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg);
+  box-shadow: var(--sgyr-shadow-sm);
+}
+
+html.sgyr #center {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sgyr-gap);
+  /* Some pages float a tab bar before #center (e.g. My Courses); a flex
+     container would otherwise shrink beside it. */
+  clear: both;
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.sgyr #center::after {
+  display: none;
+}
+
+html.sgyr #main {
+  float: none !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #main-inner {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #right-column {
+  float: none !important;
+  flex: 0 0 var(--sgyr-aside-w);
+  width: var(--sgyr-aside-w) !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 0 0 var(--sgyr-gap) !important;
+  border: 0 !important;
+  border-left: 1px solid var(--sgyr-divider) !important;
+  background: transparent !important;
+  box-sizing: border-box;
+}
+
+html.sgyr #right-column-inner {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+/* Page title area -------------------------------------------------------- */
+html.sgyr #center-top {
+  margin: 0 0 var(--sgyr-space-5) !important;
+  padding: 0 0 var(--sgyr-space-4) !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  background: transparent !important;
+}
+
+html.sgyr #center-top h1 {
+  margin: 0;
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-2xl);
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: var(--sgyr-lh-tight);
+  letter-spacing: var(--sgyr-heading-tracking);
+}
+
+html.sgyr #center-top h1 a {
+  color: inherit !important;
+  text-decoration: none;
+}
+
+html.sgyr #center-top h1 a:hover {
+  text-decoration: underline;
+}
+
+html.sgyr #center-top :is(.school-name, .school-name a, .content-top-wrapper p) {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm);
+}
+
+/* Footer ----------------------------------------------------------------- */
+html.sgyr #site-navigation-footer {
+  background: transparent !important;
+  border-top: 1px solid var(--sgyr-divider);
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr #site-navigation-footer :is(footer, nav, div, ul, li, span, a, button) {
+  background: transparent !important;
+  color: var(--sgyr-text-muted) !important;
+}
+
+/* Like the header, Schoology's footer is fixed at 980px wide. */
+html.sgyr #site-navigation-footer footer,
+html.sgyr #site-navigation-footer footer > div {
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: var(--sgyr-space-2) var(--sgyr-space-4);
+}
+
+html.sgyr #site-navigation-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sgyr-target-min);
+  color: var(--sgyr-text-2) !important;
+}
+
+html.sgyr #footer {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* ===================================================================== */
+/* Responsive reflow                                                      */
+/* ===================================================================== */
+
+@media (max-width: 79.99em) {
+  html.sgyr {
+    --sgyr-aside-w: 300px;
+    --sgyr-sidebar-w: 232px;
+  }
+}
+
+/* < 1024px: secondary column moves under the main column. */
+@media (max-width: 63.99em) {
+  html.sgyr #center {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html.sgyr #right-column {
+    flex: none;
+    width: auto !important;
+    padding: var(--sgyr-gap) 0 0 !important;
+    border-left: 0 !important;
+    border-top: 1px solid var(--sgyr-divider) !important;
+  }
+}
+
+/* < 768px: the course sidebar stacks above the content. */
+@media (max-width: 47.99em) {
+  html.sgyr {
+    --sgyr-header-h: 60px;
+  }
+
+  html.sgyr #container {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--sgyr-space-4) var(--sgyr-space-3) var(--sgyr-space-10);
+  }
+
+  html.sgyr #sidebar-left {
+    flex: none;
+    width: auto !important;
+  }
+
+  html.sgyr #center-inner {
+    padding: var(--sgyr-space-4) !important;
+    border-radius: var(--sgyr-radius-md);
+  }
+
+  html.sgyr #center-top h1 {
+    font-size: var(--sgyr-text-xl);
+  }
+}
+
+/* Content never forces horizontal scrolling at 320px / 400% zoom. */
+html.sgyr #main-content-wrapper :is(img, video, iframe, embed, object) {
+  max-width: 100%;
+}
+
+html.sgyr #main-content-wrapper :is(pre, table) {
+  max-width: 100%;
+}
+
+html.sgyr #main-content-wrapper pre {
+  overflow-x: auto;
+  white-space: pre-wrap;
+}

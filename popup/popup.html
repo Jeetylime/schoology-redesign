@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" class="sgyr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schoology Redesign</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/themes.css">
+  <link rel="stylesheet" href="../shared/settings-ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup" aria-labelledby="popup-title">
+    <header class="popup__header">
+      <img src="../assets/icons/icon-48.png" alt="" width="32" height="32">
+      <div class="popup__heading">
+        <h1 id="popup-title">Schoology Redesign</h1>
+        <p class="popup__status" id="popup-status"></p>
+      </div>
+    </header>
+
+    <section class="popup__card" aria-label="Redesign">
+      <label class="switch-row" for="opt-enabled">
+        <span class="switch-row__text">
+          <span class="switch-row__title">Redesign</span>
+          <span class="switch-row__hint">Off restores Schoology’s original look</span>
+        </span>
+        <input type="checkbox" role="switch" id="opt-enabled" data-setting="enabled" data-label="Redesign">
+      </label>
+    </section>
+
+    <div class="popup__body">
+      <fieldset class="popup__group">
+        <legend>Theme</legend>
+        <div class="segmented">
+          <label><input type="radio" name="popup-theme" data-setting="theme" value="system" data-label="Theme"><span class="segmented__face">System</span></label>
+          <label><input type="radio" name="popup-theme" data-setting="theme" value="light" data-label="Theme"><span class="segmented__face">Light</span></label>
+          <label><input type="radio" name="popup-theme" data-setting="theme" value="dark" data-label="Theme"><span class="segmented__face">Dark</span></label>
+          <label><input type="radio" name="popup-theme" data-setting="theme" value="contrast" data-label="Theme"><span class="segmented__face">High contrast</span></label>
+        </div>
+      </fieldset>
+
+      <div class="popup__group popup__row">
+        <span class="field-label" id="popup-text-size-label">Text size</span>
+        <div class="stepper" data-stepper="textScale" role="group" aria-labelledby="popup-text-size-label">
+          <button type="button" data-step="-1" aria-label="Smaller text">−</button>
+          <output data-stepper-value aria-live="polite">100%</output>
+          <button type="button" data-step="1" aria-label="Larger text">+</button>
+        </div>
+      </div>
+
+      <fieldset class="popup__group">
+        <legend>Density</legend>
+        <div class="segmented">
+          <label><input type="radio" name="popup-density" data-setting="density" value="comfortable" data-label="Density"><span class="segmented__face">Comfortable</span></label>
+          <label><input type="radio" name="popup-density" data-setting="density" value="standard" data-label="Density"><span class="segmented__face">Standard</span></label>
+          <label><input type="radio" name="popup-density" data-setting="density" value="compact" data-label="Density"><span class="segmented__face">Compact</span></label>
+        </div>
+      </fieldset>
+
+      <div class="popup__group popup__switches">
+        <label class="switch-row" for="opt-motion">
+          <span class="switch-row__text"><span class="switch-row__title">Reduce motion</span></span>
+          <input type="checkbox" role="switch" id="opt-motion" data-setting="reduceMotion" data-label="Reduce motion">
+        </label>
+        <label class="switch-row" for="opt-focus">
+          <span class="switch-row__text"><span class="switch-row__title">Enhanced focus outline</span></span>
+          <input type="checkbox" role="switch" id="opt-focus" data-setting="enhancedFocus" data-label="Enhanced focus">
+        </label>
+        <label class="switch-row" for="opt-shortcuts">
+          <span class="switch-row__text">
+            <span class="switch-row__title">Keyboard shortcuts</span>
+            <span class="switch-row__hint" id="popup-palette-hint"></span>
+          </span>
+          <input type="checkbox" role="switch" id="opt-shortcuts" data-setting="shortcutsEnabled" data-label="Keyboard shortcuts">
+        </label>
+      </div>
+    </div>
+
+    <footer class="popup__footer">
+      <button type="button" class="button button--primary" id="open-options">All settings</button>
+    </footer>
+
+    <p class="visually-hidden" role="status" data-status></p>
+  </main>
+
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/settings-ui.js"></script>
+  <script src="../content/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/*
+ * Schoology Redesign — optional bundled fonts.
+ *
+ * The extension works without these files: each family falls back to a font
+ * installed on the device (see the stacks in tokens.css). To bundle the
+ * fonts, place the files listed in assets/fonts/README.md in assets/fonts/
+ * and reload the extension. A locally installed copy is used first.
+ *
+ * @font-face rules cannot be scoped to html.sgyr; the family names are
+ * unique ("SGYR …") and are only referenced from rules scoped to html.sgyr.
+ */
+
+@font-face {
+  font-family: "SGYR Readable";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Atkinson Hyperlegible"), local("AtkinsonHyperlegible-Regular"),
+    url("chrome-extension://__MSG_@@extension_id__/assets/fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "SGYR Readable";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local("Atkinson Hyperlegible Bold"), local("AtkinsonHyperlegible-Bold"),
+    url("chrome-extension://__MSG_@@extension_id__/assets/fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "SGYR Dyslexic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("OpenDyslexic"), local("OpenDyslexic-Regular"),
+    url("chrome-extension://__MSG_@@extension_id__/assets/fonts/OpenDyslexic-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "SGYR Dyslexic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local("OpenDyslexic Bold"), local("OpenDyslexic-Bold"),
+    url("chrome-extension://__MSG_@@extension_id__/assets/fonts/OpenDyslexic-Bold.woff2") format("woff2");
+}

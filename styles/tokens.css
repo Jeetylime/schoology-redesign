@@ -1,0 +1,204 @@
+/*
+ * Schoology Redesign — design tokens (light theme + setting-driven tokens).
+ *
+ * Every component consumes these custom properties. Theme overrides live in
+ * themes.css. Settings map to data attributes on <html> (see
+ * content/settings.js) and only change tokens here.
+ *
+ * Breakpoints (media queries cannot read custom properties):
+ *   sm 30em (480px) · md 48em (768px) · lg 64em (1024px) · xl 80em (1280px)
+ */
+
+html.sgyr {
+  /* Surfaces */
+  --sgyr-bg: #f4f5f7;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #f8f9fb;
+  --sgyr-surface-3: #eef0f4;
+  --sgyr-surface-raised: #ffffff;
+  --sgyr-overlay: rgba(15, 18, 25, 0.45);
+
+  /* Text */
+  --sgyr-text: #16181d;
+  --sgyr-text-2: #3b414b;
+  --sgyr-text-muted: #5c6370;
+  --sgyr-text-on-accent: #ffffff;
+  --sgyr-link: #2747c7;
+  --sgyr-link-hover: #1a3399;
+
+  /* Lines */
+  --sgyr-border: #e1e4ea;
+  --sgyr-border-strong: #c9ced7;
+  --sgyr-control-border: #858c98;
+  --sgyr-divider: #eceef2;
+
+  /* Accent */
+  --sgyr-accent: #3451d1;
+  --sgyr-accent-hover: #2a43b4;
+  --sgyr-accent-soft: #eef1fd;
+  --sgyr-accent-soft-strong: #dde3fb;
+  --sgyr-accent-soft-text: #2a43b4;
+  --sgyr-accent-2: #0d7a6f;
+
+  /* Status (text colour / soft background / border) */
+  --sgyr-danger: #b42318;
+  --sgyr-danger-soft: #fef1f0;
+  --sgyr-danger-border: #f4c7c2;
+  --sgyr-warning: #8a5300;
+  --sgyr-warning-soft: #fff5e3;
+  --sgyr-warning-border: #f1d4a0;
+  --sgyr-success: #127a47;
+  --sgyr-success-soft: #ebf7f0;
+  --sgyr-success-border: #b5e0c7;
+  --sgyr-info: #1d58b3;
+  --sgyr-info-soft: #edf3fd;
+  --sgyr-info-border: #c2d7f5;
+
+  /* Typography */
+  --sgyr-text-scale: 1;
+  --sgyr-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sgyr-font-readable: "SGYR Readable", "Atkinson Hyperlegible", Lexend, Verdana, "Segoe UI", Tahoma, sans-serif;
+  --sgyr-font-dyslexic: "SGYR Dyslexic", OpenDyslexic, Lexend, "Comic Neue", "Comic Sans MS", Verdana, sans-serif;
+  --sgyr-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sgyr-font-body: var(--sgyr-font-sans);
+
+  --sgyr-text-xs: calc(13px * var(--sgyr-text-scale));
+  --sgyr-text-sm: calc(14px * var(--sgyr-text-scale));
+  --sgyr-text-md: calc(16px * var(--sgyr-text-scale));
+  --sgyr-text-lg: calc(18px * var(--sgyr-text-scale));
+  --sgyr-text-xl: calc(21px * var(--sgyr-text-scale));
+  --sgyr-text-2xl: calc(26px * var(--sgyr-text-scale));
+  --sgyr-text-3xl: calc(32px * var(--sgyr-text-scale));
+
+  --sgyr-weight-regular: 400;
+  --sgyr-weight-medium: 500;
+  --sgyr-weight-semibold: 600;
+  --sgyr-weight-bold: 700;
+
+  --sgyr-lh-tight: 1.25;
+  --sgyr-lh-snug: 1.4;
+  --sgyr-lh-body: 1.55;
+  --sgyr-letter-spacing: normal;
+  --sgyr-word-spacing: normal;
+  --sgyr-heading-tracking: -0.012em;
+  --sgyr-paragraph-gap: 0.75em;
+
+  /* Spacing (4 px grid) */
+  --sgyr-density: 1;
+  --sgyr-space-1: 4px;
+  --sgyr-space-2: 8px;
+  --sgyr-space-3: 12px;
+  --sgyr-space-4: 16px;
+  --sgyr-space-5: 20px;
+  --sgyr-space-6: 24px;
+  --sgyr-space-8: 32px;
+  --sgyr-space-10: 40px;
+  --sgyr-space-12: 48px;
+  --sgyr-pad-card: calc(var(--sgyr-space-5) * var(--sgyr-density));
+  --sgyr-pad-row: calc(var(--sgyr-space-3) * var(--sgyr-density));
+  --sgyr-gap: calc(var(--sgyr-space-6) * var(--sgyr-density));
+  --sgyr-gap-sm: calc(var(--sgyr-space-3) * var(--sgyr-density));
+
+  /* Shape */
+  --sgyr-radius-sm: 6px;
+  --sgyr-radius-md: 10px;
+  --sgyr-radius-lg: 14px;
+  --sgyr-radius-pill: 999px;
+
+  /* Elevation */
+  --sgyr-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --sgyr-shadow-md: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.06);
+  --sgyr-shadow-lg: 0 24px 64px rgba(16, 24, 40, 0.18), 0 2px 6px rgba(16, 24, 40, 0.08);
+
+  /* Motion */
+  --sgyr-dur-fast: 120ms;
+  --sgyr-dur-base: 180ms;
+  --sgyr-dur-slow: 260ms;
+  --sgyr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Focus */
+  --sgyr-focus-color: #3451d1;
+  --sgyr-focus-width: 2px;
+  --sgyr-focus-offset: 2px;
+  --sgyr-focus-halo: 0 0 0 0 transparent;
+
+  /* Layout */
+  --sgyr-layout-max: 1360px;
+  --sgyr-sidebar-w: 256px;
+  --sgyr-aside-w: 336px;
+  --sgyr-header-h: 64px;
+  --sgyr-reading-width: 72ch;
+  --sgyr-z-header: 50;
+  --sgyr-z-nav: 60;
+
+  /* Targets */
+  --sgyr-target-min: 24px;
+  --sgyr-target: 44px;
+  --sgyr-control-h: 40px;
+}
+
+/* Density ------------------------------------------------------------- */
+html.sgyr[data-sgyr-density="comfortable"] {
+  --sgyr-density: 1.25;
+  --sgyr-control-h: 44px;
+}
+
+html.sgyr[data-sgyr-density="compact"] {
+  --sgyr-density: 0.7;
+  --sgyr-control-h: 36px;
+}
+
+/* Reading: line height ------------------------------------------------ */
+html.sgyr[data-sgyr-line-height="relaxed"] {
+  --sgyr-lh-body: 1.75;
+  --sgyr-lh-snug: 1.55;
+  --sgyr-paragraph-gap: 1em;
+}
+
+html.sgyr[data-sgyr-line-height="loose"] {
+  --sgyr-lh-body: 2;
+  --sgyr-lh-snug: 1.7;
+  --sgyr-lh-tight: 1.4;
+  --sgyr-paragraph-gap: 2em;
+}
+
+/* Reading: letter spacing (widest = WCAG 1.4.12 text-spacing values) --- */
+html.sgyr[data-sgyr-letter-spacing="wide"] {
+  --sgyr-letter-spacing: 0.04em;
+  --sgyr-word-spacing: 0.06em;
+  --sgyr-heading-tracking: 0.02em;
+}
+
+html.sgyr[data-sgyr-letter-spacing="wider"] {
+  --sgyr-letter-spacing: 0.12em;
+  --sgyr-word-spacing: 0.16em;
+  --sgyr-heading-tracking: 0.08em;
+}
+
+/* Reading: font ------------------------------------------------------- */
+html.sgyr[data-sgyr-font="readable"] {
+  --sgyr-font-body: var(--sgyr-font-readable);
+}
+
+html.sgyr[data-sgyr-font="dyslexic"] {
+  --sgyr-font-body: var(--sgyr-font-dyslexic);
+}
+
+/* Reading: maximum line length ---------------------------------------- */
+html.sgyr[data-sgyr-reading-width="narrow"] {
+  --sgyr-reading-width: 60ch;
+}
+
+html.sgyr[data-sgyr-reading-width="wide"] {
+  --sgyr-reading-width: 90ch;
+}
+
+html.sgyr[data-sgyr-reading-width="full"] {
+  --sgyr-reading-width: none;
+}
+
+/* Hide the page for the few milliseconds settings take to load (removed by
+   script; a 400 ms timer always removes it). */
+html.sgyr-pending:not(.sgyr) {
+  visibility: hidden !important;
+}

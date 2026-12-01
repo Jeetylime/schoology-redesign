@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" class="sgyr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schoology Redesign — Settings</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/themes.css">
+  <link rel="stylesheet" href="../shared/settings-ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <a class="skip-link" href="#settings-main">Skip to settings</a>
+
+  <header class="page-header">
+    <div class="page-header__inner">
+      <img src="../assets/icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <h1>Schoology Redesign settings</h1>
+        <p class="page-header__status" id="status-line">Changes are saved automatically and apply instantly to open Schoology tabs.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Settings sections">
+      <ul>
+        <li><a href="#appearance">Appearance</a></li>
+        <li><a href="#reading">Reading</a></li>
+        <li><a href="#layout">Layout</a></li>
+        <li><a href="#accessibility">Accessibility</a></li>
+        <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="#other">Restore and reset</a></li>
+        <li><a href="#about">Privacy and fonts</a></li>
+      </ul>
+    </nav>
+
+    <main id="settings-main" class="settings" tabindex="-1">
+
+      <section class="card card--hero" aria-labelledby="enabled-title">
+        <h2 id="enabled-title" class="visually-hidden">Redesign</h2>
+        <label class="switch-row" for="set-enabled">
+          <span class="switch-row__text">
+            <span class="switch-row__title">Use the redesign on Schoology</span>
+            <span class="switch-row__hint">Turn off to restore Schoology’s original appearance. Nothing is changed on the site itself.</span>
+          </span>
+          <input type="checkbox" role="switch" id="set-enabled" data-setting="enabled" data-label="Redesign">
+        </label>
+      </section>
+
+      <section class="card" id="appearance" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Appearance</h2>
+        <fieldset>
+          <legend>Theme</legend>
+          <div class="choice-grid">
+            <label class="choice choice--theme">
+              <input type="radio" name="theme" data-setting="theme" value="system" data-label="Theme">
+              <span class="choice__text"><span class="choice__title">System</span><span class="choice__desc">Follows your device’s light or dark setting</span></span>
+              <span class="swatch swatch--system" aria-hidden="true"></span>
+            </label>
+            <label class="choice choice--theme">
+              <input type="radio" name="theme" data-setting="theme" value="light" data-label="Theme">
+              <span class="choice__text"><span class="choice__title">Light</span><span class="choice__desc">Bright surfaces, dark text</span></span>
+              <span class="swatch swatch--light" aria-hidden="true"></span>
+            </label>
+            <label class="choice choice--theme">
+              <input type="radio" name="theme" data-setting="theme" value="dark" data-label="Theme">
+              <span class="choice__text"><span class="choice__title">Dark</span><span class="choice__desc">Dim surfaces for low light</span></span>
+              <span class="swatch swatch--dark" aria-hidden="true"></span>
+            </label>
+            <label class="choice choice--theme">
+              <input type="radio" name="theme" data-setting="theme" value="contrast" data-label="Theme">
+              <span class="choice__text"><span class="choice__title">High contrast</span><span class="choice__desc">Maximum contrast; follows your device’s light or dark setting</span></span>
+              <span class="swatch swatch--contrast" aria-hidden="true"></span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="card" id="reading" aria-labelledby="reading-title">
+        <h2 id="reading-title">Reading</h2>
+
+        <div class="field">
+          <span class="field-label" id="text-size-label">Text size</span>
+          <div class="stepper" data-stepper="textScale" role="group" aria-labelledby="text-size-label" aria-describedby="text-size-hint">
+            <button type="button" data-step="-1" aria-label="Smaller text">−</button>
+            <output data-stepper-value aria-live="polite">100%</output>
+            <button type="button" data-step="1" aria-label="Larger text">+</button>
+          </div>
+          <p class="hint" id="text-size-hint">Scales the redesign’s text from 16 px. Your browser’s zoom (Ctrl/⌘ +) still works on top of this.</p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Line spacing</legend>
+          <div class="segmented">
+            <label><input type="radio" name="lineHeight" data-setting="lineHeight" value="standard" data-label="Line spacing"><span class="segmented__face">Standard</span></label>
+            <label><input type="radio" name="lineHeight" data-setting="lineHeight" value="relaxed" data-label="Line spacing"><span class="segmented__face">Relaxed</span></label>
+            <label><input type="radio" name="lineHeight" data-setting="lineHeight" value="loose" data-label="Line spacing"><span class="segmented__face">Loose</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Letter spacing</legend>
+          <div class="segmented">
+            <label><input type="radio" name="letterSpacing" data-setting="letterSpacing" value="normal" data-label="Letter spacing"><span class="segmented__face">Normal</span></label>
+            <label><input type="radio" name="letterSpacing" data-setting="letterSpacing" value="wide" data-label="Letter spacing"><span class="segmented__face">Wide</span></label>
+            <label><input type="radio" name="letterSpacing" data-setting="letterSpacing" value="wider" data-label="Letter spacing"><span class="segmented__face">Widest</span></label>
+          </div>
+          <p class="hint">“Widest” uses the WCAG text-spacing values (0.12em letters, 0.16em words).</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Font</legend>
+          <div class="choice-list">
+            <label class="choice">
+              <input type="radio" name="font" data-setting="font" value="standard" data-label="Font">
+              <span class="choice__text"><span class="choice__title">Standard</span><span class="choice__desc font-sample font-sample--standard">Your device’s interface font. The quick brown fox jumps over the lazy dog.</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="font" data-setting="font" value="readable" data-label="Font">
+              <span class="choice__text"><span class="choice__title">Readable</span><span class="choice__desc font-sample font-sample--readable">Atkinson Hyperlegible when available, otherwise Verdana. The quick brown fox jumps over the lazy dog.</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="font" data-setting="font" value="dyslexic" data-label="Font">
+              <span class="choice__text"><span class="choice__title">Dyslexia-friendly</span><span class="choice__desc font-sample font-sample--dyslexic">OpenDyslexic when available, otherwise Comic Sans or Verdana. The quick brown fox jumps over the lazy dog.</span></span>
+            </label>
+          </div>
+          <p class="hint" id="font-status"></p>
+        </fieldset>
+
+        <div class="field">
+          <label class="field-label" for="set-reading-width">Maximum reading width</label>
+          <select id="set-reading-width" data-setting="readingWidth" data-label="Reading width">
+            <option value="narrow">Narrow (about 60 characters)</option>
+            <option value="standard">Standard (about 72 characters)</option>
+            <option value="wide">Wide (about 90 characters)</option>
+            <option value="full">Full width</option>
+          </select>
+          <p class="hint">Applies to assignment descriptions, posts and other long text.</p>
+        </div>
+      </section>
+
+      <section class="card" id="layout" aria-labelledby="layout-title">
+        <h2 id="layout-title">Layout</h2>
+        <fieldset class="field">
+          <legend>Density</legend>
+          <div class="segmented">
+            <label><input type="radio" name="density" data-setting="density" value="comfortable" data-label="Density"><span class="segmented__face">Comfortable</span></label>
+            <label><input type="radio" name="density" data-setting="density" value="standard" data-label="Density"><span class="segmented__face">Standard</span></label>
+            <label><input type="radio" name="density" data-setting="density" value="compact" data-label="Density"><span class="segmented__face">Compact</span></label>
+          </div>
+        </fieldset>
+        <label class="switch-row" for="set-nav">
+          <span class="switch-row__text">
+            <span class="switch-row__title">Responsive navigation</span>
+            <span class="switch-row__hint">On narrow screens, Courses, Groups, Resources and Grades move into a “Menu” button.</span>
+          </span>
+          <input type="checkbox" role="switch" id="set-nav" data-setting="responsiveNav" data-label="Responsive navigation">
+        </label>
+      </section>
+
+      <section class="card" id="accessibility" aria-labelledby="accessibility-title">
+        <h2 id="accessibility-title">Accessibility</h2>
+        <div class="switch-list">
+          <label class="switch-row" for="set-motion">
+            <span class="switch-row__text">
+              <span class="switch-row__title">Reduce motion</span>
+              <span class="switch-row__hint">Turns off animations and transitions. Your device’s reduced-motion setting is always respected.</span>
+            </span>
+            <input type="checkbox" role="switch" id="set-motion" data-setting="reduceMotion" data-label="Reduce motion">
+          </label>
+          <label class="switch-row" for="set-focus">
+            <span class="switch-row__text">
+              <span class="switch-row__title">Enhanced focus indicator</span>
+              <span class="switch-row__hint">A thicker outline with a halo around whatever has keyboard focus.</span>
+            </span>
+            <input type="checkbox" role="switch" id="set-focus" data-setting="enhancedFocus" data-label="Enhanced focus">
+          </label>
+          <label class="switch-row" for="set-contrast">
+            <span class="switch-row__text">
+              <span class="switch-row__title">High contrast</span>
+              <span class="switch-row__hint">Same as choosing the High contrast theme above.</span>
+            </span>
+            <input type="checkbox" role="switch" id="set-contrast" data-setting="highContrast" data-label="High contrast">
+          </label>
+          <label class="switch-row" for="set-shortcuts">
+            <span class="switch-row__text">
+              <span class="switch-row__title">Keyboard shortcuts</span>
+              <span class="switch-row__hint">Includes the command palette shortcut. The palette stays available from the Jump to button.</span>
+            </span>
+            <input type="checkbox" role="switch" id="set-shortcuts" data-setting="shortcutsEnabled" data-label="Keyboard shortcuts">
+          </label>
+        </div>
+      </section>
+
+      <section class="card" id="shortcuts" aria-labelledby="shortcuts-title">
+        <div class="card__head">
+          <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+          <button type="button" class="button button--ghost" id="shortcuts-defaults">Restore default shortcuts</button>
+        </div>
+        <p class="hint">Every shortcut needs Ctrl, Alt or ⌘, so typing is never interrupted. Shortcuts don’t run while you are typing in a text field.</p>
+        <table class="shortcut-table">
+          <caption class="visually-hidden">Keyboard shortcuts</caption>
+          <thead>
+            <tr><th scope="col">Action</th><th scope="col">Shortcut</th><th scope="col"><span class="visually-hidden">Change</span></th></tr>
+          </thead>
+          <tbody id="shortcut-rows"></tbody>
+        </table>
+        <p class="shortcut-message" id="shortcut-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" id="other" aria-labelledby="other-title">
+        <h2 id="other-title">Restore and reset</h2>
+        <div class="action-row">
+          <div>
+            <p class="action-row__title">Restore original Schoology appearance</p>
+            <p class="hint">Turns the redesign off everywhere. Turn it back on with the switch at the top or from the toolbar button.</p>
+          </div>
+          <button type="button" class="button" id="restore-original">Restore original</button>
+        </div>
+        <div class="action-row">
+          <div>
+            <p class="action-row__title">Reset settings to defaults</p>
+            <p class="hint">Theme, reading, layout, accessibility and shortcut settings return to their defaults.</p>
+          </div>
+          <button type="button" class="button button--danger" id="reset-defaults">Reset settings</button>
+        </div>
+      </section>
+
+      <section class="card" id="about" aria-labelledby="about-title">
+        <h2 id="about-title">Privacy and fonts</h2>
+        <ul class="facts">
+          <li>Runs only on <code>schoology.wcasd.net</code> and <code>*.schoology.com</code>, and never on tests, quizzes, exams or sign-in pages.</li>
+          <li>Settings and your discovered course list are stored only in this browser (<code>chrome.storage.local</code>). There are no analytics, no tracking and no outside network requests.</li>
+          <li>The only page it reads in the background is your own My Courses page on the same Schoology site, to list your courses in the command palette.</li>
+        </ul>
+        <h3>Adding the readable or dyslexia-friendly font</h3>
+        <p>Fonts are not bundled by default. To use them, either install the font on your device, or copy these files into the extension’s <code>assets/fonts/</code> folder and reload the extension on <code>chrome://extensions</code>:</p>
+        <ul class="facts">
+          <li><code>AtkinsonHyperlegible-Regular.woff2</code>, <code>AtkinsonHyperlegible-Bold.woff2</code></li>
+          <li><code>OpenDyslexic-Regular.woff2</code>, <code>OpenDyslexic-Bold.woff2</code></li>
+        </ul>
+        <p class="hint">Both fonts are free under the SIL Open Font License. Without them, a similar font already on your device is used.</p>
+        <label class="switch-row" for="set-debug">
+          <span class="switch-row__text">
+            <span class="switch-row__title">Developer logging</span>
+            <span class="switch-row__hint">Logs page detection and missing Schoology elements to the browser console.</span>
+          </span>
+          <input type="checkbox" role="switch" id="set-debug" data-setting="debug" data-label="Developer logging">
+        </label>
+      </section>
+    </main>
+
+    <aside class="preview" aria-labelledby="preview-title">
+      <div class="preview__sticky">
+        <h2 id="preview-title" class="preview__title">Preview</h2>
+        <div class="preview__card">
+          <p class="preview__eyebrow">Due tomorrow</p>
+          <div class="preview__task">
+            <span class="preview__icon" aria-hidden="true"></span>
+            <div class="preview__body">
+              <p class="preview__task-title">Lab report: Reaction rates</p>
+              <p class="preview__meta">Chemistry · Assignment</p>
+            </div>
+            <span class="preview__badge">Due tomorrow</span>
+          </div>
+          <p class="preview__text">Write up your results in a few paragraphs. Include a data table and one graph, and explain any sources of error you noticed.</p>
+          <span class="preview__button">Open assignment</span>
+        </div>
+        <p class="hint">This page uses your settings, so everything here previews them too.</p>
+      </div>
+    </aside>
+  </div>
+
+  <p class="visually-hidden" role="status" data-status></p>
+
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/settings-ui.js"></script>
+  <script src="../content/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

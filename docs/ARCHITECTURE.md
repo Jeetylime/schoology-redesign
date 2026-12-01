@@ -1,0 +1,174 @@
+# Schoology Redesign — Architecture (Phase 0)
+
+This document is the Phase 0 plan. It was written after inspecting the live
+site (`schoology.wcasd.net`) page by page with the browser: Home (all three
+tabs), My Courses, a course's Materials / Updates / Grades pages, a materials
+folder, an assignment page, the Grade Report, Calendar and Messages.
+
+## 1. File structure
+
+```
+schoology-redesign/
+├── manifest.json
+├── README.md
+├── docs/ARCHITECTURE.md, docs/TESTING.md
+├── background/service-worker.js      install defaults, "open settings" message
+├── shared/                           used by content scripts AND popup/options/SW
+│   ├── settings.js                   schema, defaults, validation, storage, shortcut helpers
+│   └── icons.js                      inline SVG icon set (no icon fonts, no remote assets)
+├── selectors/schoology.js            every Schoology selector the JS uses, grouped by page
+├── content/
+│   ├── core.js                       namespace, logger, DOM builder, ownership + attribute patch registry
+│   ├── page-detect.js                URL + DOM page detection, evaluation/auth exclusion
+│   ├── settings.js                   applies settings to <html> (data attributes + CSS vars)
+│   ├── observer.js                   debounced, targeted MutationObserver registry + URL-change watcher
+│   ├── accessibility.js              viewport meta, live region, name repair, toggle keyboard support
+│   ├── destinations.js               static destinations + discovered courses/groups cache
+│   ├── navigation.js                 header enhancements + collapsible narrow-screen navigation
+│   ├── command-palette.js            Ctrl/Cmd+K dialog
+│   ├── shortcuts.js                  configurable keyboard shortcuts
+│   ├── pages/                        one module per page family (home, courses, assignments, grades, calendar, messages)
+│   ├── bootstrap.js                  lifecycle: start / stop / restart on navigation & settings change
+│   └── content.js                    entry point
+├── styles/                           every rule scoped under html.sgyr
+│   ├── fonts.css, tokens.css, themes.css, base.css, layout.css, components.css
+│   ├── pages/{home,courses,assignments,grades,calendar,messages}.css
+│   └── accessibility.css             loaded last so a11y rules win
+├── popup/, options/                  settings UI (same tokens)
+├── assets/icons/, assets/fonts/
+├── shared/settings-ui.js, .css       form binding + controls shared by popup and options
+└── dev/                              build-test-bundle.py, build-page-preview.py, make-icons.py
+```
+
+Deviation from the suggested layout: `shared/` exists because the settings
+schema and icon set are needed by four different contexts (content script,
+popup, options page, service worker). Duplicating them would let defaults drift.
+
+## 2. Design system
+
+All tokens live in `styles/tokens.css` (light) and `styles/themes.css` (dark,
+high contrast light/dark, `prefers-contrast`, `forced-colors`). Components only
+consume tokens.
+
+| Group | Tokens |
+| --- | --- |
+| Surfaces | `--sgyr-bg` `--sgyr-surface` `--sgyr-surface-2` `--sgyr-surface-3` `--sgyr-overlay` |
+| Text | `--sgyr-text` `--sgyr-text-2` `--sgyr-text-muted` `--sgyr-text-on-accent` `--sgyr-link` |
+| Lines | `--sgyr-border` `--sgyr-border-strong` `--sgyr-divider` |
+| Accent | `--sgyr-accent` `--sgyr-accent-hover` `--sgyr-accent-soft` `--sgyr-accent-2` |
+| Status | `--sgyr-{success,warning,danger,info}` + `-soft` backgrounds + `-border` |
+| Type | `--sgyr-font-body`, sizes `xs…3xl` (16 px base × `--sgyr-text-scale`), weights, line heights, letter spacing |
+| Space | `--sgyr-space-1…12` (4 px grid) × `--sgyr-density` |
+| Shape | `--sgyr-radius-sm/md/lg/pill` |
+| Elevation | `--sgyr-shadow-sm/md/lg` |
+| Motion | `--sgyr-dur-fast/base/slow`, `--sgyr-ease` |
+| Focus | `--sgyr-focus-color/width/offset/halo` |
+| Layout | `--sgyr-layout-max`, `--sgyr-sidebar-w`, `--sgyr-aside-w`, `--sgyr-header-h`, `--sgyr-reading-width` |
+
+Visual direction: neutral cool-grey canvas, white surfaces with 1 px borders
+and very soft shadows, one indigo-blue accent, status colours used sparingly
+and always paired with an icon and a text label. Dark theme is designed
+(layered greys, desaturated accent, borders instead of shadows), not inverted.
+
+## 3. Homepage concept
+
+```
+┌ header (restyled native React header) ──────────────────────────────┐
+│ Tuesday, December 1                                                  │
+│ Good afternoon, Alex                          [ Jump to…  Ctrl K ]   │
+│ 2 overdue · 3 due tomorrow · 1 later this week                       │
+├──────────────────────────────────────────────┬──────────────────────┤
+│ [Overdue 2] [Today 0] [Tomorrow 3] [Week 1]  │ Upcoming events      │
+│ Due soonest ▸ card                            │ (native, restyled)   │
+│ What's due                                    │ Recently completed   │
+│   Overdue      ▸ task rows                    │ (native, restyled)   │
+│   Due tomorrow ▸ task rows                    │ Your courses         │
+│   …                                           │ (discovered links)   │
+│ Recent activity | Course dashboard | Assign.  │                      │
+│ feed (native, restyled)                       │                      │
+└──────────────────────────────────────────────┴──────────────────────┘
+```
+
+Data comes only from the native `#todo` panel. Due times are parsed from
+Schoology's own displayed text ("Due Wednesday, December 2, 2026 at 6:59 pm",
+or the overdue tooltip "This was due on …"). Live testing showed that the
+`data-start` attribute is **not** the due time (it is offset by ~19 hours), so
+it is only a last-resort fallback. Schoology's Overdue classification always
+wins, and its own wording ("18 days overdue", "Due earlier today") is shown
+for overdue items. Buckets are computed in the browser's local time.
+The native To-Do panel is visually hidden once the dashboard renders (with a
+"Show Schoology's original To-Do list" toggle) to avoid duplication.
+
+## 4. Technical architecture
+
+* **Activation.** One root class, `html.sgyr`, gates every CSS rule. At
+  `document_start` the bootstrap adds `sgyr-pending` (hides nothing visible
+  for more than the few ms `chrome.storage.local.get` takes; hard 400 ms
+  fail-open timeout), reads settings, then either adds `sgyr` or removes
+  everything. Theme/reading settings are data attributes + CSS custom
+  properties on `<html>`.
+* **Ownership.** Every element the extension creates has `data-sgyr-owned`.
+  Every attribute the extension changes on a Schoology element goes through
+  `SGYR.dom.patchAttr`, which records the original value. Teardown removes
+  owned nodes, restores patched attributes, removes root classes/attributes,
+  disconnects observers and aborts all listeners (one `AbortController` per
+  session). Disabling in the popup is live; disabling the extension in
+  `chrome://extensions` is detected (`chrome.runtime.id` disappears) and
+  triggers the same teardown.
+* **Never touched:** React-managed nodes are not cloned, moved or replaced;
+  forms, hidden inputs, CSRF tokens and grade values are never modified;
+  iframes are never entered (`all_frames: false`).
+* **Observation.** `SGYR.observer.watch(el, options, cb)` debounces records
+  (setTimeout + rAF), drops records caused by owned nodes (no loops), and is
+  only attached to specific containers (`#header`, `#right-column`, the
+  current page's content root). URL changes are caught with the Navigation
+  API, `popstate` and `hashchange`.
+* **Idempotency.** Modules render into stable owned containers with
+  `replaceChildren`; page elements that received listeners are tracked in
+  `WeakSet`s.
+
+## 5. Page detection
+
+`SGYR.page.detect()` classifies by URL first (`/home`, `/home/{tab}`,
+`/courses`, `/course/:id/{materials,updates,student_grades,…}`,
+`/assignment/:id`, `/grades/grades`, `/calendar`, `/messages`, `/group(s)`,
+`/resources`, `/search`, `/user/:id`, …) and then verifies the DOM: the
+page must contain `#header` and `main#wrapper`; otherwise nothing is applied.
+
+Excluded entirely (no CSS, no palette, no shortcuts):
+* URLs containing assessment / quiz / test / exam / lockdown / proctor
+  segments, `/assignment/:id/assessment…`, `/course/:id/assessments…`;
+* pages whose `<body>` class names mention assessment/quiz, or that contain
+  known assessment-player containers (Learnosity);
+* authentication paths (`/login`, `/logout`, `/register`, `/saml`, `/sso`,
+  `/oauth`);
+* every iframe.
+
+## 6. Biggest risks
+
+1. **CSS specificity wars** with Drupal ID selectors and React inline
+   styles — mitigated by `html.sgyr` + ID prefixes and targeted `!important`.
+2. **Hashed React class names** in the header — styled only through IDs,
+   ARIA attributes and structure (`nav[aria-label="Header Navigation"]`,
+   `[aria-haspopup]`, `[role="menu"]`).
+3. **Dark theme vs. hard-coded colours** in Schoology CSS and teacher rich
+   text — handled per container, with rich-text colour neutralisation only
+   in dark/high-contrast themes.
+4. **Unverified evaluation pages** — no test/quiz was available to inspect,
+   so exclusion is deliberately broad and fails safe.
+5. **Clock / timezone mismatch** between Schoology's server and the browser —
+   due dates come from Schoology's displayed text, Schoology's Overdue list is
+   trusted as-is, and the original due wording is kept as the time's tooltip.
+6. **No automated test runner** for a site behind SSO — validation is done by
+   injecting a built bundle into the live page (see `dev/`).
+
+## 7. Phases
+
+| Phase | Scope |
+| --- | --- |
+| 1 | Manifest, bootstrap, tokens/themes, settings storage, popup, options, observer, enable/disable, responsive layout, header + narrow-screen nav |
+| 2 | Home dashboard (What's due buckets, due-soonest card, events, recently completed, feed restyle, course list) |
+| 3 | My Courses, course shell (sidebar, apps disclosure), materials, updates, course dashboard cards |
+| 4 | Assignment pages (due badge, readable body, submissions), Grade Report + course grades (expand/collapse a11y) |
+| 5 | Calendar, Messages, Groups, Resources, search, notifications/menus, popups |
+| 6 | Command palette + shortcuts polish, live-page validation, a11y/responsive review, README/testing docs |
