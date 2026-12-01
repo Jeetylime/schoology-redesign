@@ -25,6 +25,7 @@ schoology-redesign/
 │   ├── accessibility.js              viewport meta, live region, name repair, toggle keyboard support
 │   ├── destinations.js               static destinations + discovered courses/groups cache
 │   ├── navigation.js                 header enhancements + collapsible narrow-screen navigation
+│   ├── header-menus.js               tags Courses/Groups menus + subject per course for icon styling
 │   ├── command-palette.js            Ctrl/Cmd+K dialog
 │   ├── shortcuts.js                  configurable keyboard shortcuts
 │   ├── pages/                        one module per page family (home, courses, assignments, grades, calendar, messages)

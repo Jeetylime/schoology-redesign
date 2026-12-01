@@ -1,0 +1,254 @@
+/*
+ * Schoology Redesign — header Courses / Groups menus.
+ *
+ * Depends on (verified on the live header; React class names not used):
+ *   #header [role="menu"]                      panel (tagged data-sgyr-menu)
+ *     > div                                    width container
+ *       > div                                  content
+ *         > div:first-child                    h2 title + "My Courses/Groups" link
+ *         > div (rows, 4 per row)  > div (cell, some empty placeholders)
+ *             > article > a[href^="/course/"|"/group/"]
+ *                 > div:first-child            picture (inline background-image)
+ *                 > div:last-child > div > div title, section, school
+ * Subject icons and hues: styles/subject-icons.css (generated).
+ * The cards keep their links, order and accessible names; only presentation
+ * changes. The school line is hidden visually (it is identical on every card
+ * and remains in each link's aria-label).
+ */
+
+html.sgyr #header [data-sgyr-menu] {
+  /* Tile colours per theme, from the subject hue. */
+  --sgyr-tile-bg: hsl(var(--sgyr-subject-hue, 222) 80% 95%);
+  --sgyr-tile-border: hsl(var(--sgyr-subject-hue, 222) 50% 86%);
+  --sgyr-tile-fg: hsl(var(--sgyr-subject-hue, 222) 62% 36%);
+  color: var(--sgyr-text) !important;
+  background: var(--sgyr-surface) !important;
+  border-top: 1px solid var(--sgyr-border) !important;
+  border-bottom: 1px solid var(--sgyr-border) !important;
+  box-shadow: var(--sgyr-shadow-lg) !important;
+  font-family: var(--sgyr-font-body);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #header [data-sgyr-menu] a {
+  --sgyr-tile-bg: hsl(var(--sgyr-subject-hue, 222) 34% 19%);
+  --sgyr-tile-border: hsl(var(--sgyr-subject-hue, 222) 32% 30%);
+  --sgyr-tile-fg: hsl(var(--sgyr-subject-hue, 222) 85% 78%);
+}
+
+html.sgyr[data-sgyr-contrast="more"] #header [data-sgyr-menu] a {
+  --sgyr-tile-bg: transparent;
+  --sgyr-tile-border: var(--sgyr-text);
+  --sgyr-tile-fg: var(--sgyr-text);
+}
+
+html.sgyr:not([data-sgyr-scheme="dark"]):not([data-sgyr-contrast="more"]) #header [data-sgyr-menu] a {
+  --sgyr-tile-bg: hsl(var(--sgyr-subject-hue, 222) 80% 95%);
+  --sgyr-tile-border: hsl(var(--sgyr-subject-hue, 222) 50% 86%);
+  --sgyr-tile-fg: hsl(var(--sgyr-subject-hue, 222) 62% 36%);
+}
+
+/* Width container */
+html.sgyr #header [data-sgyr-menu] > div {
+  box-sizing: border-box;
+  width: auto !important;
+  max-width: var(--sgyr-layout-max) !important;
+  max-height: calc(100vh - var(--sgyr-header-h) - 16px);
+  margin: 0 auto !important;
+  padding: var(--sgyr-space-5) var(--sgyr-space-6) var(--sgyr-space-6) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent !important;
+}
+
+/* Content: one grid of compact rows */
+html.sgyr #header [data-sgyr-menu] > div > div {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  gap: var(--sgyr-space-2);
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* Title row */
+html.sgyr #header [data-sgyr-menu] > div > div > div:first-child {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-3);
+  margin: 0 0 var(--sgyr-space-2) !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #header [data-sgyr-menu] h2 {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-lg) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  letter-spacing: var(--sgyr-heading-tracking) !important;
+}
+
+html.sgyr #header [data-sgyr-menu] > div > div > div:first-child > a {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--sgyr-space-3) !important;
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr #header [data-sgyr-menu] > div > div > div:first-child > a::after {
+  content: "→";
+  font-weight: var(--sgyr-weight-regular);
+}
+
+html.sgyr #header [data-sgyr-menu] > div > div > div:first-child > a:hover {
+  background: var(--sgyr-surface-3) !important;
+}
+
+/* Rows dissolve into the grid; empty placeholder cells disappear. */
+html.sgyr #header [data-sgyr-menu] > div > div > div:not(:first-child) {
+  display: contents !important;
+}
+
+html.sgyr #header [data-sgyr-menu] > div > div > div:not(:first-child) > div:not(:has(a)) {
+  display: none !important;
+}
+
+html.sgyr #header [data-sgyr-menu] > div > div > div:not(:first-child) > div,
+html.sgyr #header [data-sgyr-menu] article {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Course / group row */
+html.sgyr #header [data-sgyr-menu] a[href^="/course/"],
+html.sgyr #header [data-sgyr-menu] a[href^="/group/"] {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 64px;
+  margin: 0 !important;
+  padding: calc(var(--sgyr-space-2) * var(--sgyr-density) + 2px) var(--sgyr-space-3) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  outline-offset: 2px;
+  transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr #header [data-sgyr-menu] a[href^="/course/"]:hover,
+html.sgyr #header [data-sgyr-menu] a[href^="/group/"]:hover {
+  border-color: var(--sgyr-tile-border) !important;
+  background: var(--sgyr-surface-2) !important;
+}
+
+/* The picture becomes a subject tile with a themed icon. */
+html.sgyr #header [data-sgyr-menu] a > div:first-child {
+  position: relative;
+  flex: none;
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--sgyr-tile-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background-image: none !important;
+  background-color: var(--sgyr-tile-bg) !important;
+}
+
+html.sgyr #header [data-sgyr-menu] a > div:first-child > * {
+  display: none !important;
+}
+
+html.sgyr #header [data-sgyr-menu] a > div:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  background-color: var(--sgyr-tile-fg);
+  -webkit-mask: var(--sgyr-subject-icon) center / contain no-repeat;
+  mask: var(--sgyr-subject-icon) center / contain no-repeat;
+}
+
+/* Text: name, section; the identical school line is hidden visually. */
+html.sgyr #header [data-sgyr-menu] a > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr #header [data-sgyr-menu] a > div:last-child * {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  letter-spacing: var(--sgyr-letter-spacing) !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:first-child {
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  line-height: var(--sgyr-lh-snug) !important;
+  overflow-wrap: anywhere;
+}
+
+html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:nth-child(2) {
+  margin-top: 1px !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-regular) !important;
+  line-height: var(--sgyr-lh-snug) !important;
+}
+
+html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:nth-child(n+3) {
+  display: none !important;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr #header [data-sgyr-menu] > div {
+    padding: var(--sgyr-space-4) var(--sgyr-space-3) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html.sgyr #header [data-sgyr-menu] a > div:first-child::after {
+    background-color: CanvasText;
+  }
+
+  html.sgyr #header [data-sgyr-menu] a[href] {
+    border: 1px solid CanvasText !important;
+  }
+}

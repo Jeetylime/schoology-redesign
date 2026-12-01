@@ -42,6 +42,10 @@ storage lived in `sessionStorage` instead of `chrome.storage.local`.
 - Messages: list layout, "Delete message: <subject>" names.
 - My Courses: card grid (after fixing a float/flex bug), segmented Current/Archived.
 - Header in dark (icon inversion), header menus readable in dark.
+- Courses / Groups menus: compact list with subject icons in light and dark,
+  keyboard focus ring on rows, attributes removed when turned off. (Dark
+  preview was checked with the previously installed build's old menu rule
+  neutralised; reload the extension to get the new build.)
 - 320 px: no horizontal scrolling (fixed Schoology's 980 px header and
   footer), Menu button (icon + accessible name), Schoology's own "More" menu
   kept so Search/Apps stay reachable; Menu opens/closes with Enter/Escape,

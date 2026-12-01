@@ -3,9 +3,11 @@
   "name": "Schoology Redesign",
   "short_name": "Schoology Redesign",
   "version": "1.0.0",
-  "description": "A modern, accessible, responsive student interface for Schoology. Everything runs on your device — no tracking, no network calls.",
+  "description": "A modern, accessible, responsive student interface for Schoology. Everything runs on your device \u2014 no tracking, no network calls.",
   "minimum_chrome_version": "114",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "background": {
     "service_worker": "background/service-worker.js"
   },
@@ -31,7 +33,10 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://schoology.wcasd.net/*", "https://*.schoology.com/*"],
+      "matches": [
+        "https://schoology.wcasd.net/*",
+        "https://*.schoology.com/*"
+      ],
       "run_at": "document_start",
       "all_frames": false,
       "css": [
@@ -41,6 +46,8 @@
         "styles/base.css",
         "styles/layout.css",
         "styles/components.css",
+        "styles/subject-icons.css",
+        "styles/header-menus.css",
         "styles/pages/home.css",
         "styles/pages/courses.css",
         "styles/pages/assignments.css",
@@ -60,6 +67,7 @@
         "content/accessibility.js",
         "content/destinations.js",
         "content/navigation.js",
+        "content/header-menus.js",
         "content/command-palette.js",
         "content/shortcuts.js",
         "content/pages/home.js",
@@ -75,8 +83,13 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/fonts/*"],
-      "matches": ["https://schoology.wcasd.net/*", "https://*.schoology.com/*"]
+      "resources": [
+        "assets/fonts/*"
+      ],
+      "matches": [
+        "https://schoology.wcasd.net/*",
+        "https://*.schoology.com/*"
+      ]
     }
   ]
 }

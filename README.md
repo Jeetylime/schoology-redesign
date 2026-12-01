@@ -36,6 +36,7 @@ extension's card in `chrome://extensions`, then reload your Schoology tabs.
 | Where | What you get |
 | --- | --- |
 | Home → Recent Activity | Greeting, summary tiles, **What's due** (grouped, with icon + text status), **Up next**, then the activity feed. Schoology's original To-Do panel is hidden to avoid duplicates — **Show Schoology's original To-Do panel** brings it back. |
+| Header Courses / Groups menus | Compact, themed list with a subject icon for each course (science, math, computing, English, history, lunch, study hall, …) instead of the course pictures. Icons are chosen from the course name; unknown subjects get a book (courses) or people (groups) icon. |
 | Home → right column | Upcoming events, Recently completed (Schoology's own), **Your courses**. |
 | Course pages | Clean sidebar with the current section marked, an **Apps (n)** disclosure, readable materials list. |
 | Assignment pages | Due-date card with a status badge ("Due tomorrow at 6:59 PM", "Due date passed 3 days ago"), readable description, primary **Submit Assignment**. |
@@ -134,6 +135,9 @@ No build step: edit files and reload the extension.
 - `python3 dev/build-page-preview.py` — self-contained previews of the popup
   and options pages in `dev/out/`.
 - `python3 dev/make-icons.py` — regenerates the toolbar icons.
+- `python3 dev/build-subject-icons.py` — regenerates `styles/subject-icons.css`
+  (course/group subject icons and colours). Keyword → subject rules live in
+  `content/header-menus.js`.
 - Turn on **Developer logging** in Settings to see page detection and any
   Schoology elements that were missing (the matching enhancement is skipped
   and the original interface stays).
@@ -148,9 +152,10 @@ what was and was not verified.
 
 ## Known limitations
 
-- Schoology's React header and menus, and the Assignments-tab micro-frontend,
-  use hard-coded light colours; in dark themes they are shown as contained
-  light panels rather than recoloured.
+- Schoology's other header menus (Grades, Apps, Search, Messages,
+  Notifications, profile) and the Assignments-tab micro-frontend use
+  hard-coded light colours; in dark themes they are shown as contained light
+  panels. The Courses and Groups menus are fully redesigned.
 - Header labels keep a fixed size: Schoology's header picks which items fit
   using viewport breakpoints, so the extension's text-size setting would make
   labels overlap. Browser zoom still scales the header correctly.

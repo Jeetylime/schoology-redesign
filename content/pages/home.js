@@ -306,6 +306,7 @@
           h('h3', { id: headingId, class: 'sgyr-due__group-title' },
             icon(bucket.icon, { size: 16 }),
             h('span', null, bucket.label),
+            ' ',
             h('span', { class: 'sgyr-due__count' }, String(list.length), SGYR.dom.visuallyHidden(list.length === 1 ? ' item' : ' items'))),
           h('ul', { class: 'sgyr-task-list' }, list.map((item) => renderTask(item, now)))));
       }
