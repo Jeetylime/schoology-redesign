@@ -8,7 +8,7 @@
  *            "RHS - Post Secondary…" -> "Post Secondary Planning"
  *            "US History-20th…"      -> "US History: 20th Century"
  *   section  see SCHEDULE below: "4(A-E)" -> "Period 3",
- *            "2(A-E) 3(B)" -> "Period 1 · Period 2 on B days",
+ *            "2(A-E) 3(B)" -> "Period 1 · Period 2 on Day 2",
  *            "1(A-E)" -> Lunch & Learn, "Class of 2028" unchanged
  */
 (() => {
@@ -99,6 +99,17 @@
     return items.slice(0, -1).join(', ') + ' & ' + items[items.length - 1];
   }
 
+  /**
+   * Rotation days are numbered at school (Day 1–5); Schoology uses letters.
+   * ["B"] → "Day 2"; ["A","C"] → "Days 1 & 3"; ["B","C","D"] → "Days 2–4".
+   */
+  function dayLabel(letters) {
+    const nums = letters.map((l) => SCHEDULE.allDays.indexOf(l) + 1).filter((n) => n > 0).sort((a, b) => a - b);
+    if (nums.length === 1) return 'Day ' + nums[0];
+    const consecutive = nums.every((n, i) => i === 0 || n === nums[i - 1] + 1);
+    return 'Days ' + (consecutive && nums.length > 2 ? nums[0] + '–' + nums[nums.length - 1] : joinList(nums.map(String)));
+  }
+
   /** Parse "2(A-E) 3(B)" → [{ slot: 2, days: [...] }, …] or null. */
   function parseSection(section) {
     const value = String(section || '').trim();
@@ -121,8 +132,8 @@
 
   /**
    * Real schedule label + sort key for a course.
-   * "4(A-E)" → "Period 3"; "2(A-E) 3(B)" → "Period 1 · Period 2 on B days";
-   * "3(A,C)" → "Period 2 · A & C days"; "1(A-E)" → Lunch & Learn slot.
+   * "4(A-E)" → "Period 3"; "2(A-E) 3(B)" → "Period 1 · Period 2 on Day 2";
+   * "3(A,C)" → "Period 2 · Days 1 & 3"; "1(A-E)" → Lunch & Learn slot.
    */
   function schedule(section, id) {
     const custom = overrideFor(id);
@@ -145,7 +156,7 @@
     const parts = [];
     if (full.length) parts.push((full.length === 1 ? 'Period ' : 'Periods ') + joinList(full.map(String)));
     for (const item of partial) {
-      const days = joinList(item.days) + (item.days.length === 1 ? ' days' : ' days');
+      const days = dayLabel(item.days);
       parts.push(full.length ? 'Period ' + item.period + ' on ' + days : 'Period ' + item.period + ' · ' + days);
     }
     const sort = Math.min(...items.map((i) => i.period));
