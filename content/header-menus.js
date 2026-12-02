@@ -96,6 +96,16 @@
     if (el.getAttribute(name) !== value) el.setAttribute(name, value);
   }
 
+  /** Which non-course header dropdown this is (for per-panel styling). */
+  function panelKind(menu) {
+    const tab = menu.querySelector('[role="tablist"] > [role="tab"]');
+    if (tab && /^\s*Notifications\b/i.test(tab.textContent)) return 'notifications';
+    if (menu.querySelector(':scope > div > h3') && menu.querySelector(':scope > ol')) return 'messages';
+    if (menu.querySelector(':scope > li > a > span > img')) return 'apps';
+    if (menu.querySelector('a[href*="/logout"], a[href^="/user/"]')) return 'account';
+    return 'menu';
+  }
+
   function tag() {
     if (!header) return;
     for (const menu of header.querySelectorAll(SGYR.sel.get('global.headerMenus'))) {
@@ -105,9 +115,9 @@
         : menu.querySelector('article > a[href^="/group/"]') ? 'groups' : '';
       if (!kind) {
         if (menu.hasAttribute('data-sgyr-menu')) menu.removeAttribute('data-sgyr-menu');
-        // Notifications / Requests panel: themed separately (data-sgyr-panel).
-        const tab = menu.querySelector('[role="tablist"] > [role="tab"]');
-        if (tab && /^\s*Notifications\b/i.test(tab.textContent)) setAttr(menu, 'data-sgyr-panel', 'notifications');
+        // Every other header dropdown gets the themed panel shell
+        // (styles/header-menus.css, [data-sgyr-panel]).
+        setAttr(menu, 'data-sgyr-panel', panelKind(menu));
         continue;
       }
       setAttr(menu, 'data-sgyr-menu', kind);

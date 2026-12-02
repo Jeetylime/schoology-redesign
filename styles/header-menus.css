@@ -328,27 +328,210 @@ html.sgyr .sgyr-courses-edit:hover {
 }
 
 /* ===================================================================== */
-/* Notifications panel (bell). Tagged data-sgyr-panel="notifications".   */
+/* Other header dropdowns, tagged data-sgyr-panel = notifications |   */
+/* messages | apps | account | menu (Grades). Notifications:             */
 /*   ul[role=menu] > [role=tablist] > [role=tab] (Notifications, Requests) */
 /*                 > [role=tabpanel] > div > div[tabindex] (items)…     */
 /*                                         > div > a ("View All")        */
 /* Schoology's hard-coded light colours are replaced with theme tokens.  */
 /* ===================================================================== */
 
-html.sgyr #header [data-sgyr-panel="notifications"] {
+html.sgyr #header [data-sgyr-panel] {
   color: var(--sgyr-text) !important;
   background: var(--sgyr-surface-raised) !important;
   border: 1px solid var(--sgyr-border) !important;
   border-radius: var(--sgyr-radius-lg) !important;
   box-shadow: var(--sgyr-shadow-lg) !important;
   font-family: var(--sgyr-font-body);
-  padding: var(--sgyr-space-3) 0 var(--sgyr-space-2) !important;
   overflow: hidden;
 }
 
-html.sgyr #header [data-sgyr-panel="notifications"] *:not(svg):not(use):not(path) {
-  color: inherit;
+/* Schoology paints white backgrounds and grey text on inner elements. */
+html.sgyr #header [data-sgyr-panel] :is(div, li, ol, ul, span, p, h3, a):not([role="tab"]) {
+  background-color: transparent !important;
   border-color: var(--sgyr-divider) !important;
+}
+
+html.sgyr #header [data-sgyr-panel] :is(div, li, span, p, h3) {
+  color: inherit !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] {
+  padding: var(--sgyr-space-3) 0 var(--sgyr-space-2) !important;
+}
+
+/* Plain link rows: Apps, account menu, Grades. */
+html.sgyr #header [data-sgyr-panel]:is([data-sgyr-panel="apps"], [data-sgyr-panel="account"], [data-sgyr-panel="menu"]) {
+  padding: var(--sgyr-space-2) !important;
+}
+
+html.sgyr #header [data-sgyr-panel]:is([data-sgyr-panel="apps"], [data-sgyr-panel="account"], [data-sgyr-panel="menu"]) a {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: var(--sgyr-space-2) var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-medium, 500) !important;
+  line-height: var(--sgyr-lh-snug) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr #header [data-sgyr-panel]:is([data-sgyr-panel="apps"], [data-sgyr-panel="account"], [data-sgyr-panel="menu"]) a:is(:hover, :focus-visible) {
+  background-color: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #header [data-sgyr-panel] a:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color) !important;
+  outline-offset: -2px;
+}
+
+/* Account menu: the empty <li> is a separator; the school line is muted. */
+html.sgyr #header [data-sgyr-panel="account"] > li:empty {
+  height: 0 !important;
+  margin: var(--sgyr-space-1) var(--sgyr-space-2) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--sgyr-divider) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="account"] a > span {
+  color: var(--sgyr-text-muted) !important;
+  font-weight: var(--sgyr-weight-regular, 400) !important;
+}
+
+/* Apps: logo tiles (logos keep their own colours on a light chip). */
+html.sgyr #header [data-sgyr-panel="apps"] a > span:first-child {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 !important;
+  border-radius: var(--sgyr-radius-sm);
+  background-color: #ffffff !important;
+  overflow: hidden;
+}
+
+html.sgyr #header [data-sgyr-panel="apps"] a > span:first-child img {
+  width: 22px !important;
+  height: 22px !important;
+  object-fit: contain;
+}
+
+/* Messages */
+html.sgyr #header [data-sgyr-panel="messages"] {
+  padding: 0 !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > div:first-child {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > div:first-child > h3 {
+  margin: 0 !important;
+  color: var(--sgyr-text) !important;
+  font-family: var(--sgyr-font-body) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > div:first-child > button {
+  min-height: 32px;
+  padding: 0 var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-accent) !important;
+  color: var(--sgyr-text-on-accent) !important;
+  font: inherit !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > div:first-child > button:hover {
+  background: var(--sgyr-accent-hover) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > ol {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li {
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li > a {
+  display: flex !important;
+  gap: var(--sgyr-space-3);
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  color: var(--sgyr-text) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li > a:hover {
+  background-color: var(--sgyr-surface-3) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li > a > div:first-child img {
+  border-radius: 50% !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li > a > div:last-child {
+  min-width: 0;
+  font-size: var(--sgyr-text-sm) !important;
+  line-height: var(--sgyr-lh-snug) !important;
+}
+
+/* Sender */
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li > a > div:last-child > div:first-child {
+  color: var(--sgyr-text) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+/* Subject */
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li > a > div:last-child > div:nth-child(2) {
+  color: var(--sgyr-text-2) !important;
+}
+
+/* Preview + time */
+html.sgyr #header [data-sgyr-panel="messages"] > ol > li > a > div:last-child > div:nth-child(n+3) {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > div:last-child {
+  padding: var(--sgyr-space-2) var(--sgyr-space-4) var(--sgyr-space-3) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > div:last-child > a {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background-color: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] > div:last-child > a:hover {
+  background-color: var(--sgyr-surface-3) !important;
 }
 
 /* Tabs: segmented pills. */
