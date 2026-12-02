@@ -166,3 +166,173 @@ html.sgyr #main-inner .no-comments p {
 html.sgyr #main-content-wrapper .form-required {
   color: var(--sgyr-danger) !important;
 }
+
+/* ===================================================================== */
+/* Title-row buttons: Immersive Reader, rubric grade, grade info          */
+/* ===================================================================== */
+
+/* Immersive Reader (Microsoft widget button with a hard-coded white face). */
+html.sgyr #body .immersive-reader-button-container button {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sgyr-space-3) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-pill) !important;
+  background: var(--sgyr-surface-2) !important;
+  color: var(--sgyr-text-2) !important;
+  font: inherit !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+html.sgyr #body .immersive-reader-button-container button:hover {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #body .immersive-reader-button-container button span {
+  color: inherit !important;
+}
+
+html.sgyr #body .immersive-reader-button-container button svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Sprite images (rubric, grade info) become themed line icons. The <img>
+   stays in the accessibility tree (its alt is the button's name) but is
+   visually hidden; a masked ::before draws the icon in currentColor. */
+html.sgyr #center-top .grade-item-header-buttons :is(.grading-rubric-launch-icon, .view-info) img[src*="icons_sprite"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  opacity: 0 !important;
+}
+
+html.sgyr #center-top .grade-item-header-buttons .grading-rubric-launch-icon {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  color: var(--sgyr-text-2) !important;
+  cursor: pointer;
+}
+
+html.sgyr #center-top .grade-item-header-buttons .grading-rubric-launch-icon:has(img[src*="icons_sprite"])::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: var(--sgyr-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html.sgyr #center-top .grade-item-header-buttons .grading-rubric-launch-icon .rubric-fake-grade-disp,
+html.sgyr #center-top .grade-item-header-buttons .grading-rubric-launch-icon .max-points {
+  background: transparent !important;
+  color: var(--sgyr-text-2) !important;
+}
+
+/* Grade info: round icon button. */
+html.sgyr #body #center-top .grade-item-header-buttons .link-btn.view-info {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: 50% !important;
+  background: var(--sgyr-surface-2) !important;
+  color: var(--sgyr-text-2) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+html.sgyr #body #center-top .grade-item-header-buttons .link-btn.view-info:hover {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #body #center-top .grade-item-header-buttons .link-btn.view-info::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html.sgyr #body #center-top .grade-item-header-buttons .link-btn.view-info > span {
+  position: absolute;
+  inset: 0;
+  background: transparent !important;
+}
+
+@media (forced-colors: active) {
+  html.sgyr #center-top .grade-item-header-buttons .grading-rubric-launch-icon::before,
+  html.sgyr #body #center-top .grade-item-header-buttons .link-btn.view-info::before {
+    background: ButtonText;
+  }
+}
+
+/* ===================================================================== */
+/* Full-width assignment pages                                            */
+/* ===================================================================== */
+
+/* With full-width course pages on, the standard reading width (72ch) left
+   a wide empty strip beside the description; use the column up to ~100ch.
+   Narrow and wide reading-width choices are kept as chosen. */
+html.sgyr[data-sgyr-course-width="full"][data-sgyr-reading-width="standard"]:is([data-sgyr-page="assignment"], [data-sgyr-page="material"]) {
+  --sgyr-reading-width: 100ch;
+}
+
+/* Submissions stay in view while scrolling a long assignment. */
+@media (min-width: 64em) {
+  html.sgyr[data-sgyr-page="assignment"] #right-column {
+    position: sticky;
+    top: calc(var(--sgyr-header-h) + var(--sgyr-space-4));
+    align-self: flex-start;
+  }
+}
+
+/* The widget's book outline is hard-coded black; follow the text colour. */
+html.sgyr #body .immersive-reader-button-container button svg path[fill="#000"] {
+  fill: currentColor !important;
+}
+
+html.sgyr #body .immersive-reader-button-container button svg path[fill="#0075DB"] {
+  fill: var(--sgyr-accent) !important;
+}
+
+/* Grade info popup (Category / Period / Alignments), opened by the ⓘ button. */
+html.sgyr #center-top .grade-item-header-buttons .grading-info {
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface-raised) !important;
+  color: var(--sgyr-text) !important;
+  box-shadow: var(--sgyr-shadow-lg) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr #center-top .grade-item-header-buttons .grading-info :is(div, span, li) {
+  background-color: transparent;
+  color: inherit !important;
+}
+
+html.sgyr #center-top .grade-item-header-buttons .grading-info .param-name {
+  color: var(--sgyr-text-muted) !important;
+  font-weight: var(--sgyr-weight-semibold);
+}

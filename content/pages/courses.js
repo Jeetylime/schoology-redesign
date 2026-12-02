@@ -67,10 +67,52 @@
     }
   }
 
+  /**
+   * "Quarter 1 - 26-27, Quarter 2 - 26-27, …" → "Quarters 1–4 · 2026–27".
+   * Returns null when the text isn't in that shape (left unchanged).
+   */
+  function simplifyPeriods(text) {
+    const groups = new Map();
+    for (const part of String(text).split(/\s*,\s*/)) {
+      const m = /^(.*?)\s*(\d+)\s*-\s*(\d{2})\s*-\s*(\d{2})$/.exec(part.trim());
+      if (!m || !m[1]) return null;
+      const key = m[1] + '|' + m[3] + '|' + m[4];
+      if (!groups.has(key)) groups.set(key, { name: m[1], years: '20' + m[3] + '–' + m[4], nums: [] });
+      groups.get(key).nums.push(Number(m[2]));
+    }
+    if (!groups.size) return null;
+    const out = [];
+    for (const g of groups.values()) {
+      const nums = [...new Set(g.nums)].sort((a, b) => a - b);
+      const run = nums.length > 2 && nums.every((n, i) => !i || n === nums[i - 1] + 1);
+      const list = run ? nums[0] + '–' + nums[nums.length - 1] : nums.length === 2 ? nums.join(' & ') : nums.join(', ');
+      out.push((nums.length > 1 ? g.name + 's ' : g.name + ' ') + list + ' · ' + g.years);
+    }
+    return out.join('; ');
+  }
+
+  // Information box: shorter grading-periods line (display only, via the
+  // same data-sgyr-label attributes as course titles; see styles/base.css).
+  function labelGradingPeriods() {
+    for (const dt of document.querySelectorAll('#sidebar-left .left-block-wrapper dt')) {
+      if (!/grading periods/i.test(dt.textContent)) continue;
+      const dd = dt.nextElementSibling;
+      if (!dd || dd.tagName !== 'DD' || dd.children.length || dd.hasAttribute('data-sgyr-label')) continue;
+      const original = dd.textContent.trim();
+      const short = simplifyPeriods(original);
+      if (!short || short === original) continue;
+      patchAttr(dd, 'data-sgyr-label', '');
+      patchAttr(dd, 'data-sgyr-name', short);
+      patchAttr(dd, 'title', original);
+      stops.push(() => ['data-sgyr-label', 'data-sgyr-name', 'title'].forEach((a) => restoreAttr(dd, a)));
+    }
+  }
+
   function start(page) {
     if (page.type === 'course' || page.type === 'assignment' || page.type === 'material') {
       SGYR.safe('course apps', () => enhanceApps());
       SGYR.safe('course titles', () => labelTitles());
+      SGYR.safe('grading periods', () => labelGradingPeriods());
     }
   }
 

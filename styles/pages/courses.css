@@ -30,8 +30,10 @@ html.sgyr #sidebar-left #content-left-top {
 html.sgyr #sidebar-left #content-left-top .profile-picture img {
   display: block;
   width: 100% !important;
-  height: auto !important;
-  max-height: 160px;
+  /* A short banner, not a 160px photo: the picture is decorative here. */
+  height: 84px !important;
+  max-height: none;
+  object-position: center 30%;
   object-fit: cover;
   border-radius: var(--sgyr-radius-lg);
   box-shadow: var(--sgyr-shadow-sm);
@@ -556,4 +558,10 @@ html.sgyr #course-events h3#event-selector > span:not(.visually-hidden) {
 html.sgyr .upcoming-events .upcoming-list > .empty {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-sm) !important;
+}
+
+/* Grading periods line shortened by content/pages/courses.js
+   ("Quarters 1–4 · 2026–27"); the full text stays in the title tooltip. */
+html.sgyr #sidebar-left .left-block-wrapper dd[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-sm);
 }
