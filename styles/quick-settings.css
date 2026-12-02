@@ -250,3 +250,8 @@ html.sgyr .sgyr-qs__foot {
     display: none !important;
   }
 }
+
+/* Keep the footer's right-hand text clear of the floating button. */
+html.sgyr #site-navigation-footer {
+  padding-right: 84px !important;
+}

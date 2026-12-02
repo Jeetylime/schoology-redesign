@@ -61,9 +61,14 @@
   function tag() {
     if (!header) return;
     for (const menu of header.querySelectorAll(SGYR.sel.get('global.headerMenus'))) {
-      const kind = menu.querySelector('a[href^="/course/"]') ? 'courses'
-        : menu.querySelector('a[href^="/group/"]') ? 'groups' : '';
-      if (!kind) continue;
+      // Only Schoology's Courses / Groups menus render cards (article > a).
+      // Other menus (e.g. Notifications) also link to courses and must be left alone.
+      const kind = menu.querySelector('article > a[href^="/course/"]') ? 'courses'
+        : menu.querySelector('article > a[href^="/group/"]') ? 'groups' : '';
+      if (!kind) {
+        if (menu.hasAttribute('data-sgyr-menu')) menu.removeAttribute('data-sgyr-menu');
+        continue;
+      }
       setAttr(menu, 'data-sgyr-menu', kind);
       for (const link of menu.querySelectorAll(SGYR.sel.get('global.headerMenuCardLinks'))) {
         setAttr(link, 'data-sgyr-subject', subjectFor(link, kind));

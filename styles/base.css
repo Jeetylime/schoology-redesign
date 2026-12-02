@@ -173,3 +173,18 @@ html.sgyr #body hr {
 html.sgyr #body :is(.gray, .grey, .gray-text) {
   color: var(--sgyr-text-muted) !important;
 }
+
+/* Drupal floats form labels beside fields at a fixed ~65px, which breaks
+   words at 16px ("Messag / e:"). Labels sit above their fields instead,
+   which also reflows on narrow screens. Checkbox/radio labels are unchanged. */
+html.sgyr #main-content-wrapper form .form-item > label:not(.option) {
+  float: none !important;
+  display: block !important;
+  width: auto !important;
+  margin: 0 0 6px !important;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr #main-content-wrapper form .form-item > label:not(.option) ~ * {
+  margin-left: 0 !important;
+}

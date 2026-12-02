@@ -33,7 +33,7 @@
       headerGroupLinks: '#header a[href^="/group/"]',
       // Header dropdown panels (Courses / Groups render course and group cards).
       headerMenus: '#header [role="menu"]',
-      headerMenuCardLinks: 'a[href^="/course/"], a[href^="/group/"]',
+      headerMenuCardLinks: 'article > a[href^="/course/"], article > a[href^="/group/"]',
       headerProfileLink: '#header a[href^="/user/"][href$="/info"]',
       // The profile menu button is the last header control; its text is the user's name.
       headerProfileButton: '#header nav[aria-label="Header Navigation"] > ul:last-of-type > li:last-child button[aria-haspopup="true"]',

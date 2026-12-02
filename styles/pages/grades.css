@@ -127,7 +127,8 @@ html.sgyr .gradebook-course-grades td.comment-column {
 }
 
 /* Grade text keeps Schoology's own colouring but meets contrast in dark. */
-html.sgyr[data-sgyr-scheme="dark"] .gradebook-course-grades td.grade-column :is(span, div) {
+html.sgyr[data-sgyr-scheme="dark"] .gradebook-course-grades td.grade-column :is(span, div),
+html.sgyr[data-sgyr-scheme="dark"] .gradebook-course .summary-course .course-grade-wrapper span span {
   filter: brightness(1.35);
 }
 
@@ -154,4 +155,14 @@ html.sgyr .gradebook-course .summary-course .course-grade-text {
   html.sgyr .gradebook-course-grades td.comment-column {
     min-width: 120px;
   }
+}
+
+/* Labels and meta text are hard-coded greys in Schoology (#333/#666/#767676),
+   unreadable on dark surfaces. Grade values themselves are not recoloured. */
+html.sgyr .gradebook-course-grades th.title-column span.title {
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr .gradebook-course-grades :is(span.percentage-contrib, span.no-grade, span.max-grade) {
+  color: var(--sgyr-text-muted) !important;
 }

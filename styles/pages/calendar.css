@@ -40,6 +40,13 @@ html.sgyr #fcalendar .fc-header-center :is(span, a, h2) {
   font-size: inherit !important;
 }
 
+/* The date title is an <h2> in a span; keep it clear of the Today button. */
+html.sgyr #fcalendar .fc-header-title h2 {
+  margin: 0 0 0 var(--sgyr-space-4) !important;
+  color: inherit !important;
+  font-weight: inherit !important;
+}
+
 html.sgyr #fcalendar .fc-button {
   display: inline-flex !important;
   align-items: center;
@@ -208,4 +215,64 @@ html.sgyr #fcalendar .fc-agenda-axis {
   html.sgyr #fcalendar .fc-content {
     overflow-x: auto;
   }
+}
+
+/* "All Calendars" filter menu ------------------------------------------------
+   Schoology fixes it at 265px with ellipsised names and centres each row
+   (it sits inside the centred header cell). */
+html.sgyr .fcalendar-filter-menu-wrapper {
+  width: min(380px, 90vw) !important;
+  max-height: 60vh;
+  padding: var(--sgyr-space-2) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface) !important;
+  box-shadow: var(--sgyr-shadow-lg) !important;
+  text-align: left !important;
+}
+
+html.sgyr .fcalendar-filter-menu-wrapper li {
+  display: block;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-sm);
+  background: transparent !important;
+}
+
+html.sgyr .fcalendar-filter-menu-wrapper li * {
+  text-align: left !important;
+}
+
+html.sgyr .fcalendar-filter-menu-wrapper li:hover {
+  background: var(--sgyr-surface-3) !important;
+}
+
+html.sgyr .fcalendar-filter-menu-wrapper .menuopt-wrapper {
+  justify-content: flex-start !important;
+  align-items: center;
+  width: auto !important;
+  max-width: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr .fcalendar-filter-menu-wrapper .realm-title-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+}
+
+html.sgyr .fcalendar-filter-menu-wrapper .realm-title {
+  width: auto !important;
+  color: var(--sgyr-text) !important;
+  font-size: 13px !important;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .fcalendar-filter-menu-wrapper :is(.realm-subtitle, .realm-subtitle *) {
+  color: var(--sgyr-text-muted) !important;
+  font-size: 12px !important;
 }

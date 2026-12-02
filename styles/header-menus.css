@@ -138,8 +138,8 @@ html.sgyr #header [data-sgyr-menu] article {
 }
 
 /* Course / group row */
-html.sgyr #header [data-sgyr-menu] a[href^="/course/"],
-html.sgyr #header [data-sgyr-menu] a[href^="/group/"] {
+html.sgyr #header [data-sgyr-menu] article > a[href^="/course/"],
+html.sgyr #header [data-sgyr-menu] article > a[href^="/group/"] {
   display: flex !important;
   align-items: center;
   gap: var(--sgyr-space-3);
@@ -159,14 +159,14 @@ html.sgyr #header [data-sgyr-menu] a[href^="/group/"] {
   transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
 }
 
-html.sgyr #header [data-sgyr-menu] a[href^="/course/"]:hover,
-html.sgyr #header [data-sgyr-menu] a[href^="/group/"]:hover {
+html.sgyr #header [data-sgyr-menu] article > a[href^="/course/"]:hover,
+html.sgyr #header [data-sgyr-menu] article > a[href^="/group/"]:hover {
   border-color: var(--sgyr-tile-border) !important;
   background: var(--sgyr-surface-2) !important;
 }
 
 /* The picture becomes a subject tile with a themed icon. */
-html.sgyr #header [data-sgyr-menu] a > div:first-child {
+html.sgyr #header [data-sgyr-menu] article > a > div:first-child {
   position: relative;
   flex: none;
   width: 44px !important;
@@ -180,11 +180,11 @@ html.sgyr #header [data-sgyr-menu] a > div:first-child {
   background-color: var(--sgyr-tile-bg) !important;
 }
 
-html.sgyr #header [data-sgyr-menu] a > div:first-child > * {
+html.sgyr #header [data-sgyr-menu] article > a > div:first-child > * {
   display: none !important;
 }
 
-html.sgyr #header [data-sgyr-menu] a > div:first-child::after {
+html.sgyr #header [data-sgyr-menu] article > a > div:first-child::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -197,7 +197,7 @@ html.sgyr #header [data-sgyr-menu] a > div:first-child::after {
 }
 
 /* Text: name, section; the identical school line is hidden visually. */
-html.sgyr #header [data-sgyr-menu] a > div:last-child {
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child {
   flex: 1 1 auto;
   min-width: 0;
   height: auto !important;
@@ -207,7 +207,7 @@ html.sgyr #header [data-sgyr-menu] a > div:last-child {
   background: transparent !important;
 }
 
-html.sgyr #header [data-sgyr-menu] a > div:last-child * {
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child * {
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
@@ -217,7 +217,7 @@ html.sgyr #header [data-sgyr-menu] a > div:last-child * {
   text-overflow: clip !important;
 }
 
-html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:first-child {
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div:first-child {
   color: var(--sgyr-text) !important;
   font-size: var(--sgyr-text-md) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
@@ -225,7 +225,7 @@ html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:first-child {
   overflow-wrap: anywhere;
 }
 
-html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:nth-child(2) {
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div:nth-child(2) {
   margin-top: 1px !important;
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-sm) !important;
@@ -233,7 +233,7 @@ html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:nth-child(2) {
   line-height: var(--sgyr-lh-snug) !important;
 }
 
-html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:nth-child(n+3) {
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div:nth-child(n+3) {
   display: none !important;
 }
 
@@ -244,7 +244,7 @@ html.sgyr #header [data-sgyr-menu] a > div:last-child > div > div:nth-child(n+3)
 }
 
 @media (forced-colors: active) {
-  html.sgyr #header [data-sgyr-menu] a > div:first-child::after {
+  html.sgyr #header [data-sgyr-menu] article > a > div:first-child::after {
     background-color: CanvasText;
   }
 

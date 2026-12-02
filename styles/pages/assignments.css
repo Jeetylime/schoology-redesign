@@ -153,3 +153,16 @@ html.sgyr #main-inner form[id*="comment"] textarea {
   width: 100% !important;
   min-height: 88px;
 }
+
+/* Hard-coded greys that fail contrast on dark surfaces. */
+html.sgyr #center-top .grade-item-header-buttons > div > span {
+  color: var(--sgyr-text-2) !important;
+}
+
+html.sgyr #main-inner .no-comments p {
+  color: var(--sgyr-text-muted) !important;
+}
+
+html.sgyr #main-content-wrapper .form-required {
+  color: var(--sgyr-danger) !important;
+}

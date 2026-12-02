@@ -165,3 +165,9 @@ html.sgyr[data-sgyr-contrast="more"][data-sgyr-scheme="dark"] {
     --sgyr-divider: #3a404c;
   }
 }
+
+/* Dark: Schoology's grey sprite arrows (folder and grade-row expanders)
+   vanish on dark surfaces; invert them to light grey. */
+html.sgyr[data-sgyr-scheme="dark"] #main-content-wrapper :is(.folder-expander, img.expandable-icon-grading-report) {
+  filter: invert(1) brightness(1.15);
+}

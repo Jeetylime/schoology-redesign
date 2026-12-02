@@ -329,7 +329,9 @@ html.sgyr #folder-contents-table > tbody > tr {
 }
 
 html.sgyr #folder-contents-table > tbody > tr > td.folder-contents-cell {
-  padding: var(--sgyr-pad-row) var(--sgyr-space-2) !important;
+  /* Left gutter for the folder expander, which Schoology hangs 62px to the
+     left of the table (outside our content card). */
+  padding: var(--sgyr-pad-row) var(--sgyr-space-2) var(--sgyr-pad-row) 34px !important;
   border: 0 !important;
   border-bottom: 1px solid var(--sgyr-divider) !important;
   background: transparent !important;
@@ -539,4 +541,19 @@ html.sgyr .course-dashboard .sgy-card-context .sgy-card-subcontext {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-sm) !important;
   font-weight: var(--sgyr-weight-regular);
+}
+
+html.sgyr #folder-contents-table .folder-expander {
+  margin-left: -28px !important;
+  margin-right: 6px !important;
+}
+
+/* Course "Upcoming" column: heading and empty state use hard-coded greys. */
+html.sgyr #course-events h3#event-selector > span:not(.visually-hidden) {
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr .upcoming-events .upcoming-list > .empty {
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
 }

@@ -524,14 +524,14 @@ html.sgyr #body :is(#main-content-wrapper, #sidebar-left) :is(input, button).for
 }
 
 /* Primary actions: submitting work and posting. */
-html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"]),
+html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"], input.form-submit[value="Send"]),
 html.sgyr .popups-box :is(input.form-submit[value="Submit"], input.form-submit[value="Post"]) {
   background: var(--sgyr-accent) !important;
   border-color: var(--sgyr-accent) !important;
   color: var(--sgyr-text-on-accent) !important;
 }
 
-html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"]):hover {
+html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"], input.form-submit[value="Send"]):hover {
   background: var(--sgyr-accent-hover) !important;
   border-color: var(--sgyr-accent-hover) !important;
 }
@@ -717,12 +717,26 @@ html.sgyr #body #edge-filters {
 html.sgyr #body #edge-filters-btn {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 32px;
   padding: 0 10px;
+  /* Schoology draws the caret from a sprite that bleeds when the button is
+     resized; draw our own instead. */
+  background-image: none !important;
   border-radius: var(--sgyr-radius-sm);
   color: var(--sgyr-text-2) !important;
   font-size: var(--sgyr-text-sm) !important;
   font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr #body #edge-filters-btn::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
 }
 
 html.sgyr #body #edge-filters-btn:hover {
@@ -760,10 +774,60 @@ html.sgyr .popups-box {
   box-shadow: var(--sgyr-shadow-lg) !important;
 }
 
+html.sgyr .popups-box {
+  padding: 0 !important;
+}
+
+/* Schoology frames the title and body with their own dark borders. */
 html.sgyr .popups-box .popups-title {
+  padding: var(--sgyr-space-4) var(--sgyr-space-5) var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
   background: transparent !important;
   color: var(--sgyr-text) !important;
-  border-bottom: 1px solid var(--sgyr-divider) !important;
+}
+
+html.sgyr .popups-box .popups-title :is(h2, .title) {
+  margin: 0 !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-lg) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+/* Bottom padding keeps Schoology's reserved space for its button bar. */
+html.sgyr .popups-box .popups-body {
+  padding: var(--sgyr-space-3) var(--sgyr-space-5) 40px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--sgyr-text) !important;
+}
+
+/* The dark box Schoology draws around submit buttons. */
+html.sgyr :is(.popups-box, #main-content-wrapper) span.submit-span-wrapper {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+html.sgyr :is(.popups-box, #main-content-wrapper) .cancel-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px !important;
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface) !important;
+  background-image: none !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr :is(.popups-box, #main-content-wrapper) .cancel-btn:hover {
+  background: var(--sgyr-surface-2) !important;
 }
 
 /* The grade-info button draws a clipped sprite <img>; it keeps Schoology's
@@ -824,4 +888,61 @@ html.sgyr #body ul.tabs.secondary :is(li.active a, a.active) {
 html.sgyr #right-column :is(h2, h3) {
   color: var(--sgyr-text) !important;
   border-color: var(--sgyr-divider) !important;
+}
+
+/* Resources (library view) --------------------------------------------------
+   Schoology hangs the Search / Personal / Group / Apps switcher 75px to the
+   left of the content box; give the content card a gutter so it stays inside.
+   The library panel is sized by Schoology's script and can end below the
+   card's natural bottom, so the card gets extra bottom padding. */
+html.sgyr #content-wrapper:has(> #resources-left-menu-wrapper) {
+  padding-left: 80px !important;
+}
+
+html.sgyr #resources-left-menu-wrapper {
+  margin-left: -80px !important;
+}
+
+html.sgyr #resources-left-menu-wrapper :is(a, .item-wrapper-no-link) {
+  font-size: 12px !important;
+  text-align: center;
+}
+
+html.sgyr #center-inner:has(#library-wrapper) {
+  padding-bottom: 48px !important;
+}
+
+html.sgyr #body ul.s-edge-feed .s-like-sentence {
+  color: var(--sgyr-text-muted) !important;
+}
+
+/* Dark theme: Schoology's light-grey borders (#ddd/#ccc) become bright lines
+   on dark surfaces. Default them to the theme border colour; :where() keeps
+   specificity low so component rules (and Schoology ID rules) still win.
+   Extension-owned elements are excluded. */
+html.sgyr[data-sgyr-scheme="dark"] :where(#main-content-wrapper, #sidebar-left, .popups-box) :where(*:not([data-sgyr-owned], [data-sgyr-owned] *)) {
+  border-color: var(--sgyr-border);
+}
+
+/* Resources (library) is a self-contained app with hard-coded dark text and
+   no theme hooks; in dark themes it is shown as a contained light panel,
+   like the Assignments tab. */
+html.sgyr[data-sgyr-scheme="dark"] #library-wrapper,
+html.sgyr[data-sgyr-scheme="dark"] #resources-left-menu-wrapper {
+  --sgyr-text: #16181d;
+  --sgyr-text-2: #3b414b;
+  --sgyr-text-muted: #5c6370;
+  --sgyr-link: #2747c7;
+  --sgyr-link-hover: #1a3399;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #f8f9fb;
+  --sgyr-surface-3: #eef0f4;
+  --sgyr-border: #e1e4ea;
+  --sgyr-border-strong: #c9ced7;
+  --sgyr-divider: #eceef2;
+  --sgyr-focus-color: #3451d1;
+  color-scheme: light;
+  background: #f4f5f7;
+  color: #16181d;
+  border-radius: var(--sgyr-radius-md);
 }

@@ -162,3 +162,9 @@ html.sgyr[data-sgyr-subpage="thread"] #main-content-wrapper :is(.privatemsg-mess
     padding-right: 0 !important;
   }
 }
+
+/* Message text is hard-set to 12px by Schoology. */
+html.sgyr #body .message-body :is(p, li, div) {
+  font-size: inherit !important;
+  line-height: var(--sgyr-lh-body);
+}
