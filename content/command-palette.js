@@ -82,6 +82,15 @@
         run: () => showHelp()
       },
       {
+        id: 'action-customize-courses',
+        group: 'Actions',
+        title: 'Customize courses',
+        subtitle: 'Hide courses or fix period labels',
+        icon: 'book',
+        keywords: 'hide courses periods schedule edit menu',
+        run: () => SGYR.courseEditor && SGYR.courseEditor.open()
+      },
+      {
         id: 'action-quick-settings',
         group: 'Actions',
         title: 'Display settings',
@@ -133,8 +142,8 @@
     for (const dest of SGYR.destinations.STATIC) {
       items.push({ id: 'go-' + dest.id, group: 'Go to', title: dest.title, icon: dest.icon, url: dest.url, keywords: dest.keywords, shortcutId: dest.shortcut });
     }
-    for (const course of directory.courses) {
-      const shown = SGYR.courseNames.display(course.title, course.section);
+    for (const course of SGYR.courseNames.sortCourses(directory.courses)) {
+      const shown = SGYR.courseNames.display(course.title, course.section, course.id);
       // Search matches both the simpler and the official name ("Eng", "English").
       items.push({ id: 'course-' + course.id, group: 'Courses', title: shown.name, subtitle: shown.meta, icon: 'book', url: course.url, keywords: 'course class ' + course.title + ' ' + (course.section || '') });
     }

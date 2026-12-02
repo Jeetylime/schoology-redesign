@@ -80,6 +80,7 @@
     stopPageModules();
     SGYR.safe('palette stop', () => SGYR.palette.stop());
     SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
+    SGYR.safe('course editor stop', () => SGYR.courseEditor.stop());
     SGYR.safe('navigation stop', () => SGYR.navigation.stop());
     SGYR.safe('header menus stop', () => SGYR.headerMenus.stop());
     SGYR.safe('destinations stop', () => SGYR.destinations.stop());
@@ -173,6 +174,11 @@
       return;
     }
     SGYR.appearance.apply(next);
+    if (JSON.stringify(next.courseOverrides) !== JSON.stringify(prev.courseOverrides)) {
+      SGYR.safe('course prefs: menus', () => SGYR.headerMenus.refresh());
+      SGYR.safe('course prefs: editor', () => SGYR.courseEditor.refresh());
+      SGYR.safe('course prefs: lists', () => SGYR.destinations.notify());
+    }
     const shortcutsChanged = JSON.stringify(next.shortcuts) !== JSON.stringify(prev.shortcuts) || next.shortcutsEnabled !== prev.shortcutsEnabled;
     if (shortcutsChanged) {
       // Shortcut hints are rendered into several components; rebuild cleanly.

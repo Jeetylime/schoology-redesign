@@ -291,3 +291,38 @@ html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div:nth-
   font-size: var(--sgyr-text-sm);
   font-weight: var(--sgyr-weight-regular);
 }
+
+/* Courses hidden in "Customize courses". */
+html.sgyr #header [data-sgyr-menu] > div > div > div:not(:first-child) > div:has(> article > a[data-sgyr-hidden]) {
+  display: none !important;
+}
+
+/* "Edit" button next to "My Courses" (extension-owned). */
+html.sgyr #header [data-sgyr-menu] > div > div > div:first-child {
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr #header [data-sgyr-menu] > div > div > div:first-child > h2 {
+  margin-right: auto !important;
+}
+
+html.sgyr .sgyr-courses-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--sgyr-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--sgyr-radius-md);
+  background: transparent;
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-courses-edit:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}

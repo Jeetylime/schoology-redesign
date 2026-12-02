@@ -255,3 +255,186 @@ html.sgyr .sgyr-qs__foot {
 html.sgyr #site-navigation-footer {
   padding-right: 84px !important;
 }
+
+html.sgyr .sgyr-qs__wide {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Customize courses dialog (extension-owned: dialog#sgyr-ce). */
+html.sgyr .sgyr-ce {
+  box-sizing: border-box;
+  width: min(620px, calc(100vw - 24px));
+  max-height: min(720px, calc(100vh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-raised);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+  font-size: var(--sgyr-text-md);
+  line-height: var(--sgyr-lh-snug);
+  box-shadow: var(--sgyr-shadow-lg);
+}
+
+html.sgyr .sgyr-ce[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html.sgyr .sgyr-ce::backdrop {
+  background: var(--sgyr-overlay, rgba(15, 18, 25, 0.45));
+}
+
+html.sgyr .sgyr-ce__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sgyr-space-4) var(--sgyr-space-5) 0;
+}
+
+html.sgyr .sgyr-ce__title {
+  margin: 0;
+  font-size: var(--sgyr-text-lg);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ce__desc {
+  margin: var(--sgyr-space-1) var(--sgyr-space-5) var(--sgyr-space-3);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ce__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--sgyr-space-5);
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--sgyr-divider);
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-ce__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(120px, 190px);
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 56px;
+  padding: var(--sgyr-space-2) 0;
+  border-top: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-ce__row:first-child {
+  border-top: 0;
+}
+
+html.sgyr .sgyr-ce__row.is-hidden .sgyr-ce__text {
+  opacity: 0.55;
+}
+
+html.sgyr .sgyr-ce__show {
+  display: inline-flex;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ce__show input[role="switch"] {
+  appearance: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-control-border);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ce__show input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-ce__show input[role="switch"]:checked {
+  background: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-ce__show input[role="switch"]:checked::before {
+  transform: translateX(18px);
+}
+
+html.sgyr .sgyr-ce__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-ce__name {
+  font-weight: var(--sgyr-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+html.sgyr .sgyr-ce__meta {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-ce__period {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--sgyr-control-border);
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ce__period::placeholder {
+  color: var(--sgyr-text-muted);
+  opacity: 1;
+}
+
+html.sgyr .sgyr-ce__empty {
+  padding: var(--sgyr-space-6) 0;
+  color: var(--sgyr-text-muted);
+  text-align: center;
+}
+
+html.sgyr .sgyr-ce__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sgyr-space-2);
+  padding: var(--sgyr-space-3) var(--sgyr-space-5);
+}
+
+@media (max-width: 29.99em) {
+  html.sgyr .sgyr-ce__row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  html.sgyr .sgyr-ce__period {
+    grid-column: 2;
+  }
+}
+
+@media (forced-colors: active) {
+  html.sgyr .sgyr-ce__show input[role="switch"] {
+    border: 1px solid ButtonText;
+  }
+
+  html.sgyr .sgyr-ce__show input[role="switch"]::before {
+    background: ButtonText;
+  }
+}

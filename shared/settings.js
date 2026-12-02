@@ -54,6 +54,10 @@
     enhancedFocus: { type: 'boolean', default: false },
     shortcutsEnabled: { type: 'boolean', default: true },
     shortcuts: { type: 'shortcuts' },
+    // Per-course display preferences, keyed by Schoology course (section) id:
+    // { hidden: true } hides it from the Courses menu and course lists;
+    // { period: "…" } replaces the automatic period label.
+    courseOverrides: { type: 'courseMap' },
     debug: { type: 'boolean', default: false }
   });
 
@@ -99,11 +103,27 @@
         case 'shortcuts':
           out[key] = normalizeShortcuts(value);
           break;
+        case 'courseMap':
+          out[key] = normalizeCourseMap(value);
+          break;
         default:
           break;
       }
     }
     out.version = SCHEMA_VERSION;
+    return out;
+  }
+
+  function normalizeCourseMap(value) {
+    const out = {};
+    if (!value || typeof value !== 'object') return out;
+    for (const [id, pref] of Object.entries(value)) {
+      if (!/^\d{1,20}$/.test(id) || !pref || typeof pref !== 'object') continue;
+      const entry = {};
+      if (pref.hidden === true) entry.hidden = true;
+      if (typeof pref.period === 'string' && pref.period.trim()) entry.period = pref.period.trim().slice(0, 60);
+      if (Object.keys(entry).length) out[id] = entry;
+    }
     return out;
   }
 
@@ -310,18 +330,43 @@
     }
   }
 
-  async function save(partial) {
+  // Saves run one at a time: each reads the latest stored value, so quick
+  // successive edits (e.g. two course switches) never overwrite each other.
+  let queue = Promise.resolve();
+
+  function save(partial) {
+    const run = queue.then(() => saveNow(partial));
+    queue = run.catch(() => {});
+    return run;
+  }
+
+  async function saveNow(partial) {
     const local = area();
     const current = await load();
     const patch = partial && typeof partial === 'object' ? partial : {};
     const merged = Object.assign({}, current, patch);
     if (patch.shortcuts) merged.shortcuts = Object.assign({}, current.shortcuts, patch.shortcuts);
+    // courseOverrides patches are per course; null removes a course's entry.
+    if (patch.courseOverrides) {
+      const map = Object.assign({}, current.courseOverrides);
+      for (const [id, pref] of Object.entries(patch.courseOverrides)) {
+        if (pref === null) delete map[id];
+        else map[id] = Object.assign({}, map[id], pref);
+      }
+      merged.courseOverrides = map;
+    }
     const next = normalize(merged);
     if (local) await local.set({ [STORAGE_KEY]: next });
     return next;
   }
 
-  async function reset() {
+  function reset() {
+    const run = queue.then(resetNow);
+    queue = run.catch(() => {});
+    return run;
+  }
+
+  async function resetNow() {
     const local = area();
     const current = await load();
     // Resetting keeps the redesign switched on/off as the user left it.

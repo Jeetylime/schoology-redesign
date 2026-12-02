@@ -8,8 +8,17 @@ accessible student app — without changing how Schoology works underneath.
   tiles. Built only from Schoology's own To-Do list.
 - **Command palette** (`Ctrl K` / `⌘K`, or Schoology's own Search button): jump
   to any course, page or action, or hand off to Schoology's material search.
-- **Simpler course names**: "Eng 11 Hon · 5(A-E)" shows as "English 11 ·
-  Period 5 · Honors" (display only; links and Schoology's data are unchanged).
+- **Simpler course names and real periods**: "Eng 11 Hon · 5(A-E)" shows as
+  "English 11 · Period 4 · Honors". Schoology's section numbers are one higher
+  than the real 8-period day (slot 2 = Period 1 … slot 9 = Period 8), and
+  slot 1 is Lunch & Learn, the 30-minute block between Periods 4 and 5.
+  Courses are listed in period order (display only; links and Schoology's
+  data are unchanged).
+- **Customize courses**: *Edit* in the Courses menu (also in Display
+  settings and the command palette) lets you hide courses from the Courses
+  menu, Your courses and the narrow-screen Menu (search still finds them),
+  and type your own period label for any course (a number such as `1`
+  shows as "Period 1").
 - **Light, dark and high-contrast themes**, designed rather than inverted.
 - **Reading settings**: text size, line and letter spacing, readable and
   dyslexia-friendly fonts, maximum line length, density.

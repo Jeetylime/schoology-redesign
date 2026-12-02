@@ -60,6 +60,7 @@
         toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
         toggle('sgyr-qs-focus', 'enhancedFocus', 'Enhanced focus outline'),
         toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts')),
+      h('button', { type: 'button', class: 'sgyr-button sgyr-qs__wide', on: { click: () => { close(); if (SGYR.courseEditor) SGYR.courseEditor.open(); } } }, icon('book', { size: 16 }), 'Customize courses…'),
       h('div', { class: 'sgyr-qs__foot' },
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => SGYR.settingsStore.save({ enabled: false }) } }, 'Turn off redesign'),
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--primary', on: { click: openOptions } }, 'All settings')),

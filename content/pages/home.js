@@ -360,7 +360,8 @@
     if (!coursesCard) return;
     // Identical title + section entries (e.g. one course per semester) are shown once.
     const seenCourse = new Set();
-    const courses = (directory.courses || []).filter((course) => {
+    const courses = SGYR.courseNames.sortCourses(directory.courses || []).filter((course) => {
+      if (SGYR.courseNames.isHidden(course.id)) return false;
       const key = (course.title + '|' + (course.section || '')).toLowerCase();
       if (seenCourse.has(key)) return false;
       seenCourse.add(key);
@@ -374,7 +375,7 @@
     coursesCard.replaceChildren(
       h('h2', { id: 'sgyr-courses-title', class: 'sgyr-side-title' }, 'Your courses'),
       h('ul', { class: 'sgyr-course-links' }, courses.map((course) => {
-        const shown = SGYR.courseNames.display(course.title, course.section);
+        const shown = SGYR.courseNames.display(course.title, course.section, course.id);
         return h('li', null,
           h('a', { href: course.url, title: course.title + (course.section ? ': ' + course.section : '') },
             h('span', { class: 'sgyr-course-links__dot', 'aria-hidden': 'true' }),

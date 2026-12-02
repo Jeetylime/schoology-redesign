@@ -7,9 +7,9 @@
  *   name     "Eng 11 Hon"            -> "English 11"   (+ honors flag)
  *            "RHS - Post Secondary…" -> "Post Secondary Planning"
  *            "US History-20th…"      -> "US History: 20th Century"
- *   section  "4(A-E)"                -> "Period 4"
- *            "2(A-E) 3(B)"           -> "Periods 2 & 3"
- *            "Class of 2028"         -> unchanged
+ *   section  see SCHEDULE below: "4(A-E)" -> "Period 3",
+ *            "2(A-E) 3(B)" -> "Period 1 · Period 2 on B days",
+ *            "1(A-E)" -> Lunch & Learn, "Class of 2028" unchanged
  */
 (() => {
   'use strict';
@@ -64,27 +64,119 @@
     return result;
   }
 
-  /** "4(A-E)" → "Period 4"; "2(A-E) 3(B)" → "Periods 2 & 3"; else unchanged. */
-  function period(section) {
+  /*
+   * School schedule (Rustin HS, WCASD). Schoology section codes look like
+   * "2(A-E) 3(B)": a slot number plus the rotation days (A–E) it meets.
+   *  - Slot numbers are one higher than real class periods (8-period day):
+   *    slot 2 = Period 1 … slot 9 = Period 8.
+   *  - Slot 1 is Lunch & Learn, a 30-minute block between Periods 4 and 5.
+   * Any course can be given its own label in "Customize courses".
+   */
+  const SCHEDULE = Object.freeze({
+    codeOffset: -1,
+    periods: 8,
+    allDays: 'ABCDE',
+    special: {
+      1: { label: 'Between Periods 4 & 5 · 30 min', sort: 4.5 }
+    }
+  });
+
+  function expandDays(spec) {
+    const days = new Set();
+    for (const part of String(spec).toUpperCase().split(',')) {
+      const range = /^\s*([A-Z])\s*-\s*([A-Z])\s*$/.exec(part);
+      if (range) {
+        for (let c = range[1].charCodeAt(0); c <= range[2].charCodeAt(0); c += 1) days.add(String.fromCharCode(c));
+      } else if (/^\s*[A-Z]\s*$/.test(part)) {
+        days.add(part.trim());
+      }
+    }
+    return [...days].sort();
+  }
+
+  function joinList(items) {
+    if (items.length <= 1) return items.join('');
+    return items.slice(0, -1).join(', ') + ' & ' + items[items.length - 1];
+  }
+
+  /** Parse "2(A-E) 3(B)" → [{ slot: 2, days: [...] }, …] or null. */
+  function parseSection(section) {
     const value = String(section || '').trim();
-    const numbers = [];
-    const re = /(\d{1,2})\s*\(([A-Z, -]+)\)/g;
+    const entries = [];
+    const re = /(\d{1,2})\s*\(([A-Z ,-]+)\)/g;
     let match;
     let consumed = '';
     while ((match = re.exec(value))) {
-      if (!numbers.includes(match[1])) numbers.push(match[1]);
+      entries.push({ slot: Number(match[1]), days: expandDays(match[2]) });
       consumed += match[0];
     }
-    if (!numbers.length || value.replace(/\s+/g, '').length !== consumed.replace(/\s+/g, '').length) return value;
-    if (numbers.length === 1) return 'Period ' + numbers[0];
-    return 'Periods ' + numbers.slice(0, -1).join(', ') + ' & ' + numbers[numbers.length - 1];
+    if (!entries.length || value.replace(/\s+/g, '') !== consumed.replace(/\s+/g, '')) return null;
+    return entries;
+  }
+
+  function overrideFor(id) {
+    const map = SGYR.state && SGYR.state.settings && SGYR.state.settings.courseOverrides;
+    return (id && map && map[id]) || null;
+  }
+
+  /**
+   * Real schedule label + sort key for a course.
+   * "4(A-E)" → "Period 3"; "2(A-E) 3(B)" → "Period 1 · Period 2 on B days";
+   * "3(A,C)" → "Period 2 · A & C days"; "1(A-E)" → Lunch & Learn slot.
+   */
+  function schedule(section, id) {
+    const custom = overrideFor(id);
+    if (custom && custom.period) {
+      const n = /^\d{1,2}$/.test(custom.period) ? Number(custom.period) : null;
+      return { label: n ? 'Period ' + n : custom.period, sort: n || (parseFloat(custom.period.replace(/^\D+/, '')) || 50), custom: true };
+    }
+    const entries = parseSection(section);
+    if (!entries) return { label: String(section || '').trim(), sort: 90, custom: false };
+    const special = entries.map((e) => SCHEDULE.special[e.slot]).find(Boolean);
+    if (special) return { label: special.label, sort: special.sort, custom: false };
+
+    const items = entries.map((e) => ({ period: e.slot + SCHEDULE.codeOffset, days: e.days }));
+    if (items.some((i) => i.period < 1 || i.period > SCHEDULE.periods)) {
+      return { label: String(section).trim(), sort: 90, custom: false };
+    }
+    const everyDay = (i) => i.days.join('') === SCHEDULE.allDays;
+    const full = [...new Set(items.filter(everyDay).map((i) => i.period))].sort((a, b) => a - b);
+    const partial = items.filter((i) => !everyDay(i));
+    const parts = [];
+    if (full.length) parts.push((full.length === 1 ? 'Period ' : 'Periods ') + joinList(full.map(String)));
+    for (const item of partial) {
+      const days = joinList(item.days) + (item.days.length === 1 ? ' days' : ' days');
+      parts.push(full.length ? 'Period ' + item.period + ' on ' + days : 'Period ' + item.period + ' · ' + days);
+    }
+    const sort = Math.min(...items.map((i) => i.period));
+    return { label: parts.join(' · '), sort, custom: false };
+  }
+
+  /** Backwards-compatible: label only. */
+  function period(section, id) {
+    return schedule(section, id).label;
+  }
+
+  function isHidden(id) {
+    const custom = overrideFor(id);
+    return !!(custom && custom.hidden);
   }
 
   /** Display pieces for a course title + Schoology section string. */
-  function display(title, section) {
+  function display(title, section, id) {
     const s = simplify(title);
-    const meta = [period(section), s.honors ? 'Honors' : ''].filter(Boolean).join(' · ');
-    return { name: s.name, meta, honors: s.honors };
+    const when = schedule(section, id);
+    const meta = [when.label, s.honors ? 'Honors' : ''].filter(Boolean).join(' · ');
+    return { name: s.name, meta, honors: s.honors, sort: when.sort, hidden: isHidden(id) };
+  }
+
+  /** Sort courses (objects with title, section, id) by real period, then name. */
+  function sortCourses(courses) {
+    return courses.slice().sort((a, b) => {
+      const da = display(a.title, a.section, a.id);
+      const db = display(b.title, b.section, b.id);
+      return da.sort - db.sort || da.name.localeCompare(db.name);
+    });
   }
 
   /**
@@ -100,7 +192,8 @@
     const at = own.lastIndexOf(': ');
     const title = at > 0 ? own.slice(0, at) : own;
     const section = at > 0 ? own.slice(at + 2) : '';
-    const shown = display(title, section);
+    const idMatch = /\/course\/(\d+)/.exec(el.getAttribute('href') || '');
+    const shown = display(title, section, idMatch ? idMatch[1] : '');
     if (shown.name === own && !shown.meta) return () => {};
     SGYR.dom.patchAttr(el, 'data-sgyr-label', '');
     SGYR.dom.patchAttr(el, 'data-sgyr-name', shown.name);
@@ -109,5 +202,5 @@
     return () => ['data-sgyr-label', 'data-sgyr-name', 'data-sgyr-meta', 'title'].forEach((a) => SGYR.dom.restoreAttr(el, a));
   }
 
-  SGYR.courseNames = Object.freeze({ simplify, period, display, label });
+  SGYR.courseNames = Object.freeze({ SCHEDULE, simplify, period, schedule, display, isHidden, sortCourses, label });
 })();

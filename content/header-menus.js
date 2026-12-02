@@ -62,9 +62,34 @@
   function labelCourse(link) {
     const leaves = Array.from(link.querySelectorAll(':scope > div:last-child > div > div'));
     if (leaves.length < 2 || !SGYR.courseNames) return;
-    const shown = SGYR.courseNames.display(leaves[0].textContent.trim(), leaves[1].textContent.trim());
+    const idMatch = /\/course\/(\d+)/.exec(link.getAttribute('href') || '');
+    const shown = SGYR.courseNames.display(leaves[0].textContent.trim(), leaves[1].textContent.trim(), idMatch ? idMatch[1] : '');
     setAttr(leaves[0], 'data-sgyr-name', shown.name);
     setAttr(leaves[1], 'data-sgyr-name', shown.meta || leaves[1].textContent.trim());
+    // Hidden courses (Customize courses) and order by real period.
+    if (shown.hidden) setAttr(link, 'data-sgyr-hidden', '');
+    else if (link.hasAttribute('data-sgyr-hidden')) link.removeAttribute('data-sgyr-hidden');
+    const cell = link.closest('article') && link.closest('article').parentElement;
+    if (cell) {
+      const order = String(Math.round(shown.sort * 10));
+      if (cell.style.getPropertyValue('order') !== order) cell.style.setProperty('order', order);
+      orderedCells.add(cell);
+    }
+  }
+
+  const orderedCells = new Set();
+
+  /** "Edit" button in the Courses menu title row (extension-owned). */
+  function addEditButton(menu) {
+    const titleRow = menu.querySelector(':scope > div > div > div:first-child');
+    if (!titleRow || titleRow.querySelector('.sgyr-courses-edit')) return;
+    const hiddenCount = Object.values((SGYR.state.settings && SGYR.state.settings.courseOverrides) || {}).filter((p) => p.hidden).length;
+    const button = SGYR.dom.owned(SGYR.dom.h('button', {
+      type: 'button',
+      class: 'sgyr-courses-edit',
+      on: { click: (event) => { event.stopPropagation(); if (SGYR.courseEditor) SGYR.courseEditor.open(); } }
+    }, SGYR.dom.icon('sliders', { size: 16 }), hiddenCount ? 'Edit (' + hiddenCount + ' hidden)' : 'Edit'));
+    titleRow.appendChild(button);
   }
 
   function setAttr(el, name, value) {
@@ -87,7 +112,15 @@
         setAttr(link, 'data-sgyr-subject', subjectFor(link, kind));
         if (kind === 'courses') labelCourse(link);
       }
+      if (kind === 'courses') addEditButton(menu);
     }
+  }
+
+  /** Re-apply after course preferences change (hide / period labels). */
+  function refresh() {
+    if (!header) return;
+    header.querySelectorAll('.sgyr-courses-edit').forEach((b) => b.remove());
+    tag();
   }
 
   function start() {
@@ -104,14 +137,20 @@
     if (observer) observer.disconnect();
     observer = null;
     if (header) {
-      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-subject], [data-sgyr-name]').forEach((el) => {
+      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-subject], [data-sgyr-name], [data-sgyr-hidden]').forEach((el) => {
         el.removeAttribute('data-sgyr-menu');
         el.removeAttribute('data-sgyr-subject');
         el.removeAttribute('data-sgyr-name');
+        el.removeAttribute('data-sgyr-hidden');
       });
     }
+    for (const cell of orderedCells) {
+      cell.style.removeProperty('order');
+      if (cell.getAttribute('style') === '') cell.removeAttribute('style');
+    }
+    orderedCells.clear();
     header = null;
   }
 
-  SGYR.headerMenus = Object.freeze({ start, stop, subjectFor });
+  SGYR.headerMenus = Object.freeze({ start, stop, refresh, subjectFor });
 })();

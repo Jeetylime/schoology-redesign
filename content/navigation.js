@@ -44,9 +44,9 @@
 
   function renderCourses(dir) {
     if (!courseList) return;
-    const items = (dir && dir.courses) || [];
+    const items = SGYR.courseNames.sortCourses(((dir && dir.courses) || []).filter((c) => !SGYR.courseNames.isHidden(c.id)));
     courseList.replaceChildren(...items.map((course) => {
-      const shown = SGYR.courseNames.display(course.title, course.section);
+      const shown = SGYR.courseNames.display(course.title, course.section, course.id);
       const label = shown.meta ? shown.name + ' · ' + shown.meta : shown.name;
       const link = h('a', { class: 'sgyr-nav-link sgyr-nav-link--course', href: course.url }, icon('book', { size: 18 }), h('span', null, label));
       if (location.pathname.startsWith('/course/' + course.id)) link.setAttribute('aria-current', 'page');

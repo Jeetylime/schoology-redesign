@@ -73,6 +73,7 @@
         "content/header-menus.js",
         "content/command-palette.js",
         "content/quick-settings.js",
+        "content/course-editor.js",
         "content/shortcuts.js",
         "content/pages/home.js",
         "content/pages/courses.js",

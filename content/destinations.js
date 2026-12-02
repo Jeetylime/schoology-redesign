@@ -193,6 +193,12 @@
     return dir;
   }
 
+  /** Re-send the current directory to listeners (course preferences changed). */
+  async function notify() {
+    const dir = await load();
+    for (const fn of listeners) SGYR.safe('directory listener', () => fn(dir));
+  }
+
   function onUpdate(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -213,5 +219,5 @@
     listeners.clear();
   }
 
-  SGYR.destinations = Object.freeze({ STATIC, load, harvest, ensureFresh, onUpdate, start, stop, splitCourseTitle });
+  SGYR.destinations = Object.freeze({ STATIC, load, harvest, ensureFresh, onUpdate, notify, start, stop, splitCourseTitle });
 })();
