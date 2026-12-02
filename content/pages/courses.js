@@ -126,12 +126,43 @@
     stops.push(SGYR.observer.watch(table, { childList: true, subtree: true }, () => markEmptyDescriptions(table), { debounce: 100 }));
   }
 
+  /**
+   * Replace the course photo with a large tile of the course's subject icon
+   * (same unique icon as in the Courses menu). Only attributes are added to
+   * Schoology's .profile-picture; CSS hides the photo and draws the tile.
+   */
+  async function subjectTile(page) {
+    const pic = document.querySelector('#sidebar-left #content-left-top .profile-picture');
+    if (!pic || pic.hasAttribute('data-sgyr-tile')) return;
+    let id = page.type === 'course' ? String(page.id || '') : '';
+    if (!id) {
+      const link = document.querySelector('#center-top a[href^="/course/"], #sidebar-left a[href^="/course/"]');
+      id = (/\/course\/(\d+)/.exec((link && link.getAttribute('href')) || '') || [])[1] || '';
+    }
+    const img = pic.querySelector('img');
+    const alt = (img && img.getAttribute('alt')) || '';
+    const title = alt.replace(/^Profile picture for\s*/i, '').replace(/\s*:\s*[^:]*$/, '');
+    let subject = SGYR.courseNames.subjectOf(title);
+    try {
+      const dir = await SGYR.destinations.ensureFresh();
+      const map = SGYR.courseNames.assignSubjects(dir.courses || []);
+      if (id && map.has(id)) subject = map.get(id);
+    } catch (err) {
+      SGYR.log.debug('subject tile: directory unavailable', err);
+    }
+    if (!pic.isConnected) return;
+    patchAttr(pic, 'data-sgyr-tile', '');
+    patchAttr(pic, 'data-sgyr-subject', subject);
+    stops.push(() => ['data-sgyr-tile', 'data-sgyr-subject'].forEach((a) => restoreAttr(pic, a)));
+  }
+
   function start(page) {
     if (page.type === 'course' || page.type === 'assignment' || page.type === 'material') {
       SGYR.safe('course apps', () => enhanceApps());
       SGYR.safe('course titles', () => labelTitles());
       SGYR.safe('grading periods', () => labelGradingPeriods());
       SGYR.safe('folder descriptions', () => watchMaterials());
+      SGYR.safe('subject tile', () => subjectTile(page).catch((err) => SGYR.log.debug('subject tile', err)));
     }
   }
 

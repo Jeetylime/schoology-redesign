@@ -596,3 +596,69 @@ html.sgyr #folder-contents-table .item-title:empty + .item-body {
   margin-top: 0 !important;
   padding-top: 5px !important;
 }
+
+/* ===================================================================== */
+/* Course icon tile (replaces the course photo; content/pages/courses.js  */
+/* adds data-sgyr-tile + data-sgyr-subject to .profile-picture). Icon and */
+/* hue come from styles/subject-icons.css, colours per theme as in the    */
+/* Courses menu.                                                          */
+/* ===================================================================== */
+
+html.sgyr #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] {
+  --sgyr-tile-bg: hsl(var(--sgyr-subject-hue, 222) 80% 95%);
+  --sgyr-tile-bg-2: hsl(var(--sgyr-subject-hue, 222) 75% 88%);
+  --sgyr-tile-border: hsl(var(--sgyr-subject-hue, 222) 50% 84%);
+  --sgyr-tile-fg: hsl(var(--sgyr-subject-hue, 222) 62% 36%);
+  display: grid !important;
+  place-items: center;
+  box-sizing: border-box;
+  height: 148px;
+  border: 1px solid var(--sgyr-tile-border) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  background: linear-gradient(135deg, var(--sgyr-tile-bg), var(--sgyr-tile-bg-2)) !important;
+  overflow: hidden;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] {
+  --sgyr-tile-bg: hsl(var(--sgyr-subject-hue, 222) 34% 17%);
+  --sgyr-tile-bg-2: hsl(var(--sgyr-subject-hue, 222) 40% 24%);
+  --sgyr-tile-border: hsl(var(--sgyr-subject-hue, 222) 32% 30%);
+  --sgyr-tile-fg: hsl(var(--sgyr-subject-hue, 222) 85% 78%);
+}
+
+html.sgyr[data-sgyr-contrast="more"] #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] {
+  --sgyr-tile-bg: transparent;
+  --sgyr-tile-bg-2: transparent;
+  --sgyr-tile-border: var(--sgyr-text);
+  --sgyr-tile-fg: var(--sgyr-text);
+}
+
+html.sgyr #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] img {
+  display: none !important;
+}
+
+html.sgyr #sidebar-left #content-left-top .profile-picture[data-sgyr-tile]::before {
+  content: "";
+  width: 76px;
+  height: 76px;
+  background: var(--sgyr-tile-fg);
+  -webkit-mask: var(--sgyr-subject-icon) center / contain no-repeat;
+  mask: var(--sgyr-subject-icon) center / contain no-repeat;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] {
+    height: 96px;
+  }
+
+  html.sgyr #sidebar-left #content-left-top .profile-picture[data-sgyr-tile]::before {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (forced-colors: active) {
+  html.sgyr #sidebar-left #content-left-top .profile-picture[data-sgyr-tile]::before {
+    background: CanvasText;
+  }
+}

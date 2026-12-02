@@ -18,25 +18,6 @@
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.headerMenus) return;
 
-  // First match wins; tested against the lower-cased course/group name.
-  const SUBJECTS = [
-    ['lunch', /\blunch\b/],
-    ['library', /librar/],
-    ['study', /study hall|homeroom|advisory|\bstudy\b/],
-    ['graduation', /class of \d{4}|graduat|senior/],
-    ['planning', /post.?secondary|planning|career|college|counsel/],
-    ['business', /\bdeca\b|business|marketing|financ|account|econ/],
-    ['computing', /comput|cyber|programming|coding|java|python|robot|tech/],
-    ['math', /calc|algebra|geometr|math|statistic|trig/],
-    ['science', /chem|bio|physic|science|forensic|anatomy|earth|environment|astronom/],
-    ['history', /histor|government|civics|social|geograph|psych|socio|world cult/],
-    ['language', /spanish|french|german|latin|chinese|mandarin|japanese|italian|\basl\b|language/],
-    ['english', /\beng\b|english|literature|writing|reading|journal|composition/],
-    ['music', /music|band|choir|chorus|orchestra/],
-    ['art', /\bart\b|arts\b|design|photo|ceramic|drawing|painting/],
-    ['sports', /sport|fitness|physical ed|\bp\.?e\.?\b|health|athlet|gym/]
-  ];
-
   let observer = null;
   let header = null;
 
@@ -49,9 +30,22 @@
   }
 
   function subjectFor(link, kind) {
-    const name = nameOf(link).toLowerCase();
-    for (const [id, re] of SUBJECTS) if (re.test(name)) return id;
-    return kind === 'groups' ? 'group' : 'course';
+    return SGYR.courseNames.subjectOf(nameOf(link), kind === 'groups' ? 'group' : 'course');
+  }
+
+  function idOf(link) {
+    return (/\/(?:course|group)\/(\d+)/.exec(link.getAttribute('href') || '') || [])[1];
+  }
+
+  /** Unique icon per course/group across the whole menu (courseNames.assignSubjects). */
+  function uniqueSubjects(links, kind) {
+    const items = [];
+    for (const link of links) {
+      const id = idOf(link);
+      const leaves = Array.from(link.querySelectorAll(':scope > div:last-child > div > div'));
+      if (id) items.push({ id, title: nameOf(link), section: leaves[1] ? leaves[1].textContent.trim() : '' });
+    }
+    return SGYR.courseNames.assignSubjects(items, kind === 'groups' ? 'group' : 'course');
   }
 
   /**
@@ -121,8 +115,10 @@
         continue;
       }
       setAttr(menu, 'data-sgyr-menu', kind);
-      for (const link of menu.querySelectorAll(SGYR.sel.get('global.headerMenuCardLinks'))) {
-        setAttr(link, 'data-sgyr-subject', subjectFor(link, kind));
+      const links = Array.from(menu.querySelectorAll(SGYR.sel.get('global.headerMenuCardLinks')));
+      const unique = uniqueSubjects(links, kind);
+      for (const link of links) {
+        setAttr(link, 'data-sgyr-subject', unique.get(idOf(link)) || subjectFor(link, kind));
         if (kind === 'courses') labelCourse(link);
       }
       if (kind === 'courses') addEditButton(menu);
