@@ -7,6 +7,7 @@
  *   name     "Eng 11 Hon"            -> "English 11"   (+ honors flag)
  *            "RHS - Post Secondary…" -> "Post Secondary Planning"
  *            "US History-20th…"      -> "US History: 20th Century"
+ *            "AP Cybersecurity"      -> "Cybersecurity"  (+ Advanced Placement)
  *   section  see SCHEDULE below: "4(A-E)" -> "Period 3",
  *            "2(A-E) 3(B)" -> "Period 1 · Period 2 on Day 2",
  *            "1(A-E)" -> Lunch & Learn, "Class of 2028" unchanged
@@ -40,7 +41,7 @@
 
   const cache = new Map();
 
-  /** @returns {{ name: string, honors: boolean }} */
+  /** @returns {{ name: string, honors: boolean, ap: boolean }} */
   function simplify(raw) {
     const input = String(raw || '').trim();
     if (cache.has(input)) return cache.get(input);
@@ -49,6 +50,12 @@
     name = name.replace(/\s*:\s*\d+\s*\(.*$/, '');
     // School prefixes such as "RHS - ".
     name = name.replace(/^[A-Z]{2,5}\s+-\s+/, '');
+    // "AP Computer Science A" → "Computer Science A" + Advanced Placement.
+    let ap = false;
+    name = name.replace(/^\s*AP\b\.?\s+/, () => {
+      ap = true;
+      return '';
+    });
     let honors = false;
     name = name.replace(/\s*\b(Hon|Honors|Honours|H)\b\.?\s*$/i, () => {
       honors = true;
@@ -59,7 +66,7 @@
     name = name.replace(/([A-Za-z])-(\d)/g, '$1: $2');
     name = name.replace(/\s+and\s+/g, ' & ');
     name = name.replace(/\s{2,}/g, ' ').trim() || input;
-    const result = { name, honors };
+    const result = { name, honors, ap };
     cache.set(input, result);
     return result;
   }
@@ -177,8 +184,8 @@
   function display(title, section, id) {
     const s = simplify(title);
     const when = schedule(section, id);
-    const meta = [when.label, s.honors ? 'Honors' : ''].filter(Boolean).join(' · ');
-    return { name: s.name, meta, honors: s.honors, sort: when.sort, hidden: isHidden(id) };
+    const meta = [when.label, s.ap ? 'Advanced Placement' : '', s.honors ? 'Honors' : ''].filter(Boolean).join(' · ');
+    return { name: s.name, meta, honors: s.honors, ap: s.ap, sort: when.sort, hidden: isHidden(id) };
   }
 
   /** Sort courses (objects with title, section, id) by real period, then name. */
