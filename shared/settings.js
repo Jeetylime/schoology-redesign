@@ -49,6 +49,8 @@
     font: { type: 'enum', values: ['standard', 'readable', 'dyslexic'], default: 'standard' },
     readingWidth: { type: 'enum', values: ['narrow', 'standard', 'wide', 'full'], default: 'standard' },
     density: { type: 'enum', values: ['comfortable', 'standard', 'compact'], default: 'standard' },
+    // Course, assignment and material pages use the whole window width.
+    wideCourses: { type: 'boolean', default: true },
     responsiveNav: { type: 'boolean', default: true },
     reduceMotion: { type: 'boolean', default: false },
     enhancedFocus: { type: 'boolean', default: false },

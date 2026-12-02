@@ -734,3 +734,18 @@ html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) >
     display: none !important;
   }
 }
+
+/* Full-width course pages (setting "wideCourses"): the page column, header
+   bar and menus use the whole window on course, assignment and material
+   pages. Long text still follows the reading-width setting. */
+html.sgyr[data-sgyr-course-width="full"]:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) {
+  --sgyr-layout-max: none;
+}
+
+/* Schoology's own stylesheet fixes #wrapper at 1240px. */
+html.sgyr[data-sgyr-course-width="full"]:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #wrapper {
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}

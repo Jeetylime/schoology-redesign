@@ -14,6 +14,9 @@ accessible student app — without changing how Schoology works underneath.
   slot 1 is Lunch & Learn, the 30-minute block between Periods 4 and 5.
   Courses are listed in period order (display only; links and Schoology's
   data are unchanged).
+- **Full-width course pages** (on by default; Display settings or options):
+  course, assignment and material pages fill the whole window. Long text
+  still follows the reading-width setting.
 - **Customize courses**: *Edit* in the Courses menu (also in Display
   settings and the command palette) lets you hide courses from the Courses
   menu, Your courses and the narrow-screen Menu (search still finds them),

@@ -57,6 +57,7 @@
           radio('sgyr-qs-density', 'density', 'standard', 'Standard'),
           radio('sgyr-qs-density', 'density', 'compact', 'Compact'))),
       h('div', { class: 'sgyr-qs__switches' },
+        toggle('sgyr-qs-wide', 'wideCourses', 'Full-width course pages'),
         toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
         toggle('sgyr-qs-focus', 'enhancedFocus', 'Enhanced focus outline'),
         toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts')),

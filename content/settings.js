@@ -23,7 +23,8 @@
     readingWidth: 'data-sgyr-reading-width',
     motion: 'data-sgyr-motion',
     focus: 'data-sgyr-focus',
-    nav: 'data-sgyr-nav'
+    nav: 'data-sgyr-nav',
+    wideCourses: 'data-sgyr-course-width'
   };
 
   const STYLE_PROPS = ['--sgyr-text-scale'];
@@ -62,6 +63,7 @@
     html.setAttribute(ATTRS.motion, settings.reduceMotion ? 'reduce' : 'system');
     html.setAttribute(ATTRS.focus, settings.enhancedFocus ? 'enhanced' : 'standard');
     html.setAttribute(ATTRS.nav, settings.responsiveNav ? 'collapsible' : 'static');
+    html.setAttribute(ATTRS.wideCourses, settings.wideCourses ? 'full' : 'standard');
     html.style.setProperty('--sgyr-text-scale', String(settings.textScale));
   }
 
