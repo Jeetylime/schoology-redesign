@@ -331,9 +331,11 @@ html.sgyr #folder-contents-table > tbody > tr {
 }
 
 html.sgyr #folder-contents-table > tbody > tr > td.folder-contents-cell {
-  /* Left gutter for the folder expander, which Schoology hangs 62px to the
-     left of the table (outside our content card). */
-  padding: var(--sgyr-pad-row) var(--sgyr-space-2) var(--sgyr-pad-row) 34px !important;
+  /* Left gutter: expand arrow (pinned at 8px, below) then the 32px item
+     icon, which Schoology hangs 42px left of the title with a negative
+     margin. 72px keeps arrow, icon and title side by side. */
+  position: relative;
+  padding: var(--sgyr-pad-row) var(--sgyr-space-2) var(--sgyr-pad-row) 72px !important;
   border: 0 !important;
   border-bottom: 1px solid var(--sgyr-divider) !important;
   background: transparent !important;
@@ -545,9 +547,12 @@ html.sgyr .course-dashboard .sgy-card-context .sgy-card-subcontext {
   font-weight: var(--sgyr-weight-regular);
 }
 
-html.sgyr #folder-contents-table .folder-expander {
-  margin-left: -28px !important;
-  margin-right: 6px !important;
+html.sgyr #folder-contents-table td.folder-contents-cell > .folder-expander {
+  position: absolute !important;
+  top: calc(var(--sgyr-pad-row) + 3px);
+  left: 8px !important;
+  float: none !important;
+  margin: 0 !important;
 }
 
 /* Course "Upcoming" column: heading and empty state use hard-coded greys. */
@@ -564,4 +569,30 @@ html.sgyr .upcoming-events .upcoming-list > .empty {
    ("Quarters 1–4 · 2026–27"); the full text stays in the title tooltip. */
 html.sgyr #sidebar-left .left-block-wrapper dd[data-sgyr-label] {
   --sgyr-label-size: var(--sgyr-text-sm);
+}
+
+/* Folder descriptions that are only &nbsp; (marked by content/pages/courses.js). */
+html.sgyr #folder-contents-table .s-js-folder-description[data-sgyr-empty] {
+  display: none !important;
+}
+
+/* File rows: Schoology gives the attachment block a 40px minimum height and
+   an empty title line, which pushed the file name below its icon. */
+html.sgyr #folder-contents-table .attachments-file {
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+html.sgyr #folder-contents-table .attachments-file-name {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.sgyr #folder-contents-table .item-title:empty {
+  display: none !important;
+}
+
+html.sgyr #folder-contents-table .item-title:empty + .item-body {
+  margin-top: 0 !important;
+  padding-top: 5px !important;
 }

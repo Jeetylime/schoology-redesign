@@ -108,11 +108,30 @@
     }
   }
 
+  // Folder descriptions that contain only &nbsp; still render as an empty
+  // line under the folder name; mark them so CSS can drop them. Inline
+  // folder expansion adds rows later, so this re-runs on changes.
+  function markEmptyDescriptions(root) {
+    for (const el of root.querySelectorAll('.s-js-folder-description:not([data-sgyr-empty])')) {
+      if (el.textContent.trim() || el.querySelector('img, iframe, video, a')) continue;
+      patchAttr(el, 'data-sgyr-empty', '');
+      stops.push(() => restoreAttr(el, 'data-sgyr-empty'));
+    }
+  }
+
+  function watchMaterials() {
+    const table = document.getElementById('folder-contents-table');
+    if (!table) return;
+    markEmptyDescriptions(table);
+    stops.push(SGYR.observer.watch(table, { childList: true, subtree: true }, () => markEmptyDescriptions(table), { debounce: 100 }));
+  }
+
   function start(page) {
     if (page.type === 'course' || page.type === 'assignment' || page.type === 'material') {
       SGYR.safe('course apps', () => enhanceApps());
       SGYR.safe('course titles', () => labelTitles());
       SGYR.safe('grading periods', () => labelGradingPeriods());
+      SGYR.safe('folder descriptions', () => watchMaterials());
     }
   }
 
