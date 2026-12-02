@@ -183,7 +183,7 @@ html.sgyr[data-sgyr-contrast="more"] #header a[href="/home"]::before {
    become a light "island" (light tokens + dark text) so nothing inside them
    inherits light-on-light text. The Courses and Groups menus are fully
    redesigned instead (styles/header-menus.css). */
-html.sgyr[data-sgyr-scheme="dark"] #header [role="menu"]:not([data-sgyr-menu]),
+html.sgyr[data-sgyr-scheme="dark"] #header [role="menu"]:not([data-sgyr-menu]):not([data-sgyr-panel]),
 html.sgyr[data-sgyr-scheme="dark"] #header [role="dialog"] {
   --sgyr-text: #16181d;
   --sgyr-text-2: #3b414b;

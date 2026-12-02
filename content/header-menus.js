@@ -105,6 +105,9 @@
         : menu.querySelector('article > a[href^="/group/"]') ? 'groups' : '';
       if (!kind) {
         if (menu.hasAttribute('data-sgyr-menu')) menu.removeAttribute('data-sgyr-menu');
+        // Notifications / Requests panel: themed separately (data-sgyr-panel).
+        const tab = menu.querySelector('[role="tablist"] > [role="tab"]');
+        if (tab && /^\s*Notifications\b/i.test(tab.textContent)) setAttr(menu, 'data-sgyr-panel', 'notifications');
         continue;
       }
       setAttr(menu, 'data-sgyr-menu', kind);
@@ -137,8 +140,9 @@
     if (observer) observer.disconnect();
     observer = null;
     if (header) {
-      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-subject], [data-sgyr-name], [data-sgyr-hidden]').forEach((el) => {
+      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-panel], [data-sgyr-subject], [data-sgyr-name], [data-sgyr-hidden]').forEach((el) => {
         el.removeAttribute('data-sgyr-menu');
+        el.removeAttribute('data-sgyr-panel');
         el.removeAttribute('data-sgyr-subject');
         el.removeAttribute('data-sgyr-name');
         el.removeAttribute('data-sgyr-hidden');

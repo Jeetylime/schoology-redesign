@@ -326,3 +326,155 @@ html.sgyr .sgyr-courses-edit:hover {
   background: var(--sgyr-surface-3);
   color: var(--sgyr-text);
 }
+
+/* ===================================================================== */
+/* Notifications panel (bell). Tagged data-sgyr-panel="notifications".   */
+/*   ul[role=menu] > [role=tablist] > [role=tab] (Notifications, Requests) */
+/*                 > [role=tabpanel] > div > div[tabindex] (items)…     */
+/*                                         > div > a ("View All")        */
+/* Schoology's hard-coded light colours are replaced with theme tokens.  */
+/* ===================================================================== */
+
+html.sgyr #header [data-sgyr-panel="notifications"] {
+  color: var(--sgyr-text) !important;
+  background: var(--sgyr-surface-raised) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  box-shadow: var(--sgyr-shadow-lg) !important;
+  font-family: var(--sgyr-font-body);
+  padding: var(--sgyr-space-3) 0 var(--sgyr-space-2) !important;
+  overflow: hidden;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] *:not(svg):not(use):not(path) {
+  color: inherit;
+  border-color: var(--sgyr-divider) !important;
+}
+
+/* Tabs: segmented pills. */
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tablist"] {
+  gap: var(--sgyr-space-1);
+  padding: 0 var(--sgyr-space-4) var(--sgyr-space-3) !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  background: transparent !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tab"] {
+  min-height: 32px;
+  padding: 0 var(--sgyr-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-pill) !important;
+  background: transparent !important;
+  color: var(--sgyr-text-2) !important;
+  font: inherit !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tab"]:hover {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tab"][aria-selected="true"] {
+  background: var(--sgyr-accent) !important;
+  color: var(--sgyr-text-on-accent) !important;
+}
+
+/* Items */
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] {
+  background: transparent !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div {
+  background: transparent !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] {
+  gap: var(--sgyr-space-3);
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  line-height: var(--sgyr-lh-snug) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex]:hover {
+  background: var(--sgyr-surface-3) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex]:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color) !important;
+  outline-offset: -2px;
+}
+
+/* Item icon: tinted tile like the course menu. */
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] > div:first-child {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 !important;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-accent-soft) !important;
+  color: var(--sgyr-accent-soft-text) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] > div:first-child svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: currentColor !important;
+  color: inherit !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] a {
+  color: var(--sgyr-link) !important;
+  font-weight: var(--sgyr-weight-semibold);
+  text-decoration: none !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] a:hover {
+  text-decoration: underline !important;
+}
+
+/* Timestamp line */
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] p {
+  margin: 4px 0 0 !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+  font-style: normal !important;
+}
+
+/* "View All" footer */
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div:last-child:not([tabindex]) {
+  padding: var(--sgyr-space-2) var(--sgyr-space-4) 0 !important;
+  border: 0 !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div:last-child:not([tabindex]) > a {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div:last-child:not([tabindex]) > a:hover {
+  background: var(--sgyr-surface-3) !important;
+  text-decoration: none !important;
+}
+
+/* Empty state ("You currently do not have any requests.") */
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > p {
+  margin: 0 !important;
+  padding: var(--sgyr-space-5) var(--sgyr-space-4) !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-regular, 400) !important;
+  text-align: center;
+}
