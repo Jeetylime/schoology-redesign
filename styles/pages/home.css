@@ -700,14 +700,19 @@ html.sgyr .sgyr-course-links__dot {
   background: var(--sgyr-accent);
 }
 
-html.sgyr .sgyr-course-links__title {
+html.sgyr .sgyr-course-links__text {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
+  padding: 2px 0;
+}
+
+html.sgyr .sgyr-course-links__title {
   font-weight: var(--sgyr-weight-medium);
 }
 
 html.sgyr .sgyr-course-links__section {
-  flex: none;
   color: var(--sgyr-text-muted);
   font-size: var(--sgyr-text-xs);
 }

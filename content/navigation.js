@@ -46,7 +46,8 @@
     if (!courseList) return;
     const items = (dir && dir.courses) || [];
     courseList.replaceChildren(...items.map((course) => {
-      const label = course.section ? course.title + ' · ' + course.section : course.title;
+      const shown = SGYR.courseNames.display(course.title, course.section);
+      const label = shown.meta ? shown.name + ' · ' + shown.meta : shown.name;
       const link = h('a', { class: 'sgyr-nav-link sgyr-nav-link--course', href: course.url }, icon('book', { size: 18 }), h('span', null, label));
       if (location.pathname.startsWith('/course/' + course.id)) link.setAttribute('aria-current', 'page');
       return h('li', null, link);
@@ -123,7 +124,48 @@
     return container;
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Search: Schoology's header Search button opens the command palette */
+  /* ---------------------------------------------------------------- */
+
+  let bypassSearch = false;
+
+  function interceptSearch() {
+    // Capture phase on window runs before React's handlers on its root.
+    window.addEventListener('click', (event) => {
+      if (bypassSearch || !SGYR.palette) return;
+      const button = event.target instanceof Element && event.target.closest(SGYR.sel.get('global.headerSearchButton'));
+      if (!button) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      SGYR.palette.open();
+    }, { capture: true, signal: SGYR.session.signal });
+  }
+
+  /**
+   * Open Schoology's own material search with `query` filled in (used by the
+   * palette's "Search course materials" action).
+   */
+  async function openNativeSearch(query) {
+    const button = SGYR.sel.q('global.headerSearchButton', document, { optional: true });
+    if (!button) return false;
+    if (button.getAttribute('aria-expanded') !== 'true') {
+      bypassSearch = true;
+      try { button.click(); } finally { bypassSearch = false; }
+    }
+    const input = await SGYR.observer.waitFor(SGYR.sel.get('global.headerSearchInput'), { timeout: 3000 });
+    if (!input) return false;
+    input.focus();
+    // Use the prototype setter and fire input, so Schoology's (React) handler
+    // sees a real change and fetches suggestions.
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, query);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+
   function start() {
+    interceptSearch();
     const header = SGYR.sel.q('global.header');
     if (!header || !header.parentNode) return;
     const nav = build();
@@ -146,5 +188,5 @@
     mediaQuery = null;
   }
 
-  SGYR.navigation = Object.freeze({ start, stop, close: () => setOpen(false) });
+  SGYR.navigation = Object.freeze({ start, stop, close: () => setOpen(false), openNativeSearch });
 })();

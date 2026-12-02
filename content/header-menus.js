@@ -54,6 +54,19 @@
     return kind === 'groups' ? 'group' : 'course';
   }
 
+  /**
+   * Simpler display name / period for a course card. The text is shown by CSS
+   * from these attributes; Schoology's own text and the link's aria-label
+   * (full official name) are untouched.
+   */
+  function labelCourse(link) {
+    const leaves = Array.from(link.querySelectorAll(':scope > div:last-child > div > div'));
+    if (leaves.length < 2 || !SGYR.courseNames) return;
+    const shown = SGYR.courseNames.display(leaves[0].textContent.trim(), leaves[1].textContent.trim());
+    setAttr(leaves[0], 'data-sgyr-name', shown.name);
+    setAttr(leaves[1], 'data-sgyr-name', shown.meta || leaves[1].textContent.trim());
+  }
+
   function setAttr(el, name, value) {
     if (el.getAttribute(name) !== value) el.setAttribute(name, value);
   }
@@ -72,6 +85,7 @@
       setAttr(menu, 'data-sgyr-menu', kind);
       for (const link of menu.querySelectorAll(SGYR.sel.get('global.headerMenuCardLinks'))) {
         setAttr(link, 'data-sgyr-subject', subjectFor(link, kind));
+        if (kind === 'courses') labelCourse(link);
       }
     }
   }
@@ -90,9 +104,10 @@
     if (observer) observer.disconnect();
     observer = null;
     if (header) {
-      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-subject]').forEach((el) => {
+      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-subject], [data-sgyr-name]').forEach((el) => {
         el.removeAttribute('data-sgyr-menu');
         el.removeAttribute('data-sgyr-subject');
+        el.removeAttribute('data-sgyr-name');
       });
     }
     header = null;

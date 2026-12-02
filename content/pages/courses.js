@@ -61,9 +61,16 @@
     setAppsExpanded(!!(ui && ui.courseAppsExpanded), false);
   }
 
+  function labelTitles() {
+    for (const el of document.querySelectorAll('#center-top h1 a[href^="/course/"], #center-top nav[aria-label="Breadcrumb"] a[href^="/course/"]')) {
+      stops.push(SGYR.courseNames.label(el));
+    }
+  }
+
   function start(page) {
     if (page.type === 'course' || page.type === 'assignment' || page.type === 'material') {
       SGYR.safe('course apps', () => enhanceApps());
+      SGYR.safe('course titles', () => labelTitles());
     }
   }
 

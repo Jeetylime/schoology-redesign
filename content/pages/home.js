@@ -244,8 +244,9 @@
   function courseNode(item) {
     if (!item.course) return null;
     const course = findCourse(item);
-    if (course) return h('a', { class: 'sgyr-task__course', href: course.url }, item.course);
-    return h('span', { class: 'sgyr-task__course' }, item.course);
+    const label = SGYR.courseNames.simplify(item.course).name;
+    if (course) return h('a', { class: 'sgyr-task__course', href: course.url, title: item.course }, label);
+    return h('span', { class: 'sgyr-task__course', title: item.course }, label);
   }
 
   function renderTask(item, now) {
@@ -272,7 +273,7 @@
       h('div', { class: 'sgyr-next__body' },
         h('p', { id: 'sgyr-next-label', class: 'sgyr-eyebrow' }, 'Up next'),
         h('p', { class: 'sgyr-next__title' }, next.title),
-        h('p', { class: 'sgyr-next__meta' }, [next.course, when].filter(Boolean).join(' · '))),
+        h('p', { class: 'sgyr-next__meta' }, [next.course ? SGYR.courseNames.simplify(next.course).name : '', when].filter(Boolean).join(' · '))),
       h('a', { class: 'sgyr-button sgyr-button--primary sgyr-next__open', href: next.url, 'aria-label': 'Open ' + next.title }, 'Open', icon('arrowRight', { size: 16 })));
   }
 
@@ -372,11 +373,15 @@
     coursesCard.hidden = false;
     coursesCard.replaceChildren(
       h('h2', { id: 'sgyr-courses-title', class: 'sgyr-side-title' }, 'Your courses'),
-      h('ul', { class: 'sgyr-course-links' }, courses.map((course) => h('li', null,
-        h('a', { href: course.url },
-          h('span', { class: 'sgyr-course-links__dot', 'aria-hidden': 'true' }),
-          h('span', { class: 'sgyr-course-links__title' }, course.title),
-          course.section ? h('span', { class: 'sgyr-course-links__section' }, course.section) : null)))),
+      h('ul', { class: 'sgyr-course-links' }, courses.map((course) => {
+        const shown = SGYR.courseNames.display(course.title, course.section);
+        return h('li', null,
+          h('a', { href: course.url, title: course.title + (course.section ? ': ' + course.section : '') },
+            h('span', { class: 'sgyr-course-links__dot', 'aria-hidden': 'true' }),
+            h('span', { class: 'sgyr-course-links__text' },
+              h('span', { class: 'sgyr-course-links__title' }, shown.name),
+              shown.meta ? h('span', { class: 'sgyr-course-links__section' }, shown.meta) : null)));
+      })),
       h('a', { class: 'sgyr-side-more', href: '/courses' }, 'All courses', icon('arrowRight', { size: 14 })));
   }
 
@@ -471,7 +476,7 @@
       .slice()
       .sort((a, b) => rank[a.bucket] - rank[b.bucket])
       .slice(0, 5)
-      .map((item) => ({ title: item.title, url: item.url, course: item.course, state: item.bucket, statusLabel: statusLabel(item, now) }));
+      .map((item) => ({ title: item.title, url: item.url, course: item.course ? SGYR.courseNames.simplify(item.course).name : '', state: item.bucket, statusLabel: statusLabel(item, now) }));
   }
 
   SGYR.homePage = Object.freeze({ dueSoon, parseTodo, bucketOf });

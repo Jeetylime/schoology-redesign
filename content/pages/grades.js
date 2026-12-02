@@ -24,6 +24,13 @@
     patched.add(el);
   }
 
+  function labelCourse(courseEl) {
+    const link = courseEl.querySelector(':scope > .gradebook-course-title > a, :scope > div > a[role="button"]');
+    if (link) labelStops.push(SGYR.courseNames.label(link));
+  }
+
+  const labelStops = [];
+
   function syncCourse(courseEl) {
     for (const row of courseEl.querySelectorAll(SGYR.sel.get('grades.expandableRow'))) {
       const toggle = row.querySelector(SGYR.sel.get('grades.rowToggle'));
@@ -44,6 +51,7 @@
       return;
     }
     for (const courseEl of courses) {
+      SGYR.safe('grades label', () => labelCourse(courseEl));
       SGYR.safe('grades sync', () => syncCourse(courseEl));
       // Schoology toggles row classes and inline display; we only watch those.
       stops.push(SGYR.observer.watch(courseEl, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true }, () => syncCourse(courseEl), { debounce: 60 }));
@@ -52,6 +60,7 @@
 
   function stop() {
     while (stops.length) stops.pop()();
+    while (labelStops.length) labelStops.pop()();
     for (const el of patched) restoreAttr(el, 'aria-expanded');
     patched.clear();
   }

@@ -188,3 +188,40 @@ html.sgyr #main-content-wrapper form .form-item > label:not(.option) {
 html.sgyr #main-content-wrapper form .form-item > label:not(.option) ~ * {
   margin-left: 0 !important;
 }
+
+/* Simpler course labels (content/course-names.js label()). The element's own
+   Schoology text is kept but hidden (font-size 0); the simpler name and the
+   period/Honors note are drawn from data attributes. The full official name
+   stays available in the title tooltip and to assistive tech. */
+/* Doubled attribute + #body: must out-rank component font-size rules. */
+html.sgyr #body [data-sgyr-label][data-sgyr-label] {
+  font-size: 0 !important;
+}
+
+html.sgyr [data-sgyr-label]::before {
+  content: attr(data-sgyr-name);
+  font-size: var(--sgyr-label-size, var(--sgyr-text-md));
+}
+
+html.sgyr [data-sgyr-label][data-sgyr-meta]::after {
+  content: attr(data-sgyr-meta);
+  margin-left: 0.6em;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-regular);
+  letter-spacing: normal;
+}
+
+html.sgyr #center-top h1 a[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-2xl);
+}
+
+html.sgyr #center-top nav[aria-label="Breadcrumb"] a[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-sm);
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr #center-top h1 a[data-sgyr-label] {
+    --sgyr-label-size: var(--sgyr-text-xl);
+  }
+}

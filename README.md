@@ -6,7 +6,10 @@ accessible student app — without changing how Schoology works underneath.
 - **Home dashboard** that answers "what's due?" first: Overdue, Due today,
   Due tomorrow, This week and Coming up, an **Up next** callout, and summary
   tiles. Built only from Schoology's own To-Do list.
-- **Command palette** (`Ctrl K` / `⌘K`): jump to any course, page or action.
+- **Command palette** (`Ctrl K` / `⌘K`, or Schoology's own Search button): jump
+  to any course, page or action, or hand off to Schoology's material search.
+- **Simpler course names**: "Eng 11 Hon · 5(A-E)" shows as "English 11 ·
+  Period 5 · Honors" (display only; links and Schoology's data are unchanged).
 - **Light, dark and high-contrast themes**, designed rather than inverted.
 - **Reading settings**: text size, line and letter spacing, readable and
   dyslexia-friendly fonts, maximum line length, density.

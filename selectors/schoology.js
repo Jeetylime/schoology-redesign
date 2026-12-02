@@ -29,6 +29,9 @@
       header: '#header',
       headerNav: '#header nav[aria-label="Header Navigation"]',
       headerHomeLink: '#header a[href="/home"]',
+      headerSearchButton: '#header button[aria-label="Search"]',
+      // The search field has no type attribute.
+      headerSearchInput: '#header input:not([type]), #header input[type="text"], #header input[type="search"]',
       headerCourseLinks: '#header a[href^="/course/"]',
       headerGroupLinks: '#header a[href^="/group/"]',
       // Header dropdown panels (Courses / Groups render course and group cards).

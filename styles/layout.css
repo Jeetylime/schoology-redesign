@@ -119,20 +119,62 @@ html.sgyr[data-sgyr-scheme="dark"][data-sgyr-contrast="more"] #header nav[aria-l
   filter: invert(1) grayscale(1) brightness(1.6);
 }
 
-/* Logo */
+/* Logo: the redesign's own mark + wordmark. Schoology's logo and district
+   image stay inside the link but are visually hidden, so the link keeps its
+   accessible name. */
 html.sgyr #header a[href="/home"] {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   min-height: 44px;
-  padding: 0 var(--sgyr-space-2) 0 0;
+  padding: 0 var(--sgyr-space-2) 0 2px;
   border-radius: var(--sgyr-radius-md);
+  color: var(--sgyr-text) !important;
+  text-decoration: none !important;
 }
 
-/* The logo image is supplied by the district; give it a light plate in dark themes so it stays legible. */
-html.sgyr[data-sgyr-scheme="dark"] #header a[href="/home"] img {
-  background: #ffffff;
-  border-radius: 4px;
-  padding: 2px;
+html.sgyr #header a[href="/home"] > * {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+html.sgyr #header a[href="/home"]::before {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.3 3.3L17.2 8.8'/%3E%3C/svg%3E") center / 22px no-repeat,
+    linear-gradient(145deg, color-mix(in srgb, var(--sgyr-accent) 82%, white), var(--sgyr-accent));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), var(--sgyr-shadow-sm);
+}
+
+html.sgyr #header a[href="/home"]::after {
+  content: "Schoology";
+  font-size: 17px;
+  font-weight: var(--sgyr-weight-bold);
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+html.sgyr[data-sgyr-contrast="more"] #header a[href="/home"]::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.3 3.3L17.2 8.8'/%3E%3C/svg%3E") center / 22px no-repeat,
+    #0b2ea8;
+}
+
+@media (forced-colors: active) {
+  html.sgyr #header a[href="/home"]::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
 
 /* Header menus (Courses, Groups, Grades, Apps, Search, Messages,
@@ -324,9 +366,9 @@ html.sgyr .sgyr-nav-heading {
     padding-right: var(--sgyr-space-3);
   }
 
-  /* District wordmark and profile name hide; the "P" mark and avatar stay. */
-  html.sgyr #header a[href="/home"] > div {
-    display: none !important;
+  /* Wordmark and profile name hide; the logo mark and avatar stay. */
+  html.sgyr #header a[href="/home"]::after {
+    display: none;
   }
 
   html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li:last-child button {
@@ -630,4 +672,65 @@ html.sgyr #main-content-wrapper :is(pre, table) {
 html.sgyr #main-content-wrapper pre {
   overflow-x: auto;
   white-space: pre-wrap;
+}
+
+/* Title-row controls (course switcher, Notifications) are pinned to the
+   card's edge by Schoology; inset them by the card padding. */
+html.sgyr #center-top .realm-top-right {
+  top: var(--sgyr-pad-card) !important;
+  right: calc(var(--sgyr-pad-card) + 4px) !important;
+}
+
+html.sgyr #center-top:has(.realm-top-right) h1 {
+  padding-right: 200px;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr #center-top .realm-top-right {
+    position: static !important;
+    margin: 0 0 var(--sgyr-space-3);
+  }
+
+  html.sgyr #center-top:has(.realm-top-right) h1 {
+    padding-right: 0;
+  }
+}
+
+/* Schoology's mobile second nav row (Courses, Groups, More) at phone widths.
+   Courses/Groups are in the redesign's Menu; "More" stays because it holds
+   Search, Apps and the profile/sign-out menu. */
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) {
+  border-top: 1px solid var(--sgyr-divider);
+  padding: 2px var(--sgyr-space-3);
+  background: transparent !important;
+}
+
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li :is(button[data-sgy-sitenav], a) {
+  min-height: 40px;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--sgyr-text-2) !important;
+  font-size: 15px !important;
+  font-weight: var(--sgyr-weight-medium) !important;
+}
+
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li :is(button[data-sgy-sitenav], a):hover,
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li button[aria-expanded="true"] {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr[data-sgyr-nav="collapsible"] #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li:not(:last-child) {
+    display: none !important;
+  }
 }

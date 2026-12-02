@@ -10,9 +10,11 @@
  * Values are only restyled, never changed.
  */
 
+/* Schoology pins this to the card's edge (absolute, right: 0); inset it. */
 html.sgyr #main-inner .download-grade-wrapper {
-  float: right;
-  margin: 0 0 var(--sgyr-space-3) var(--sgyr-space-3) !important;
+  top: var(--sgyr-pad-card) !important;
+  right: calc(var(--sgyr-pad-card) + 4px) !important;
+  margin: 0 !important;
 }
 
 html.sgyr ul.s-grades-course-list {
@@ -49,7 +51,8 @@ html.sgyr .gradebook-course > div > a[role="button"]:hover {
 }
 
 html.sgyr .gradebook-course-grades {
-  padding: 0 var(--sgyr-space-2) var(--sgyr-space-3) !important;
+  /* Left room for Schoology's expand arrows, which hang left of the rows. */
+  padding: 0 var(--sgyr-space-2) var(--sgyr-space-3) var(--sgyr-space-5) !important;
   border-top: 1px solid var(--sgyr-divider);
   background: transparent !important;
 }
@@ -165,4 +168,19 @@ html.sgyr .gradebook-course-grades th.title-column span.title {
 
 html.sgyr .gradebook-course-grades :is(span.percentage-contrib, span.no-grade, span.max-grade) {
   color: var(--sgyr-text-muted) !important;
+}
+
+/* Schoology pads each course block 15px top and bottom, leaving empty space
+   under every collapsed course name. */
+html.sgyr ul.s-grades-course-list .gradebook-course {
+  padding: 0 !important;
+}
+
+html.sgyr .gradebook-course .gradebook-course-title a[data-sgyr-label]::before {
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+/* Keep the course icon before the simpler label. */
+html.sgyr .gradebook-course > div > a[data-sgyr-label] > span:first-child {
+  order: -1;
 }

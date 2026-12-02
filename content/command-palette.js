@@ -134,7 +134,9 @@
       items.push({ id: 'go-' + dest.id, group: 'Go to', title: dest.title, icon: dest.icon, url: dest.url, keywords: dest.keywords, shortcutId: dest.shortcut });
     }
     for (const course of directory.courses) {
-      items.push({ id: 'course-' + course.id, group: 'Courses', title: course.title, subtitle: course.section, icon: 'book', url: course.url, keywords: 'course class' });
+      const shown = SGYR.courseNames.display(course.title, course.section);
+      // Search matches both the simpler and the official name ("Eng", "English").
+      items.push({ id: 'course-' + course.id, group: 'Courses', title: shown.name, subtitle: shown.meta, icon: 'book', url: course.url, keywords: 'course class ' + course.title + ' ' + (course.section || '') });
     }
     for (const group of directory.groups) {
       items.push({ id: 'group-' + group.id, group: 'Groups', title: group.title, icon: 'users', url: group.url, keywords: 'group' });
@@ -224,6 +226,21 @@
     for (const item of items) {
       const s = query ? score(item, query) : 1;
       if (s > 0) grouped.get(item.group).push({ item, s });
+    }
+    if (query) {
+      // Always offer Schoology's own material search for the typed text.
+      const raw = input.value.trim();
+      grouped.get('Actions').unshift({
+        s: 1000,
+        item: {
+          id: 'action-material-search',
+          group: 'Actions',
+          title: 'Search course materials for “' + raw + '”',
+          subtitle: 'Opens Schoology’s search',
+          icon: 'search',
+          run: () => SGYR.navigation && SGYR.navigation.openNativeSearch(raw)
+        }
+      });
     }
     const limits = query ? GROUP_LIMIT_QUERY : GROUP_LIMIT;
     options = [];

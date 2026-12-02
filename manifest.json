@@ -67,6 +67,7 @@
         "content/settings.js",
         "content/observer.js",
         "content/accessibility.js",
+        "content/course-names.js",
         "content/destinations.js",
         "content/navigation.js",
         "content/header-menus.js",

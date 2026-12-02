@@ -252,3 +252,42 @@ html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div:nth-
     border: 1px solid CanvasText !important;
   }
 }
+
+/* Equal-height cards: every card in a row stretches to the tallest one. */
+html.sgyr #header [data-sgyr-menu] > div > div > div:not(:first-child) > div:has(a) {
+  display: flex !important;
+}
+
+html.sgyr #header [data-sgyr-menu] > div > div > div:not(:first-child) > div > article {
+  display: flex !important;
+  flex: 1 1 auto;
+}
+
+html.sgyr #header [data-sgyr-menu] article > a[href] {
+  align-self: stretch;
+}
+
+/* Simpler course names (content/course-names.js). The original Schoology text
+   stays in the DOM (font-size 0) and the link keeps its full aria-label; the
+   simpler label is drawn from data-sgyr-name. */
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div[data-sgyr-name] {
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div[data-sgyr-name]::before {
+  content: attr(data-sgyr-name);
+  display: block;
+  line-height: var(--sgyr-lh-snug);
+}
+
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div:first-child[data-sgyr-name]::before {
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr #header [data-sgyr-menu] article > a > div:last-child > div > div:nth-child(2)[data-sgyr-name]::before {
+  margin-top: 2px;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-regular);
+}
