@@ -43,6 +43,9 @@
     theme: { type: 'enum', values: ['system', 'light', 'dark', 'contrast'], default: 'system' },
     // Theme to return to when high contrast is switched off.
     baseTheme: { type: 'enum', values: ['system', 'light', 'dark'], default: 'system' },
+    // Colour themes (styles/color-themes.css). High contrast ignores them.
+    accentColor: { type: 'enum', values: ['indigo',  'blue',  'sky',  'teal',  'green',  'lime',  'amber',  'orange',  'red',  'rose',  'pink',  'purple',  'violet',  'slate'], default: 'indigo' },
+    surfaceStyle: { type: 'enum', values: ['default', 'neutral', 'warm', 'slate', 'midnight', 'black'], default: 'default' },
     textScale: { type: 'number', min: 1, max: 1.75, default: 1 },
     lineHeight: { type: 'enum', values: ['standard', 'relaxed', 'loose'], default: 'standard' },
     letterSpacing: { type: 'enum', values: ['normal', 'wide', 'wider'], default: 'normal' },
@@ -70,6 +73,8 @@
   // Human-readable labels shared by the popup and the options page.
   const LABELS = Object.freeze({
     theme: { system: 'System', light: 'Light', dark: 'Dark', contrast: 'High contrast' },
+    accentColor: { indigo: 'Indigo', blue: 'Blue', sky: 'Sky', teal: 'Teal', green: 'Green', lime: 'Lime', amber: 'Amber', orange: 'Orange', red: 'Red', rose: 'Rose', pink: 'Pink', purple: 'Purple', violet: 'Violet', slate: 'Slate' },
+    surfaceStyle: { default: 'Default', neutral: 'Neutral gray', warm: 'Warm', slate: 'Slate blue', midnight: 'Midnight (dark)', black: 'True black (dark)' },
     lineHeight: { standard: 'Standard', relaxed: 'Relaxed', loose: 'Loose' },
     letterSpacing: { normal: 'Normal', wide: 'Wide', wider: 'Widest (WCAG text spacing)' },
     font: { standard: 'Standard', readable: 'Readable (Atkinson Hyperlegible)', dyslexic: 'Dyslexia-friendly (OpenDyslexic)' },

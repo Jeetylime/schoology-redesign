@@ -75,6 +75,38 @@
             </label>
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Accent colour</legend>
+          <p class="hint">Buttons, links, highlights and focus rings. High contrast keeps its own colours.</p>
+          <div class="accent-grid">
+            <label class="accent-swatch" title="Indigo"><input type="radio" name="accentColor" data-setting="accentColor" value="indigo" data-label="Accent colour" aria-label="Indigo"><span class="accent-swatch__dot" style="--swatch: #3451d1" aria-hidden="true"></span><span class="accent-swatch__name">Indigo</span></label>
+            <label class="accent-swatch" title="Blue"><input type="radio" name="accentColor" data-setting="accentColor" value="blue" data-label="Accent colour" aria-label="Blue"><span class="accent-swatch__dot" style="--swatch: #1767e8" aria-hidden="true"></span><span class="accent-swatch__name">Blue</span></label>
+            <label class="accent-swatch" title="Sky"><input type="radio" name="accentColor" data-setting="accentColor" value="sky" data-label="Accent colour" aria-label="Sky"><span class="accent-swatch__dot" style="--swatch: #0e7caf" aria-hidden="true"></span><span class="accent-swatch__name">Sky</span></label>
+            <label class="accent-swatch" title="Teal"><input type="radio" name="accentColor" data-setting="accentColor" value="teal" data-label="Accent colour" aria-label="Teal"><span class="accent-swatch__dot" style="--swatch: #29e0ce" aria-hidden="true"></span><span class="accent-swatch__name">Teal</span></label>
+            <label class="accent-swatch" title="Green"><input type="radio" name="accentColor" data-setting="accentColor" value="green" data-label="Accent colour" aria-label="Green"><span class="accent-swatch__dot" style="--swatch: #39d078" aria-hidden="true"></span><span class="accent-swatch__name">Green</span></label>
+            <label class="accent-swatch" title="Lime"><input type="radio" name="accentColor" data-setting="accentColor" value="lime" data-label="Accent colour" aria-label="Lime"><span class="accent-swatch__dot" style="--swatch: #93da2f" aria-hidden="true"></span><span class="accent-swatch__name">Lime</span></label>
+            <label class="accent-swatch" title="Amber"><input type="radio" name="accentColor" data-setting="accentColor" value="amber" data-label="Accent colour" aria-label="Amber"><span class="accent-swatch__dot" style="--swatch: #f5a314" aria-hidden="true"></span><span class="accent-swatch__name">Amber</span></label>
+            <label class="accent-swatch" title="Orange"><input type="radio" name="accentColor" data-setting="accentColor" value="orange" data-label="Accent colour" aria-label="Orange"><span class="accent-swatch__dot" style="--swatch: #c0540c" aria-hidden="true"></span><span class="accent-swatch__name">Orange</span></label>
+            <label class="accent-swatch" title="Red"><input type="radio" name="accentColor" data-setting="accentColor" value="red" data-label="Accent colour" aria-label="Red"><span class="accent-swatch__dot" style="--swatch: #df2026" aria-hidden="true"></span><span class="accent-swatch__name">Red</span></label>
+            <label class="accent-swatch" title="Rose"><input type="radio" name="accentColor" data-setting="accentColor" value="rose" data-label="Accent colour" aria-label="Rose"><span class="accent-swatch__dot" style="--swatch: #df2059" aria-hidden="true"></span><span class="accent-swatch__name">Rose</span></label>
+            <label class="accent-swatch" title="Pink"><input type="radio" name="accentColor" data-setting="accentColor" value="pink" data-label="Accent colour" aria-label="Pink"><span class="accent-swatch__dot" style="--swatch: #d62997" aria-hidden="true"></span><span class="accent-swatch__name">Pink</span></label>
+            <label class="accent-swatch" title="Purple"><input type="radio" name="accentColor" data-setting="accentColor" value="purple" data-label="Accent colour" aria-label="Purple"><span class="accent-swatch__dot" style="--swatch: #9530cf" aria-hidden="true"></span><span class="accent-swatch__name">Purple</span></label>
+            <label class="accent-swatch" title="Violet"><input type="radio" name="accentColor" data-setting="accentColor" value="violet" data-label="Accent colour" aria-label="Violet"><span class="accent-swatch__dot" style="--swatch: #5d29d6" aria-hidden="true"></span><span class="accent-swatch__name">Violet</span></label>
+            <label class="accent-swatch" title="Slate"><input type="radio" name="accentColor" data-setting="accentColor" value="slate" data-label="Accent colour" aria-label="Slate"><span class="accent-swatch__dot" style="--swatch: #5f7695" aria-hidden="true"></span><span class="accent-swatch__name">Slate</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="field-label" for="set-surface">Background</label>
+          <select id="set-surface" data-setting="surfaceStyle" data-label="Background">
+            <option value="default">Default</option>
+            <option value="neutral">Neutral gray</option>
+            <option value="warm">Warm</option>
+            <option value="slate">Slate blue</option>
+            <option value="midnight">Midnight (dark)</option>
+            <option value="black">True black (dark)</option>
+          </select>
+          <p class="hint">Page and card colours. Midnight and True black change dark mode only (light mode uses Slate blue and Neutral gray).</p>
+        </div>
       </section>
 
       <section class="card" id="reading" aria-labelledby="reading-title">

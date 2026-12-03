@@ -14,6 +14,10 @@
 
   const { h, owned, icon } = SGYR.dom;
 
+  // Swatch colours are each accent's light-theme colour (styles/color-themes.css).
+  const ACCENTS = [["indigo", "Indigo", "#3451d1"], ["blue", "Blue", "#1767e8"], ["sky", "Sky", "#0e7caf"], ["teal", "Teal", "#29e0ce"], ["green", "Green", "#39d078"], ["lime", "Lime", "#93da2f"], ["amber", "Amber", "#f5a314"], ["orange", "Orange", "#c0540c"], ["red", "Red", "#df2026"], ["rose", "Rose", "#df2059"], ["pink", "Pink", "#d62997"], ["purple", "Purple", "#9530cf"], ["violet", "Violet", "#5d29d6"], ["slate", "Slate", "#5f7695"]];
+  const SURFACES = [["default", "Default"], ["neutral", "Neutral gray"], ["warm", "Warm"], ["slate", "Slate blue"], ["midnight", "Midnight (dark)"], ["black", "True black (dark)"]];
+
   let button = null;
   let dialog = null;
   let binding = null;
@@ -44,6 +48,16 @@
           radio('sgyr-qs-theme', 'theme', 'light', 'Light'),
           radio('sgyr-qs-theme', 'theme', 'dark', 'Dark'),
           radio('sgyr-qs-theme', 'theme', 'contrast', 'High contrast'))),
+      h('fieldset', { class: 'sgyr-qs__group' },
+        h('legend', null, 'Accent colour'),
+        h('div', { class: 'sgyr-qs__accents' },
+          ACCENTS.map(([value, label, color]) => h('label', { class: 'sgyr-qs__accent', title: label },
+            h('input', { type: 'radio', name: 'sgyr-qs-accent', 'data-setting': 'accentColor', value, 'aria-label': label, 'data-label': 'Accent colour' }),
+            h('span', { class: 'sgyr-qs__accent-dot', style: '--swatch: ' + color, 'aria-hidden': 'true' }))))),
+      h('div', { class: 'sgyr-qs__row' },
+        h('label', { for: 'sgyr-qs-surface', class: 'sgyr-qs__label' }, 'Background'),
+        h('select', { id: 'sgyr-qs-surface', class: 'sgyr-qs__select', 'data-setting': 'surfaceStyle', 'data-label': 'Background' },
+          SURFACES.map(([value, label]) => h('option', { value }, label)))),
       h('div', { class: 'sgyr-qs__row' },
         h('span', { id: 'sgyr-qs-size', class: 'sgyr-qs__label' }, 'Text size'),
         h('div', { class: 'sgyr-qs__stepper', 'data-stepper': 'textScale', role: 'group', 'aria-labelledby': 'sgyr-qs-size' },

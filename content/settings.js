@@ -24,7 +24,9 @@
     motion: 'data-sgyr-motion',
     focus: 'data-sgyr-focus',
     nav: 'data-sgyr-nav',
-    wideCourses: 'data-sgyr-course-width'
+    wideCourses: 'data-sgyr-course-width',
+    accentColor: 'data-sgyr-accent',
+    surfaceStyle: 'data-sgyr-surface'
   };
 
   const STYLE_PROPS = ['--sgyr-text-scale'];
@@ -64,6 +66,8 @@
     html.setAttribute(ATTRS.focus, settings.enhancedFocus ? 'enhanced' : 'standard');
     html.setAttribute(ATTRS.nav, settings.responsiveNav ? 'collapsible' : 'static');
     html.setAttribute(ATTRS.wideCourses, settings.wideCourses ? 'full' : 'standard');
+    html.setAttribute(ATTRS.accentColor, settings.accentColor);
+    html.setAttribute(ATTRS.surfaceStyle, settings.surfaceStyle);
     html.style.setProperty('--sgyr-text-scale', String(settings.textScale));
   }
 

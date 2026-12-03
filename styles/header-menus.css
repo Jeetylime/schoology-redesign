@@ -687,3 +687,31 @@ html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday] {
 html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday]:is(:hover, :focus-visible) {
   opacity: 1;
 }
+
+/* Notification rows: icon tile pinned to the top of the row, centred on the
+   first line of text, with the icon centred inside the tile. */
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] {
+  display: flex !important;
+  align-items: flex-start !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] > div:first-child {
+  align-self: flex-start;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] > div:first-child svg {
+  display: block;
+  margin: auto !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > div[tabindex] > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+  padding-top: 7px !important;
+}
