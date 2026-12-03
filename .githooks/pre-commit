@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stamp manifest.json with this commit's number (dev/set-version.py) so the
+# version shown in chrome://extensions matches the commit.
+python3 dev/set-version.py --next && git add manifest.json

@@ -173,6 +173,13 @@ dev/                             development tools (not used by the extension)
 
 ## Development
 
+**Version numbers.** `manifest.json`'s `version` is `1.0.N`, where N is the
+commit number, and `version_name` (shown in `chrome://extensions`) adds the
+date, e.g. `1.0.16 · 2026-12-03`. A pre-commit hook in `.githooks/` sets it
+automatically; enable it once per clone with
+`git config core.hooksPath .githooks` (or run `python3 dev/set-version.py`
+by hand).
+
 No build step: edit files and reload the extension.
 
 - `python3 dev/build-test-bundle.py` — builds `dev/out/sgyr-test-bundle.js`,
