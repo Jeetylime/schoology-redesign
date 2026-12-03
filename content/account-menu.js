@@ -36,6 +36,7 @@
     user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0'],
     sliders: ['M14 4.5h3v4h-3zM7 15.5h3v4H7z', 'M4 6.5h10M17 6.5h3M14 4.5h3v4h-3zM4 17.5h3M10 17.5h10M7 15.5h3v4H7z'],
     clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'],
+    book: ['M5 4.5h10.5a2 2 0 0 1 2 2V19H7a2 2 0 0 1-2-2z', 'M5 17V6.5a2 2 0 0 1 2-2h12V17H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12M9 8.5h6'],
     chevron: [null, 'M6 9l6 6 6-6']
   };
 
@@ -183,6 +184,7 @@
       h('div', { class: 'sgyr-am__list' },
         item({ icon: 'user', tone: 'slate', label: 'Profile & account', run: () => openOriginal('profile') }),
         item({ icon: 'sliders', tone: 'slate', label: 'Display settings', run: () => SGYR.quickSettings && SGYR.quickSettings.open() }),
+        item({ icon: 'book', tone: 'slate', label: 'Customize courses', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }),
         item({ icon: 'clock', tone: 'slate', label: 'School schedule', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }))
     ].filter(Boolean));
   }
