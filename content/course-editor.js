@@ -37,7 +37,7 @@
     announce(message);
   }
 
-  function row(course) {
+  function row(course, copy, subject) {
     const shown = SGYR.courseNames.display(course.title, course.section, course.id);
     // Automatic label (no override applied), shown as the field's placeholder.
     const auto = SGYR.courseNames.schedule(course.section, '').label;
@@ -55,8 +55,9 @@
       type: 'text',
       id: periodId,
       class: 'sgyr-ce__period',
-      placeholder: auto || 'Period',
+      placeholder: auto ? 'Auto: ' + auto : 'Period',
       autocomplete: 'off',
+      title: auto ? 'Automatic: ' + auto : '',
       'aria-describedby': 'sgyr-ce-period-hint'
     });
     period.value = (prefs()[course.id] && prefs()[course.id].period) || '';
@@ -69,7 +70,10 @@
         toggle,
         h('span', { class: 'sgyr-visually-hidden' }, 'Show in menus')),
       h('div', { class: 'sgyr-ce__text', id: 'sgyr-ce-name-' + course.id },
-        h('span', { class: 'sgyr-ce__name' }, shown.name),
+        h('span', { class: 'sgyr-ce__name' },
+          h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': subject, 'aria-hidden': 'true' }),
+          shown.name,
+          copy ? h('span', { class: 'sgyr-ce__copy' }, 'Copy ' + copy) : null),
         h('span', { class: 'sgyr-ce__meta' }, [shown.meta, course.section ? 'Schoology: ' + course.section : ''].filter(Boolean).join(' · '))),
       h('label', { class: 'sgyr-visually-hidden', for: periodId }, 'Period label for ' + shown.name),
       period);
@@ -85,11 +89,44 @@
       list.replaceChildren(h('li', { class: 'sgyr-ce__empty' }, 'No courses found yet. Open My Courses once, then try again.'));
       return;
     }
-    list.replaceChildren(...courses.map(row));
+    // Identical copies (same name and section) are numbered so they can be
+    // told apart; each still has its own switch.
+    const counts = new Map();
+    const totals = new Map();
+    const keyOf = (c) => c.title + '|' + (c.section || '');
+    for (const c of courses) totals.set(keyOf(c), (totals.get(keyOf(c)) || 0) + 1);
+    const subjects = SGYR.courseNames.assignSubjects(courses);
+    list.replaceChildren(...courses.map((c) => {
+      const key = keyOf(c);
+      const n = (counts.get(key) || 0) + 1;
+      counts.set(key, n);
+      return row(c, totals.get(key) > 1 ? n : 0, subjects.get(String(c.id)));
+    }));
     if (focusedId) {
       const again = document.getElementById(focusedId);
       if (again) again.focus();
     }
+  }
+
+  /** Reset needs a second click within 4 seconds (it clears every choice). */
+  let resetTimer = 0;
+  async function resetAll(button) {
+    if (!button.dataset.confirm) {
+      button.dataset.confirm = 'true';
+      button.textContent = 'Click again to reset all';
+      announce('Click Reset all again to show every course and use automatic periods.');
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        delete button.dataset.confirm;
+        button.textContent = 'Reset all';
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    delete button.dataset.confirm;
+    button.textContent = 'Reset all';
+    await SGYR.settingsStore.save({ courseOverrides: Object.fromEntries(Object.keys(prefs()).map((id) => [id, null])) });
+    announce('All courses shown with automatic periods.');
   }
 
   function build() {
@@ -107,7 +144,7 @@
         h('button', {
           type: 'button',
           class: 'sgyr-button sgyr-button--ghost',
-          on: { click: async () => { await SGYR.settingsStore.save({ courseOverrides: Object.fromEntries(Object.keys(prefs()).map((id) => [id, null])) }); announce('All courses shown with automatic periods.'); } }
+          on: { click: (event) => resetAll(event.currentTarget) }
         }, 'Reset all'),
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--primary', on: { click: () => close() } }, 'Done')),
       status));

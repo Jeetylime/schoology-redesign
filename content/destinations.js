@@ -219,5 +219,15 @@
     listeners.clear();
   }
 
-  SGYR.destinations = Object.freeze({ STATIC, load, harvest, ensureFresh, onUpdate, notify, start, stop, splitCourseTitle });
+  /** The course list if already loaded (sync), else null. Preloaded at start. */
+  function snapshot() {
+    return directory;
+  }
+
+  /** Full course record by id from the loaded list, or null. */
+  function course(id) {
+    return (directory && directory.courses.find((c) => String(c.id) === String(id))) || null;
+  }
+
+  SGYR.destinations = Object.freeze({ STATIC, load, harvest, ensureFresh, onUpdate, notify, start, stop, splitCourseTitle, snapshot, course });
 })();

@@ -35,6 +35,7 @@
   let invalidationTimer = 0;
   let unsubscribeSettings = null;
   let orphaned = false;
+  let pendingPalette = false;
 
   /** Page module shape: { id, match(page) -> bool, start(page), stop(), onSettings?(next, prev) } */
   function registerPage(module) {
@@ -81,6 +82,7 @@
     SGYR.safe('palette stop', () => SGYR.palette.stop());
     SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
     SGYR.safe('course editor stop', () => SGYR.courseEditor.stop());
+    SGYR.safe('schedule stop', () => SGYR.scheduleUI.stop());
     SGYR.safe('navigation stop', () => SGYR.navigation.stop());
     SGYR.safe('header menus stop', () => SGYR.headerMenus.stop());
     SGYR.safe('destinations stop', () => SGYR.destinations.stop());
@@ -121,7 +123,12 @@
     SGYR.safe('header menus start', () => SGYR.headerMenus.start());
     SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
+    SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
     startPageModules(page);
+    if (pendingPalette) {
+      pendingPalette = false;
+      SGYR.safe('palette (early shortcut)', () => SGYR.palette.open());
+    }
     SGYR.observer.onUrlChange(onUrlChange);
     SGYR.appearance.setFlag('ready', 'true');
 
@@ -178,6 +185,12 @@
       SGYR.safe('course prefs: menus', () => SGYR.headerMenus.refresh());
       SGYR.safe('course prefs: editor', () => SGYR.courseEditor.refresh());
       SGYR.safe('course prefs: lists', () => SGYR.destinations.notify());
+    }
+    if (JSON.stringify(next.schoolSchedule) !== JSON.stringify(prev.schoolSchedule)) {
+      SGYR.safe('schedule: badge', () => SGYR.scheduleUI.refresh());
+      SGYR.safe('schedule: menus', () => SGYR.headerMenus.refresh());
+      SGYR.safe('schedule: lists', () => SGYR.destinations.notify());
+      SGYR.safe('schedule: home', () => SGYR.homePage && SGYR.homePage.refreshNow && SGYR.homePage.refreshNow());
     }
     const shortcutsChanged = JSON.stringify(next.shortcuts) !== JSON.stringify(prev.shortcuts) || next.shortcutsEnabled !== prev.shortcutsEnabled;
     if (shortcutsChanged) {
@@ -236,6 +249,19 @@
       setPageFlags(page);
       clearTimeout(pendingTimer);
     });
+    // Course list ready before page modules start (course names, icons and
+    // the icon tile then render without a visible swap).
+    SGYR.destinations.load().catch(() => {});
+    // Cmd/Ctrl+K pressed while the page is still loading used to reach
+    // Schoology's own search; hold it and open the palette once started.
+    window.addEventListener('keydown', (event) => {
+      if (running || orphaned || !SGYR.state.settings || !SGYR.state.settings.shortcutsEnabled) return;
+      const combo = SGYR.settingsStore.shortcuts.eventToCombo(event);
+      if (!combo || combo !== SGYR.state.settings.shortcuts.palette) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      pendingPalette = true;
+    }, true);
     SGYR.dom.onReady(startSession);
   }
 

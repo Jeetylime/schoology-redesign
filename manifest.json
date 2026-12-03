@@ -74,6 +74,8 @@
         "content/command-palette.js",
         "content/quick-settings.js",
         "content/course-editor.js",
+        "content/schedule.js",
+        "content/schedule-ui.js",
         "content/shortcuts.js",
         "content/pages/home.js",
         "content/pages/courses.js",
@@ -81,6 +83,8 @@
         "content/pages/grades.js",
         "content/pages/calendar.js",
         "content/pages/messages.js",
+        "content/pages/names.js",
+        "content/library.js",
         "content/bootstrap.js",
         "content/content.js"
       ]

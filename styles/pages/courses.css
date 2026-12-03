@@ -662,3 +662,306 @@ html.sgyr #sidebar-left #content-left-top .profile-picture[data-sgyr-tile]::befo
     background: CanvasText;
   }
 }
+
+/* Course pages: the icon tile's box from first paint (no jump when the
+   tile replaces the photo). */
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #sidebar-left #content-left-top .profile-picture {
+  box-sizing: border-box;
+  height: 148px;
+  border-radius: var(--sgyr-radius-lg) !important;
+  background: var(--sgyr-surface-2) !important;
+  overflow: hidden;
+}
+
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #sidebar-left #content-left-top .profile-picture:not([data-sgyr-tile]) img {
+  height: 100% !important;
+  max-height: none;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #sidebar-left #content-left-top .profile-picture {
+    height: 96px;
+  }
+}
+
+/* ===================================================================== */
+/* Left navigation icons (course, group, school and profile sidebars).   */
+/* Schoology draws them from raster sprites (icons_sprite_med.png) on the */
+/* link's first <span>; replaced with line icons in the text colour,     */
+/* chosen from the link's class (e.g. course-updates-left-menu).          */
+/* ===================================================================== */
+
+html.sgyr #left-nav a[class*="-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18l6-6-6-6'/%3E%3C/svg%3E");
+  display: inline-block !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: currentColor !important;
+  -webkit-mask: var(--sgyr-nav-icon) center / contain no-repeat;
+  mask: var(--sgyr-nav-icon) center / contain no-repeat;
+  opacity: 0.85;
+}
+
+html.sgyr #left-nav a[class*="materials-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="documents-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="resources-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="updates-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="group-profile-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="school-profile-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="school-updates"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l18-5v12L3 14zM11.6 16.8a3 3 0 1 1-5.8-1.6'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="grade-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="grades-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18M7 16v-4M12 16V8M17 16v-7'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="competency-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="mastery"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="discussion-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="discussions-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="albums-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="member-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="faculty-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="members-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="info-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="badges-left-menu"] > span:first-child:not(.visually-hidden),
+html.sgyr #left-nav a[class*="badge-left-menu"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.2 13.9 7 23l5-3 5 3-1.2-9.1'/%3E%3C/svg%3E");
+}
+
+html.sgyr #left-nav a[class*="portfolio"] > span:first-child:not(.visually-hidden) {
+  --sgyr-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3C/svg%3E");
+}
+
+@media (forced-colors: active) {
+  html.sgyr #left-nav a[class*="-left-menu"] > span:first-child:not(.visually-hidden) {
+    background: CanvasText !important;
+  }
+}
+
+/* Profile pages (/user/:id): a round avatar, not the cropped course banner. */
+html.sgyr[data-sgyr-page="user"] #sidebar-left #content-left-top .profile-picture {
+  display: grid !important;
+  place-items: center;
+  height: auto !important;
+  padding: var(--sgyr-space-4) 0 !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  background: var(--sgyr-surface-raised) !important;
+}
+
+html.sgyr[data-sgyr-page="user"] #sidebar-left #content-left-top .profile-picture img {
+  width: 112px !important;
+  height: 112px !important;
+  max-height: none;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-page="user"] #body th.profile-header {
+  padding: var(--sgyr-space-3) 0 var(--sgyr-space-1) !important;
+  background: transparent !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-xs) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* My Courses: course icon chip before the name, no course code, period
+   labels on section links (content/pages/courses.js), hidden courses out. */
+html.sgyr ul.courses-listing > li.course-item[data-sgyr-subject] .course-info {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sgyr-space-3);
+}
+
+html.sgyr ul.courses-listing .course-info > .sgyr-subject-chip {
+  --sgyr-chip-size: 36px;
+  grid-row: 1 / span 2;
+}
+
+html.sgyr ul.courses-listing :is(.course-code, .dep-code) {
+  display: none !important;
+}
+
+html.sgyr ul.courses-listing li.course-item[data-sgyr-hidden],
+html.sgyr ul.courses-listing .section-item[data-sgyr-hidden] {
+  display: none !important;
+}
+
+html.sgyr ul.courses-listing .sections-list a .course-icon {
+  display: none !important;
+}
+
+html.sgyr ul.courses-listing .sections-list a[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-sm);
+}
+
+html.sgyr ul.courses-listing .course-title[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-md);
+}
+
+/* Course Dashboard cards (content/pages/names.js): the course's icon tile
+   instead of Schoology's default picture; hidden courses left out. */
+html.sgyr .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens {
+  display: grid !important;
+  place-items: center;
+  height: 112px !important;
+  background: hsl(var(--sgyr-subject-hue, 222) 80% 94%) !important;
+  background-image: none !important;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens {
+  background: hsl(var(--sgyr-subject-hue, 222) 34% 18%) !important;
+}
+
+html.sgyr .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens > :is(object, img) {
+  display: none !important;
+}
+
+html.sgyr .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  background: hsl(var(--sgyr-subject-hue, 222) 62% 36%);
+  -webkit-mask: var(--sgyr-subject-icon) center / contain no-repeat;
+  mask: var(--sgyr-subject-icon) center / contain no-repeat;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens::before {
+  background: hsl(var(--sgyr-subject-hue, 222) 85% 78%);
+}
+
+html.sgyr[data-sgyr-contrast="more"] .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens {
+  background: transparent !important;
+}
+
+html.sgyr[data-sgyr-contrast="more"] .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens::before {
+  background: var(--sgyr-text);
+}
+
+html.sgyr .course-dashboard [data-sgyr-hidden] {
+  display: none !important;
+}
+
+html.sgyr .course-dashboard .course-dashboard__card-context-title [data-sgyr-label],
+html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-md);
+}
+
+/* The card title's text can sit in child nodes; only our label shows. */
+html.sgyr .course-dashboard .course-dashboard__card-context-title [data-sgyr-label],
+html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label] {
+  font-size: 0 !important;
+}
+
+html.sgyr .course-dashboard .course-dashboard__card-context-title [data-sgyr-label] > *,
+html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label] > * {
+  display: none !important;
+}
+
+html.sgyr .course-dashboard .course-dashboard__card-context-title [data-sgyr-label]::before,
+html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label]::before {
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+/* Link rows (type-document with .attachments-link): same 40px minimum
+   height as file rows, centring the title below the icon's middle. */
+html.sgyr #folder-contents-table .attachments-link {
+  min-height: 0 !important;
+  align-items: flex-start !important;
+  padding: 0 !important;
+}
+
+/* My Groups (/groups): cards in the same grid as My Courses instead of a
+   plain list with heavy dividers. */
+html.sgyr ul:has(> li.mygroups-list-item) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--sgyr-gap-sm);
+  margin: var(--sgyr-space-4) 0 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+html.sgyr li.mygroups-list-item {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: var(--sgyr-space-3) var(--sgyr-space-4) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr li.mygroups-list-item:hover {
+  border-color: var(--sgyr-border-strong) !important;
+}
+
+html.sgyr li.mygroups-list-item .picture {
+  float: none !important;
+  margin: 0 !important;
+}
+
+html.sgyr li.mygroups-list-item .picture img {
+  display: block;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: var(--sgyr-radius-md);
+  object-fit: cover;
+}
+
+html.sgyr li.mygroups-list-item .middle {
+  min-width: 0;
+  margin: 0 !important;
+  float: none !important;
+}
+
+html.sgyr li.mygroups-list-item a.group-title {
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr li.mygroups-list-item a.group-title:hover {
+  color: var(--sgyr-link) !important;
+}
+
+html.sgyr li.mygroups-list-item p.info {
+  margin: 2px 0 0 !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr li.mygroups-list-item p.info a {
+  color: var(--sgyr-text-2) !important;
+}

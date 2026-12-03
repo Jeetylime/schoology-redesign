@@ -184,3 +184,179 @@ html.sgyr .gradebook-course .gradebook-course-title a[data-sgyr-label]::before {
 html.sgyr .gradebook-course > div > a[data-sgyr-label] > span:first-child {
   order: -1;
 }
+
+/* ===================================================================== */
+/* Grade table layout and icons                                           */
+/* The title column takes the free width and grades sit at the right;     */
+/* one separator line per row across every column (Schoology drew the    */
+/* line on an inner wrapper that stopped at the grade column).           */
+/* ===================================================================== */
+
+html.sgyr .gradebook-course-grades th.title-column {
+  width: 100% !important;
+}
+
+html.sgyr .gradebook-course-grades :is(td.grade-column, td.comment-column, td.accommodation-received-column) {
+  width: 1% !important;
+}
+
+html.sgyr .gradebook-course-grades td.grade-column {
+  text-align: right !important;
+}
+
+html.sgyr .gradebook-course-grades td.grade-column .td-content-wrapper {
+  justify-content: flex-end;
+  padding-right: var(--sgyr-space-3) !important;
+}
+
+html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) {
+  border-bottom: 1px solid var(--sgyr-divider) !important;
+}
+
+html.sgyr .gradebook-course-grades .td-content-wrapper {
+  border-bottom: 0 !important;
+  background: transparent !important;
+}
+
+/* Submission (drop-item.png) and rubric (sprite) images → line icons. The
+   <img> stays for its alt text; a masked ::before draws the icon. */
+html.sgyr .gradebook-course-grades :is(img.dropbox-icon-inline-image, img.grading-rubric-image) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  opacity: 0 !important;
+}
+
+html.sgyr .gradebook-course-grades :is(.has-dropbox-icon, .grading-rubric-launch-icon) {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  margin-left: 4px;
+  background: none !important;
+  color: var(--sgyr-text-muted) !important;
+}
+
+html.sgyr .gradebook-course-grades .has-dropbox-icon::before,
+html.sgyr .gradebook-course-grades .grading-rubric-launch-icon::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+}
+
+/* Submitted file */
+html.sgyr .gradebook-course-grades .has-dropbox-icon::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15l2 2 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15l2 2 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Rubric */
+html.sgyr .gradebook-course-grades .grading-rubric-launch-icon::before {
+  background: var(--sgyr-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+
+html.sgyr .gradebook-course-grades .grading-rubric-launch-icon .rubric-fake-grade-disp {
+  background: transparent !important;
+}
+
+@media (forced-colors: active) {
+  html.sgyr .gradebook-course-grades :is(.has-dropbox-icon, .grading-rubric-launch-icon)::before {
+    background: CanvasText;
+  }
+}
+
+/* ===================================================================== */
+/* Grade Report rows (content/pages/grades.js): period order, hidden      */
+/* courses left out, the course's icon, its grade, and an expand chevron. */
+/* ===================================================================== */
+
+html.sgyr ul.s-grades-course-list {
+  display: flex;
+  flex-direction: column;
+}
+
+html.sgyr ul.s-grades-course-list > li.s-grades-course-item[data-sgyr-hidden] {
+  display: none !important;
+}
+
+html.sgyr .gradebook-course > div > a[data-sgyr-subject] > span.arrow {
+  --sgyr-chip-bg: hsl(var(--sgyr-subject-hue, 222) 80% 94%);
+  --sgyr-chip-fg: hsl(var(--sgyr-subject-hue, 222) 62% 36%);
+  display: inline-flex !important;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-chip-bg) !important;
+  color: var(--sgyr-chip-fg);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .gradebook-course > div > a[data-sgyr-subject] > span.arrow {
+  --sgyr-chip-bg: hsl(var(--sgyr-subject-hue, 222) 34% 19%);
+  --sgyr-chip-fg: hsl(var(--sgyr-subject-hue, 222) 85% 78%);
+}
+
+html.sgyr[data-sgyr-contrast="more"] .gradebook-course > div > a[data-sgyr-subject] > span.arrow {
+  --sgyr-chip-bg: transparent;
+  --sgyr-chip-fg: var(--sgyr-text);
+  border: 1px solid var(--sgyr-text);
+}
+
+html.sgyr .gradebook-course > div > a[data-sgyr-subject] > span.arrow::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--sgyr-subject-icon) center / contain no-repeat;
+  mask: var(--sgyr-subject-icon) center / contain no-repeat;
+}
+
+html.sgyr .gradebook-course > div > a[role="button"] > .sgyr-grade-pill {
+  margin-left: auto;
+  padding: 2px var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .gradebook-course > div > a[role="button"]::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 var(--sgyr-space-2);
+  border-right: 2px solid var(--sgyr-text-muted);
+  border-bottom: 2px solid var(--sgyr-text-muted);
+  transform: rotate(45deg);
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .gradebook-course > div > a[role="button"]:not(:has(.sgyr-grade-pill))::after {
+  margin-left: auto;
+}
+
+html.sgyr .gradebook-course > div > a[role="button"][aria-expanded="true"]::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+@media (forced-colors: active) {
+  html.sgyr .gradebook-course > div > a[data-sgyr-subject] > span.arrow::before {
+    background: CanvasText;
+  }
+}

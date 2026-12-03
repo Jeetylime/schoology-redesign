@@ -168,3 +168,115 @@ html.sgyr #body .message-body :is(p, li, div) {
   font-size: inherit !important;
   line-height: var(--sgyr-lh-body);
 }
+
+/* ===================================================================== */
+/* List rows: subject, then sender · date, then the preview.              */
+/* ===================================================================== */
+
+/* Sender line is moved into .wrapper under the subject (messages.js). */
+html.sgyr table.privatemsg-list td.privatemsg-list-subject .wrapper {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+html.sgyr table.privatemsg-list td.privatemsg-list-subject a.subject-link {
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
+html.sgyr table.privatemsg-list td.privatemsg-list-subject p.privatemsg-list-body {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr :is(table.privatemsg-list a.subject-link, .message-title > h2)[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-md);
+}
+
+html.sgyr table.privatemsg-list p.names-date a {
+  color: var(--sgyr-text-2) !important;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+/* Delete: a 32px button with a themed × instead of the tiny sprite. */
+html.sgyr table.privatemsg-list a.delete-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: var(--sgyr-radius-sm) !important;
+  background: transparent !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: 0 !important;
+  text-indent: 0 !important;
+}
+
+html.sgyr table.privatemsg-list a.delete-btn::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html.sgyr table.privatemsg-list a.delete-btn > span {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  background: none !important;
+}
+
+html.sgyr table.privatemsg-list a.delete-btn:hover {
+  background: var(--sgyr-danger-soft) !important;
+  color: var(--sgyr-danger) !important;
+}
+
+/* Header row: "Select all" checkbox lined up with the row checkboxes. */
+html.sgyr table.privatemsg-list > thead th.select-all,
+html.sgyr table.privatemsg-list > tbody > tr > td:first-child {
+  width: 40px !important;
+  text-align: center;
+}
+
+html.sgyr table.privatemsg-list > thead th.select-all input {
+  margin: 0 !important;
+}
+
+/* New Message sits with the other list actions, not over the checkboxes. */
+html.sgyr form#privatemsg-list #more-actions {
+  justify-content: flex-start;
+}
+
+html.sgyr #message-search-box {
+  min-height: 36px;
+  padding: 0 var(--sgyr-space-3) !important;
+  border: 1px solid var(--sgyr-control-border) !important;
+  border-radius: var(--sgyr-radius-pill) !important;
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+html.sgyr #message-search-box:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color) !important;
+  outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+  html.sgyr table.privatemsg-list a.delete-btn::before {
+    background: ButtonText;
+  }
+}
+
+html.sgyr[data-sgyr-page="messages"] .search-box-container {
+  background: transparent !important;
+  border: 0 !important;
+}

@@ -19,9 +19,12 @@
   if (SGYR.palette) return;
 
   const { h, owned, icon } = SGYR.dom;
-  const GROUP_ORDER = ['Due soon', 'Go to', 'Courses', 'Groups', 'Actions'];
-  const GROUP_LIMIT = { 'Due soon': 5, 'Go to': 12, Courses: 40, Groups: 12, Actions: 8 };
-  const GROUP_LIMIT_QUERY = { 'Due soon': 5, 'Go to': 6, Courses: 8, Groups: 5, Actions: 5 };
+  const GROUP_ORDER = ['Recent', 'Due soon', 'Go to', 'Courses', 'Materials', 'Groups', 'Actions'];
+  // Materials only show for a typed search (there can be hundreds).
+  const GROUP_LIMIT = { Recent: 5, 'Due soon': 5, 'Go to': 12, Courses: 40, Materials: 0, Groups: 12, Actions: 8 };
+  const GROUP_LIMIT_QUERY = { Recent: 4, 'Due soon': 5, 'Go to': 6, Courses: 8, Materials: 8, Groups: 5, Actions: 5 };
+  const KIND_ICON = { folder: 'folder', link: 'link', discussion: 'discussion' };
+  const KIND_LABEL = { folder: 'Folder', link: 'Link', discussion: 'Discussion', assignment: 'Assignment', test: 'Test or quiz', page: 'Page', file: 'File' };
 
   let dialog = null;
   let input = null;
@@ -35,6 +38,9 @@
   let mode = 'search';
   let directory = { courses: [], groups: [] };
   let statusTimer = 0;
+  let cachedDue = []; // To-Do list saved on the last home visit
+  let library = { materials: [], recent: [] }; // SGYR.library.items()
+  let subjectMap = new Map();
 
   /* ------------------------------------------------------------------ */
   /* Items                                                               */
@@ -91,6 +97,15 @@
         run: () => SGYR.courseEditor && SGYR.courseEditor.open()
       },
       {
+        id: 'action-schedule',
+        group: 'Actions',
+        title: 'School schedule',
+        subtitle: 'Today’s day, days off and bell times',
+        icon: 'calendar',
+        keywords: 'day rotation bell times periods schedule no school snow holiday',
+        run: () => SGYR.scheduleUI && SGYR.scheduleUI.open()
+      },
+      {
         id: 'action-quick-settings',
         group: 'Actions',
         title: 'Display settings',
@@ -125,9 +140,12 @@
     return items;
   }
 
-  function allItems() {
+  function allItems(query) {
     const items = [];
-    const due = SGYR.homePage && SGYR.homePage.dueSoon ? SGYR.homePage.dueSoon() : [];
+    // On home the live To-Do list; elsewhere the copy saved on the last
+    // home visit. All of it is searchable; 5 show with an empty query.
+    const live = SGYR.homePage && SGYR.homePage.dueSoon ? SGYR.homePage.dueSoon(Infinity) : [];
+    const due = (live.length ? live : cachedDue).slice(0, query ? Infinity : 5);
     for (const task of due) {
       items.push({
         id: 'due-' + task.url,
@@ -139,13 +157,47 @@
         keywords: task.course
       });
     }
+    for (const r of library.recent) {
+      items.push({
+        id: 'recent-' + r.u,
+        group: 'Recent',
+        title: r.t,
+        subtitle: [KIND_LABEL[r.k] || '', r.c].filter(Boolean).join(' · '),
+        icon: KIND_ICON[r.k] || (r.k === 'folder' ? 'folder' : 'clock'),
+        url: r.u,
+        keywords: (r.c || '') + ' recent'
+      });
+    }
+    if (query) {
+      const seenUrls = new Set(items.map((i) => i.url));
+      for (const m of library.materials) {
+        if (seenUrls.has(m.url)) continue;
+        items.push({
+          id: 'material-' + m.url,
+          group: 'Materials',
+          title: m.title,
+          subtitle: [m.course, m.folder, KIND_LABEL[m.kind]].filter(Boolean).join(' · '),
+          icon: KIND_ICON[m.kind] || 'fileText',
+          url: m.url,
+          keywords: [m.course, m.folder].join(' ')
+        });
+      }
+    }
     for (const dest of SGYR.destinations.STATIC) {
       items.push({ id: 'go-' + dest.id, group: 'Go to', title: dest.title, icon: dest.icon, url: dest.url, keywords: dest.keywords, shortcutId: dest.shortcut });
     }
-    for (const course of SGYR.courseNames.sortCourses(directory.courses)) {
+    // Visible courses first; sections of one course with identical labels
+    // (e.g. two "Lunch Semester · Period 7") are listed once.
+    const seenLabels = new Set();
+    const ordered = SGYR.courseNames.sortCourses(directory.courses)
+      .sort((a, b) => Number(SGYR.courseNames.isHidden(a.id)) - Number(SGYR.courseNames.isHidden(b.id)));
+    for (const course of ordered) {
       const shown = SGYR.courseNames.display(course.title, course.section, course.id);
+      const label = shown.name + '|' + shown.meta;
+      if (seenLabels.has(label)) continue;
+      seenLabels.add(label);
       // Search matches both the simpler and the official name ("Eng", "English").
-      items.push({ id: 'course-' + course.id, group: 'Courses', title: shown.name, subtitle: shown.meta, icon: 'book', url: course.url, keywords: 'course class ' + course.title + ' ' + (course.section || '') });
+      items.push({ id: 'course-' + course.id, group: 'Courses', title: shown.name, subtitle: shown.meta, icon: 'book', subject: subjectMap.get(String(course.id)), aliases: [course.title], url: course.url, keywords: 'course class ' + course.title + ' ' + (course.section || '') });
     }
     for (const group of directory.groups) {
       items.push({ id: 'group-' + group.id, group: 'Groups', title: group.title, icon: 'users', url: group.url, keywords: 'group' });
@@ -158,13 +210,10 @@
   /* Matching                                                            */
   /* ------------------------------------------------------------------ */
 
-  function isSubsequence(needle, hay) {
-    let i = 0;
-    for (const ch of hay) {
-      if (ch === needle[i]) i += 1;
-      if (i === needle.length) return true;
-    }
-    return false;
+  /** "pc" → Pre-Calculus, "cs" → Computer Science: word initials only. */
+  function initialsMatch(q, title) {
+    const initials = title.split(/[\s\-–:·()/&]+/).filter(Boolean).map((w) => w[0]).join('');
+    return initials.startsWith(q);
   }
 
   function score(item, query) {
@@ -172,16 +221,27 @@
     const hay = [title, item.subtitle || '', item.keywords || '', item.group].join(' ').toLowerCase();
     const tokens = query.split(/\s+/).filter(Boolean);
     if (tokens.length > 1) {
+      if (title.startsWith(query) || title.includes(' ' + query)) return 95;
       if (!tokens.every((t) => hay.includes(t))) return 0;
       return 60 + (title.startsWith(tokens[0]) ? 10 : 0);
     }
     const q = tokens[0];
-    if (title === q) return 100;
-    if (title.startsWith(q)) return 90;
-    if (title.split(/[\s\-–:·()/]+/).some((word) => word.startsWith(q))) return 80;
-    if (title.includes(q)) return 70;
-    if (hay.includes(q)) return 50;
-    if (q.length >= 2 && isSubsequence(q, title)) return 30;
+    // Courses also match their official name ("AP Computer Science A").
+    const names = [title, ...(item.aliases || []).map((a) => a.toLowerCase())];
+    const nameScore = (name) => {
+      if (name === q) return 100;
+      if (name.startsWith(q)) return 90;
+      if (name.split(/[\s\-–:·()/]+/).some((word) => word.startsWith(q))) return 80;
+      if (name.includes(q)) return 70;
+      if (q.length >= 2 && initialsMatch(q, name)) return 60;
+      return 0;
+    };
+    const best = Math.max(...names.map(nameScore));
+    if (best) return best;
+    // Other fields (official name, course, keywords): whole-word starts only,
+    // so "chem" no longer matches "theme" or "Lunch Semester".
+    const words = [item.subtitle || '', item.keywords || ''].join(' ').toLowerCase().split(/[\s\-–:·()/&,]+/);
+    if (words.some((word) => word.startsWith(q))) return 50;
     return 0;
   }
 
@@ -211,7 +271,9 @@
       'aria-selected': 'false',
       dataset: { index: String(index) }
     },
-    h('span', { class: 'sgyr-palette__icon' }, icon(item.icon || 'arrowRight', { size: 18 })),
+    item.subject
+      ? h('span', { class: 'sgyr-palette__icon sgyr-subject-chip', 'data-sgyr-subject': item.subject, 'aria-hidden': 'true' })
+      : h('span', { class: 'sgyr-palette__icon' }, icon(item.icon || 'arrowRight', { size: 18 })),
     h('span', { class: 'sgyr-palette__text' },
       h('span', { class: 'sgyr-palette__title' }, highlight(item.title, query)),
       item.subtitle ? h('span', { class: 'sgyr-palette__subtitle' }, item.subtitle) : null),
@@ -230,17 +292,18 @@
   function render() {
     if (!listbox) return;
     const query = input.value.trim().toLowerCase();
-    const items = allItems();
+    const items = allItems(query);
     const grouped = new Map(GROUP_ORDER.map((g) => [g, []]));
     for (const item of items) {
       const s = query ? score(item, query) : 1;
       if (s > 0) grouped.get(item.group).push({ item, s });
     }
     if (query) {
-      // Always offer Schoology's own material search for the typed text.
+      // Always offer Schoology's own material search for the typed text,
+      // last, so Enter picks a real match when there is one.
       const raw = input.value.trim();
-      grouped.get('Actions').unshift({
-        s: 1000,
+      grouped.get('Actions').push({
+        s: -1,
         item: {
           id: 'action-material-search',
           group: 'Actions',
@@ -254,7 +317,11 @@
     const limits = query ? GROUP_LIMIT_QUERY : GROUP_LIMIT;
     options = [];
     const groupEls = [];
-    for (const group of GROUP_ORDER) {
+    // With a query, the group holding the best match comes first ("ap" → AP
+    // courses before "Grade report"); otherwise the fixed order.
+    const best = (g) => Math.max(...grouped.get(g).map((e) => e.s), -2);
+    const order = query ? GROUP_ORDER.slice().sort((a, b) => best(b) - best(a)) : GROUP_ORDER;
+    for (const group of order) {
       const entries = grouped.get(group);
       if (!entries.length) continue;
       if (query) entries.sort((a, b) => b.s - a.s);
@@ -452,10 +519,12 @@
     document.body.appendChild(dialog);
     SGYR.destinations.load().then((dir) => {
       directory = dir;
+      subjectMap = SGYR.courseNames.assignSubjects(dir.courses || []);
       if (dialog && dialog.open && mode === 'search') render();
     });
     SGYR.destinations.onUpdate((dir) => {
       directory = dir;
+      subjectMap = SGYR.courseNames.assignSubjects(dir.courses || []);
       if (dialog && dialog.open && mode === 'search') render();
     });
   }
@@ -506,6 +575,18 @@
     render();
     input.focus();
     SGYR.destinations.ensureFresh();
+    if (SGYR.library) {
+      SGYR.library.items().then((lib) => {
+        library = lib;
+        if (dialog && dialog.open && mode === 'search') render();
+      }).catch(() => {});
+    }
+    if (SGYR.homePage && SGYR.homePage.cachedDue && !(SGYR.homePage.dueSoon && SGYR.homePage.dueSoon().length)) {
+      SGYR.homePage.cachedDue().then((list) => {
+        cachedDue = list;
+        if (dialog && dialog.open && mode === 'search') render();
+      });
+    }
   }
 
   function close() {

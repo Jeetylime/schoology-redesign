@@ -30,30 +30,77 @@ html.sgyr[data-sgyr-page="home"] #right-column {
   }
 }
 
-/* The Assignments tab is a separate micro-frontend with hard-coded light
-   colours (#333 text, white cards) and no theme variables. In dark themes
-   it is shown as a contained light panel so all of its own colour pairs keep
-   their intended contrast, instead of half-converting it. */
+/* The Assignments tab is a separate micro-frontend ("neon" design system)
+   with hard-coded light colours (#333 text, white rows, #f4f5f7 panel).
+   Verified class names (mfe-sgy-assignments-*, neon-*); colours are mapped
+   onto the theme so it matches the rest of the page in light and dark. */
+html.sgyr #assignment-mfe-ui {
+  padding: var(--sgyr-space-4) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  background: var(--sgyr-surface-raised) !important;
+  color: var(--sgyr-text) !important;
+}
+
 html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui {
-  /* Light tokens inside the panel, so redesign rules that reach in match it. */
-  --sgyr-text: #16181d;
-  --sgyr-text-2: #3b414b;
-  --sgyr-text-muted: #5c6370;
-  --sgyr-link: #2747c7;
-  --sgyr-link-hover: #1a3399;
-  --sgyr-surface: #ffffff;
-  --sgyr-surface-2: #f8f9fb;
-  --sgyr-surface-3: #eef0f4;
-  --sgyr-border: #e1e4ea;
-  --sgyr-border-strong: #c9ced7;
-  --sgyr-divider: #eceef2;
-  --sgyr-focus-color: #3451d1;
-  color-scheme: light;
-  padding: var(--sgyr-space-4);
-  border: 1px solid var(--sgyr-border);
-  border-radius: var(--sgyr-radius-lg);
-  background: #f4f5f7;
-  color: #16181d;
+  color-scheme: dark;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, section, header, ul, li, fieldset, button) {
+  background-color: transparent !important;
+  border-color: var(--sgyr-divider) !important;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, p, span, h1, h2, h3, h4, label, li, time) {
+  color: var(--sgyr-text) !important;
+}
+
+/* Secondary lines: course, category, "Due", dates, status. */
+html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is([class*="course-name"], [class*="course-separator"], [class*="category-name"], [class*="due-text"], [class*="due-date"], [class*="-date"], [class*="status-"]) {
+  color: var(--sgyr-text-muted) !important;
+}
+
+/* Rows */
+html.sgyr #assignment-mfe-ui [class*="grid-row-container"] {
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background-color: var(--sgyr-surface) !important;
+}
+
+html.sgyr #assignment-mfe-ui [class*="change-color-on-hover"]:hover {
+  background-color: var(--sgyr-surface-3) !important;
+}
+
+/* Course picker */
+html.sgyr #assignment-mfe-ui .neon-select-field-button {
+  border: 1px solid var(--sgyr-control-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background-color: var(--sgyr-surface-2) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is([role="listbox"], [role="menu"], [class*="dropdown"], [class*="popover"]) {
+  background-color: var(--sgyr-surface-raised) !important;
+  border-color: var(--sgyr-border) !important;
+}
+
+/* Upcoming / Recent / Missing tabs */
+html.sgyr #assignment-mfe-ui [class*="tabs-tab-text"] {
+  color: var(--sgyr-text-2) !important;
+}
+
+html.sgyr #assignment-mfe-ui input:checked + [class*="tabs-tab"] [class*="tabs-tab-text"],
+html.sgyr #assignment-mfe-ui [aria-selected="true"] [class*="tabs-tab-text"] {
+  color: var(--sgyr-accent) !important;
+}
+
+/* Loading placeholders */
+html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is([class*="skeleton"], [class*="Skeleton"], [class*="shimmer"], [class*="placeholder"]) {
+  background-color: var(--sgyr-surface-3) !important;
+}
+
+html.sgyr #assignment-mfe-ui a {
+  color: var(--sgyr-link) !important;
 }
 
 /* Schoology's original To-Do panel is hidden once "What's due" renders. */
@@ -768,4 +815,113 @@ html.sgyr #smart-box {
 html.sgyr #smart-box .smart-box {
   background: transparent !important;
   border: 0 !important;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui * {
+  border-color: var(--sgyr-divider) !important;
+}
+
+html.sgyr .sgyr-course-links li.is-offday {
+  opacity: 0.55;
+}
+
+/* ===================================================================== */
+/* Now / Next strip (home.js, from content/schedule.js)                   */
+/* ===================================================================== */
+
+html.sgyr .sgyr-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-3) var(--sgyr-space-6);
+  margin: 0 0 var(--sgyr-gap);
+  padding: var(--sgyr-space-3) var(--sgyr-space-4);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-raised);
+}
+
+html.sgyr .sgyr-now__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-now__label {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-now__cell.is-now .sgyr-now__label {
+  color: var(--sgyr-accent-soft-text);
+}
+
+html.sgyr .sgyr-now__class {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  color: var(--sgyr-text) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr a.sgyr-now__class:hover .sgyr-now__course {
+  text-decoration: underline;
+}
+
+html.sgyr .sgyr-now__class .sgyr-subject-chip {
+  --sgyr-chip-size: 30px;
+}
+
+html.sgyr .sgyr-now__dot {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+}
+
+html.sgyr .sgyr-now__what {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--sgyr-lh-snug);
+}
+
+html.sgyr .sgyr-now__period {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-now__course,
+html.sgyr .sgyr-now__what > .sgyr-now__period:only-child {
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-now__time {
+  align-self: center;
+  margin: 0 0 0 auto;
+  padding: 4px var(--sgyr-space-3);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  order: 9;
+}
+
+html.sgyr .sgyr-now__text {
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-now__setup {
+  margin-left: auto;
 }

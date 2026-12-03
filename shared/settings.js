@@ -60,6 +60,10 @@
     // { hidden: true } hides it from the Courses menu and course lists;
     // { period: "…" } replaces the automatic period label.
     courseOverrides: { type: 'courseMap' },
+    // School day rotation (Day 1–5) and bell times, for the Day badge and
+    // the Now / Next strip. anchorDate was Day anchorDay; the day goes up by
+    // one each school day (weekdays not listed in noSchool).
+    schoolSchedule: { type: 'schedule' },
     debug: { type: 'boolean', default: false }
   });
 
@@ -108,6 +112,9 @@
         case 'courseMap':
           out[key] = normalizeCourseMap(value);
           break;
+        case 'schedule':
+          out[key] = normalizeSchedule(value);
+          break;
         default:
           break;
       }
@@ -126,6 +133,32 @@
       if (typeof pref.period === 'string' && pref.period.trim()) entry.period = pref.period.trim().slice(0, 60);
       if (Object.keys(entry).length) out[id] = entry;
     }
+    return out;
+  }
+
+  const SCHEDULE_DEFAULT = Object.freeze({ anchorDate: '2026-12-03', anchorDay: 2, cycle: 5, noSchool: [], bells: [] });
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  function normalizeSchedule(value) {
+    const v = value && typeof value === 'object' ? value : {};
+    const out = {
+      anchorDate: DATE_RE.test(v.anchorDate) ? v.anchorDate : SCHEDULE_DEFAULT.anchorDate,
+      anchorDay: Number.isInteger(v.anchorDay) && v.anchorDay >= 1 && v.anchorDay <= 10 ? v.anchorDay : SCHEDULE_DEFAULT.anchorDay,
+      cycle: Number.isInteger(v.cycle) && v.cycle >= 2 && v.cycle <= 10 ? v.cycle : SCHEDULE_DEFAULT.cycle,
+      noSchool: Array.isArray(v.noSchool) ? [...new Set(v.noSchool.filter((d) => DATE_RE.test(d)))].sort().slice(-400) : [],
+      bells: []
+    };
+    if (Array.isArray(v.bells)) {
+      for (const b of v.bells.slice(0, 20)) {
+        if (!b || typeof b !== 'object') continue;
+        const id = typeof b.id === 'string' ? b.id.slice(0, 8) : '';
+        if (!/^(\d{1,2}|LL)$/.test(id) || !TIME_RE.test(b.start) || !TIME_RE.test(b.end) || b.end <= b.start) continue;
+        out.bells.push({ id, start: b.start, end: b.end });
+      }
+      out.bells.sort((a, b) => a.start.localeCompare(b.start));
+    }
+    if (out.anchorDay > out.cycle) out.anchorDay = 1;
     return out;
   }
 
@@ -348,6 +381,7 @@
     const patch = partial && typeof partial === 'object' ? partial : {};
     const merged = Object.assign({}, current, patch);
     if (patch.shortcuts) merged.shortcuts = Object.assign({}, current.shortcuts, patch.shortcuts);
+    if (patch.schoolSchedule) merged.schoolSchedule = Object.assign({}, current.schoolSchedule, patch.schoolSchedule);
     // courseOverrides patches are per course; null removes a course's entry.
     if (patch.courseOverrides) {
       const map = Object.assign({}, current.courseOverrides);

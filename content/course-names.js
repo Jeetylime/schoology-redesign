@@ -170,6 +170,24 @@
     return { label: parts.join(' · '), sort, custom: false };
   }
 
+  /**
+   * When a course meets: [{ period: 1–8 | 'LL', days: ['A', …] }] (days are
+   * rotation days as letters, A = Day 1). null when unknown (no section
+   * code, or a custom period label that isn't a number).
+   */
+  function meetings(section, id) {
+    const custom = overrideFor(id);
+    if (custom && custom.period) {
+      return /^\d{1,2}$/.test(custom.period) ? [{ period: Number(custom.period), days: SCHEDULE.allDays.split('') }] : null;
+    }
+    const entries = parseSection(section);
+    if (!entries) return null;
+    return entries.map((e) => (SCHEDULE.special[e.slot]
+      ? { period: 'LL', days: e.days }
+      : { period: e.slot + SCHEDULE.codeOffset, days: e.days }))
+      .filter((m) => m.period === 'LL' || (m.period >= 1 && m.period <= SCHEDULE.periods));
+  }
+
   /** Backwards-compatible: label only. */
   function period(section, id) {
     return schedule(section, id).label;
@@ -276,22 +294,66 @@
    * Adds data attributes only (restored on teardown); CSS draws the label
    * (styles/base.css, [data-sgyr-label]). Returns a restore function.
    */
-  function label(el) {
+  function label(el, fallbackId) {
     if (!el || el.hasAttribute('data-sgyr-label') || !SGYR.dom) return () => {};
     const own = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
     if (!own) return () => {};
     const at = own.lastIndexOf(': ');
-    const title = at > 0 ? own.slice(0, at) : own;
-    const section = at > 0 ? own.slice(at + 2) : '';
+    let title = at > 0 ? own.slice(0, at) : own;
+    let section = at > 0 ? own.slice(at + 2) : '';
     const idMatch = /\/course\/(\d+)/.exec(el.getAttribute('href') || '');
-    const shown = display(title, section, idMatch ? idMatch[1] : '');
+    const id = idMatch ? idMatch[1] : (fallbackId ? String(fallbackId) : '');
+    // Schoology cuts long names short ("… Hon: 2(A- ..."): use the full
+    // record from the course list instead of the truncated text.
+    const truncated = /(\.\.\.|…)\s*$/.test(own);
+    const known = id && SGYR.destinations && SGYR.destinations.course ? SGYR.destinations.course(id) : null;
+    if (known && (truncated || own === known.title)) {
+      title = known.title;
+      section = known.section || '';
+    } else if (truncated) {
+      section = '';
+      title = title.replace(/\s*(\.\.\.|…)\s*$/, '');
+    }
+    const shown = display(title, section, id);
     if (shown.name === own && !shown.meta) return () => {};
     SGYR.dom.patchAttr(el, 'data-sgyr-label', '');
     SGYR.dom.patchAttr(el, 'data-sgyr-name', shown.name);
     if (shown.meta) SGYR.dom.patchAttr(el, 'data-sgyr-meta', shown.meta);
-    if (!el.hasAttribute('title')) SGYR.dom.patchAttr(el, 'title', own);
+    if (!el.hasAttribute('title')) SGYR.dom.patchAttr(el, 'title', known ? known.title + (known.section ? ': ' + known.section : '') : own);
     return () => ['data-sgyr-label', 'data-sgyr-name', 'data-sgyr-meta', 'title'].forEach((a) => SGYR.dom.restoreAttr(el, a));
   }
 
-  SGYR.courseNames = Object.freeze({ SCHEDULE, simplify, period, schedule, display, isHidden, sortCourses, label, subjectOf, assignSubjects });
+  /** Course record from the preloaded course list by its full name ("AP Cybersecurity: 7(A-E)"). */
+  function findCourse(fullName) {
+    const dir = SGYR.destinations && SGYR.destinations.snapshot();
+    if (!dir) return null;
+    const key = String(fullName || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return dir.courses.find((c) => (c.title + (c.section ? ': ' + c.section : '')).toLowerCase() === key)
+      || dir.courses.find((c) => c.title.toLowerCase() === key) || null;
+  }
+
+  let subjectCache = { at: -1, map: new Map() };
+  /** The course's unique icon id (same everywhere), or its base subject. */
+  function subjectForId(id, title) {
+    const dir = SGYR.destinations && SGYR.destinations.snapshot();
+    if (dir) {
+      const stamp = (dir.updatedAt || 0) + ':' + dir.courses.length + ':' + JSON.stringify((SGYR.state.settings || {}).courseOverrides || {});
+      if (subjectCache.at !== stamp) subjectCache = { at: stamp, map: assignSubjects(dir.courses) };
+      const hit = subjectCache.map.get(String(id));
+      if (hit) return hit;
+    }
+    return subjectOf(title || '');
+  }
+
+  /** "[AP Cybersecurity: 7(A-E)] Submit Unit 4" → { course: "Cybersecurity", rest: "Submit Unit 4" } */
+  function splitCoursePrefix(text) {
+    const m = /^\s*\[([^\]]+)\]\s*(.*)$/.exec(String(text || ''));
+    if (!m) return null;
+    const inner = m[1];
+    const at = inner.lastIndexOf(': ');
+    const title = at > 0 ? inner.slice(0, at) : inner;
+    return { course: simplify(title).name, rest: m[2] };
+  }
+
+  SGYR.courseNames = Object.freeze({ SCHEDULE, meetings, simplify, period, schedule, display, isHidden, sortCourses, label, subjectOf, assignSubjects, findCourse, subjectForId, splitCoursePrefix });
 })();

@@ -5,9 +5,12 @@ accessible student app — without changing how Schoology works underneath.
 
 - **Home dashboard** that answers "what's due?" first: Overdue, Due today,
   Due tomorrow, This week and Coming up, an **Up next** callout, and summary
-  tiles. Built only from Schoology's own To-Do list.
+  tiles. Built only from Schoology's own To-Do list (work whose real due
+  date is still ahead isn't counted as overdue, even when Schoology's list
+  says so).
 - **Command palette** (`Ctrl K` / `⌘K`, or Schoology's own Search button): jump
-  to any course, page or action, or hand off to Schoology's material search.
+  to any course, page or action, find any To-Do assignment by name from any
+  page, or hand off to Schoology's material search.
 - **Simpler course names and real periods**: "Eng 11 Hon · 5(A-E)" shows as
   "English 11 · Period 4 · Honors". Schoology's section numbers are one higher
   than the real 8-period day (slot 2 = Period 1 … slot 9 = Period 8), and
@@ -22,7 +25,33 @@ accessible student app — without changing how Schoology works underneath.
   menu, Your courses and the narrow-screen Menu (search still finds them),
   and type your own period label for any course (a number such as `1`
   shows as "Period 1").
-- **Light, dark and high-contrast themes**, designed rather than inverted.
+- **One icon per course, everywhere**: every course gets its own subject
+  icon and colour (no two courses share one) in the Courses menu, course
+  pages (a large tile instead of the photo), My Courses, the Grade Report,
+  the Course Dashboard, the calendar (events take their course's colour),
+  the command palette and the Menu.
+- **Simple names everywhere**: course names are simplified in the activity
+  feed, To-Do panel, Assignments tab, message subjects ("[AP Cybersecurity:
+  7(A-E)] …" → "… · Cybersecurity") and browser tab titles. My Courses,
+  the Grade Report and the Course Dashboard follow your period order and
+  leave out courses you've hidden; the Grade Report shows each course's
+  grade without expanding it.
+- **Day badge and Now / Next**: the header shows today's rotation day
+  ("Day 2"). It goes up by one each school day and pauses on weekends and
+  days you mark as no school (*School schedule*: click the badge, or find
+  it in Display settings or the command palette). Add your bell times there
+  once and home shows the class you're in now, what's next and minutes
+  left. Courses that don't meet today are dimmed in the Courses menu and
+  Your courses.
+- **Search course materials**: the command palette finds files, links,
+  pages, assignments and folders by name across your courses (indexed as
+  you open Materials pages, plus a light daily background read of each
+  course's top-level materials).
+- **Recently opened**: the palette lists the last assignments, pages and
+  folders you opened.
+- **Light, dark and high-contrast themes**, designed rather than inverted —
+  including Schoology's Assignments tab, Resources, Account Settings,
+  message replies, folder views, the calendar and grade tables.
 - **Reading settings**: text size, line and letter spacing, readable and
   dyslexia-friendly fonts, maximum line length, density.
 - **Responsive**: reflows down to 320 px wide; a clearly labelled **Menu**

@@ -749,3 +749,114 @@ html.sgyr[data-sgyr-course-width="full"]:is([data-sgyr-page="course"], [data-sgy
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
+
+/* ===================================================================== */
+/* Phone widths                                                            */
+/* ===================================================================== */
+
+/* Keyboard hints (⌘K) mean nothing on touch screens. */
+@media (hover: none) and (pointer: coarse) {
+  html.sgyr :is(.sgyr-dash-jump__keys, .sgyr-nav-search .sgyr-kbd) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 47.99em) {
+  /* Room to scroll content above the floating Display settings button. */
+  html.sgyr #body {
+    padding-bottom: 72px !important;
+  }
+
+  html.sgyr .sgyr-qs-toggle {
+    right: var(--sgyr-space-3);
+    bottom: var(--sgyr-space-3);
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Course pages: navigation, then the content. The icon tile and the
+     Information box (grading periods) are left out to save space. */
+  html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #sidebar-left #content-left-top,
+  html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #sidebar-left .left-block-wrapper {
+    display: none !important;
+  }
+
+  /* Course title: period and Honors on their own line. */
+  html.sgyr #center-top h1 [data-sgyr-label]::after,
+  html.sgyr #center-top h1[data-sgyr-label]::after {
+    display: block;
+    margin: 4px 0 0 !important;
+  }
+
+  /* Title-row Notifications / course switcher: in the flow, left-aligned
+     (Schoology fixes the box at 100px and floats a 140px button in it). */
+  html.sgyr #center-top .realm-top-right {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: var(--sgyr-space-2);
+    width: auto !important;
+  }
+
+  html.sgyr #center-top .realm-top-right > * {
+    float: none !important;
+    margin-left: 0 !important;
+  }
+
+  html.sgyr #center-top .realm-top-right {
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    float: none !important;
+    margin-left: 0 !important;
+  }
+
+  /* Schoology floats the title-row controls (.content-top) over the
+     heading; at phone width they go below it. */
+  html.sgyr #center-top .content-top {
+    float: none !important;
+    width: auto !important;
+    margin: var(--sgyr-space-2) 0 0 !important;
+  }
+
+  html.sgyr #center-top .content-top .info-container {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  /* Assignment title row: buttons wrap below the title instead of over it. */
+  html.sgyr #center-top .grade-item-header-buttons {
+    position: static !important;
+    float: none !important;
+    width: auto !important;
+    margin: var(--sgyr-space-2) 0 0 !important;
+  }
+
+  html.sgyr #center-top:has(.grade-item-header-buttons) h1 {
+    float: none !important;
+    width: auto !important;
+    padding-right: 0 !important;
+  }
+}
+
+@media (max-width: 29.99em) {
+  /* Count tiles: one swipeable row instead of five stacked boxes. */
+  html.sgyr .sgyr-dash-stats {
+    display: flex !important;
+    gap: var(--sgyr-space-2);
+    margin-right: calc(-1 * var(--sgyr-space-3)) !important;
+    padding-right: var(--sgyr-space-3) !important;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  html.sgyr .sgyr-dash-stats::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.sgyr .sgyr-dash-stats > li {
+    flex: 0 0 auto;
+    min-width: 108px;
+    scroll-snap-align: start;
+  }
+}

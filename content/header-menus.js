@@ -63,6 +63,10 @@
     // Hidden courses (Customize courses) and order by real period.
     if (shown.hidden) setAttr(link, 'data-sgyr-hidden', '');
     else if (link.hasAttribute('data-sgyr-hidden')) link.removeAttribute('data-sgyr-hidden');
+    // Not on today's rotation day (e.g. a Day 4 study hall on Day 2): dimmed.
+    const meets = SGYR.schedule ? SGYR.schedule.meetsOn(SGYR.schedule.dayOf(new Date()), leaves[1].textContent.trim(), idMatch ? idMatch[1] : '') : null;
+    if (meets === false) setAttr(link, 'data-sgyr-offday', '');
+    else if (link.hasAttribute('data-sgyr-offday')) link.removeAttribute('data-sgyr-offday');
     const cell = link.closest('article') && link.closest('article').parentElement;
     if (cell) {
       const order = String(Math.round(shown.sort * 10));
@@ -100,6 +104,17 @@
     return 'menu';
   }
 
+  /** "[AP Cybersecurity: 7(A-E)] Submit Unit 4" → subject + "Cybersecurity". */
+  function labelMessageSubjects(menu) {
+    for (const el of menu.querySelectorAll(':scope > ol > li > a > div:last-child > div:nth-child(2):not([data-sgyr-label])')) {
+      const split = SGYR.courseNames.splitCoursePrefix(el.textContent.trim());
+      if (!split || !split.rest) continue;
+      setAttr(el, 'data-sgyr-label', '');
+      setAttr(el, 'data-sgyr-name', split.rest);
+      setAttr(el, 'data-sgyr-meta', split.course);
+    }
+  }
+
   function tag() {
     if (!header) return;
     for (const menu of header.querySelectorAll(SGYR.sel.get('global.headerMenus'))) {
@@ -111,7 +126,9 @@
         if (menu.hasAttribute('data-sgyr-menu')) menu.removeAttribute('data-sgyr-menu');
         // Every other header dropdown gets the themed panel shell
         // (styles/header-menus.css, [data-sgyr-panel]).
-        setAttr(menu, 'data-sgyr-panel', panelKind(menu));
+        const panel = panelKind(menu);
+        setAttr(menu, 'data-sgyr-panel', panel);
+        if (panel === 'messages') labelMessageSubjects(menu);
         continue;
       }
       setAttr(menu, 'data-sgyr-menu', kind);
@@ -146,7 +163,10 @@
     if (observer) observer.disconnect();
     observer = null;
     if (header) {
-      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-panel], [data-sgyr-subject], [data-sgyr-name], [data-sgyr-hidden]').forEach((el) => {
+      header.querySelectorAll('[data-sgyr-menu], [data-sgyr-panel], [data-sgyr-subject], [data-sgyr-name], [data-sgyr-hidden], [data-sgyr-label], [data-sgyr-offday]').forEach((el) => {
+        el.removeAttribute('data-sgyr-offday');
+        el.removeAttribute('data-sgyr-label');
+        el.removeAttribute('data-sgyr-meta');
         el.removeAttribute('data-sgyr-menu');
         el.removeAttribute('data-sgyr-panel');
         el.removeAttribute('data-sgyr-subject');

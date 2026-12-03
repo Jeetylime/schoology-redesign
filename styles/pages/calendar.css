@@ -179,8 +179,45 @@ html.sgyr #fcalendar .fc-event .fc-event-inner {
 }
 
 html.sgyr #fcalendar .fc-event :is(.fc-event-title, .fc-event-time, a, span) {
-  color: #1d1f24 !important;
+  color: var(--sgyr-ev-fg) !important;
   font-size: var(--sgyr-text-xs) !important;
+}
+
+/* Event colours follow the course's subject colour (content/pages/calendar.js
+   tags each event with data-sgyr-subject; hues come from
+   styles/subject-icons.css). Non-course events use the neutral "event" hue. */
+html.sgyr #fcalendar .fc-event {
+  --sgyr-ev-bg: hsl(var(--sgyr-subject-hue, 222) 80% 94%);
+  --sgyr-ev-edge: hsl(var(--sgyr-subject-hue, 222) 60% 45%);
+  --sgyr-ev-fg: hsl(var(--sgyr-subject-hue, 222) 45% 20%);
+  border-left: 3px solid var(--sgyr-ev-edge) !important;
+  background: var(--sgyr-ev-bg) !important;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #fcalendar .fc-event {
+  --sgyr-ev-bg: hsl(var(--sgyr-subject-hue, 222) 30% 21%);
+  --sgyr-ev-edge: hsl(var(--sgyr-subject-hue, 222) 70% 62%);
+  --sgyr-ev-fg: hsl(var(--sgyr-subject-hue, 222) 70% 88%);
+}
+
+html.sgyr[data-sgyr-contrast="more"] #fcalendar .fc-event {
+  --sgyr-ev-bg: var(--sgyr-surface);
+  --sgyr-ev-edge: var(--sgyr-text);
+  --sgyr-ev-fg: var(--sgyr-text);
+  border: 1px solid var(--sgyr-text) !important;
+  border-left-width: 3px !important;
+}
+
+html.sgyr #fcalendar .fc-event[data-sgyr-subject="event"] {
+  --sgyr-subject-hue: 215;
+}
+
+/* Long titles: two lines at most (full title in the event's tooltip). */
+html.sgyr #fcalendar .fc-event .fc-event-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 html.sgyr #fcalendar .fc-event .fc-event-title {
@@ -275,4 +312,18 @@ html.sgyr .fcalendar-filter-menu-wrapper .realm-title {
 html.sgyr .fcalendar-filter-menu-wrapper :is(.realm-subtitle, .realm-subtitle *) {
   color: var(--sgyr-text-muted) !important;
   font-size: 12px !important;
+}
+
+/* Week / Day: divider under the all-day row was a bright #eee bar. */
+html.sgyr #fcalendar .fc-agenda-divider-inner {
+  height: 1px !important;
+  background: var(--sgyr-border) !important;
+}
+
+html.sgyr #fcalendar .fc-agenda-divider {
+  border-color: var(--sgyr-border) !important;
+}
+
+html.sgyr #fcalendar .fc-agenda-allday .fc-day-content {
+  min-height: 32px;
 }

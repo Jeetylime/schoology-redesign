@@ -1,0 +1,121 @@
+/*
+ * Schoology Redesign — simpler course names on every page.
+ *
+ * Course pages, menus, My Courses and the Grade Report label their own
+ * course names. This module covers the rest, on any page:
+ *  - Links whose text is exactly one of your courses' official names
+ *    ("RHS - Post Secondary Planning: Class of 2028", "US History-20th
+ *    Century Honors") in the activity feed, To-Do panel, profile, etc.
+ *  - Course cards on the home Course Dashboard tab: simpler name, the
+ *    course's icon instead of the default picture, period order, and
+ *    courses hidden in Customize courses left out.
+ *  - The browser tab title on course, assignment and material pages.
+ * Display only (data attributes, inline order); restored on stop.
+ */
+(() => {
+  'use strict';
+
+  const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
+  const { patchAttr, restoreAttr } = SGYR.dom;
+
+  const stops = [];
+  let originalTitle = null;
+
+  function ownText(el) {
+    return Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+  }
+
+  /** A link (or realm label) whose text is a known course's official name. */
+  function relabelLinks(root) {
+    const targets = root.querySelectorAll('a[href^="/course/"]:not([data-sgyr-label]):not([data-sgyr-owned] *), [class*="realm-title"]:not([data-sgyr-label]), span.readonly-title.event-subtitle:not([data-sgyr-label]), span.mfe-sgy-assignments-assignment-course-name:not([data-sgyr-label])');
+    for (const el of targets) {
+      if (el.closest('#header, [data-sgyr-owned], #center-top, .gradebook-course, ul.courses-listing, .sgy-card')) continue;
+      const text = ownText(el);
+      if (!text || text.length > 120) continue;
+      const course = SGYR.courseNames.findCourse(text);
+      if (!course) continue;
+      stops.push(SGYR.courseNames.label(el, course.id));
+    }
+  }
+
+  /** Home → Course Dashboard (React cards; course id in data-reactid). */
+  function decorateDashboard(root) {
+    for (const card of root.querySelectorAll('.course-dashboard section.sgy-card:not([data-sgyr-subject])')) {
+      const id = (/\$(\d{6,})(?!.*\$\d)/.exec(card.getAttribute('data-reactid') || '') || [])[1] || '';
+      const course = id ? SGYR.destinations.course(id) : null;
+      const titleEl = card.querySelector('.course-dashboard__card-context-title .sgy-multiline-ellipsis, .course-dashboard__card-context-title');
+      const full = titleEl ? ownText(titleEl) : '';
+      const at = full.lastIndexOf(': ');
+      const title = course ? course.title : (at > 0 ? full.slice(0, at) : full);
+      const section = course ? course.section : (at > 0 ? full.slice(at + 2) : '');
+      const shown = SGYR.courseNames.display(title, section, id);
+      patchAttr(card, 'data-sgyr-subject', SGYR.courseNames.subjectForId(id, title));
+      if (titleEl && !titleEl.hasAttribute('data-sgyr-label')) {
+        patchAttr(titleEl, 'data-sgyr-label', '');
+        patchAttr(titleEl, 'data-sgyr-name', shown.name);
+      }
+      const cell = card.parentElement;
+      if (shown.hidden) patchAttr(cell, 'data-sgyr-hidden', '');
+      cell.style.setProperty('order', String(Math.round(shown.sort * 10)));
+      stops.push(() => {
+        restoreAttr(card, 'data-sgyr-subject');
+        if (titleEl) ['data-sgyr-label', 'data-sgyr-name', 'data-sgyr-meta'].forEach((a) => restoreAttr(titleEl, a));
+        restoreAttr(cell, 'data-sgyr-hidden');
+        cell.style.removeProperty('order');
+        if (cell.getAttribute('style') === '') cell.removeAttribute('style');
+      });
+    }
+  }
+
+  function retitle(page) {
+    if (!['course', 'assignment', 'material'].includes(page.type)) return;
+    const link = page.type === 'course' ? null : document.querySelector('#center-top a[href^="/course/"]');
+    const id = page.type === 'course' ? page.id : (/\/course\/(\d+)/.exec((link && link.getAttribute('href')) || '') || [])[1];
+    const course = id ? SGYR.destinations.course(id) : null;
+    if (!course) return;
+    const full = course.title + (course.section ? ': ' + course.section : '');
+    const simple = SGYR.courseNames.simplify(course.title).name;
+    const title = document.title;
+    let next = title;
+    if (title.includes(full)) next = title.replace(full, simple);
+    else if (title.startsWith(course.title)) next = simple + title.slice(course.title.length);
+    if (next !== title) {
+      originalTitle = title;
+      document.title = next;
+    }
+  }
+
+  function run(page) {
+    const body = document.getElementById('body') || document.body;
+    SGYR.safe('names: links', () => relabelLinks(body));
+    SGYR.safe('names: dashboard', () => decorateDashboard(body));
+    SGYR.safe('names: tab title', () => retitle(page));
+    stops.push(SGYR.observer.watch(body, { childList: true, subtree: true }, () => {
+      SGYR.safe('names: links', () => relabelLinks(body));
+      SGYR.safe('names: dashboard', () => decorateDashboard(body));
+    }, { debounce: 250 }));
+  }
+
+  function start(page) {
+    if (SGYR.destinations.snapshot()) run(page);
+    else SGYR.destinations.load().then(() => SGYR.state.active && run(page), () => {});
+  }
+
+  function stop() {
+    while (stops.length) {
+      const fn = stops.pop();
+      SGYR.safe('names stop', fn);
+    }
+    if (originalTitle !== null) {
+      document.title = originalTitle;
+      originalTitle = null;
+    }
+  }
+
+  (SGYR.pages = SGYR.pages || []).push({
+    id: 'names',
+    match: (p) => p.type !== 'excluded',
+    start,
+    stop
+  });
+})();

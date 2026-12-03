@@ -924,25 +924,264 @@ html.sgyr[data-sgyr-scheme="dark"] :where(#main-content-wrapper, #sidebar-left, 
   border-color: var(--sgyr-border);
 }
 
-/* Resources (library) is a self-contained app with hard-coded dark text and
-   no theme hooks; in dark themes it is shown as a contained light panel,
-   like the Assignments tab. */
-html.sgyr[data-sgyr-scheme="dark"] #library-wrapper,
-html.sgyr[data-sgyr-scheme="dark"] #resources-left-menu-wrapper {
-  --sgyr-text: #16181d;
-  --sgyr-text-2: #3b414b;
-  --sgyr-text-muted: #5c6370;
-  --sgyr-link: #2747c7;
-  --sgyr-link-hover: #1a3399;
-  --sgyr-surface: #ffffff;
-  --sgyr-surface-2: #f8f9fb;
-  --sgyr-surface-3: #eef0f4;
-  --sgyr-border: #e1e4ea;
-  --sgyr-border-strong: #c9ced7;
-  --sgyr-divider: #eceef2;
-  --sgyr-focus-color: #3451d1;
-  color-scheme: light;
-  background: #f4f5f7;
-  color: #16181d;
+/* Resources (library): Schoology paints #f4f5f7 panels, #f2f2f2 selected
+   rows and white buttons with dark text; mapped onto the theme. */
+html.sgyr #library-wrapper,
+html.sgyr #resources-left-menu-wrapper {
+  border: 1px solid var(--sgyr-border) !important;
   border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-raised) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) :is(div, ul, li, table, thead, tbody, tr, th, td, span, p) {
+  background-color: transparent !important;
+  border-color: var(--sgyr-divider) !important;
+  color: inherit;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) :is(h2, h3, h4, th, td, label, .collection-title) {
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) a {
+  color: var(--sgyr-link) !important;
+}
+
+html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) a.collection-title.active,
+html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) a.collection-title:hover {
+  border-radius: var(--sgyr-radius-sm);
+  background-color: var(--sgyr-surface-3) !important;
+}
+
+html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) :is(.link-btn, #add-collection-btn, button) {
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-sm) !important;
+  background-color: var(--sgyr-surface-2) !important;
+  color: var(--sgyr-text) !important;
+}
+
+/* "Added by You · date" lines */
+html.sgyr[data-sgyr-scheme="dark"] #library-wrapper :is(.item-subtitle, .item-info, small, .gray, [class*="meta"]) {
+  color: var(--sgyr-text-muted) !important;
+}
+
+/* Search / Personal / Group / Apps icons are dark sprites. */
+html.sgyr[data-sgyr-scheme="dark"] #resources-left-menu-wrapper img,
+html.sgyr[data-sgyr-scheme="dark"] #resources-left-menu-wrapper [class*="icon"] {
+  filter: invert(0.85) hue-rotate(180deg);
+}
+
+/* ===================================================================== */
+/* Hard-coded white surfaces Schoology paints on forms and panels         */
+/* (verified: Account Settings, message reply, Display settings, folder   */
+/* view, Updates sort control, error page).                               */
+/* ===================================================================== */
+
+/* Schoology gives every fieldset a white background. */
+html.sgyr fieldset {
+  background-color: transparent !important;
+}
+
+/* Folder view (/course/:id/materials?f=…): the whole list sat on white. */
+html.sgyr #body #course-profile-materials {
+  background-color: transparent !important;
+}
+
+/* Message reply: attachment menu */
+html.sgyr #body #attachment-selector {
+  background-color: var(--sgyr-surface-raised) !important;
+  border-color: var(--sgyr-border) !important;
+  color: var(--sgyr-text) !important;
+}
+
+/* Updates / group / school feed sort control ("Most Recent"): course pages
+   paint the container white (styled further up in this file). */
+html.sgyr #body #edge-filters {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #body #edge-filters-btn {
+  background-color: transparent;
+  border: 1px solid var(--sgyr-border) !important;
+}
+
+/* Schoology's "Oops! Page Not Found" page. */
+html.sgyr #body #error-page {
+  max-width: 520px;
+  margin: var(--sgyr-space-8) auto !important;
+  padding: var(--sgyr-space-6) !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  background: var(--sgyr-surface-raised) !important;
+  color: var(--sgyr-text) !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #body #error-page h2 {
+  margin: 0 0 var(--sgyr-space-2) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-xl) !important;
+}
+
+html.sgyr #body #error-page p {
+  color: var(--sgyr-text-2) !important;
+  font-size: var(--sgyr-text-md) !important;
+}
+
+html.sgyr #body #error-page ul {
+  display: flex;
+  gap: var(--sgyr-space-4);
+  margin: var(--sgyr-space-4) 0 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+/* ===================================================================== */
+/* Subject chip: a course's own icon (styles/subject-icons.css) in a      */
+/* tinted tile. Used by the command palette, the narrow-screen Menu and   */
+/* Customize courses. Size with --sgyr-chip-size.                         */
+/* ===================================================================== */
+
+html.sgyr .sgyr-subject-chip {
+  --sgyr-chip-bg: hsl(var(--sgyr-subject-hue, 222) 80% 95%);
+  --sgyr-chip-fg: hsl(var(--sgyr-subject-hue, 222) 62% 36%);
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--sgyr-chip-size, 28px);
+  height: var(--sgyr-chip-size, 28px);
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-chip-bg) !important;
+  color: var(--sgyr-chip-fg) !important;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-subject-chip {
+  --sgyr-chip-bg: hsl(var(--sgyr-subject-hue, 222) 34% 19%);
+  --sgyr-chip-fg: hsl(var(--sgyr-subject-hue, 222) 85% 78%);
+}
+
+html.sgyr[data-sgyr-contrast="more"] .sgyr-subject-chip {
+  --sgyr-chip-bg: transparent;
+  --sgyr-chip-fg: var(--sgyr-text);
+  border: 1px solid var(--sgyr-text);
+}
+
+html.sgyr .sgyr-subject-chip::before {
+  content: "";
+  width: 60%;
+  height: 60%;
+  background: currentColor;
+  -webkit-mask: var(--sgyr-subject-icon) center / contain no-repeat;
+  mask: var(--sgyr-subject-icon) center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  html.sgyr .sgyr-subject-chip::before {
+    background: CanvasText;
+  }
+}
+
+html.sgyr .sgyr-palette__icon.sgyr-subject-chip {
+  --sgyr-chip-size: 34px;
+}
+
+/* Schoology's small raster calendar pictures (Upcoming lists, the course
+   "Upcoming · 📅" link, feed "Post: Event") → a themed calendar icon. */
+html.sgyr #body :is(.mini-event-icon.event-icon, .inline-icon.event-icon, span.event-icon[class*="day-"]) {
+  display: inline-block !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  background: var(--sgyr-accent) !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  vertical-align: -3px;
+}
+
+@media (forced-colors: active) {
+  html.sgyr #body :is(.mini-event-icon.event-icon, .inline-icon.event-icon, span.event-icon[class*="day-"]) {
+    background: CanvasText !important;
+  }
+}
+
+/* Empty states ("There are no posts", "There are no aligned materials…"):
+   centred, readable, with room around them. */
+html.sgyr #body ul.s-edge-feed > li.first.last > .small.gray:only-child,
+html.sgyr #body .s-js-chart-and-pager-area > p.empty,
+html.sgyr #body .upcoming-events .upcoming-list > .empty {
+  display: block;
+  margin: var(--sgyr-space-4) 0 !important;
+  padding: var(--sgyr-space-8) var(--sgyr-space-4) !important;
+  border: 1px dashed var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-md) !important;
+  text-align: center;
+}
+
+html.sgyr #body .upcoming-events .upcoming-list > .empty {
+  padding: var(--sgyr-space-4) !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+/* Narrow-screen Menu: course name and period on two lines, course icon. */
+html.sgyr .sgyr-nav-link--course {
+  align-items: center;
+}
+
+html.sgyr .sgyr-nav-link--course .sgyr-subject-chip {
+  --sgyr-chip-size: 28px;
+}
+
+html.sgyr .sgyr-nav-link__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-nav-link__name {
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-nav-link__meta {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-regular, 400);
+}
+
+/* Your courses card: course icon instead of a dot. */
+html.sgyr .sgyr-course-links .sgyr-subject-chip {
+  --sgyr-chip-size: 26px;
+  margin-top: 1px;
+}
+
+/* Feed post bar "Post: 📅 Event": Schoology's raster icon → themed icon. */
+html.sgyr #body li.add-event,
+html.sgyr #body li.add-event .smartbox-boxtab {
+  background-image: none !important;
+}
+
+html.sgyr #body li.add-event .smartbox-boxtab {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding-left: 0 !important;
+  color: var(--sgyr-link) !important;
+}
+
+html.sgyr #body li.add-event .smartbox-boxtab::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18M12 14v4M10 16h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18M12 14v4M10 16h4'/%3E%3C/svg%3E") center / contain no-repeat;
 }

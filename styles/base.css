@@ -225,3 +225,60 @@ html.sgyr #center-top nav[aria-label="Breadcrumb"] a[data-sgyr-label] {
     --sgyr-label-size: var(--sgyr-text-xl);
   }
 }
+
+html.sgyr #center-top h1.page-title[data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-2xl);
+}
+
+/* ===================================================================== */
+/* No visible swaps on course pages                                       */
+/* content/pages/courses.js rewrites a few things right after load        */
+/* (course title and breadcrumb, grading periods, course photo → icon     */
+/* tile, Apps list collapsed). Until it sets data-sgyr-labels="done" they */
+/* are held back; if the script never runs they appear after 1.5 s.       */
+/* ===================================================================== */
+
+@keyframes sgyr-reveal {
+  to { visibility: visible; }
+}
+
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) :is(
+  #center-top h1 a[href^="/course/"],
+  #center-top h1.page-title,
+  #center-top nav[aria-label="Breadcrumb"] a[href^="/course/"],
+  #sidebar-left .left-block-wrapper dd,
+  #sidebar-left #content-left-top .profile-picture img
+) {
+  visibility: hidden;
+  animation: sgyr-reveal 0s 1.5s forwards;
+}
+
+/* Apps list: hidden until the "Apps (n)" toggle has collapsed it. */
+html.sgyr #menu-s-apps:not([data-sgyr-collapsed]) > #menu-s-apps-list {
+  visibility: hidden;
+  max-height: 0;
+  overflow: hidden;
+  animation: sgyr-reveal-apps 0s 1.5s forwards;
+}
+
+@keyframes sgyr-reveal-apps {
+  to { visibility: visible; max-height: none; overflow: visible; }
+}
+
+/* Relabelled course names inside running text (activity feed, To-Do panel,
+   profile): same size as the text around them, no period line. */
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) [data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-sm);
+}
+
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) [data-sgyr-label]::after {
+  display: none;
+}
+
+html.sgyr #assignment-mfe-ui [data-sgyr-label] {
+  --sgyr-label-size: var(--sgyr-text-xs);
+}
+
+html.sgyr #assignment-mfe-ui [data-sgyr-label]::after {
+  display: none;
+}

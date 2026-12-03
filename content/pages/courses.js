@@ -57,13 +57,21 @@
       on: { click: () => setAppsExpanded(appsToggle.getAttribute('aria-expanded') !== 'true', true) }
     }, h('span', null, 'Apps'), h('span', { class: 'sgyr-apps-toggle__count' }, String(links.length)), icon('chevronDown', { size: 16 })));
     appsRoot.prepend(appsToggle);
+    // Collapsed straight away (the list is held back by CSS until now), then
+    // the remembered preference.
+    setAppsExpanded(false, false);
     const ui = await SGYR.settingsStore.kv.get(UI_KEY, {});
-    setAppsExpanded(!!(ui && ui.courseAppsExpanded), false);
+    if (ui && ui.courseAppsExpanded) setAppsExpanded(true, false);
   }
 
-  function labelTitles() {
+  function labelTitles(page) {
     for (const el of document.querySelectorAll('#center-top h1 a[href^="/course/"], #center-top nav[aria-label="Breadcrumb"] a[href^="/course/"]')) {
       stops.push(SGYR.courseNames.label(el));
+    }
+    // Course Grades / Mastery pages: the heading is plain text (no link).
+    const heading = document.querySelector('#center-top h1.page-title');
+    if (page.type === 'course' && heading && !heading.children.length) {
+      stops.push(SGYR.courseNames.label(heading, page.id));
     }
   }
 
@@ -131,7 +139,7 @@
    * (same unique icon as in the Courses menu). Only attributes are added to
    * Schoology's .profile-picture; CSS hides the photo and draws the tile.
    */
-  async function subjectTile(page) {
+  function subjectTile(page) {
     const pic = document.querySelector('#sidebar-left #content-left-top .profile-picture');
     if (!pic || pic.hasAttribute('data-sgyr-tile')) return;
     let id = page.type === 'course' ? String(page.id || '') : '';
@@ -143,30 +151,104 @@
     const alt = (img && img.getAttribute('alt')) || '';
     const title = alt.replace(/^Profile picture for\s*/i, '').replace(/\s*:\s*[^:]*$/, '');
     let subject = SGYR.courseNames.subjectOf(title);
-    try {
-      const dir = await SGYR.destinations.ensureFresh();
-      const map = SGYR.courseNames.assignSubjects(dir.courses || []);
+    const dir = SGYR.destinations.snapshot();
+    if (dir && dir.courses.length) {
+      const map = SGYR.courseNames.assignSubjects(dir.courses);
       if (id && map.has(id)) subject = map.get(id);
-    } catch (err) {
-      SGYR.log.debug('subject tile: directory unavailable', err);
     }
-    if (!pic.isConnected) return;
     patchAttr(pic, 'data-sgyr-tile', '');
     patchAttr(pic, 'data-sgyr-subject', subject);
     stops.push(() => ['data-sgyr-tile', 'data-sgyr-subject'].forEach((a) => restoreAttr(pic, a)));
   }
 
+  /**
+   * My Courses (/courses): simpler names, the course's icon, period labels
+   * instead of section codes ("4(A-E)" → "Period 3"), period order, and
+   * courses hidden in Customize courses left out. Attributes and inline
+   * order only; restored on stop.
+   */
+  function decorateCourseList() {
+    const list = document.querySelector('ul.courses-listing');
+    if (!list) return;
+    for (const item of list.querySelectorAll(':scope > li.course-item')) {
+      const titleEl = item.querySelector('.course-title');
+      const title = titleEl ? titleEl.textContent.trim() : '';
+      const links = Array.from(item.querySelectorAll('.section-item a[href^="/course/"]'));
+      let sort = 99;
+      let hiddenCount = 0;
+      let firstId = '';
+      for (const link of links) {
+        const id = (/\/course\/(\d+)/.exec(link.getAttribute('href')) || [])[1] || '';
+        firstId = firstId || id;
+        const section = Array.from(link.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+        const shown = SGYR.courseNames.display(title, section, id);
+        sort = Math.min(sort, shown.sort);
+        if (shown.hidden) {
+          hiddenCount += 1;
+          patchAttr(link.closest('.section-item'), 'data-sgyr-hidden', '');
+        }
+        const when = SGYR.courseNames.schedule(section, id).label;
+        if (when && when !== section) {
+          patchAttr(link, 'data-sgyr-label', '');
+          patchAttr(link, 'data-sgyr-name', when);
+          patchAttr(link, 'title', section);
+        }
+      }
+      if (titleEl) {
+        // Name + Honors/AP only; each section row below shows its period.
+        const simple = SGYR.courseNames.simplify(title);
+        const tags = [simple.ap ? 'Advanced Placement' : '', simple.honors ? 'Honors' : ''].filter(Boolean).join(' · ');
+        if (simple.name !== title || tags) {
+          patchAttr(titleEl, 'data-sgyr-label', '');
+          patchAttr(titleEl, 'data-sgyr-name', simple.name);
+          if (tags) patchAttr(titleEl, 'data-sgyr-meta', tags);
+          stops.push(() => ['data-sgyr-label', 'data-sgyr-name', 'data-sgyr-meta'].forEach((a) => restoreAttr(titleEl, a)));
+        }
+      }
+      const subject = SGYR.courseNames.subjectForId(firstId, title);
+      patchAttr(item, 'data-sgyr-subject', subject);
+      const info = item.querySelector('.course-info');
+      if (info && !info.querySelector('.sgyr-subject-chip')) {
+        info.prepend(owned(h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': subject, 'aria-hidden': 'true' })));
+      }
+      if (links.length && hiddenCount === links.length) patchAttr(item, 'data-sgyr-hidden', '');
+      item.style.setProperty('order', String(Math.round(sort * 10)));
+      stops.push(() => {
+        item.style.removeProperty('order');
+        if (item.getAttribute('style') === '') item.removeAttribute('style');
+        ['data-sgyr-subject', 'data-sgyr-hidden'].forEach((a) => restoreAttr(item, a));
+        for (const link of links) {
+          ['data-sgyr-label', 'data-sgyr-name', 'title'].forEach((a) => restoreAttr(link, a));
+          const sec = link.closest('.section-item');
+          if (sec) restoreAttr(sec, 'data-sgyr-hidden');
+        }
+      });
+    }
+  }
+
   function start(page) {
+    if (page.type === 'course-list') {
+      const run = () => SGYR.safe('my courses', () => decorateCourseList());
+      if (SGYR.destinations.snapshot()) run();
+      else SGYR.destinations.load().then(run, run);
+    }
     if (page.type === 'course' || page.type === 'assignment' || page.type === 'material') {
       SGYR.safe('course apps', () => enhanceApps());
-      SGYR.safe('course titles', () => labelTitles());
-      SGYR.safe('grading periods', () => labelGradingPeriods());
       SGYR.safe('folder descriptions', () => watchMaterials());
-      SGYR.safe('subject tile', () => subjectTile(page).catch((err) => SGYR.log.debug('subject tile', err)));
+      const relabel = () => {
+        SGYR.safe('course titles', () => labelTitles(page));
+        SGYR.safe('grading periods', () => labelGradingPeriods());
+        SGYR.safe('subject tile', () => subjectTile(page));
+        // Releases the elements CSS holds back to avoid a visible swap.
+        SGYR.appearance.setFlag('labels', 'done');
+      };
+      if (SGYR.destinations.snapshot()) relabel();
+      else SGYR.destinations.load().then(relabel, relabel);
     }
   }
 
   function stop() {
+    SGYR.appearance.setFlag('labels', null);
     while (stops.length) stops.pop()();
     if (appsToggle) appsToggle.remove();
     if (appsRoot) restoreAttr(appsRoot, 'data-sgyr-collapsed');

@@ -98,7 +98,10 @@
   }
 
   function bucketOf(item, now) {
-    if (item.section === 'overdue') return 'overdue';
+    // Schoology's Overdue list goes stale when a teacher moves a due date
+    // later (it showed "1 day overdue" for work due in 2 days). Trust the
+    // real due date when we have one; Schoology's list only when we don't.
+    if (item.section === 'overdue' && (!item.due || item.due.getTime() <= now.getTime())) return 'overdue';
     if (!item.due) return 'later';
     const diff = T.dayDiff(item.due, now);
     if (diff < 0) return 'overdue';
@@ -189,6 +192,87 @@
     return name.split(' ')[0];
   }
 
+  function dateLine(now) {
+    const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
+    return T.formatLongDay(now) + (day ? ' · Day ' + day : '');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Now / Next (rotation day + bell times, content/schedule.js)         */
+  /* ------------------------------------------------------------------ */
+
+  let nowStrip = null;
+  let nowTimer = 0;
+
+  function classChip(slot) {
+    if (!slot) return null;
+    const course = slot.course;
+    const name = course ? SGYR.courseNames.simplify(course.title).name : '';
+    const label = h('span', { class: 'sgyr-now__what' },
+      h('span', { class: 'sgyr-now__period' }, slot.label),
+      name ? h('span', { class: 'sgyr-now__course' }, name) : null);
+    const chip = course ? h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(course.id, course.title), 'aria-hidden': 'true' }) : h('span', { class: 'sgyr-now__dot', 'aria-hidden': 'true' }, icon('clock', { size: 16 }));
+    return course
+      ? h('a', { class: 'sgyr-now__class', href: course.url }, chip, label)
+      : h('span', { class: 'sgyr-now__class' }, chip, label);
+  }
+
+  function minutesText(n) {
+    if (n <= 0) return 'now';
+    if (n < 60) return n + ' min';
+    const hrs = Math.floor(n / 60);
+    const min = n % 60;
+    return hrs + ' hr' + (min ? ' ' + min + ' min' : '');
+  }
+
+  function renderNow() {
+    if (!nowStrip || !SGYR.schedule) return;
+    const S = SGYR.schedule;
+    const now = new Date();
+    const st = S.status(now);
+    const dateEl = document.getElementById('sgyr-dash-date');
+    if (dateEl) dateEl.textContent = dateLine(now);
+    const parts = [];
+    const cell = (label, content, extra) => h('div', { class: 'sgyr-now__cell' + (extra ? ' ' + extra : '') },
+      h('span', { class: 'sgyr-now__label' }, label), content);
+    const setup = () => h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-now__setup', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 16 }), 'Set up bell times');
+    switch (st.state) {
+      case 'setup':
+        parts.push(cell('Day ' + st.day, h('span', { class: 'sgyr-now__text' }, 'Add your bell times to see which class is now and next.')), setup());
+        break;
+      case 'off':
+        parts.push(cell('No school today', h('span', { class: 'sgyr-now__text' },
+          st.nextDay ? 'Next school day: ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(st.nextDay.date) + ' · Day ' + st.nextDay.day : 'Enjoy the day off.')));
+        break;
+      case 'before':
+        parts.push(cell('First class · ' + S.timeLabel(st.next.start), classChip(st.next)),
+          h('p', { class: 'sgyr-now__time' }, 'Starts in ' + minutesText(S.minutesUntil(st.next.start, now))));
+        break;
+      case 'class':
+        parts.push(cell('Now · until ' + S.timeLabel(st.now.end), classChip(st.now), 'is-now'),
+          h('p', { class: 'sgyr-now__time' }, minutesText(S.minutesUntil(st.now.end, now)) + ' left'));
+        if (st.next) parts.push(cell('Next · ' + S.timeLabel(st.next.start), classChip(st.next)));
+        break;
+      case 'passing':
+        parts.push(cell('Next · ' + S.timeLabel(st.next.start), classChip(st.next), 'is-now'),
+          h('p', { class: 'sgyr-now__time' }, 'In ' + minutesText(S.minutesUntil(st.next.start, now))));
+        break;
+      default:
+        parts.push(cell('School’s out', h('span', { class: 'sgyr-now__text' },
+          st.nextDay ? 'Next: ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(st.nextDay.date) + ' · Day ' + st.nextDay.day : '')));
+    }
+    nowStrip.replaceChildren(...parts);
+  }
+
+  function startNow() {
+    if (!SGYR.schedule || !hero) return;
+    nowStrip = owned(h('section', { class: 'sgyr-now', 'aria-label': 'Now and next class', 'aria-live': 'off' }));
+    hero.after(nowStrip);
+    renderNow();
+    clearInterval(nowTimer);
+    nowTimer = setInterval(renderNow, 30 * 1000);
+  }
+
   function renderHero() {
     const now = new Date();
     const name = firstName();
@@ -207,6 +291,12 @@
     }
 
     const title = h('h1', { id: 'sgyr-dash-title', class: 'sgyr-dash-hero__title' }, T.greeting(now) + (name ? ', ' + name : ''));
+    // The phone-width header shows only an avatar: remember the name from
+    // wider layouts and fall back to it.
+    if (name) SGYR.settingsStore.kv.set('sgyrFirstName', name).catch(() => {});
+    else SGYR.settingsStore.kv.get('sgyrFirstName', '').then((saved) => {
+      if (saved && title.isConnected && !title.textContent.includes(',')) title.textContent = T.greeting(new Date()) + ', ' + saved;
+    });
     if (!name) {
       // The React header may render after this page; add the name once it does.
       SGYR.observer.waitFor(SGYR.sel.get('global.headerProfileButton'), { timeout: 6000 }).then((button) => {
@@ -216,7 +306,7 @@
     }
     const el = owned(h('header', { id: 'sgyr-dash-hero', class: 'sgyr-dash-hero' },
       h('div', { class: 'sgyr-dash-hero__text' },
-        h('p', { class: 'sgyr-eyebrow' }, T.formatLongDay(now)),
+        h('p', { class: 'sgyr-eyebrow', id: 'sgyr-dash-date' }, dateLine(now)),
         title),
       h('div', { class: 'sgyr-dash-actions' },
         jump,
@@ -376,9 +466,10 @@
       h('h2', { id: 'sgyr-courses-title', class: 'sgyr-side-title' }, 'Your courses'),
       h('ul', { class: 'sgyr-course-links' }, courses.map((course) => {
         const shown = SGYR.courseNames.display(course.title, course.section, course.id);
-        return h('li', null,
-          h('a', { href: course.url, title: course.title + (course.section ? ': ' + course.section : '') },
-            h('span', { class: 'sgyr-course-links__dot', 'aria-hidden': 'true' }),
+        const meets = SGYR.schedule ? SGYR.schedule.meetsOn(SGYR.schedule.dayOf(new Date()), course.section, course.id) : null;
+        return h('li', { class: meets === false ? 'is-offday' : null },
+          h('a', { href: course.url },
+            h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(course.id, course.title), 'aria-hidden': 'true' }),
             h('span', { class: 'sgyr-course-links__text' },
               h('span', { class: 'sgyr-course-links__title' }, shown.name),
               shown.meta ? h('span', { class: 'sgyr-course-links__section' }, shown.meta) : null)));
@@ -400,9 +491,21 @@
     }
   }
 
+  const DUE_CACHE_KEY = 'sgyrDueCache';
+
   function refreshItems(todo) {
     items = parseTodo(todo);
     renderDueSection();
+    // Saved so the command palette can search assignments on every page.
+    const cache = items.map((item) => ({
+      title: item.title,
+      url: item.url,
+      course: item.course,
+      due: item.due ? item.due.toISOString() : null,
+      section: item.section,
+      schoologyDue: item.schoologyDue
+    }));
+    SGYR.settingsStore.kv.set(DUE_CACHE_KEY, { savedAt: Date.now(), items: cache }).catch(() => {});
   }
 
   async function startDue() {
@@ -414,7 +517,7 @@
     const ui = await SGYR.settingsStore.kv.get(UI_KEY, {});
     showOriginalTodo = !!(ui && ui.homeShowOriginalTodo);
     dueSection = owned(h('div', { id: 'sgyr-due', class: 'sgyr-dash-due' }));
-    hero.after(dueSection);
+    (nowStrip && nowStrip.isConnected ? nowStrip : hero).after(dueSection);
     refreshItems(todo);
     SGYR.appearance.setFlag('home-todo', showOriginalTodo ? 'shown' : 'replaced');
     stops.push(SGYR.observer.watch(todo, { childList: true, subtree: true, characterData: true }, () => refreshItems(todo), { debounce: 200 }));
@@ -431,16 +534,19 @@
     hero = renderHero();
     mainInner.prepend(hero);
     fixHeadings();
+    SGYR.safe('now / next', startNow);
 
     SGYR.destinations.load().then((dir) => {
       directory = dir;
       if (dueSection) renderDueSection();
       renderCoursesCard();
+      renderNow();
     });
     stops.push(SGYR.destinations.onUpdate((dir) => {
       directory = dir;
       if (dueSection) renderDueSection();
       renderCoursesCard();
+      renderNow();
     }));
 
     const rightInner = SGYR.sel.q('global.rightColumnInner', document, { optional: true });
@@ -455,7 +561,9 @@
 
   function stop() {
     while (stops.length) stops.pop()();
-    for (const el of [hero, dueSection, coursesCard]) if (el) el.remove();
+    clearInterval(nowTimer);
+    for (const el of [hero, dueSection, coursesCard, nowStrip]) if (el) el.remove();
+    nowStrip = null;
     hero = null;
     dueSection = null;
     coursesCard = null;
@@ -469,18 +577,42 @@
   }
 
   /** Items for the command palette's "Due soon" group (current page only). */
-  function dueSoon() {
-    if (!items.length) return [];
-    const now = new Date();
-    const rank = { today: 0, tomorrow: 1, overdue: 2, week: 3, later: 4 };
-    return items
-      .slice()
-      .sort((a, b) => rank[a.bucket] - rank[b.bucket])
-      .slice(0, 5)
-      .map((item) => ({ title: item.title, url: item.url, course: item.course ? SGYR.courseNames.simplify(item.course).name : '', state: item.bucket, statusLabel: statusLabel(item, now) }));
+  function toTask(item, now) {
+    return { title: item.title, url: item.url, course: item.course ? SGYR.courseNames.simplify(item.course).name : '', state: item.bucket, statusLabel: statusLabel(item, now) };
   }
 
-  SGYR.homePage = Object.freeze({ dueSoon, parseTodo, bucketOf });
+  const RANK = { today: 0, tomorrow: 1, overdue: 2, week: 3, later: 4 };
+
+  /** To-Do items, most urgent first. limit defaults to 5. */
+  function dueSoon(limit) {
+    if (!items.length) return [];
+    const now = new Date();
+    return items
+      .slice()
+      .sort((a, b) => RANK[a.bucket] - RANK[b.bucket])
+      .slice(0, limit || 5)
+      .map((item) => toTask(item, now));
+  }
+
+  /** The To-Do list saved on the last home visit (for pages other than home). */
+  async function cachedDue() {
+    const cache = await SGYR.settingsStore.kv.get(DUE_CACHE_KEY, null);
+    if (!cache || !Array.isArray(cache.items) || Date.now() - cache.savedAt > 7 * 24 * 3600 * 1000) return [];
+    const now = new Date();
+    return cache.items
+      .map((raw) => {
+        const item = Object.assign({}, raw, { due: raw.due ? new Date(raw.due) : null });
+        item.bucket = bucketOf(item, now);
+        return item;
+      })
+      // Past-due work a week or more old is still overdue; anything else
+      // that has passed was probably submitted since.
+      .filter((item) => item.bucket === 'overdue' || !item.due || item.due.getTime() > now.getTime())
+      .sort((a, b) => RANK[a.bucket] - RANK[b.bucket])
+      .map((item) => toTask(item, now));
+  }
+
+  SGYR.homePage = Object.freeze({ dueSoon, cachedDue, parseTodo, bucketOf, refreshNow: () => renderNow() });
 
   (SGYR.pages = SGYR.pages || []).push({
     id: 'home',

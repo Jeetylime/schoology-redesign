@@ -661,3 +661,29 @@ html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > p {
   font-weight: var(--sgyr-weight-regular, 400) !important;
   text-align: center;
 }
+
+/* Messages dropdown: subject without the "[Course: section]" tag, the
+   simpler course name after it (header-menus.js). */
+html.sgyr #header [data-sgyr-panel="messages"] [data-sgyr-label] {
+  font-size: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] [data-sgyr-label]::before {
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr #header [data-sgyr-panel="messages"] [data-sgyr-label]::after {
+  font-size: var(--sgyr-text-xs);
+}
+
+/* Courses that don't meet on today's rotation day (header-menus.js). */
+html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday] {
+  opacity: 0.55;
+}
+
+html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday]:is(:hover, :focus-visible) {
+  opacity: 1;
+}

@@ -1,7 +1,9 @@
 /*
  * Schoology Redesign — grades (/grades/grades and /course/:id/student_grades).
  *
- * Grade values are never read, calculated or changed. Script work is
+ * Grade values are never calculated or changed. On the Grade Report each
+ * course's own "Course Grade" text is repeated on its collapsed row so it
+ * can be seen without expanding. Other script work is
  * keyboard and screen-reader support for Schoology's expand/collapse rows:
  *  - Row toggles (span[role=button] in grading-period and category rows)
  *    already respond to Enter; Space (expected for role=button) is added.
@@ -14,7 +16,7 @@
   'use strict';
 
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
-  const { patchAttr, restoreAttr } = SGYR.dom;
+  const { h, owned, patchAttr, restoreAttr } = SGYR.dom;
 
   const stops = [];
   const patched = new Set();
@@ -28,6 +30,37 @@
     const link = courseEl.querySelector(':scope > .gradebook-course-title > a, :scope > div > a[role="button"]');
     if (link) labelStops.push(SGYR.courseNames.label(link));
   }
+
+  /** Grade Report rows: period order, hidden courses, icon, grade preview. */
+  function decorateReportCourse(courseEl) {
+    const item = courseEl.closest('li.s-grades-course-item');
+    const link = courseEl.querySelector(':scope > div > a[role="button"]');
+    if (!item || !link) return;
+    const full = Array.from(link.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+    const course = SGYR.courseNames.findCourse(full);
+    const at = full.lastIndexOf(': ');
+    const title = course ? course.title : (at > 0 ? full.slice(0, at) : full);
+    const section = course ? course.section : (at > 0 ? full.slice(at + 2) : '');
+    const id = course ? String(course.id) : '';
+    const shown = SGYR.courseNames.display(title, section, id);
+    item.style.setProperty('order', String(Math.round(shown.sort * 10)));
+    if (shown.hidden) patchAttr(item, 'data-sgyr-hidden', '');
+    patchAttr(link, 'data-sgyr-subject', SGYR.courseNames.subjectForId(id, title));
+    // Course grade on the collapsed row (Schoology's own text, e.g. "87.09%").
+    const gradeCell = courseEl.querySelector('tr.course-row td.grade-column');
+    const grade = gradeCell ? gradeCell.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (grade && !link.querySelector('.sgyr-grade-pill')) {
+      link.append(owned(h('span', { class: 'sgyr-grade-pill' }, h('span', { class: 'sgyr-visually-hidden' }, 'Course grade: '), grade)));
+    }
+    reportStops.push(() => {
+      item.style.removeProperty('order');
+      if (item.getAttribute('style') === '') item.removeAttribute('style');
+      restoreAttr(item, 'data-sgyr-hidden');
+      restoreAttr(link, 'data-sgyr-subject');
+    });
+  }
+
+  const reportStops = [];
 
   const labelStops = [];
 
@@ -50,8 +83,15 @@
       SGYR.sel.report('grades.gradebookCourse', SGYR.sel.get('grades.gradebookCourse'));
       return;
     }
+    const report = !!document.querySelector('ul.s-grades-course-list');
+    if (report) {
+      const decorate = () => courses.forEach((c) => SGYR.safe('grades report row', () => decorateReportCourse(c)));
+      if (SGYR.destinations.snapshot()) decorate();
+      else SGYR.destinations.load().then(decorate, decorate);
+    }
     for (const courseEl of courses) {
       SGYR.safe('grades label', () => labelCourse(courseEl));
+
       SGYR.safe('grades sync', () => syncCourse(courseEl));
       // Schoology toggles row classes and inline display; we only watch those.
       stops.push(SGYR.observer.watch(courseEl, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true }, () => syncCourse(courseEl), { debounce: 60 }));
@@ -61,6 +101,7 @@
   function stop() {
     while (stops.length) stops.pop()();
     while (labelStops.length) labelStops.pop()();
+    while (reportStops.length) reportStops.pop()();
     for (const el of patched) restoreAttr(el, 'aria-expanded');
     patched.clear();
   }
