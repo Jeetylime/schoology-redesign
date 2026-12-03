@@ -156,10 +156,24 @@
     const t = when.getHours() * 60 + when.getMinutes();
     const current = slots.find((s) => minutes(s.start) <= t && t < minutes(s.end)) || null;
     const upcoming = slots.find((s) => minutes(s.start) > t) || null;
-    if (current) return { state: 'class', day, kind, now: current, next: upcoming };
-    if (upcoming && t < minutes(slots[0].start)) return { state: 'before', day, kind, next: upcoming };
-    if (upcoming) return { state: 'passing', day, kind, next: upcoming };
-    return { state: 'after', day, kind, nextDay: nextSchoolDay(when, c) };
+    // Each slot's place in the day, for the timeline.
+    for (const slot of slots) {
+      slot.state = minutes(slot.end) <= t ? 'past' : minutes(slot.start) <= t ? 'now' : 'future';
+    }
+    const after = (slot) => (slot ? slots[slots.indexOf(slot) + 1] || null : null);
+    if (current) return { state: 'class', day, kind, slots, now: current, next: upcoming };
+    if (upcoming && t < minutes(slots[0].start)) return { state: 'before', day, kind, slots, next: upcoming, then: after(upcoming) };
+    if (upcoming) return { state: 'passing', day, kind, slots, next: upcoming, then: after(upcoming) };
+    return { state: 'after', day, kind, slots, nextDay: nextSchoolDay(when, c) };
+  }
+
+  /** 0–1: how far through a slot we are. */
+  function progress(slot, at) {
+    const when = at || new Date();
+    const t = when.getHours() * 60 + when.getMinutes() + when.getSeconds() / 60;
+    const a = minutes(slot.start);
+    const b = minutes(slot.end);
+    return Math.max(0, Math.min(1, (t - a) / (b - a)));
   }
 
   function minutesUntil(hhmm, at) {
@@ -201,6 +215,6 @@
 
   SGYR.schedule = Object.freeze({
     PERIOD_LABEL, KIND_LABEL, kindOf, bellsFor, setKind, ymd, fromYmd, isSchoolDay, dayOf, nextSchoolDay, letterOf, meetsOn, classesOn,
-    status, timeLabel, minutesUntil, setToday, setNoSchool, setBells, config
+    status, timeLabel, minutesUntil, progress, setToday, setNoSchool, setBells, config
   });
 })();

@@ -205,25 +205,63 @@
   let nowStrip = null;
   let nowTimer = 0;
 
-  function classChip(slot) {
-    if (!slot) return null;
-    const course = slot.course;
-    const name = course ? SGYR.courseNames.simplify(course.title).name : '';
-    const label = h('span', { class: 'sgyr-now__what' },
-      h('span', { class: 'sgyr-now__period' }, slot.label),
-      name ? h('span', { class: 'sgyr-now__course' }, name) : null);
-    const chip = course ? h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(course.id, course.title), 'aria-hidden': 'true' }) : h('span', { class: 'sgyr-now__dot', 'aria-hidden': 'true' }, icon('clock', { size: 16 }));
-    return course
-      ? h('a', { class: 'sgyr-now__class', href: course.url }, chip, label)
-      : h('span', { class: 'sgyr-now__class' }, chip, label);
-  }
-
   function minutesText(n) {
     if (n <= 0) return 'now';
     if (n < 60) return n + ' min';
     const hrs = Math.floor(n / 60);
     const min = n % 60;
     return hrs + ' hr' + (min ? ' ' + min + ' min' : '');
+  }
+
+  function courseName(slot) {
+    return slot && slot.course ? SGYR.courseNames.simplify(slot.course.title).name : '';
+  }
+
+  function slotChip(slot) {
+    return slot.course
+      ? h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(slot.course.id, slot.course.title), 'aria-hidden': 'true' })
+      : h('span', { class: 'sgyr-now__dot', 'aria-hidden': 'true' }, icon('clock', { size: 18 }));
+  }
+
+  /** One card: label, the class (linked to its course) and a footer line. */
+  function nowCard(opts) {
+    const S = SGYR.schedule;
+    const slot = opts.slot;
+    const name = courseName(slot) || (slot ? slot.label : '');
+    const title = slot && slot.course
+      ? h('a', { class: 'sgyr-now__name', href: slot.course.url }, name)
+      : h('span', { class: 'sgyr-now__name' }, name || opts.title || '');
+    const meta = slot ? [slot.course ? slot.label : '', S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · ') : (opts.meta || '');
+    const card = h('div', { class: 'sgyr-now__card' + (opts.current ? ' is-now' : '') },
+      h('span', { class: 'sgyr-now__label' }, opts.label),
+      h('div', { class: 'sgyr-now__body' },
+        slot ? slotChip(slot) : h('span', { class: 'sgyr-now__dot', 'aria-hidden': 'true' }, icon(opts.icon || 'calendar', { size: 18 })),
+        h('div', { class: 'sgyr-now__text' }, title, meta ? h('span', { class: 'sgyr-now__meta' }, meta) : null)),
+      opts.progress !== undefined
+        ? h('div', { class: 'sgyr-now__progress', role: 'progressbar', 'aria-label': 'Class progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(opts.progress * 100)) },
+          h('span', { style: 'width:' + (opts.progress * 100).toFixed(1) + '%' }))
+        : null,
+      opts.foot ? h('span', { class: 'sgyr-now__foot' }, opts.foot) : null,
+      opts.action || null);
+    return card;
+  }
+
+  /** Today's periods as a row of segments: past, now, still to come. */
+  function timeline(slots, highlight) {
+    if (!slots || !slots.length) return null;
+    const S = SGYR.schedule;
+    return h('ol', { class: 'sgyr-now__timeline', 'aria-label': 'Today’s classes' },
+      slots.map((slot) => {
+        const name = courseName(slot);
+        const state = slot === highlight && slot.state === 'future' ? 'next' : slot.state;
+        return h('li', {
+          class: 'sgyr-now__seg is-' + state,
+          title: [slot.label, name, S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
+          'data-sgyr-subject': slot.course ? SGYR.courseNames.subjectForId(slot.course.id, slot.course.title) : null
+        },
+        h('span', { class: 'sgyr-now__seg-id' }, slot.id === 'LL' ? 'L&L' : slot.id),
+        h('span', { class: 'sgyr-visually-hidden' }, ' ' + (name || slot.label) + ', ' + S.timeLabel(slot.start) + (state === 'now' ? ', now' : state === 'past' ? ', done' : '')));
+      }));
   }
 
   function renderNow() {
@@ -233,36 +271,50 @@
     const st = S.status(now);
     const dateEl = document.getElementById('sgyr-dash-date');
     if (dateEl) dateEl.textContent = dateLine(now);
-    const parts = [];
-    const cell = (label, content, extra) => h('div', { class: 'sgyr-now__cell' + (extra ? ' ' + extra : '') },
-      h('span', { class: 'sgyr-now__label' }, label), content);
-    const setup = () => h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-now__setup', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 16 }), 'Set up bell times');
+    const weekday = (d) => new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(d);
+    const setup = h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-now__action', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 16 }), 'School schedule');
+    const cards = [];
+    let highlight = null;
     switch (st.state) {
-      case 'setup':
-        parts.push(cell('Day ' + st.day, h('span', { class: 'sgyr-now__text' }, 'Add your bell times to see which class is now and next.')), setup());
-        break;
-      case 'off':
-        parts.push(cell('No school today', h('span', { class: 'sgyr-now__text' },
-          st.nextDay ? 'Next school day: ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(st.nextDay.date) + ' · Day ' + st.nextDay.day : 'Enjoy the day off.')));
-        break;
-      case 'before':
-        parts.push(cell('First class · ' + S.timeLabel(st.next.start), classChip(st.next)),
-          h('p', { class: 'sgyr-now__time' }, 'Starts in ' + minutesText(S.minutesUntil(st.next.start, now))));
-        break;
       case 'class':
-        parts.push(cell('Now · until ' + S.timeLabel(st.now.end), classChip(st.now), 'is-now'),
-          h('p', { class: 'sgyr-now__time' }, minutesText(S.minutesUntil(st.now.end, now)) + ' left'));
-        if (st.next) parts.push(cell('Next · ' + S.timeLabel(st.next.start), classChip(st.next)));
+        cards.push(nowCard({ label: 'Now', slot: st.now, current: true, progress: S.progress(st.now, now), foot: minutesText(S.minutesUntil(st.now.end, now)) + ' left' }));
+        cards.push(st.next
+          ? nowCard({ label: 'Next', slot: st.next, foot: 'Starts in ' + minutesText(S.minutesUntil(st.next.start, now)) })
+          : nowCard({ label: 'Next', title: 'Last class of the day', meta: 'School’s out at ' + S.timeLabel(st.now.end), icon: 'check' }));
+        highlight = st.next;
         break;
       case 'passing':
-        parts.push(cell('Next · ' + S.timeLabel(st.next.start), classChip(st.next), 'is-now'),
-          h('p', { class: 'sgyr-now__time' }, 'In ' + minutesText(S.minutesUntil(st.next.start, now))));
+      case 'before':
+        cards.push(nowCard({ label: st.state === 'before' ? 'First class' : 'Next', slot: st.next, current: true, foot: 'Starts in ' + minutesText(S.minutesUntil(st.next.start, now)) }));
+        cards.push(st.then
+          ? nowCard({ label: 'After that', slot: st.then })
+          : nowCard({ label: 'After that', title: 'School’s out', icon: 'check' }));
+        highlight = st.next;
         break;
-      default:
-        parts.push(cell('School’s out', h('span', { class: 'sgyr-now__text' },
-          st.nextDay ? 'Next: ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(st.nextDay.date) + ' · Day ' + st.nextDay.day : '')));
+      case 'setup':
+        cards.push(nowCard({ label: 'Day ' + st.day, title: 'No bell times yet', meta: 'Add them to see your current and next class.', icon: 'clock', action: setup }));
+        break;
+      case 'off':
+      case 'after':
+      default: {
+        const nd = st.nextDay;
+        cards.push(nowCard({ label: st.state === 'off' ? 'Today' : 'Done for today', title: st.state === 'off' ? 'No school today' : 'School’s out', meta: st.state === 'off' ? 'The day count is paused.' : 'All classes are over.', icon: st.state === 'off' ? 'sun' : 'check' }));
+        if (nd) {
+          const first = (() => {
+            const classes = S.classesOn(nd.day);
+            const bells = S.bellsFor(nd.date);
+            const b = bells[0];
+            return b ? { id: b.id, label: S.PERIOD_LABEL(b.id), course: classes.get(b.id) || null, start: b.start, end: b.end } : null;
+          })();
+          cards.push(first
+            ? nowCard({ label: weekday(nd.date) + ' · Day ' + nd.day, slot: first, foot: 'First class' })
+            : nowCard({ label: 'Next school day', title: weekday(nd.date) + ' · Day ' + nd.day, icon: 'calendar' }));
+        }
+      }
     }
-    nowStrip.replaceChildren(...parts);
+    nowStrip.classList.toggle('is-single', cards.length === 1);
+    const showLine = st.slots && !['after', 'off', 'setup'].includes(st.state);
+    nowStrip.replaceChildren(...cards.concat(showLine ? [timeline(st.slots, highlight)] : []).filter(Boolean));
   }
 
   function startNow() {
