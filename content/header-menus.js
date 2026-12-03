@@ -65,6 +65,7 @@
     else if (link.hasAttribute('data-sgyr-hidden')) link.removeAttribute('data-sgyr-hidden');
     // Not on today's rotation day (e.g. a Day 4 study hall on Day 2): dimmed.
     const meets = SGYR.schedule ? SGYR.schedule.meetsOn(SGYR.schedule.dayOf(new Date()), leaves[1].textContent.trim(), idMatch ? idMatch[1] : '') : null;
+    // Not on today's rotation day: quieted (grey icon, softer text).
     if (meets === false) setAttr(link, 'data-sgyr-offday', '');
     else if (link.hasAttribute('data-sgyr-offday')) link.removeAttribute('data-sgyr-offday');
     const cell = link.closest('article') && link.closest('article').parentElement;

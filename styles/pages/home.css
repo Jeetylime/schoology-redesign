@@ -821,9 +821,6 @@ html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui * {
   border-color: var(--sgyr-divider) !important;
 }
 
-html.sgyr .sgyr-course-links li.is-offday {
-  opacity: 0.55;
-}
 
 /* ===================================================================== */
 /* Now / Next (home.js, from content/schedule.js): two cards across the   */
@@ -1002,6 +999,19 @@ html.sgyr[data-sgyr-contrast="more"] .sgyr-now__seg {
   }
 }
 
-html.sgyr .sgyr-course-links li.is-offday {
-  opacity: 0.55;
+
+
+/* Your courses: same quieting for courses not meeting today. */
+html.sgyr .sgyr-course-links li.is-offday .sgyr-subject-chip {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+html.sgyr .sgyr-course-links li.is-offday .sgyr-course-links__title {
+  color: var(--sgyr-text-2) !important;
+}
+
+html.sgyr .sgyr-course-links li.is-offday a:is(:hover, :focus-visible) .sgyr-subject-chip {
+  filter: none;
+  opacity: 1;
 }

@@ -679,14 +679,6 @@ html.sgyr #header [data-sgyr-panel="messages"] [data-sgyr-label]::after {
   font-size: var(--sgyr-text-xs);
 }
 
-/* Courses that don't meet on today's rotation day (header-menus.js). */
-html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday] {
-  opacity: 0.55;
-}
-
-html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday]:is(:hover, :focus-visible) {
-  opacity: 1;
-}
 
 /* Notification rows: icon tile pinned to the top of the row, centred on the
    first line of text, with the icon centred inside the tile. */
@@ -714,4 +706,103 @@ html.sgyr #header [data-sgyr-panel="notifications"] [role="tabpanel"] > div > di
   min-width: 0;
   margin: 0 !important;
   padding-top: 7px !important;
+}
+
+
+/* ===================================================================== */
+/* Header right side: compact, themed icon buttons and avatar-only        */
+/* profile button (name kept for screen readers).                         */
+/* ===================================================================== */
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child {
+  gap: 2px !important;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
+  display: inline-grid !important;
+  place-items: center;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: transparent !important;
+  color: var(--sgyr-text-2) !important;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a):hover,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button:hover,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a)[aria-expanded="true"],
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button[aria-expanded="true"] {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Apps icon: Schoology's blue diamond → the same tone as the others. */
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li:nth-child(2) svg {
+  filter: grayscale(1);
+}
+
+/* Profile: avatar only, in a ring; the name stays for screen readers. */
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li:last-child > div > button {
+  width: auto !important;
+  padding: 2px !important;
+  margin-left: 6px !important;
+  border-radius: var(--sgyr-radius-pill) !important;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li:last-child > div > button img {
+  display: block;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 2px var(--sgyr-border-strong);
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li:last-child > div > button div:not(:has(img)):not(:has(*)) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li:last-child > div > button svg {
+  display: none !important;
+}
+
+/* Courses that don't meet on today's rotation day (header-menus.js): the
+   icon tile goes grey and the text a step quieter, still fully readable.
+   Hover or keyboard focus brings it back to full colour. */
+html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday] > div:first-child {
+  filter: grayscale(1);
+  opacity: 0.5;
+  transition: filter var(--sgyr-dur-fast) var(--sgyr-ease), opacity var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday] > div:last-child > div > div[data-sgyr-name]::before {
+  color: var(--sgyr-text-2);
+}
+
+html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday]:is(:hover, :focus-visible) > div:first-child {
+  filter: none;
+  opacity: 1;
+}
+
+html.sgyr #header [data-sgyr-menu="courses"] article > a[data-sgyr-offday]:is(:hover, :focus-visible) > div:last-child > div > div:first-child[data-sgyr-name]::before {
+  color: var(--sgyr-text);
 }
