@@ -136,7 +136,28 @@
     return out;
   }
 
-  const SCHEDULE_DEFAULT = Object.freeze({ anchorDate: '2026-12-03', anchorDay: 2, cycle: 5, noSchool: [], bells: [] });
+  // Rustin High School bell schedule (rhs.wcasd.net/our-school/bell-schedule,
+  // December 2026). "LL" is the Golden Knight Block (Lunch & Learn) between
+  // Periods 4 and 5. Regular times are the editable default; the delay and
+  // half-day presets apply to the days you mark them for.
+  const b = (id, start, end) => Object.freeze({ id, start, end });
+  const BELL_PRESETS = Object.freeze({
+    regular: Object.freeze([
+      b('1', '07:30', '08:17'), b('2', '08:21', '09:03'), b('3', '09:07', '09:49'), b('4', '09:53', '10:35'),
+      b('LL', '10:39', '11:09'),
+      b('5', '11:13', '11:55'), b('6', '11:59', '12:41'), b('7', '12:45', '13:27'), b('8', '13:31', '14:15')
+    ]),
+    delay: Object.freeze([
+      b('1', '09:30', '10:05'), b('2', '10:09', '10:41'), b('3', '10:45', '11:17'), b('4', '11:21', '11:52'),
+      b('5', '11:56', '12:27'), b('6', '12:31', '13:02'), b('7', '13:06', '13:37'), b('8', '13:41', '14:15')
+    ]),
+    half: Object.freeze([
+      b('1', '07:30', '07:56'), b('2', '08:00', '08:22'), b('3', '08:26', '08:48'), b('4', '08:52', '09:14'),
+      b('5', '09:18', '09:40'), b('6', '09:44', '10:06'), b('7', '10:10', '10:32'), b('8', '10:36', '11:02')
+    ])
+  });
+  const SPECIAL_KINDS = ['delay', 'half'];
+  const SCHEDULE_DEFAULT = Object.freeze({ anchorDate: '2026-12-03', anchorDay: 2, cycle: 5, noSchool: [], special: {}, bells: BELL_PRESETS.regular });
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -147,8 +168,15 @@
       anchorDay: Number.isInteger(v.anchorDay) && v.anchorDay >= 1 && v.anchorDay <= 10 ? v.anchorDay : SCHEDULE_DEFAULT.anchorDay,
       cycle: Number.isInteger(v.cycle) && v.cycle >= 2 && v.cycle <= 10 ? v.cycle : SCHEDULE_DEFAULT.cycle,
       noSchool: Array.isArray(v.noSchool) ? [...new Set(v.noSchool.filter((d) => DATE_RE.test(d)))].sort().slice(-400) : [],
+      special: {},
       bells: []
     };
+    // Days on the 2-hour delay or half-day schedule: { 'YYYY-MM-DD': 'delay' | 'half' }.
+    if (v.special && typeof v.special === 'object') {
+      for (const [date, kind] of Object.entries(v.special).sort().slice(-200)) {
+        if (DATE_RE.test(date) && SPECIAL_KINDS.includes(kind)) out.special[date] = kind;
+      }
+    }
     if (Array.isArray(v.bells)) {
       for (const b of v.bells.slice(0, 20)) {
         if (!b || typeof b !== 'object') continue;
@@ -158,6 +186,8 @@
       }
       out.bells.sort((a, b) => a.start.localeCompare(b.start));
     }
+    // No bell times saved (or all cleared): the school's regular schedule.
+    if (!out.bells.length) out.bells = BELL_PRESETS.regular.map((x) => Object.assign({}, x));
     if (out.anchorDay > out.cycle) out.anchorDay = 1;
     return out;
   }
@@ -461,6 +491,7 @@
     reset,
     onChange,
     kv,
+    BELL_PRESETS,
     shortcuts: Object.freeze({
       isMac,
       parseCombo,

@@ -39,9 +39,11 @@ accessible student app — without changing how Schoology works underneath.
 - **Day badge and Now / Next**: the header shows today's rotation day
   ("Day 2"). It goes up by one each school day and pauses on weekends and
   days you mark as no school (*School schedule*: click the badge, or find
-  it in Display settings or the command palette). Add your bell times there
-  once and home shows the class you're in now, what's next and minutes
-  left. Courses that don't meet today are dimmed in the Courses menu and
+  it in Display settings or the command palette). Rustin High School's bell
+  times are built in (Lunch & Learn = Golden Knight Block), editable, with
+  the 2-Hour Delay and Half-Day Dismissal schedules one click away for the
+  days they apply. Home shows the class you're in now, what's next and
+  minutes left. Courses that don't meet today are dimmed in the Courses menu and
   Your courses.
 - **Search course materials**: the command palette finds files, links,
   pages, assignments and folders by name across your courses (indexed as

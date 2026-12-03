@@ -194,7 +194,8 @@
 
   function dateLine(now) {
     const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
-    return T.formatLongDay(now) + (day ? ' · Day ' + day : '');
+    const kind = day ? SGYR.schedule.kindOf(now) : 'regular';
+    return T.formatLongDay(now) + (day ? ' · Day ' + day : '') + (kind !== 'regular' ? ' · ' + SGYR.schedule.KIND_LABEL[kind] : '');
   }
 
   /* ------------------------------------------------------------------ */

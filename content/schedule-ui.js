@@ -29,8 +29,11 @@
   /* Badge ------------------------------------------------------------- */
 
   function badgeText() {
-    const day = SGYR.schedule.dayOf(new Date());
-    return day ? 'Day ' + day : 'No school';
+    const now = new Date();
+    const day = SGYR.schedule.dayOf(now);
+    if (!day) return 'No school';
+    const kind = SGYR.schedule.kindOf(now);
+    return 'Day ' + day + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
   }
 
   function placeBadge() {
@@ -107,11 +110,22 @@
       announce(off.checked ? 'Marked today as no school. The day count pauses.' : 'Today is a school day again.');
     }, { signal: SGYR.session.signal });
 
+    const kind = h('select', { id: 'sgyr-sched-kind', class: 'sgyr-sched__select', disabled: !day },
+      ['regular', 'delay', 'half'].map((k) => h('option', { value: k }, S.KIND_LABEL[k])));
+    kind.value = S.kindOf(now);
+    kind.addEventListener('change', async () => {
+      await S.setKind(now, kind.value);
+      announce('Today uses the ' + S.KIND_LABEL[kind.value] + ' schedule.');
+    }, { signal: SGYR.session.signal });
+
     return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-today' },
       h('h3', { id: 'sgyr-sched-today', class: 'sgyr-sched__heading' }, longDate(now)),
       h('div', { class: 'sgyr-sched__row' },
         h('label', { for: 'sgyr-sched-day' }, 'Today is'),
         select),
+      h('div', { class: 'sgyr-sched__row' },
+        h('label', { for: 'sgyr-sched-kind' }, 'Bell schedule'),
+        kind),
       h('label', { class: 'sgyr-sched__switch', for: 'sgyr-sched-off' },
         h('span', null, weekday ? 'No school today' : 'Weekend — no school'), off),
       next ? h('p', { class: 'sgyr-sched__hint' }, 'Next school day: ' + longDate(next.date) + ' · Day ' + next.day) : null);
@@ -173,12 +187,18 @@
       inputs.push({ id, start, end });
       return h('tr', null, h('th', { scope: 'row' }, label), h('td', null, start), h('td', null, end));
     });
+    const reset = h('button', {
+      type: 'button',
+      class: 'sgyr-button sgyr-button--ghost',
+      on: { click: async () => { await S.setBells([]); announce('Bell times reset to the school schedule.'); } }
+    }, 'Reset to school times');
     return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-bells' },
-      h('h3', { id: 'sgyr-sched-bells', class: 'sgyr-sched__heading' }, 'Bell times'),
-      h('p', { class: 'sgyr-sched__hint' }, 'Used for Now and Next on your home page. Leave a row empty to skip it.'),
+      h('h3', { id: 'sgyr-sched-bells', class: 'sgyr-sched__heading' }, 'Bell times (regular day)'),
+      h('p', { class: 'sgyr-sched__hint' }, 'Rustin High School times, editable. Lunch & Learn is the Golden Knight Block. 2-Hour Delay and Half-Day times are built in: pick them under Bell schedule on those days.'),
       h('table', { class: 'sgyr-sched__bells' },
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, h('span', { class: 'sgyr-visually-hidden' }, 'Period')), h('th', { scope: 'col' }, 'Starts'), h('th', { scope: 'col' }, 'Ends'))),
-        h('tbody', null, rows)));
+        h('tbody', null, rows)),
+      h('div', { class: 'sgyr-sched__row' }, reset));
   }
 
   function render() {

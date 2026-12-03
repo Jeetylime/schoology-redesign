@@ -21,6 +21,19 @@
 
   const LETTERS = 'ABCDEFGHIJ';
   const PERIOD_LABEL = (id) => (id === 'LL' ? 'Lunch & Learn' : 'Period ' + id);
+  const KIND_LABEL = { regular: 'Regular day', delay: '2-Hour Delay', half: 'Half-Day Dismissal' };
+
+  /** 'regular' | 'delay' | 'half' for a date. */
+  function kindOf(date) {
+    return config().special[ymd(date)] || 'regular';
+  }
+
+  /** Bell times that apply on a date: your regular times, or a preset. */
+  function bellsFor(date) {
+    const kind = kindOf(date);
+    if (kind === 'regular') return config().bells;
+    return SGYR.settingsStore.BELL_PRESETS[kind];
+  }
 
   function config() {
     const s = SGYR.state.settings;
@@ -129,9 +142,11 @@
     const c = config();
     const day = dayOf(when, c);
     if (!day) return { state: 'off', day: null, nextDay: nextSchoolDay(when, c) };
-    if (!c.bells.length) return { state: 'setup', day };
+    const bells = bellsFor(when);
+    const kind = kindOf(when);
+    if (!bells.length) return { state: 'setup', day, kind };
     const classes = classesOn(day);
-    const slots = c.bells.map((b) => ({
+    const slots = bells.map((b) => ({
       id: b.id,
       label: PERIOD_LABEL(b.id),
       course: classes.get(b.id) || null,
@@ -141,10 +156,10 @@
     const t = when.getHours() * 60 + when.getMinutes();
     const current = slots.find((s) => minutes(s.start) <= t && t < minutes(s.end)) || null;
     const upcoming = slots.find((s) => minutes(s.start) > t) || null;
-    if (current) return { state: 'class', day, now: current, next: upcoming };
-    if (upcoming && t < minutes(slots[0].start)) return { state: 'before', day, next: upcoming };
-    if (upcoming) return { state: 'passing', day, next: upcoming };
-    return { state: 'after', day, nextDay: nextSchoolDay(when, c) };
+    if (current) return { state: 'class', day, kind, now: current, next: upcoming };
+    if (upcoming && t < minutes(slots[0].start)) return { state: 'before', day, kind, next: upcoming };
+    if (upcoming) return { state: 'passing', day, kind, next: upcoming };
+    return { state: 'after', day, kind, nextDay: nextSchoolDay(when, c) };
   }
 
   function minutesUntil(hhmm, at) {
@@ -176,8 +191,16 @@
     return SGYR.settingsStore.save({ schoolSchedule: { bells } });
   }
 
+  /** Put a date on the delay / half-day schedule, or back to regular. */
+  function setKind(date, kind) {
+    const special = Object.assign({}, config().special);
+    if (kind === 'delay' || kind === 'half') special[ymd(date)] = kind;
+    else delete special[ymd(date)];
+    return SGYR.settingsStore.save({ schoolSchedule: { special } });
+  }
+
   SGYR.schedule = Object.freeze({
-    PERIOD_LABEL, ymd, fromYmd, isSchoolDay, dayOf, nextSchoolDay, letterOf, meetsOn, classesOn,
+    PERIOD_LABEL, KIND_LABEL, kindOf, bellsFor, setKind, ymd, fromYmd, isSchoolDay, dayOf, nextSchoolDay, letterOf, meetsOn, classesOn,
     status, timeLabel, minutesUntil, setToday, setNoSchool, setBells, config
   });
 })();
