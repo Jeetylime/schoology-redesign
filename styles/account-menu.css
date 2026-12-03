@@ -1,0 +1,313 @@
+/*
+ * Schoology Redesign — fold-out menu for the header's right side
+ * (content/account-menu.js). Schoology's own icon buttons stay in the page
+ * but are hidden; their dropdowns open under the new trigger.
+ */
+
+/* Schoology's right-side buttons: kept (their dropdowns are used) but not
+   shown. The list collapses to nothing; dropdown panels remain visible. */
+html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child {
+  width: 0 !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+
+html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child > li {
+  width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  opacity: 0 !important;
+}
+
+/* Their dropdowns open under the new trigger, at the right edge. */
+html.sgyr[data-sgyr-fold] #header [data-sgyr-panel] {
+  position: fixed !important;
+  top: calc(var(--sgyr-header-h) + 6px) !important;
+  right: 16px !important;
+  left: auto !important;
+  transform: none !important;
+  z-index: 1200 !important;
+}
+
+/* Trigger ---------------------------------------------------------------- */
+
+html.sgyr .sgyr-am {
+  position: absolute;
+  z-index: 1100;
+  transform: translateY(-50%);
+}
+
+html.sgyr .sgyr-am__trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-2);
+  cursor: pointer;
+  transition: background var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__trigger:hover,
+html.sgyr .sgyr-am__trigger[aria-expanded="true"] {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-am__trigger[aria-expanded="true"] .sgyr-am__glyph:last-child {
+  transform: rotate(180deg);
+}
+
+html.sgyr .sgyr-am__trigger .sgyr-am__glyph:last-child {
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-am__dot {
+  position: absolute;
+  top: 2px;
+  left: 27px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--sgyr-surface-2);
+  border-radius: 50%;
+  background: var(--sgyr-accent);
+}
+
+/* Panel ------------------------------------------------------------------ */
+
+html.sgyr .sgyr-am__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  padding: var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-raised);
+  color: var(--sgyr-text);
+  box-shadow: var(--sgyr-shadow-lg);
+  font-family: var(--sgyr-font-body);
+  animation: sgyr-am-in var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__panel[hidden] {
+  display: none;
+}
+
+@keyframes sgyr-am-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__panel {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sgyr .sgyr-am__panel {
+    animation: none;
+  }
+}
+
+html.sgyr .sgyr-am__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  padding: var(--sgyr-space-1) var(--sgyr-space-1) var(--sgyr-space-3);
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-am__head-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--sgyr-border-strong);
+}
+
+html.sgyr .sgyr-am__head-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-am__name {
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-am__sub {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+/* Items */
+html.sgyr .sgyr-am__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px var(--sgyr-space-2);
+  border: 0;
+  border-radius: var(--sgyr-radius-md);
+  background: transparent;
+  color: var(--sgyr-text) !important;
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  text-align: left;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-am__item:hover {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-am__item:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color);
+  outline-offset: -2px;
+}
+
+html.sgyr .sgyr-am__icon {
+  --tone: 222;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: hsl(var(--tone) 85% 94%);
+  color: hsl(var(--tone) 60% 38%);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-am__icon {
+  background: hsl(var(--tone) 40% 20%);
+  color: hsl(var(--tone) 85% 76%);
+}
+
+html.sgyr[data-sgyr-contrast="more"] .sgyr-am__icon {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-am__icon--blue { --tone: 222; }
+html.sgyr .sgyr-am__icon--amber { --tone: 38; }
+html.sgyr .sgyr-am__icon--teal { --tone: 172; }
+html.sgyr .sgyr-am__icon--rose { --tone: 350; }
+html.sgyr .sgyr-am__icon--violet { --tone: 262; }
+html.sgyr .sgyr-am__icon--slate { --tone: 215; }
+
+html.sgyr .sgyr-am__icon--slate {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+}
+
+html.sgyr .sgyr-am__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-am__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-bold, 700);
+  line-height: 20px;
+  text-align: center;
+}
+
+html.sgyr .sgyr-am__hint {
+  padding: 1px 6px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 6px;
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: 11px;
+}
+
+/* Search row, then a 4-tile grid, then the account list. */
+html.sgyr .sgyr-am__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: var(--sgyr-space-3) 0;
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item:first-child {
+  grid-column: 1 / -1;
+  border: 1px solid var(--sgyr-border);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-muted) !important;
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item:first-child .sgyr-am__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item:not(:first-child) {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 78px;
+  padding: var(--sgyr-space-2) 4px;
+  font-size: var(--sgyr-text-xs);
+  text-align: center;
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item:not(:first-child) .sgyr-am__label {
+  flex: 0 0 auto;
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item:not(:first-child) .sgyr-am__count {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+}
+
+html.sgyr .sgyr-am__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: var(--sgyr-space-2);
+}
+
+@media (forced-colors: active) {
+  html.sgyr .sgyr-am__icon {
+    border: 1px solid CanvasText;
+  }
+}

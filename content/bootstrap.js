@@ -85,6 +85,7 @@
     SGYR.safe('schedule stop', () => SGYR.scheduleUI.stop());
     SGYR.safe('navigation stop', () => SGYR.navigation.stop());
     SGYR.safe('header menus stop', () => SGYR.headerMenus.stop());
+    SGYR.safe('account menu stop', () => SGYR.accountMenu.stop());
     SGYR.safe('destinations stop', () => SGYR.destinations.stop());
     SGYR.safe('a11y stop', () => SGYR.a11y.stop());
     SGYR.session.end();
@@ -121,6 +122,7 @@
     SGYR.safe('destinations start', () => SGYR.destinations.start());
     SGYR.safe('navigation start', () => SGYR.navigation.start());
     SGYR.safe('header menus start', () => SGYR.headerMenus.start());
+    SGYR.safe('account menu start', () => SGYR.accountMenu.start());
     SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
