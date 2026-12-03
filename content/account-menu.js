@@ -137,9 +137,10 @@
     const header = document.getElementById('header');
     const nav = document.querySelector('#header nav[aria-label="Header Navigation"]');
     if (!header || !nav) return;
-    const rect = nav.getBoundingClientRect();
+    // Against the window's right edge (the header content is centred on
+    // wide screens, which left the button mid-screen).
     wrap.style.top = Math.round(header.getBoundingClientRect().top + window.scrollY + header.offsetHeight / 2) + 'px';
-    wrap.style.right = Math.max(8, Math.round(document.documentElement.clientWidth - rect.right)) + 'px';
+    wrap.style.right = (window.innerWidth < 768 ? 12 : 20) + 'px';
   }
 
   /* Panel ------------------------------------------------------------------ */

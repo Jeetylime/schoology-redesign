@@ -6,20 +6,20 @@
 
 /* Schoology's right-side buttons: kept (their dropdowns are used) but not
    shown. The list collapses to nothing; dropdown panels remain visible. */
-html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child {
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child {
   width: 0 !important;
   min-width: 0 !important;
   overflow: visible !important;
 }
 
-html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child > li {
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li {
   width: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 
-html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
-html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -29,7 +29,7 @@ html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-
 }
 
 /* Their dropdowns open under the new trigger, at the right edge. */
-html.sgyr[data-sgyr-fold] #header [data-sgyr-panel] {
+html.sgyr #header [data-sgyr-panel] {
   position: fixed !important;
   top: calc(var(--sgyr-header-h) + 6px) !important;
   right: 16px !important;
@@ -52,9 +52,10 @@ html.sgyr .sgyr-am__trigger {
   align-items: center;
   gap: 6px;
   padding: 3px 10px 3px 3px;
-  border: 1px solid var(--sgyr-border);
+  border: 1px solid var(--sgyr-border-strong);
   border-radius: var(--sgyr-radius-pill);
-  background: var(--sgyr-surface-2);
+  background: var(--sgyr-surface-3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--sgyr-text-2);
   cursor: pointer;
   transition: background var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
@@ -62,9 +63,10 @@ html.sgyr .sgyr-am__trigger {
 
 html.sgyr .sgyr-am__trigger:hover,
 html.sgyr .sgyr-am__trigger[aria-expanded="true"] {
-  border-color: var(--sgyr-border-strong);
+  border-color: var(--sgyr-accent);
   background: var(--sgyr-surface-3);
   color: var(--sgyr-text);
+  box-shadow: 0 0 0 3px var(--sgyr-accent-soft);
 }
 
 html.sgyr .sgyr-am__trigger[aria-expanded="true"] .sgyr-am__glyph:last-child {
@@ -402,4 +404,26 @@ html.sgyr .sgyr-qs__hint {
 html.sgyr .sgyr-qs .sgyr-qs__select {
   min-width: 150px;
   min-height: 32px;
+}
+
+/* If the menu never starts (script error), Schoology's icons come back. */
+@keyframes sgyr-unfold {
+  to {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    opacity: 1;
+  }
+}
+
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
+  animation: sgyr-unfold 0s 2.5s forwards;
+}
+
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child,
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li {
+  animation: sgyr-unfold 0s 2.5s forwards;
 }
