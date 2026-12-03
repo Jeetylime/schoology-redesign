@@ -108,7 +108,7 @@
       {
         id: 'action-quick-settings',
         group: 'Actions',
-        title: 'Display settings',
+        title: 'Redesign settings',
         icon: 'sliders',
         keywords: 'theme text size density motion quick settings',
         run: () => SGYR.quickSettings && SGYR.quickSettings.open()

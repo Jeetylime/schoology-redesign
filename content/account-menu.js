@@ -71,6 +71,8 @@
   let wrap = null;
   let trigger = null;
   let panel = null;
+  let mainView = null;
+  let settingsView = null;
   let timer = 0;
   let resizeObserver = null;
 
@@ -152,7 +154,7 @@
     const attrs = { class: 'sgyr-am__item', 'aria-label': opts.label + (opts.count ? ', ' + opts.count + ' unread' : '') };
     return opts.href
       ? h('a', Object.assign(attrs, { href: opts.href }), content)
-      : h('button', Object.assign(attrs, { type: 'button', on: { click: () => { close(false); opts.run(); } } }), content);
+      : h('button', Object.assign(attrs, { type: 'button', on: { click: () => { if (!opts.keepOpen) close(false); opts.run(); } } }), content);
   }
 
   function openOriginal(kind) {
@@ -169,7 +171,7 @@
     const combo = settings && settings.shortcutsEnabled ? settings.shortcuts.palette : '';
     const hint = combo ? SGYR.settingsStore.shortcuts.comboText(combo) : '';
     const day = SGYR.schedule ? SGYR.schedule.dayOf(new Date()) : null;
-    panel.replaceChildren(...[
+    mainView.replaceChildren(...[
       h('div', { class: 'sgyr-am__head' },
         avatar ? h('img', { class: 'sgyr-am__head-avatar', src: avatar, alt: '' }) : null,
         h('div', { class: 'sgyr-am__head-text' },
@@ -183,7 +185,7 @@
         item({ icon: 'apps', tone: 'violet', label: 'Apps', run: () => openOriginal('apps') })),
       h('div', { class: 'sgyr-am__list' },
         item({ icon: 'user', tone: 'slate', label: 'Profile & account', run: () => openOriginal('profile') }),
-        item({ icon: 'sliders', tone: 'slate', label: 'Display settings', run: () => SGYR.quickSettings && SGYR.quickSettings.open() }),
+        item({ icon: 'sliders', tone: 'slate', label: 'Settings', keepOpen: true, run: () => showView('settings') }),
         item({ icon: 'book', tone: 'slate', label: 'Customize courses', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }),
         item({ icon: 'clock', tone: 'slate', label: 'School schedule', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }))
     ].filter(Boolean));
@@ -193,13 +195,40 @@
     return !!(panel && !panel.hidden);
   }
 
-  function open() {
+  let currentView = 'main';
+
+  /** Fit the panel to the visible view (animated by CSS). */
+  function fitHeight() {
+    const active = currentView === 'settings' ? settingsView : mainView;
+    if (!active) return;
+    const max = window.innerHeight - panel.getBoundingClientRect().top - 16;
+    panel.style.height = Math.min(active.scrollHeight, max) + 'px';
+  }
+
+  /** Slide between the menu and the settings view in the same panel. */
+  function showView(name) {
+    currentView = name === 'settings' ? 'settings' : 'main';
+    if (currentView === 'settings') {
+      settingsView.replaceChildren(SGYR.quickSettings.render(() => showView('main')));
+    }
+    panel.dataset.view = currentView;
+    mainView.inert = currentView !== 'main';
+    settingsView.inert = currentView !== 'settings';
+    fitHeight();
+    const target = currentView === 'settings'
+      ? settingsView.querySelector('input:checked, input, button')
+      : mainView.querySelector('.sgyr-am__item');
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  function open(view) {
     if (!panel) return;
     buildPanel();
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
-    const first = panel.querySelector('.sgyr-am__item');
-    if (first) first.focus();
+    panel.classList.add('is-instant');
+    showView(view === 'settings' ? 'settings' : 'main');
+    requestAnimationFrame(() => panel.classList.remove('is-instant'));
   }
 
   function close(restoreFocus) {
@@ -221,7 +250,10 @@
       'aria-controls': 'sgyr-am-panel',
       on: { click: () => (isOpen() ? close(true) : open()) }
     });
-    panel = h('div', { id: 'sgyr-am-panel', class: 'sgyr-am__panel', hidden: true });
+    mainView = h('div', { class: 'sgyr-am__view sgyr-am__view--main' });
+    settingsView = h('div', { class: 'sgyr-am__view sgyr-am__view--settings' });
+    panel = h('div', { id: 'sgyr-am-panel', class: 'sgyr-am__panel', hidden: true, 'data-view': 'main' },
+      h('div', { class: 'sgyr-am__track' }, mainView, settingsView));
     wrap = owned(h('div', { id: 'sgyr-am', class: 'sgyr-am' }, trigger, panel));
     header.before(wrap);
     SGYR.appearance.setFlag('fold', 'on');
@@ -232,7 +264,8 @@
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && isOpen()) {
         event.stopPropagation();
-        close(true);
+        if (currentView === 'settings') showView('main');
+        else close(true);
       }
     }, { capture: true, signal });
     document.addEventListener('pointerdown', (event) => {
@@ -256,7 +289,9 @@
     wrap = null;
     trigger = null;
     panel = null;
+    mainView = null;
+    settingsView = null;
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger });
+  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, view: () => (isOpen() ? currentView : null) });
 })();

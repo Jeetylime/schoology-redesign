@@ -311,3 +311,95 @@ html.sgyr .sgyr-am__list {
     border: 1px solid CanvasText;
   }
 }
+
+/* ===================================================================== */
+/* Two views in one panel: the menu and Redesign settings                 */
+/* (quick-settings.js). Settings slides in from the right; the panel's    */
+/* height follows the visible view.                                       */
+/* ===================================================================== */
+
+html.sgyr .sgyr-am__panel {
+  padding: 0;
+  overflow: hidden;
+  transition: height 220ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__panel.is-instant,
+html.sgyr .sgyr-am__panel.is-instant .sgyr-am__track {
+  transition: none !important;
+}
+
+html.sgyr .sgyr-am__track {
+  display: grid;
+  grid-template-columns: 100% 100%;
+  align-items: start;
+  transition: transform 260ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__track {
+  transform: translateX(-100%);
+}
+
+html.sgyr .sgyr-am__view {
+  box-sizing: border-box;
+  min-width: 0;
+  transition: opacity 200ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__view--main {
+  padding: var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__view--main,
+html.sgyr .sgyr-am__panel[data-view="main"] .sgyr-am__view--settings {
+  opacity: 0;
+}
+
+html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__track, .sgyr-am__view) {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sgyr :is(.sgyr-am__panel, .sgyr-am__track, .sgyr-am__view) {
+    transition: none !important;
+  }
+}
+
+/* Settings view (was a separate dialog) */
+html.sgyr .sgyr-am__view--settings .sgyr-qs {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--sgyr-text-sm);
+  animation: none;
+}
+
+html.sgyr .sgyr-am__view--settings .sgyr-qs__body {
+  max-height: min(560px, calc(100vh - var(--sgyr-header-h) - 140px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.sgyr .sgyr-qs__switch-text {
+  display: flex;
+  flex-direction: column;
+}
+
+html.sgyr .sgyr-qs__hint {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-regular, 400);
+}
+
+html.sgyr .sgyr-qs .sgyr-qs__select {
+  min-width: 150px;
+  min-height: 32px;
+}
