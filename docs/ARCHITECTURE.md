@@ -206,8 +206,13 @@ Excluded entirely (no CSS, no palette, no shortcuts):
 * **School** (`shared/settings.js`, `schedule.js`, `tour.js`).
   `settings.schoolSchedule.school` is a built-in school id or `other`;
   built-in schools carry their regular, 2-hour delay and half-day bell
-  presets. The welcome tour's second step picks the school and confirms
-  today's Day number.
+  presets and a school-year calendar (`calendars`: first and last day, days
+  off with reasons, half days). `calendarDay()` answers for a date; the
+  rotation skips its days off and `kindOf()` uses its half days. Your own
+  marks win: `noSchool` adds days off, `schoolOn` turns a built-in day off
+  into a school day (make-up days), and `special` can set any day to
+  delay / half / regular. The welcome tour's second step picks the school
+  and confirms today's Day number.
 * **Backups** (`exportBackup` / `importBackup` in `shared/settings.js`). A
   JSON file with the settings object plus `sgyrTiles` and `sgyrMenuList`;
   caches and Schoology data are never included. Imports are validated and

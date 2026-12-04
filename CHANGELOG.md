@@ -3,6 +3,23 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-04 — 1.0.45
+
+### Added
+- **District calendar built in** for Bayard Rustin High School, 2026–27:
+  every closure, inservice day and break pauses the Day rotation by itself,
+  and half days (Sep 4, Dec 23, Jan 15, Feb 12, Mar 24, Jun 9–11) switch to
+  Half-Day bell times. Summer counts as no school. Counting from the known
+  Day 2 on Dec 3, the first day of school (Aug 31) comes out as Day 1.
+- School schedule lists what's coming up on the school calendar ("Thu,
+  Dec 24 – Fri, Jan 1 · Winter break").
+- Make-up days: turn off "No school today" on a built-in day off, or set
+  today's Day number, and that day counts as school. A built-in half day can
+  be switched back to Regular.
+
+### Changed
+- Calendar export skips the calendar's days off and uses half-day times.
+
 ## 2026-12-04 — 1.0.44 (full test pass)
 
 ### Fixed

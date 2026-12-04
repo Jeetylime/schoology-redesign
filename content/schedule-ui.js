@@ -85,6 +85,10 @@
     if (status) status.textContent = message;
   }
 
+  function shortDate(d) {
+    return new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(d);
+  }
+
   function longDate(d) {
     return new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(d);
   }
@@ -129,7 +133,7 @@
         h('label', { for: 'sgyr-sched-kind' }, 'Bell schedule'),
         kind),
       h('label', { class: 'sgyr-sched__switch', for: 'sgyr-sched-off' },
-        h('span', null, weekday ? 'No school today' : 'Weekend — no school'), off),
+        h('span', null, !weekday ? 'Weekend — no school' : !day && S.offReason(now) && S.offReason(now) !== 'Marked by you' ? 'No school today · ' + S.offReason(now) : 'No school today'), off),
       next ? h('p', { class: 'sgyr-sched__hint' }, 'Next school day: ' + longDate(next.date) + ' · Day ' + next.day) : null);
   }
 
@@ -148,9 +152,21 @@
         announce('Added ' + longDate(S.fromYmd(date.value)) + ' as no school.');
       } }
     }, 'Add');
+    // From the built-in school calendar: the next few breaks and half days.
+    const calendar = S.calendarName();
+    const coming = calendar ? S.upcomingBuiltIn(4) : [];
+    const range = (u) => (u.to > u.from ? shortDate(u.from) + ' – ' + shortDate(u.to) : longDate(u.from));
     return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-off-title' },
       h('h3', { id: 'sgyr-sched-off-title', class: 'sgyr-sched__heading' }, 'Days off'),
-      h('p', { class: 'sgyr-sched__hint' }, 'The day count pauses on weekends and these dates.'),
+      h('p', { class: 'sgyr-sched__hint' }, calendar
+        ? 'Built in from the ' + calendar + ' district calendar. The day count pauses on weekends, those days and any you add here. For a make-up day, open this on that day and turn off “No school today”.'
+        : 'The day count pauses on weekends and these dates.'),
+      coming.length
+        ? h('ul', { class: 'sgyr-sched__offlist sgyr-sched__builtin', 'aria-label': 'Coming up on the school calendar' }, coming.map((u) => h('li', null,
+          h('span', null, range(u)),
+          h('span', { class: 'sgyr-sched__tag' + (u.kind === 'half' ? ' is-half' : '') }, u.label))))
+        : null,
+      upcoming.length ? h('p', { class: 'sgyr-sched__sub' }, 'Added by you') : null,
       upcoming.length
         ? h('ul', { class: 'sgyr-sched__offlist' }, upcoming.map((d) => h('li', null,
           h('span', null, longDate(S.fromYmd(d))),
@@ -227,7 +243,10 @@
     const cfg = (SGYR.state.settings && SGYR.state.settings.schoolSchedule) || {};
     const school = store.SCHOOLS[cfg.school || 'rustin'];
     if (!school) return 'Your school’s regular times: enter when each period starts and ends. Delay and half days keep these times.';
-    return school.name + ' times, editable.' + (school.id === 'rustin' ? ' Lunch & Learn is the Golden Knight Block.' : '') + ' 2-Hour Delay and Half-Day times are built in: pick them under Bell schedule on those days.';
+    const auto = school.calendars && school.calendars.length
+      ? ' Half days on the school calendar switch to Half-Day times by themselves; for a 2-Hour Delay, pick it under Bell schedule that day.'
+      : ' 2-Hour Delay and Half-Day times are built in: pick them under Bell schedule on those days.';
+    return school.name + ' times, editable.' + (school.id === 'rustin' ? ' Lunch & Learn is the Golden Knight Block.' : '') + auto;
   }
 
   /* Calendar export ---------------------------------------------------- */
@@ -314,7 +333,7 @@
     }, icon('calendar', { size: 16 }), 'Export .ics');
     return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-export' },
       h('h3', { id: 'sgyr-sched-export', class: 'sgyr-sched__heading' }, 'Add to your calendar'),
-      h('p', { class: 'sgyr-sched__hint' }, 'One event per class, following the Day rotation and your bell times. Days off and delay days count only if they’re marked here, so export again after changes.'),
+      h('p', { class: 'sgyr-sched__hint' }, 'One event per class, following the Day rotation and your bell times, skipping days off and using half-day times from the school calendar. Delay days count only if they’re marked here, so export again after changes.'),
       h('div', { class: 'sgyr-sched__row' },
         h('label', { for: 'sgyr-sched-range', class: 'sgyr-visually-hidden' }, 'How far ahead'),
         range, go),

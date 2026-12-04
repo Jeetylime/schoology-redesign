@@ -166,15 +166,58 @@
       b('5', '09:18', '09:40'), b('6', '09:44', '10:06'), b('7', '10:10', '10:32'), b('8', '10:36', '11:02')
     ])
   });
-  const SPECIAL_KINDS = ['delay', 'half'];
+  // 'regular' is stored only to override a built-in half or delay day.
+  const SPECIAL_KINDS = ['delay', 'half', 'regular'];
+
+  // School-year calendars for built-in schools: days with no school for
+  // students and half-day dismissals. Weekends are never listed. Between
+  // `first` and `last` these are exact; before `first` (from July) and after
+  // `last` (through August) it's summer. Source: WCASD district calendar
+  // 2026–27 (wcasd.net/our-district/district-calendars). Elementary- and
+  // middle-school-only days are left out.
+  const RUSTIN_2026_27 = Object.freeze({
+    year: '2026–27',
+    first: '2026-08-31',
+    last: '2027-06-11',
+    off: Object.freeze({
+      '2026-08-24': 'Teacher inservice', '2026-08-25': 'Teacher inservice', '2026-08-26': 'Teacher inservice', '2026-08-27': 'Teacher inservice',
+      '2026-09-07': 'Closed', '2026-09-21': 'Closed', '2026-10-12': 'Inservice', '2026-11-03': 'Inservice',
+      '2026-11-25': 'Conferences', '2026-11-26': 'Thanksgiving break', '2026-11-27': 'Thanksgiving break',
+      '2026-12-24': 'Winter break', '2026-12-25': 'Winter break', '2026-12-28': 'Winter break', '2026-12-29': 'Winter break',
+      '2026-12-30': 'Winter break', '2026-12-31': 'Winter break', '2027-01-01': 'Winter break',
+      '2027-01-18': 'Closed', '2027-02-15': 'Closed', '2027-03-09': 'Closed',
+      '2027-03-25': 'Spring break', '2027-03-26': 'Spring break', '2027-03-29': 'Spring break',
+      '2027-04-19': 'Inservice', '2027-05-18': 'Inservice', '2027-05-31': 'Memorial Day', '2027-06-18': 'Closed'
+    }),
+    half: Object.freeze(['2026-09-04', '2026-12-23', '2027-01-15', '2027-02-12', '2027-03-24', '2027-06-09', '2027-06-10', '2027-06-11'])
+  });
 
   // Schools with built-in bell schedules, offered by the welcome tour and
   // the options page. 'other' keeps whatever times you set yourself and has
   // no built-in delay / half-day presets.
   const SCHOOLS = Object.freeze({
-    rustin: Object.freeze({ id: 'rustin', name: 'Bayard Rustin High School', district: 'West Chester Area SD', cycle: 5, presets: BELL_PRESETS })
+    rustin: Object.freeze({ id: 'rustin', name: 'Bayard Rustin High School', district: 'West Chester Area SD', cycle: 5, presets: BELL_PRESETS, calendars: Object.freeze([RUSTIN_2026_27]) })
   });
   const SCHOOL_IDS = [...Object.keys(SCHOOLS), 'other'];
+
+  /**
+   * What a built-in school calendar says about a date ('YYYY-MM-DD'):
+   * { off: true, reason } | { kind: 'half' | 'delay' } | null (nothing known).
+   */
+  function calendarDay(school, key) {
+    const known = SCHOOLS[school || 'rustin'];
+    if (!known || !known.calendars) return null;
+    for (const cal of known.calendars) {
+      const summerStart = cal.first.slice(0, 4) + '-07-01';
+      const summerEnd = cal.last.slice(0, 4) + '-08-31';
+      if (key < summerStart || key > summerEnd) continue;
+      if (key < cal.first || key > cal.last) return { off: true, reason: 'Summer break' };
+      if (cal.off[key]) return { off: true, reason: cal.off[key] };
+      if (cal.half.includes(key)) return { kind: 'half' };
+      return null;
+    }
+    return null;
+  }
 
   /** Bell presets for a school id: { regular, delay, half } or null. */
   function presetsFor(school) {
@@ -182,7 +225,7 @@
     return known ? known.presets : null;
   }
 
-  const SCHEDULE_DEFAULT = Object.freeze({ school: '', anchorDate: '2026-12-03', anchorDay: 2, cycle: 5, noSchool: [], special: {}, bells: BELL_PRESETS.regular });
+  const SCHEDULE_DEFAULT = Object.freeze({ school: '', schoolOn: [], anchorDate: '2026-12-03', anchorDay: 2, cycle: 5, noSchool: [], special: {}, bells: BELL_PRESETS.regular });
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -195,6 +238,8 @@
       anchorDay: Number.isInteger(v.anchorDay) && v.anchorDay >= 1 && v.anchorDay <= 10 ? v.anchorDay : SCHEDULE_DEFAULT.anchorDay,
       cycle: Number.isInteger(v.cycle) && v.cycle >= 2 && v.cycle <= 10 ? v.cycle : SCHEDULE_DEFAULT.cycle,
       noSchool: Array.isArray(v.noSchool) ? [...new Set(v.noSchool.filter((d) => DATE_RE.test(d)))].sort().slice(-400) : [],
+      // Built-in days off you've marked as school after all (make-up days).
+      schoolOn: Array.isArray(v.schoolOn) ? [...new Set(v.schoolOn.filter((d) => DATE_RE.test(d)))].sort().slice(-200) : [],
       special: {},
       bells: []
     };
@@ -583,6 +628,7 @@
     BELL_PRESETS,
     SCHOOLS,
     presetsFor,
+    calendarDay,
     exportBackup,
     importBackup,
     backupFileName,

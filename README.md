@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.44-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.45-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -29,8 +29,9 @@ interface is one click away.
 
 > **Target site:** `https://schoology.wcasd.net` (also matches `*.schoology.com`).
 > The welcome tour asks for your school: Bayard Rustin High School is built in
-> (bell times, delay and half-day schedules, 5-day rotation); for any other
-> school, enter your own bell times.
+> (bell times, delay and half-day schedules, 5-day rotation, and the WCASD
+> 2026–27 calendar of days off and half days); for any other school, enter
+> your own bell times and days off.
 
 ## Features
 
@@ -41,7 +42,8 @@ interface is one click away.
 - **Now / Next** — the class you're in, minutes left with a progress bar, what's
   after it, and a timeline of today's periods.
 - **Day badge** — "Day 2" in the header. The rotation advances each school day
-  and pauses on weekends and days marked as no school.
+  and pauses on weekends, the district calendar's days off and any you add;
+  half days switch to half-day bell times by themselves.
 - **School schedule** — fix today's day, mark days off, switch to the 2-Hour
   Delay or Half-Day bell schedule, edit bell times, and **export your classes
   to a calendar** (`.ics` for Apple / Google Calendar).
@@ -231,10 +233,12 @@ When Schoology changes its markup, update `selectors/schoology.js`. See
   colours are neutralised so it stays readable.
 - Reading notifications and messages inside the menu doesn't mark them read in
   Schoology; **Open in Schoology** does.
-- Calendar exports include days off and delay days only if they're marked in
-  School schedule.
-- Only one school has built-in bell times so far; other schools enter theirs
-  by hand, and their delay / half days keep the regular times.
+- Weather delays and closings aren't known ahead of time: mark them in School
+  schedule on the day. The built-in district calendar covers 2026–27; a new
+  one is needed each school year.
+- Only one school has built-in bell times and a calendar so far; other
+  schools enter theirs by hand, and their delay / half days keep the regular
+  times.
 
 ## License
 

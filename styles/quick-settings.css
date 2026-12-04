@@ -665,6 +665,30 @@ html.sgyr .sgyr-sched__offlist li {
   font-size: var(--sgyr-text-sm);
 }
 
+/* School calendar: coming-up breaks and half days */
+html.sgyr .sgyr-sched__tag {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-sched__tag.is-half {
+  background: var(--sgyr-warning-soft, var(--sgyr-surface-3));
+  color: var(--sgyr-warning, var(--sgyr-text-2));
+}
+
+html.sgyr .sgyr-sched__sub {
+  margin: var(--sgyr-space-3) 0 0 !important;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 html.sgyr .sgyr-sched__bells {
   width: 100%;
   border-collapse: collapse;

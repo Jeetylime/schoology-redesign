@@ -5,9 +5,16 @@
  *   anchorDate / anchorDay  a known school day and its rotation day
  *                           (e.g. 2026-12-03 was Day 2)
  *   cycle                   days in the rotation (5)
+ *   school                  built-in school id ('' = the first one) or 'other'
  *   noSchool                weekday dates with no school (YYYY-MM-DD);
  *                           the rotation pauses on them, as on weekends
+ *   schoolOn                built-in days off you marked as school (make-up days)
+ *   special                 { date: 'delay' | 'half' | 'regular' } your overrides
  *   bells                   [{ id: '1'…'8' | 'LL', start: 'HH:MM', end }]
+ *
+ * Built-in schools also carry the district calendar (shared/settings.js
+ * calendarDay): its days off pause the rotation and its half days use the
+ * half-day bells, unless you've overridden that date.
  *
  * Rotation days map to the section-code letters: Day 1 = A … Day 5 = E.
  * Pure functions plus small setters; no DOM. Used by the Day badge, the
@@ -23,9 +30,29 @@
   const PERIOD_LABEL = (id) => (id === 'LL' ? 'Lunch & Learn' : 'Period ' + id);
   const KIND_LABEL = { regular: 'Regular day', delay: '2-Hour Delay', half: 'Half-Day Dismissal' };
 
-  /** 'regular' | 'delay' | 'half' for a date. */
-  function kindOf(date) {
-    return config().special[ymd(date)] || 'regular';
+  /** What the built-in school calendar says about a date, or null. */
+  function builtIn(date, cfg) {
+    const c = cfg || config();
+    return SGYR.settingsStore.calendarDay(c.school, ymd(date));
+  }
+
+  /** 'regular' | 'delay' | 'half' for a date: your setting, else the school calendar. */
+  function kindOf(date, cfg) {
+    const c = cfg || config();
+    const mine = c.special[ymd(date)];
+    if (mine) return mine;
+    const known = builtIn(date, c);
+    return (known && known.kind) || 'regular';
+  }
+
+  /** Why a weekday has no school: 'Winter break', 'Marked by you', … or ''. */
+  function offReason(date, cfg) {
+    const c = cfg || config();
+    const key = ymd(date);
+    if (c.noSchool.includes(key)) return 'Marked by you';
+    if (c.schoolOn.includes(key)) return '';
+    const known = builtIn(date, c);
+    return known && known.off ? known.reason : '';
   }
 
   /** Bell times that apply on a date: your regular times, or a preset. */
@@ -63,7 +90,12 @@
   function isSchoolDay(date, cfg) {
     const c = cfg || config();
     const dow = new Date(date).getDay();
-    return dow !== 0 && dow !== 6 && !c.noSchool.includes(ymd(date));
+    if (dow === 0 || dow === 6) return false;
+    const key = ymd(date);
+    if (c.noSchool.includes(key)) return false;
+    if (c.schoolOn.includes(key)) return true;
+    const known = builtIn(date, c);
+    return !(known && known.off);
   }
 
   /** Rotation day for a school date (1…cycle), or null on a day off. */
@@ -191,18 +223,33 @@
   function setToday(day, at) {
     const when = at || new Date();
     const c = config();
-    const noSchool = c.noSchool.filter((d) => d !== ymd(when));
-    return SGYR.settingsStore.save({ schoolSchedule: { anchorDate: ymd(when), anchorDay: day, noSchool } });
+    const key = ymd(when);
+    const noSchool = c.noSchool.filter((d) => d !== key);
+    // Saying what Day it is on a built-in day off makes it a school day.
+    const known = builtIn(when, c);
+    const schoolOn = known && known.off && !c.schoolOn.includes(key) ? c.schoolOn.concat(key) : c.schoolOn;
+    return SGYR.settingsStore.save({ schoolSchedule: { anchorDate: key, anchorDay: day, noSchool, schoolOn } });
   }
 
-  /** Mark or clear a weekday as no school (the rotation pauses). */
+  /**
+   * Mark or clear a weekday as no school (the rotation pauses). Against a
+   * built-in day off, "school after all" is remembered in schoolOn.
+   */
   function setNoSchool(date, off) {
     const c = config();
     const key = ymd(date);
-    const list = new Set(c.noSchool);
-    if (off) list.add(key);
-    else list.delete(key);
-    return SGYR.settingsStore.save({ schoolSchedule: { noSchool: [...list] } });
+    const noSchool = new Set(c.noSchool);
+    const schoolOn = new Set(c.schoolOn);
+    const known = builtIn(date, c);
+    const builtInOff = !!(known && known.off);
+    if (off) {
+      schoolOn.delete(key);
+      if (!builtInOff) noSchool.add(key);
+    } else {
+      noSchool.delete(key);
+      if (builtInOff) schoolOn.add(key);
+    }
+    return SGYR.settingsStore.save({ schoolSchedule: { noSchool: [...noSchool], schoolOn: [...schoolOn] } });
   }
 
   function setBells(bells) {
@@ -211,14 +258,53 @@
 
   /** Put a date on the delay / half-day schedule, or back to regular. */
   function setKind(date, kind) {
-    const special = Object.assign({}, config().special);
-    if (kind === 'delay' || kind === 'half') special[ymd(date)] = kind;
-    else delete special[ymd(date)];
+    const c = config();
+    const special = Object.assign({}, c.special);
+    const key = ymd(date);
+    const known = builtIn(date, c);
+    const calendarKind = (known && known.kind) || 'regular';
+    // Only differences from the school calendar are stored.
+    if (kind === calendarKind || !['delay', 'half', 'regular'].includes(kind)) delete special[key];
+    else special[key] = kind;
     return SGYR.settingsStore.save({ schoolSchedule: { special } });
+  }
+
+  /**
+   * The next few days off and half days from the school calendar, with
+   * consecutive days off grouped: [{ from, to, label, kind: 'off'|'half' }].
+   */
+  function upcomingBuiltIn(limit, at) {
+    const c = config();
+    const max = limit || 4;
+    const out = [];
+    let d = fromYmd(ymd(at || new Date()));
+    for (let i = 0; i < 240 && out.length < max; i += 1, d = addDays(d, 1)) {
+      const dow = d.getDay();
+      if (dow === 0 || dow === 6) continue;
+      const known = builtIn(d, c);
+      if (!known) continue;
+      const kind = known.off ? 'off' : 'half';
+      const label = known.off ? known.reason : 'Half day';
+      const last = out[out.length - 1];
+      // A break that spans a weekend is one entry.
+      if (last && kind === 'off' && last.kind === 'off' && last.label === label && (d - last.to) / 864e5 <= 3) last.to = d;
+      else out.push({ from: d, to: d, label, kind });
+      // Summer is the last thing worth listing.
+      if (label === 'Summer break') break;
+    }
+    return out;
+  }
+
+  /** The built-in calendar's name, e.g. "Bayard Rustin High School 2026–27", or ''. */
+  function calendarName() {
+    const c = config();
+    const school = SGYR.settingsStore.SCHOOLS[c.school || 'rustin'];
+    if (!school || !school.calendars || !school.calendars.length) return '';
+    return school.name + ' ' + school.calendars.map((cal) => cal.year).join(', ');
   }
 
   SGYR.schedule = Object.freeze({
     PERIOD_LABEL, KIND_LABEL, kindOf, bellsFor, setKind, ymd, fromYmd, isSchoolDay, dayOf, nextSchoolDay, letterOf, meetsOn, classesOn,
-    status, timeLabel, minutesUntil, progress, setToday, setNoSchool, setBells, config
+    status, timeLabel, minutesUntil, progress, setToday, setNoSchool, setBells, config, offReason, upcomingBuiltIn, calendarName
   });
 })();
