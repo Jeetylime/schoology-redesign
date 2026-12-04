@@ -16,7 +16,50 @@ rendered (the extension injects at `document_start`), the page's own scripts
 could see the injected code (the extension runs in an isolated world), and
 storage lived in `sessionStorage` instead of `chrome.storage.local`.
 
+### Live-test loop (1.0.15 onward)
+
+The account menu era was tested the same way, made repeatable: on a signed-in
+`/home` tab, replace the page with a file input and a full-window same-origin
+`<iframe>`, upload `dev/out/sgyr-test-bundle.js`, then load pages into the
+iframe and inject the bundle on each load. The bundle's storage stand-in lives
+in the iframe's `sessionStorage` (`__sgyrTestStorage`): pass `{}` to start as
+a fresh install, or keep it between loads to test anything that depends on a
+saved copy (Grades cache, feeds, update pop-out). Changing only the `#hash` of
+the iframe's URL doesn't reload it — add a dummy query (`/home?t=1#…`). The
+options page is tested from `dev/out/options-preview.html` served with
+`python3 -m http.server` from the repository root.
+
 ## Status
+
+### Tested and working (live Schoology, 1.0.43)
+
+- Welcome tour on a fresh install: starts by itself; step 2 is *Pick your
+  school* with Rustin selected and "Today is Day N"; choosing "not listed"
+  saves `school: other` and shows the Day-badge hint; choosing Rustin again
+  restores its bell times; changing the Day saves today's rotation; arrow
+  keys move between the choices without changing the step.
+- Update pop-out: shows once after the stored version differs ("Updated to
+  1.0.43 · See what's new") and asks the service worker to open
+  `options.html#whats-new`; nothing on a first install.
+- Saved copies: Notifications 348 → 35 ms, Messages 140 → 38 ms, Grades
+  ~2.5 s → 53 ms on a repeat visit; the Grade Report prefetch and the view
+  share one request.
+- Changed-page messages: a feed without its `data` list and a Grade Report
+  without its course list both show "Schoology changed its … page" and are
+  marked red in the Developer view's Health; "Check reads now" turns them
+  green again against the real pages.
+- Backups in Redesign settings: Save downloads
+  `schoology-redesign-backup-YYYY-MM-DD.json`; Restore asks first, then
+  restores tiles, list (with a custom link) and settings; a non-backup file
+  is refused with a message.
+- Options page (preview): Pop-outs, School select (and its hint), the three
+  *Open on Schoology* links (`/home#sgyr-open=…`), Save / Restore backup and
+  What's new from `CHANGELOG.md`.
+- `#sgyr-open=courses|schedule|menu` opens Customize courses, School schedule
+  and the Profile menu editor, then removes the hash.
+- No console errors from the extension.
+
+### Earlier status (1.0.1–1.0.14)
 
 ### Tested and working (live Schoology)
 
@@ -126,6 +169,13 @@ Install via *Load unpacked*, then on Schoology:
 - [ ] Reduced motion (OS or setting): no transitions.
 - [ ] Windows High Contrast: focus rings, selected palette item and current nav item are visible.
 - [ ] Run axe DevTools on Home, a course page and an assignment (treat as a hint, not proof).
+
+**Account menu, school and backups**
+- [ ] Fresh install (remove and re-add the extension): the tour starts; pick your school; Day number is right.
+- [ ] Avatar menu: tiles, list, Due and Grades views; grades stay blurred until Show.
+- [ ] Redesign settings → Backup: save a file, change something, restore it.
+- [ ] All settings → *Open on Schoology* buttons open the right editor.
+- [ ] After reloading the extension with a new version: one "Updated to …" pop-out, which opens What's new.
 
 **Safety**
 - [ ] Open a test/quiz: the page looks exactly like original Schoology and `Ctrl/⌘ K` does nothing.

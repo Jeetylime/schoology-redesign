@@ -21,6 +21,7 @@
 
   const STEPS = [
     { icon: 'sparkle', title: 'Welcome to Schoology Redesign', text: 'A cleaner Schoology with your schedule, due work and courses up front. Here’s a 30-second look around.' },
+    { icon: 'home', title: 'Pick your school', text: 'Your school sets the bell times and the Day rotation used for Now / Next, the Day badge and pop-outs.', school: true },
     { target: '#sgyr-am .sgyr-am__trigger', icon: 'user', title: 'Everything in one menu', text: 'Your avatar opens search, notifications, messages, settings and more. The chips on it count unread notifications and messages.', place: 'below-end' },
     { target: '#sgyr-am .sgyr-am__trigger', icon: 'search', title: () => 'Search anything with ' + mod() + 'K', text: 'Jump to a course, a page, an assignment or a material from anywhere. Arrow keys and Enter, no mouse needed.', place: 'below-end' },
     { target: '#sgyr-day .sgyr-day-badge', icon: 'calendar', title: 'Your rotation day', text: 'Shows today’s Day number. Click it to fix the day, mark days off, adjust bell times or export your classes to a calendar.', place: 'below-start' },
@@ -57,6 +58,7 @@
         h('span', { class: 'sgyr-tour__count' }, (index + 1) + ' / ' + steps.length)),
       h('h2', { id: 'sgyr-tour-title', class: 'sgyr-tour__title' }, title),
       h('p', { id: 'sgyr-tour-text', class: 'sgyr-tour__text' }, step.text),
+      step.school ? schoolPicker() : null,
       h('div', { class: 'sgyr-tour__dots', 'aria-hidden': 'true' }, steps.map((_, i) => h('span', { class: 'sgyr-tour__dot' + (i === index ? ' is-on' : '') }))),
       h('div', { class: 'sgyr-tour__foot' },
         last ? h('span') : h('button', { type: 'button', class: 'sgyr-tour__skip', on: { click: () => finish() } }, 'Skip'),
@@ -68,6 +70,58 @@
     const next = card.querySelector('.sgyr-tour__next');
     if (next) next.focus({ preventScroll: true });
   }
+
+  /* School picker step --------------------------------------------------- */
+
+  function scheduleConfig() {
+    const s = SGYR.state.settings;
+    return (s && s.schoolSchedule) || SGYR.settingsStore.defaults().schoolSchedule;
+  }
+
+  /** Built-in schools plus "not listed"; saves as soon as you choose. */
+  function schoolPicker() {
+    const store = SGYR.settingsStore;
+    const cfg = scheduleConfig();
+    const chosen = cfg.school || 'rustin';
+    const note = h('p', { class: 'sgyr-tour__note', 'aria-live': 'polite' }, chosen === 'other' ? OTHER_NOTE : '');
+    const option = (id, label, sub) => h('label', { class: 'sgyr-tour__school' },
+      h('input', { type: 'radio', name: 'sgyr-tour-school', value: id, checked: id === chosen ? true : null }),
+      h('span', { class: 'sgyr-tour__school-text' }, h('strong', null, label), sub ? h('span', null, sub) : null));
+    const list = h('fieldset', { class: 'sgyr-tour__schools' },
+      h('legend', { class: 'sgyr-visually-hidden' }, 'Your school'),
+      Object.values(store.SCHOOLS).map((school) => option(school.id, school.name, school.district)),
+      option('other', 'My school isn’t listed', 'Use your own bell times'));
+    list.addEventListener('change', (event) => {
+      const id = event.target.value;
+      const known = store.SCHOOLS[id];
+      // A built-in school brings its own times (bells: [] = the school's
+      // regular schedule); "not listed" keeps whatever is set now.
+      store.save({ schoolSchedule: known ? { school: id, cycle: known.cycle, bells: [] } : { school: 'other' } }).catch(() => {});
+      note.textContent = known ? '' : OTHER_NOTE;
+    });
+
+    // Confirm today's rotation day when today is a school day.
+    const S = SGYR.schedule;
+    const today = S && S.dayOf(new Date());
+    let day = null;
+    if (today) {
+      const pick = h('select', { id: 'sgyr-tour-day', class: 'sgyr-tour__day-select' },
+        Array.from({ length: cfg.cycle }, (_, i) => h('option', { value: String(i + 1), selected: i + 1 === today ? true : null }, 'Day ' + (i + 1))));
+      pick.addEventListener('change', () => { S.setToday(Number(pick.value)).catch(() => {}); });
+      day = h('div', { class: 'sgyr-tour__day' }, h('label', { for: 'sgyr-tour-day' }, 'Today is'), pick);
+    }
+    return h('div', { class: 'sgyr-tour__picker' }, list, day, note);
+  }
+
+  /** Tab stops in the card: buttons, selects, and one radio per group. */
+  function focusables() {
+    const radios = Array.from(card.querySelectorAll('input[type="radio"]'));
+    const stop = radios.find((r) => r.checked) || radios[0];
+    return Array.from(card.querySelectorAll('button, select, input[type="radio"]'))
+      .filter((el) => el.type !== 'radio' || el === stop);
+  }
+
+  const OTHER_NOTE = 'After the tour, click the Day badge in the header to enter your bell times and rotation.';
 
   function place(target, where) {
     card.classList.remove('is-centered');
@@ -125,11 +179,12 @@
     onKey = (event) => {
       if (!root) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(); }
+      else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && /^(INPUT|SELECT)$/.test(event.target.tagName)) return;
       else if (event.key === 'ArrowRight') { event.preventDefault(); go(1); }
       else if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1); }
       else if (event.key === 'Tab') {
         // Keep focus in the card.
-        const f = Array.from(card.querySelectorAll('button'));
+        const f = focusables();
         if (!f.length) return;
         const i = f.indexOf(document.activeElement);
         event.preventDefault();

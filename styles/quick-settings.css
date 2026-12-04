@@ -1106,3 +1106,43 @@ html.sgyr .sgyr-qs-menu__icon[aria-expanded="true"] { border-color: var(--sgyr-a
 html.sgyr .sgyr-qs-menu__sub { margin: 2px 0 0 !important; }
 
 html.sgyr[data-sgyr-motion="reduce"] .sgyr-qs-icons__btn { transition: none; transform: none !important; }
+
+/* Backup */
+html.sgyr .sgyr-qs__hint {
+  margin: 0 0 var(--sgyr-space-2) !important;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  line-height: 1.45;
+}
+
+html.sgyr .sgyr-qs-backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-qs-backup .sgyr-button,
+html.sgyr .sgyr-qs-backup__confirm .sgyr-button--ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--sgyr-border-strong) !important;
+}
+
+html.sgyr .sgyr-qs-backup__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-qs-backup__confirm[hidden] { display: none; }
+
+html.sgyr .sgyr-qs-backup__note {
+  margin: var(--sgyr-space-2) 0 0 !important;
+}
+
+html.sgyr .sgyr-qs-backup__note:empty { display: none; }
+
+html.sgyr .sgyr-qs-backup__note.is-bad { color: var(--sgyr-danger, #c0392b); }

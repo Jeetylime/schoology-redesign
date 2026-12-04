@@ -1463,3 +1463,26 @@ html.sgyr button.sgyr-am__head-text:focus-visible .sgyr-am__name-arrow {
 }
 
 html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__name-arrow { transition: none; transform: none !important; }
+
+/* Developer view: read health */
+html.sgyr .sgyr-devv__healthlist { gap: 4px; margin-bottom: 6px; }
+
+html.sgyr .sgyr-devv__health {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-devv__health .sgyr-devv__t { text-align: right; }
+
+html.sgyr .sgyr-devv__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-devv__health.is-ok .sgyr-devv__dot { background: var(--sgyr-success, #1a7f37); }
+html.sgyr .sgyr-devv__health.is-bad .sgyr-devv__dot { background: var(--sgyr-danger); }
+html.sgyr .sgyr-devv__health.is-bad { color: var(--sgyr-danger); }

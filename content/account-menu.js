@@ -408,6 +408,16 @@
     }
   }
 
+  /** A layout saved elsewhere (another tab, a restored backup) applies here too. */
+  function onStorage(changes, areaName) {
+    if (areaName !== 'local' || !(changes[TILE_KEY] || changes[LIST_KEY])) return;
+    const t = changes[TILE_KEY] && changes[TILE_KEY].newValue;
+    const l = changes[LIST_KEY] && changes[LIST_KEY].newValue;
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    if ((!Array.isArray(t) || same(t, tiles)) && (!Array.isArray(l) || same(l, list))) return;
+    setLayout({ tiles: Array.isArray(t) ? t : tiles, list: Array.isArray(l) ? l : list });
+  }
+
   function setTile(index, key) {
     const next = tiles.slice();
     const already = next.indexOf(key);
@@ -801,6 +811,9 @@
     renderTrigger();
     place();
     loadTiles();
+    // The calendar tile shows the last known next event until a fresh read.
+    if (SGYR.accountViews) SGYR.accountViews.savedFeed('nextEvent').then((e) => { if (e && !nextEvent) nextEvent = e.value; }).catch(() => {});
+    try { chrome.storage.onChanged.addListener(onStorage); } catch (err) { /* context gone */ }
 
     const signal = SGYR.session.signal;
     document.addEventListener('keydown', (event) => {
@@ -830,6 +843,7 @@
   }
 
   function stop() {
+    try { chrome.storage.onChanged.removeListener(onStorage); } catch (err) { /* context gone */ }
     clearInterval(timer);
     clearInterval(todayTimer);
     clearTimeout(closingTimer);

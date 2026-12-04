@@ -28,9 +28,12 @@
         <li><a href="#appearance">Appearance</a></li>
         <li><a href="#reading">Reading</a></li>
         <li><a href="#layout">Layout</a></li>
+        <li><a href="#school">School, courses and menu</a></li>
         <li><a href="#accessibility">Accessibility</a></li>
         <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="#backup">Backup</a></li>
         <li><a href="#other">Restore and reset</a></li>
+        <li><a href="#whats-new">What’s new</a></li>
         <li><a href="#about">Privacy and fonts</a></li>
       </ul>
     </nav>
@@ -210,6 +213,46 @@
           </span>
           <input type="checkbox" role="switch" id="set-hide-resources" data-setting="hideHeaderResources" data-label="Hide Resources in the header">
         </label>
+        <fieldset class="field">
+          <legend>Pop-outs</legend>
+          <div class="segmented">
+            <label><input type="radio" name="popouts" data-setting="popouts" value="all" data-label="Pop-outs"><span class="segmented__face">All</span></label>
+            <label><input type="radio" name="popouts" data-setting="popouts" value="important" data-label="Pop-outs"><span class="segmented__face">Important</span></label>
+            <label><input type="radio" name="popouts" data-setting="popouts" value="off" data-label="Pop-outs"><span class="segmented__face">Off</span></label>
+          </div>
+          <p class="hint">Short heads-ups beside your avatar: class ending, work due tonight, new assignments, posted grades. Important leaves out greetings and confirmations.</p>
+        </fieldset>
+      </section>
+
+      <section class="card" id="school" aria-labelledby="school-title">
+        <h2 id="school-title">School, courses and menu</h2>
+        <div class="field">
+          <label class="field-label" for="school-select">Your school</label>
+          <select id="school-select"></select>
+          <p class="hint" id="school-hint">Sets the bell times and the Day rotation used for Now / Next, the Day badge and pop-outs.</p>
+        </div>
+        <p class="hint">These editors work with your live Schoology page, so they open there:</p>
+        <div class="action-row">
+          <div>
+            <p class="action-row__title">School schedule</p>
+            <p class="hint">Today’s Day number, days off, delay and half days, bell times and calendar export.</p>
+          </div>
+          <button type="button" class="button" data-open-on-schoology="schedule">Open on Schoology</button>
+        </div>
+        <div class="action-row">
+          <div>
+            <p class="action-row__title">Customize courses</p>
+            <p class="hint">Hide courses and set your own period labels.</p>
+          </div>
+          <button type="button" class="button" data-open-on-schoology="courses">Open on Schoology</button>
+        </div>
+        <div class="action-row">
+          <div>
+            <p class="action-row__title">Profile menu</p>
+            <p class="hint">The four tiles, the list below them and your custom links.</p>
+          </div>
+          <button type="button" class="button" data-open-on-schoology="menu">Open on Schoology</button>
+        </div>
       </section>
 
       <section class="card" id="accessibility" aria-labelledby="accessibility-title">
@@ -262,6 +305,26 @@
         <p class="shortcut-message" id="shortcut-message" role="status" aria-live="polite"></p>
       </section>
 
+      <section class="card" id="backup" aria-labelledby="backup-title">
+        <h2 id="backup-title">Backup</h2>
+        <div class="action-row">
+          <div>
+            <p class="action-row__title">Save a backup</p>
+            <p class="hint">Downloads a small file with your settings, shortcuts, course names and periods, school schedule, profile menu and custom links. No grades, messages or other Schoology data.</p>
+          </div>
+          <button type="button" class="button" id="backup-export">Save backup</button>
+        </div>
+        <div class="action-row">
+          <div>
+            <p class="action-row__title">Restore from a backup</p>
+            <p class="hint">Replaces your current setup with the one in the file.</p>
+          </div>
+          <button type="button" class="button" id="backup-import">Restore…</button>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        </div>
+        <p class="shortcut-message" id="backup-message" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="card" id="other" aria-labelledby="other-title">
         <h2 id="other-title">Restore and reset</h2>
         <div class="action-row">
@@ -280,12 +343,18 @@
         </div>
       </section>
 
+      <section class="card" id="whats-new" aria-labelledby="whats-new-title">
+        <h2 id="whats-new-title">What’s new</h2>
+        <p class="hint" id="whats-new-version"></p>
+        <div id="whats-new-body" class="whats-new"></div>
+      </section>
+
       <section class="card" id="about" aria-labelledby="about-title">
         <h2 id="about-title">Privacy and fonts</h2>
         <ul class="facts">
           <li>Runs only on <code>schoology.wcasd.net</code> and <code>*.schoology.com</code>, and never on tests, quizzes, exams or sign-in pages.</li>
-          <li>Settings and your discovered course list are stored only in this browser (<code>chrome.storage.local</code>). There are no analytics, no tracking and no outside network requests.</li>
-          <li>The only page it reads in the background is your own My Courses page on the same Schoology site, to list your courses in the command palette.</li>
+          <li>Settings, your course list, the materials index, recent pages and the last notifications, messages and grades read are stored only in this browser (<code>chrome.storage.local</code>). There are no analytics, no tracking and no outside network requests.</li>
+          <li>In the background it reads only your own Schoology pages on the same site, the ones Schoology’s own pages use: My Courses, the To-Do and upcoming lists, the header’s notifications and messages feeds, the Grade Report (when Grades is in your menu) and each course’s top-level materials (capped, once a day) for search.</li>
         </ul>
         <h3>Adding the readable or dyslexia-friendly font</h3>
         <p>Fonts are not bundled by default. To use them, either install the font on your device, or copy these files into the extension’s <code>assets/fonts/</code> folder and reload the extension on <code>chrome://extensions</code>:</p>

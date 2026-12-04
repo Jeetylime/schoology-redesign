@@ -185,6 +185,7 @@
       const html = await response.text();
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const found = fromCoursesPage(doc);
+      SGYR.reads.note('courses', found.courses.length > 0, found.courses.length, found.courses.length ? '' : 'No course listing on My Courses');
       if (found.courses.length) return merge(found, true);
       SGYR.log.debug('My Courses page did not contain a course listing.');
     } catch (err) {

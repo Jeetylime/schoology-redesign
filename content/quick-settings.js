@@ -228,6 +228,57 @@
     return wrap;
   }
 
+  /** Save / restore your setup as a file (shared/settings.js exportBackup). */
+  function backupSection() {
+    const store = SGYR.settingsStore;
+    const note = h('p', { class: 'sgyr-qs__hint sgyr-qs-backup__note', role: 'status', 'aria-live': 'polite' });
+    const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    const say = (text, bad) => { note.textContent = text; note.classList.toggle('is-bad', !!bad); };
+
+    async function save() {
+      const data = await store.exportBackup();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const a = h('a', { href: url, download: store.backupFileName(), hidden: true });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      say('Saved to your downloads.');
+    }
+
+    file.addEventListener('change', async () => {
+      const chosen = file.files && file.files[0];
+      file.value = '';
+      if (!chosen) return;
+      if (chosen.size > 512 * 1024) { say('That file is too large to be a backup.', true); return; }
+      try {
+        const result = await store.importBackup(await chosen.text());
+        if (SGYR.accountMenu && (result.tiles || result.list)) SGYR.accountMenu.setLayout({ tiles: result.tiles || undefined, list: result.list || undefined });
+        say('Backup restored.');
+      } catch (err) {
+        say(err.message || 'Couldn’t restore that file.', true);
+      }
+    });
+
+    const restore = h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost' }, 'Restore…');
+    const confirm = h('div', { class: 'sgyr-qs-backup__confirm', hidden: true },
+      h('span', null, 'Replace your current setup?'),
+      h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { confirm.hidden = true; restore.hidden = false; restore.focus(); } } }, 'Cancel'),
+      h('button', { type: 'button', class: 'sgyr-button sgyr-button--primary', on: { click: () => { confirm.hidden = true; restore.hidden = false; file.click(); } } }, 'Choose file'));
+    restore.addEventListener('click', () => {
+      restore.hidden = true;
+      confirm.hidden = false;
+      confirm.querySelector('button').focus();
+    });
+
+    return section('Backup',
+      h('p', { class: 'sgyr-qs__hint' }, 'Settings, course names, school schedule, profile menu and custom links in one small file. No grades or messages.'),
+      h('div', { class: 'sgyr-qs-backup' },
+        h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => save().catch(() => say('Couldn’t save a backup.', true)) } }, icon('download', { size: 14 }), 'Save backup'),
+        restore),
+      confirm, file, note);
+  }
+
   /** The settings view: { head, body, foot } elements, bound to the store. */
   function render(onBack) {
     if (binding) binding.unsubscribe();
@@ -268,6 +319,7 @@
           toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
           toggle('sgyr-qs-focus', 'enhancedFocus', 'Stronger focus outline'),
           toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts'))),
+      backupSection(),
       h('p', { class: 'sgyr-visually-hidden', role: 'status', 'data-status': true }));
 
     const foot = h('div', { class: 'sgyr-qs__foot' },

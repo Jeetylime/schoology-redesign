@@ -175,6 +175,9 @@
         budget -= 1;
         if (!doc) continue;
         const top = parseMaterials(doc, '');
+        // A course with materials but no table means the page layout changed.
+        const hasTable = !!doc.getElementById('folder-contents-table') || !!doc.querySelector(SGYR.sel.get('courses.materials'));
+        SGYR.reads.note('materials', hasTable, top.length, hasTable ? '' : 'No materials list on a course page');
         const nested = [];
         for (const folder of top.filter((i) => i.k === 'folder').slice(0, 8)) {
           if (budget <= 0) break;

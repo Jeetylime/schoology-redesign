@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.43-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -28,8 +28,9 @@ Schoology does: grades, submissions and forms are untouched, and the original
 interface is one click away.
 
 > **Target site:** `https://schoology.wcasd.net` (also matches `*.schoology.com`).
-> Bell times and the 5-day rotation default to Bayard Rustin High School and
-> are editable.
+> The welcome tour asks for your school: Bayard Rustin High School is built in
+> (bell times, delay and half-day schedules, 5-day rotation); for any other
+> school, enter your own bell times.
 
 ## Features
 
@@ -53,10 +54,16 @@ icons:
 - **Pinned tiles** — Notifications, Messages, Calendar (with your next event)
   and Apps by default. Right-click or long-press a tile to pin Grades, Groups,
   Resources, Courses or any course instead.
+- **Profile menu editor** (Settings → Profile menu) — choose the four tiles
+  and the list below them: menus, pages, quick actions, courses, or your own
+  links with an icon from the built-in library.
+- **Today strip, Due and Grades** — the current class and what's due at a
+  glance; Grades lists each course's grade, blurred until you choose Show.
 - **Notifications and Messages** slide in inside the menu, with Schoology's own
-  dropdowns one click away.
-- **Profile & account** — profile, school, account settings, subscriptions and
-  a confirmed **Sign out**.
+  dropdowns one click away. They, and Grades, open instantly from the last
+  copy and refresh in place.
+- **Profile & account** (click your name) — profile, school, account
+  settings, subscriptions and a confirmed **Sign out**.
 - **Redesign settings** slide in the same way; a sun/moon button flips light and
   dark.
 - **Unread chips** on the avatar show notification and message counts at a
@@ -66,8 +73,8 @@ icons:
 Short, glanceable heads-ups slide out beside the avatar, one at a time:
 class ending in 5 minutes (then what's next), the day's greeting or a delay-day
 warning, work due tonight, new assignments, posted grades (course only — never
-the score), setting changes and copied links. Choose **All**, **Important** or
-**Off**.
+the score), setting changes, copied links, and "Updated to 1.0.N" after an
+update (opens What's new). Choose **All**, **Important** or **Off**.
 
 ### Courses, made legible
 - **Simple names and real periods** — "Eng 11 Hon · 5(A-E)" becomes
@@ -86,7 +93,10 @@ the score), setting changes and copied links. Choose **All**, **Important** or
 - **Keyboard-first** — visible focus everywhere and configurable shortcuts that
   never fire while you type.
 - **Responsive** down to 320 px, and **reduced motion** respected throughout.
-- **Welcome tour** on first run; replay it any time by searching "tour".
+- **Welcome tour** on first run, including picking your school; replay it any
+  time by searching "tour".
+- **Backups** — save your whole setup (settings, shortcuts, course names,
+  school schedule, profile menu and custom links) to a file and restore it.
 
 ## Install
 
@@ -133,10 +143,13 @@ In search: `↑ ↓` move, `Enter` opens, `Shift Enter` opens in a new tab,
 ### Settings
 
 - **Avatar menu → Settings** — Appearance (theme, accent, background), Reading,
-  Layout (density, full-width pages, pop-outs) and Accessibility.
+  Layout (density, full-width pages, hide Grades / Resources, pop-outs),
+  Profile menu, Accessibility and Backup.
 - **Toolbar popup** — on/off and the most-used options.
-- **Options page** (*All settings*) — everything, including the shortcut editor,
-  high contrast, restore original and reset to defaults.
+- **Options page** (*All settings*) — everything: your school, the shortcut
+  editor, high contrast, backup and restore, What's new, restore original and
+  reset to defaults, plus buttons that open School schedule, Customize
+  courses and the Profile menu editor on Schoology.
 
 Settings save instantly to `chrome.storage.local` and apply to open tabs
 without reloading.
@@ -156,7 +169,9 @@ the extension removes every change from the page immediately.
   and a light daily read of each course's top-level materials (capped) for
   search. Responses are parsed with `DOMParser`; no scripts run.
 - **Stored locally only:** settings, course names and links, the materials index,
-  recent pages and pop-out memory. Nothing leaves your device.
+  recent pages, pop-out memory, and the last notifications, messages and
+  grades read (so the menu opens instantly). Nothing leaves your device;
+  backups are files you save yourself and contain only your setup.
 - **Never runs on** tests, quizzes or other assessment pages, sign-in / SSO
   pages, or inside iframes (LTI tools, embedded content).
 - **Never modifies** forms, hidden fields, CSRF tokens, grades, submissions or
@@ -191,15 +206,18 @@ dev/                             tooling (not shipped)
 | `python3 dev/make-icons.py` | Regenerates the toolbar icons. |
 
 **Versioning.** `version` is `1.0.N`, where *N* is the commit count, and
-`version_name` adds the date (e.g. `1.0.34 · 2026-12-03`). A pre-commit hook
-sets both; enable it once per clone:
+`version_name` adds the date (e.g. `1.0.43 · 2026-12-04`). A pre-commit hook
+sets both and the version badge above; enable it once per clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
 **Developer view.** For testing pop-outs, unread counts and the tour, open the
-avatar menu and click your photo five times (or press `` ⌥⇧` ``).
+avatar menu and click your photo five times (or press `` ⌥⇧` ``). Its
+**Health** section shows whether each Schoology page or feed the redesign
+reads still looks as expected — the first place to look when Schoology
+changes something.
 
 When Schoology changes its markup, update `selectors/schoology.js`. See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design and
@@ -215,6 +233,8 @@ When Schoology changes its markup, update `selectors/schoology.js`. See
   Schoology; **Open in Schoology** does.
 - Calendar exports include days off and delay days only if they're marked in
   School schedule.
+- Only one school has built-in bell times so far; other schools enter theirs
+  by hand, and their delay / half days keep the regular times.
 
 ## License
 

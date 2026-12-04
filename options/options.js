@@ -202,6 +202,148 @@
   });
 
   /* ------------------------------------------------------------------ */
+  /* School, courses and menu                                            */
+  /* ------------------------------------------------------------------ */
+
+  const schoolSelect = document.getElementById('school-select');
+  const schoolHint = document.getElementById('school-hint');
+  const SCHOOL_TEXT = 'Sets the bell times and the Day rotation used for Now / Next, the Day badge and pop-outs.';
+  const OTHER_TEXT = 'Enter your bell times and rotation under School schedule (opens on Schoology).';
+  for (const school of Object.values(store.SCHOOLS)) {
+    const option = document.createElement('option');
+    option.value = school.id;
+    option.textContent = school.name + ' (' + school.district + ')';
+    schoolSelect.append(option);
+  }
+  const other = document.createElement('option');
+  other.value = 'other';
+  other.textContent = 'My school isn’t listed';
+  schoolSelect.append(other);
+
+  function renderSchool(settings) {
+    const id = settings.schoolSchedule.school || 'rustin';
+    schoolSelect.value = id;
+    schoolHint.textContent = id === 'other' ? OTHER_TEXT : SCHOOL_TEXT;
+  }
+
+  schoolSelect.addEventListener('change', async () => {
+    const known = store.SCHOOLS[schoolSelect.value];
+    // A built-in school brings its own times; "not listed" keeps yours.
+    const next = await store.save({ schoolSchedule: known ? { school: known.id, cycle: known.cycle, bells: [] } : { school: 'other' } });
+    renderSchool(next);
+    ui.announce(known ? 'School set to ' + known.name + '.' : 'School set to not listed.');
+  });
+
+  for (const button of document.querySelectorAll('[data-open-on-schoology]')) {
+    button.addEventListener('click', async () => {
+      // The Schoology site you last used (saved by the content script).
+      const origin = await store.kv.get('sgyrOrigin', '');
+      const base = /^https:\/\/([a-z0-9-]+\.)*(schoology\.com|schoology\.wcasd\.net)$/.test(origin) ? origin : 'https://schoology.wcasd.net';
+      window.open(base + '/home#sgyr-open=' + button.dataset.openOnSchoology, '_blank', 'noopener');
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Backup                                                              */
+  /* ------------------------------------------------------------------ */
+
+  const backupMessage = document.getElementById('backup-message');
+  const backupFile = document.getElementById('backup-file');
+
+  function backupNote(text, level) {
+    backupMessage.textContent = text;
+    backupMessage.dataset.level = level || '';
+  }
+
+  document.getElementById('backup-export').addEventListener('click', async () => {
+    const data = await store.exportBackup();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = store.backupFileName();
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    backupNote('Backup saved to your downloads.', '');
+  });
+
+  document.getElementById('backup-import').addEventListener('click', () => backupFile.click());
+
+  backupFile.addEventListener('change', async () => {
+    const file = backupFile.files && backupFile.files[0];
+    backupFile.value = '';
+    if (!file) return;
+    if (file.size > 512 * 1024) { backupNote('That file is too large to be a backup.', 'warning'); return; }
+    // eslint-disable-next-line no-alert
+    if (!window.confirm('Replace your current settings, school schedule, courses and profile menu with the ones in “' + file.name + '”?')) return;
+    try {
+      const result = await store.importBackup(await file.text());
+      ui.render(result.settings);
+      renderSchool(result.settings);
+      backupNote('Backup restored. Open Schoology tabs update right away.', '');
+      ui.announce('Backup restored.');
+    } catch (err) {
+      backupNote(err.message || 'Couldn’t restore that file.', 'warning');
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* What's new (the latest entries of CHANGELOG.md)                     */
+  /* ------------------------------------------------------------------ */
+
+  async function renderWhatsNew() {
+    const versionEl = document.getElementById('whats-new-version');
+    const body = document.getElementById('whats-new-body');
+    try {
+      const m = chrome.runtime.getManifest();
+      versionEl.textContent = 'You have version ' + (m.version_name || m.version) + '.';
+    } catch (err) { /* preview page */ }
+    let text = '';
+    try { text = await (await fetch('../CHANGELOG.md', { cache: 'no-store' })).text(); } catch (err) { return; }
+    // Sections start at "## "; show the newest one. Built with text nodes only.
+    const sections = text.split(/^## /m).slice(1, 2);
+    for (const section of sections) {
+      const lines = section.split('\n');
+      const h3 = document.createElement('h3');
+      h3.textContent = lines.shift().trim();
+      body.append(h3);
+      let list = null;
+      let item = null;
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (/^### /.test(line)) {
+          const h4 = document.createElement('h4');
+          h4.textContent = line.slice(4);
+          body.append(h4);
+          list = null;
+        } else if (/^- /.test(line)) {
+          if (!list) { list = document.createElement('ul'); list.className = 'facts'; body.append(list); }
+          item = document.createElement('li');
+          appendInline(item, line.slice(2));
+          list.append(item);
+        } else if (/^\s+\S/.test(raw) && item) {
+          appendInline(item, ' ' + line.trim());
+        }
+      }
+    }
+  }
+
+  /** "**bold** and `code`" as text nodes, <strong> and <code>. */
+  function appendInline(el, text) {
+    for (const part of text.split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+      if (!part) continue;
+      if (/^\*\*/.test(part)) { const b = document.createElement('strong'); b.textContent = part.slice(2, -2); el.append(b); }
+      else if (/^`/.test(part)) { const c = document.createElement('code'); c.textContent = part.slice(1, -1); el.append(c); }
+      else el.append(document.createTextNode(part.replace(/\*([^*]+)\*/g, '$1')));
+    }
+  }
+
+  renderWhatsNew();
+  store.load().then(renderSchool);
+  store.onChange((next) => renderSchool(next));
+
+  /* ------------------------------------------------------------------ */
   /* Font availability                                                   */
   /* ------------------------------------------------------------------ */
 

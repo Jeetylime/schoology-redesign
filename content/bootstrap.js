@@ -104,6 +104,32 @@
     whenRoot(() => SGYR.appearance.clear());
   }
 
+  /**
+   * The options page links here for editors that need Schoology itself:
+   * /home#sgyr-open=menu | courses | schedule. Also remembers this site's
+   * address so the options page knows where to send you.
+   */
+  function openFromOptions() {
+    const kv = SGYR.settingsStore.kv;
+    kv.get('sgyrOrigin', '').then((saved) => { if (saved !== location.origin) kv.set('sgyrOrigin', location.origin); }).catch(() => {});
+    const m = /^#sgyr-open=(menu|courses|schedule)$/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    setTimeout(() => SGYR.safe('open from options', () => {
+      if (m[1] === 'courses') SGYR.courseEditor.open();
+      else if (m[1] === 'schedule') SGYR.scheduleUI.open();
+      else {
+        SGYR.accountMenu.open('settings');
+        setTimeout(() => {
+          // Scroll the settings list only (scrollIntoView would also move the panel).
+          const section = document.getElementById('sgyr-qs-menu');
+          const list = section && section.closest('.sgyr-qs__body');
+          if (list) list.scrollTo({ top: list.scrollTop + section.getBoundingClientRect().top - list.getBoundingClientRect().top - 8, behavior: 'smooth' });
+        }, 450);
+      }
+    }), 900);
+  }
+
   function startSession() {
     if (running || orphaned) return;
     const settings = SGYR.state.settings;
@@ -130,6 +156,7 @@
     SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
+    SGYR.safe('open from options', openFromOptions);
     startPageModules(page);
     if (pendingPalette) {
       pendingPalette = false;

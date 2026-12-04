@@ -52,6 +52,54 @@
   };
 
   /* ------------------------------------------------------------------ */
+  /* Read health                                                         */
+  /* ------------------------------------------------------------------ */
+
+  // Whether each Schoology page or feed the extension reads still looked as
+  // expected the last time it was read (kv 'sgyrReads'), so a Schoology
+  // change shows up as "this read stopped working" instead of empty lists.
+  // Shown in the Developer view; views use it to explain an empty result.
+  const READS_KEY = 'sgyrReads';
+  let reads = null;
+  let readsLoading = null;
+  let readsTimer = 0;
+
+  /** Saved results merged under any noted this page (those are newer). */
+  function loadReads() {
+    if (!readsLoading) {
+      readsLoading = (async () => {
+        const saved = SGYR.settingsStore ? await SGYR.settingsStore.kv.get(READS_KEY, {}).catch(() => ({})) : {};
+        reads = Object.assign({}, saved || {}, reads || {});
+      })();
+    }
+    return readsLoading.then(() => reads);
+  }
+
+  SGYR.reads = Object.freeze({
+    /** Record a read: ok = the page/feed had the expected shape. */
+    note(name, ok, count, detail) {
+      reads = reads || {};
+      reads[name] = { ok: !!ok, count: typeof count === 'number' ? count : null, detail: detail || '', at: Date.now(), page: location.pathname };
+      clearTimeout(readsTimer);
+      readsTimer = setTimeout(() => {
+        loadReads().then((all) => SGYR.settingsStore && SGYR.settingsStore.kv.set(READS_KEY, all)).catch(() => {});
+      }, 400);
+    },
+    all: loadReads,
+    /** The last result for one read, or null. */
+    async get(name) {
+      return (await loadReads())[name] || null;
+    }
+  });
+
+  /** An error meaning "Schoology's page or feed no longer looks as expected". */
+  SGYR.changedError = function changedError(what) {
+    const err = new Error(what + ' did not have the expected layout');
+    err.changed = true;
+    return err;
+  };
+
+  /* ------------------------------------------------------------------ */
   /* Session lifecycle                                                   */
   /* ------------------------------------------------------------------ */
 

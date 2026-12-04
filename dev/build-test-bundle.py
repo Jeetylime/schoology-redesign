@@ -54,7 +54,7 @@ SHIM = r"""
   };
   window.chrome = window.chrome || {};
   window.chrome.storage = { local, onChanged: { addListener: (fn) => listeners.add(fn), removeListener: (fn) => listeners.delete(fn) } };
-  window.chrome.runtime = { id: 'sgyr-test', sendMessage: (m) => { console.info('[sgyr-test] sendMessage', m); return Promise.resolve({ ok: true }); }, getURL: (p) => p };
+  window.chrome.runtime = { id: 'sgyr-test', sendMessage: (m) => { console.info('[sgyr-test] sendMessage', m); return Promise.resolve({ ok: true }); }, getURL: (p) => p, getManifest: () => ({ version: window.__sgyrTestVersion || '1.0.0', version_name: (window.__sgyrTestVersion || '1.0.0') + ' · test' }) };
 """
 
 

@@ -31,8 +31,12 @@
   /** Bell times that apply on a date: your regular times, or a preset. */
   function bellsFor(date) {
     const kind = kindOf(date);
-    if (kind === 'regular') return config().bells;
-    return SGYR.settingsStore.BELL_PRESETS[kind];
+    const c = config();
+    // Delay / half-day times come from your school's presets; a school
+    // without them ("Other") keeps your regular times.
+    const presets = SGYR.settingsStore.presetsFor(c.school);
+    if (kind === 'regular' || !presets || !presets[kind]) return c.bells;
+    return presets[kind];
   }
 
   function config() {

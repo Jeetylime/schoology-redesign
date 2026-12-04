@@ -31,6 +31,30 @@
     return value;
   }
 
+  /* Saved copies ------------------------------------------------------------ */
+
+  // The last notifications, messages and next event are kept locally
+  // (kv 'sgyrFeedCache') so views paint at once and refresh in place.
+  const FEED_KEY = 'sgyrFeedCache';
+  let feeds = null;
+
+  function savedFeeds() {
+    if (!feeds) feeds = SGYR.settingsStore.kv.get(FEED_KEY, {}).then((v) => v || {}).catch(() => ({}));
+    return feeds;
+  }
+
+  /** { at, value } from the last successful read, or null. */
+  async function savedFeed(name) {
+    return (await savedFeeds())[name] || null;
+  }
+
+  function keepFeed(name, value) {
+    savedFeeds().then((all) => {
+      all[name] = { at: Date.now(), value };
+      SGYR.settingsStore.kv.set(FEED_KEY, all).catch(() => {});
+    });
+  }
+
   /* Feeds ------------------------------------------------------------------ */
 
   const ARG_URL = {
@@ -49,7 +73,11 @@
 
   async function notifications() {
     const json = await getJson('/iapi2/site-navigation/notifications');
-    return (json.data || []).map((n) => {
+    if (!json || !Array.isArray(json.data)) {
+      SGYR.reads.note('notifications', false, 0, 'No data list in the feed');
+      throw SGYR.changedError('Notifications feed');
+    }
+    const list = json.data.map((n) => {
       const args = n.args || [];
       const parts = String(n.sentence || '').split('%s');
       const linkArg = args.slice().reverse().find((a) => ARG_URL[a.type] && a.id);
@@ -62,11 +90,18 @@
         url: linkArg ? ARG_URL[linkArg.type](linkArg.id) : (n.realm === 'course' && n.realmId ? '/course/' + n.realmId + '/materials' : '/home/notifications')
       };
     });
+    SGYR.reads.note('notifications', true, list.length);
+    keepFeed('notifications', list);
+    return list;
   }
 
   async function messages() {
     const json = await getJson('/iapi2/site-navigation/messages');
-    return (json.data || []).map((m) => ({
+    if (!json || !Array.isArray(json.data)) {
+      SGYR.reads.note('messages', false, 0, 'No data list in the feed');
+      throw SGYR.changedError('Messages feed');
+    }
+    const list = json.data.map((m) => ({
       name: m.name || '',
       avatar: m.profilePictureUrl || '',
       unread: !!m.isNew,
@@ -76,6 +111,9 @@
       when: m.lastUpdated || '',
       url: '/messages/view/' + m.threadId
     }));
+    SGYR.reads.note('messages', true, list.length);
+    keepFeed('messages', list);
+    return list;
   }
 
   /** The first upcoming event: { title, date (short), url } or null. */
@@ -85,7 +123,11 @@
     let value = null;
     try {
       const json = await getJson('/home/upcoming_ajax');
-      const doc = new DOMParser().parseFromString(json.html || '', 'text/html');
+      if (!json || typeof json.html !== 'string') {
+        SGYR.reads.note('upcoming', false, 0, 'No html in the response');
+        throw SGYR.changedError('Upcoming events');
+      }
+      const doc = new DOMParser().parseFromString(json.html, 'text/html');
       const event = doc.querySelector('.upcoming-event');
       if (event) {
         let header = event.previousElementSibling;
@@ -99,6 +141,8 @@
           : dateText;
         value = { title, date, url: link ? link.getAttribute('href') : '/calendar' };
       }
+      SGYR.reads.note('upcoming', true, doc.querySelectorAll('.upcoming-event').length);
+      keepFeed('nextEvent', value);
     } catch (err) {
       SGYR.log.debug('next event failed', err);
     }
@@ -161,6 +205,39 @@
       Array.from({ length: n }, () => h('li', { class: 'sgyr-amv__row is-skeleton' }, h('span', { class: 'sgyr-amv__lead' }), h('span', { class: 'sgyr-amv__lines' }, h('span'), h('span')))));
   }
 
+  /** Why a read failed, in words. */
+  function failText(err, what) {
+    return err && err.changed
+      ? 'Schoology changed its ' + what + ' page, so it can’t be shown here.'
+      : 'Couldn’t load ' + what + '.';
+  }
+
+  /**
+   * Paint the last saved copy at once (marked .is-refreshing), then the fresh
+   * read when it lands; repaint only if it changed. fail() runs only when
+   * there was nothing to show.
+   */
+  function live(view, saved, fresh, paint, fail, onState) {
+    let shown = null;
+    let freshDone = false;
+    const state = (on) => { view.classList.toggle('is-refreshing', on); if (onState) onState(on); };
+    Promise.resolve().then(saved).then((entry) => {
+      if (!entry || freshDone) return;
+      shown = JSON.stringify(entry.value);
+      paint(entry.value);
+      state(true);
+    }).catch(() => {});
+    fresh().then((value) => {
+      freshDone = true;
+      const json = JSON.stringify(value);
+      if (json !== shown) paint(value);
+      shown = json;
+    }).catch((err) => {
+      freshDone = true;
+      if (shown === null) fail(err);
+    }).finally(() => state(false));
+  }
+
   function failed(text, fallback) {
     return h('div', { class: 'sgyr-amv__empty' },
       h('p', null, text),
@@ -178,7 +255,7 @@
       body,
       h('div', { class: 'sgyr-amv__foot' },
         h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => openOriginal('notifications') } }, 'Open in Schoology')));
-    notifications().then((list) => {
+    live(view, () => savedFeed('notifications'), notifications, (list) => {
       if (!list.length) { body.replaceChildren(failed('You’re all caught up.')); return; }
       body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((n) => {
         const [ic, tone] = NOTE_ICON[n.type] || (/discussion/.test(n.type) ? NOTE_ICON.discussion : ['inbox', 'slate']);
@@ -193,7 +270,7 @@
             h('span', { class: 'sgyr-amv__text' }, text),
             h('span', { class: 'sgyr-amv__meta' }, n.when))));
       })));
-    }).catch(() => body.replaceChildren(failed('Couldn’t load notifications.', () => openOriginal('notifications'))));
+    }, (err) => body.replaceChildren(failed(failText(err, 'notifications'), () => openOriginal('notifications'))));
     return view;
   }
 
@@ -216,7 +293,7 @@
       h('div', { class: 'sgyr-amv__foot' },
         h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => openOriginal('messages') } }, 'Open in Schoology'),
         h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/messages/new' }, icon('mail', { size: 14 }), 'New message')));
-    messages().then((list) => {
+    live(view, () => savedFeed('messages'), messages, (list) => {
       if (!list.length) { body.replaceChildren(failed('No messages yet.')); return; }
       body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((m) => h('li', null,
         h('a', { class: 'sgyr-amv__row' + (m.unread ? ' is-unread' : ''), href: m.url },
@@ -225,7 +302,7 @@
             h('span', { class: 'sgyr-amv__top' }, h('strong', null, m.name), h('span', { class: 'sgyr-amv__meta' }, m.when)),
             h('span', { class: 'sgyr-amv__text is-line' }, subjectLine(m.title)),
             h('span', { class: 'sgyr-amv__meta sgyr-amv__preview' }, (m.mine ? 'You: ' : '') + m.preview)))))));
-    }).catch(() => body.replaceChildren(failed('Couldn’t load messages.', () => openOriginal('messages'))));
+    }, (err) => body.replaceChildren(failed(failText(err, 'messages'), () => openOriginal('messages'))));
     return view;
   }
 
@@ -307,8 +384,13 @@
     const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'What’s due' },
       head('What’s due', onBack, h('a', { class: 'sgyr-amv__all', href: '/home' }, 'Home')),
       body);
-    dueItems().then((items) => {
-      if (!items.length) { body.replaceChildren(failed('Nothing due. Open Home once to refresh this list.')); return; }
+    Promise.all([dueItems(), SGYR.reads.get('todo')]).then(([items, read]) => {
+      if (!items.length) {
+        body.replaceChildren(failed(read && !read.ok
+          ? 'Schoology changed its To-Do list on Home, so it can’t be shown here.'
+          : 'Nothing due. Open Home once to refresh this list.'));
+        return;
+      }
       const time = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       const groups = DUE_GROUPS.map(([key, label]) => {
         const list = items.filter((i) => i.bucket === key).sort((a, b) => (a.due || 0) - (b.due || 0));
@@ -379,6 +461,11 @@
       const value = parseFloat(grade);
       rows.push({ id, key: id || title, name: C.simplify(title).name, subject: C.subjectForId(id, title), grade: grade || '—', value: Number.isFinite(value) ? value : null, sort: shown.sort });
     }
+    if (!rows.length && !doc.querySelector(SGYR.sel.get('grades.courseList'))) {
+      SGYR.reads.note('grades', false, 0, 'No course list on the Grade Report');
+      throw SGYR.changedError('Grade Report');
+    }
+    SGYR.reads.note('grades', true, rows.length);
     rows.sort((a, b) => a.sort - b.sort);
     // Trend since the grade last changed: { key: { now, prev } }.
     const trend = (await SGYR.settingsStore.kv.get(TREND_KEY, {}).catch(() => ({}))) || {};
@@ -423,23 +510,16 @@
           h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)));
       })));
     };
-    // Last-known grades paint at once; the fresh read replaces them when it lands.
-    let shownAt = 0;
-    cachedGrades().then((saved) => {
-      if (!saved || shownAt) return;
-      shownAt = saved.at;
-      paint(saved.value);
-      if (Date.now() - saved.at > 2 * TTL) { view.classList.add('is-refreshing'); meta.textContent = 'Updating…'; }
-    });
-    gradeReport().then((rows) => {
-      const entry = cache.get('grades');
-      if (shownAt && entry && entry.at === shownAt) return;
-      shownAt = entry ? entry.at : Date.now();
-      paint(rows);
-    }).catch(() => { if (!shownAt) body.replaceChildren(failed('Couldn’t load grades.')); })
-      .finally(() => { view.classList.remove('is-refreshing'); meta.textContent = 'Hover a course to peek'; });
+    live(view, cachedGrades, gradeReport, paint,
+      (err) => body.replaceChildren(failed(failText(err, 'Grade Report'))),
+      (on) => { meta.textContent = on ? 'Updating…' : 'Hover a course to peek'; });
     return view;
   }
 
-  SGYR.accountViews = Object.freeze({ dueSummary, dueView, gradeReport, gradesView, prefetchGrades, notifications, messages, nextEvent, notificationsView, messagesView, profileView });
+  /** Forget in-memory copies so the next read goes to Schoology (Developer view). */
+  function clearCache() {
+    cache.clear();
+  }
+
+  SGYR.accountViews = Object.freeze({ clearCache, dueSummary, dueView, gradeReport, gradesView, prefetchGrades, savedFeed, notifications, messages, nextEvent, notificationsView, messagesView, profileView });
 })();

@@ -1,9 +1,11 @@
-# Schoology Redesign — Architecture (Phase 0)
+# Schoology Redesign — Architecture
 
-This document is the Phase 0 plan. It was written after inspecting the live
-site (`schoology.wcasd.net`) page by page with the browser: Home (all three
-tabs), My Courses, a course's Materials / Updates / Grades pages, a materials
-folder, an assignment page, the Grade Report, Calendar and Messages.
+How the extension is put together, as of 1.0.43. It started as a plan written
+after inspecting the live site (`schoology.wcasd.net`) page by page — Home
+(all three tabs), My Courses, a course's Materials / Updates / Grades pages, a
+materials folder, an assignment page, the Grade Report, Calendar and Messages
+— and has been kept up to date since. Section 7 covers the account menu,
+pop-outs and everything stored locally.
 
 ## 1. File structure
 
@@ -14,11 +16,13 @@ schoology-redesign/
 ├── docs/ARCHITECTURE.md, docs/TESTING.md
 ├── background/service-worker.js      install defaults, "open settings" message
 ├── shared/                           used by content scripts AND popup/options/SW
-│   ├── settings.js                   schema, defaults, validation, storage, shortcut helpers
+│   ├── settings.js                   schema, defaults, validation, storage, shortcut helpers,
+│   │                                 built-in schools (bell presets), backup export / import
 │   └── icons.js                      inline SVG icon set (no icon fonts, no remote assets)
 ├── selectors/schoology.js            every Schoology selector the JS uses, grouped by page
 ├── content/
-│   ├── core.js                       namespace, logger, DOM builder, ownership + attribute patch registry
+│   ├── core.js                       namespace, logger, DOM builder, ownership + attribute patch
+│   │                                 registry, read health (SGYR.reads)
 │   ├── page-detect.js                URL + DOM page detection, evaluation/auth exclusion
 │   ├── settings.js                   applies settings to <html> (data attributes + CSS vars)
 │   ├── observer.js                   debounced, targeted MutationObserver registry + URL-change watcher
@@ -26,19 +30,31 @@ schoology-redesign/
 │   ├── destinations.js               static destinations + discovered courses/groups cache
 │   ├── navigation.js                 header enhancements + collapsible narrow-screen navigation
 │   ├── header-menus.js               tags Courses/Groups menus + subject per course for icon styling
-│   ├── command-palette.js            Ctrl/Cmd+K dialog
+│   ├── course-names.js               simple course names, periods, subjects, hidden courses
+│   ├── account-views.js              menu data (feeds, Grade Report, profile links) and slide-in views
+│   ├── account-menu.js               the avatar menu: tiles, list, views, unread chips, layout
+│   ├── island.js                     pop-outs beside the avatar
+│   ├── dev-tools.js                  hidden Developer view (pop-out tester, health)
+│   ├── tour.js                       welcome tour, including the school picker
+│   ├── command-palette.js            Ctrl/Cmd+K search, embedded in the menu
+│   ├── quick-settings.js             Redesign settings view, profile menu editor, backup
+│   ├── course-editor.js              Customize courses dialog
+│   ├── schedule.js, schedule-ui.js   Day rotation and bell times; School schedule dialog, .ics export
 │   ├── shortcuts.js                  configurable keyboard shortcuts
+│   ├── library.js                    course materials index and recent pages for search
 │   ├── pages/                        one module per page family (home, courses, assignments, grades, calendar, messages)
 │   ├── bootstrap.js                  lifecycle: start / stop / restart on navigation & settings change
 │   └── content.js                    entry point
 ├── styles/                           every rule scoped under html.sgyr
-│   ├── fonts.css, tokens.css, themes.css, base.css, layout.css, components.css
+│   ├── fonts.css, tokens.css, themes.css, color-themes.css, base.css, layout.css, components.css
+│   ├── subject-icons.css, header-menus.css, account-menu.css, quick-settings.css
 │   ├── pages/{home,courses,assignments,grades,calendar,messages}.css
 │   └── accessibility.css             loaded last so a11y rules win
 ├── popup/, options/                  settings UI (same tokens)
 ├── assets/icons/, assets/fonts/
 ├── shared/settings-ui.js, .css       form binding + controls shared by popup and options
-└── dev/                              build-test-bundle.py, build-page-preview.py, make-icons.py
+└── dev/                              build-test-bundle.py, build-page-preview.py, make-icons.py,
+                                      build-subject-icons.py, build-color-themes.py, set-version.py
 ```
 
 Deviation from the suggested layout: `shared/` exists because the settings
@@ -161,15 +177,54 @@ Excluded entirely (no CSS, no palette, no shortcuts):
    due dates come from Schoology's displayed text, Schoology's Overdue list is
    trusted as-is, and the original due wording is kept as the time's tooltip.
 6. **No automated test runner** for a site behind SSO — validation is done by
-   injecting a built bundle into the live page (see `dev/`).
+   injecting a built bundle into the live page (see `dev/` and TESTING.md).
+7. **Schoology changing a page the extension reads in the background** (the
+   Grade Report, feeds, My Courses, materials) — every read records whether
+   the page still had the expected shape (`SGYR.reads`); views say "Schoology
+   changed its … page" instead of showing an empty list, and the Developer
+   view's Health section shows which read stopped working.
 
-## 7. Phases
+## 7. Account menu, pop-outs and stored data
 
-| Phase | Scope |
+* **Account menu** (`account-menu.js`). The avatar replaces Schoology's
+  header icons with one panel: a main view (Today strip, search field, four
+  tiles, a list) and slide-in views (search, notifications, messages,
+  profile, due, grades, Redesign settings, Developer). Tiles and list are
+  keys into a catalog (`notifications`, `grades`, `course:ID`,
+  `link:label|url|icon`, …) saved in `sgyrTiles` / `sgyrMenuList`; a change
+  saved anywhere (another tab, a restored backup) is picked up through
+  `chrome.storage.onChanged`.
+* **Views and data** (`account-views.js`). Feeds are the same-origin JSON
+  Schoology's own header uses; the Grade Report is read as HTML with
+  `DOMParser`. Views paint the last saved copy at once (`sgyrFeedCache`,
+  `sgyrGradeCache`) and replace it when the fresh read lands. Opening the
+  menu starts the Grade Report read when Grades is in the menu.
+* **Pop-outs** (`island.js`). One chip at a time beside the avatar, ordered by
+  priority; settings decide All / Important / Off. Show-once memory lives in
+  `sgyrIsland`. After an update, "Updated to 1.0.N" opens the options page's
+  What's new section (rendered from `CHANGELOG.md`).
+* **School** (`shared/settings.js`, `schedule.js`, `tour.js`).
+  `settings.schoolSchedule.school` is a built-in school id or `other`;
+  built-in schools carry their regular, 2-hour delay and half-day bell
+  presets. The welcome tour's second step picks the school and confirms
+  today's Day number.
+* **Backups** (`exportBackup` / `importBackup` in `shared/settings.js`). A
+  JSON file with the settings object plus `sgyrTiles` and `sgyrMenuList`;
+  caches and Schoology data are never included. Imports are validated and
+  normalised like any other settings write, and keep the on/off switch as it
+  is.
+* **Links from the options page.** Editors that need the live page open
+  `/home#sgyr-open=schedule|courses|menu` on the Schoology site you last used
+  (`sgyrOrigin`); the hash is removed straight away.
+
+### Stored keys (`chrome.storage.local`)
+
+| Key | What |
 | --- | --- |
-| 1 | Manifest, bootstrap, tokens/themes, settings storage, popup, options, observer, enable/disable, responsive layout, header + narrow-screen nav |
-| 2 | Home dashboard (What's due buckets, due-soonest card, events, recently completed, feed restyle, course list) |
-| 3 | My Courses, course shell (sidebar, apps disclosure), materials, updates, course dashboard cards |
-| 4 | Assignment pages (due badge, readable body, submissions), Grade Report + course grades (expand/collapse a11y) |
-| 5 | Calendar, Messages, Groups, Resources, search, notifications/menus, popups |
-| 6 | Command palette + shortcuts polish, live-page validation, a11y/responsive review, README/testing docs |
+| `sgyrSettings` | All settings (schema in `shared/settings.js`) |
+| `sgyrTiles`, `sgyrMenuList` | Account menu layout and custom links |
+| `sgyrDirectory`, `sgyrMaterials`, `sgyrRecent` | Courses, materials index and recent pages for search |
+| `sgyrDueCache` | The To-Do list from the last Home visit |
+| `sgyrFeedCache`, `sgyrGradeCache`, `sgyrGradeTrend` | Last notifications / messages / next event, last Grade Report read, grade trend arrows |
+| `sgyrIsland`, `sgyrGradeSnap`, `sgyrDueSeen`, `sgyrLastVersion` | Pop-out memory |
+| `sgyrTour`, `sgyrFirstName`, `sgyrUi`, `sgyrOrigin`, `sgyrReads` | Tour seen, cached first name, Home UI state, Schoology site address, read health |

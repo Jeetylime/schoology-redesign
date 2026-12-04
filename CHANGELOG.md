@@ -3,6 +3,47 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-04 — 1.0.35 to 1.0.43
+
+### Added
+- **Pick your school** in the welcome tour: choose from the built-in schools
+  (Bayard Rustin High School for now) or "My school isn't listed", and
+  confirm today's Day number. Also under *All settings → School, courses and
+  menu*.
+- **Backups** — save your settings, shortcuts, course names and periods,
+  school schedule, profile menu and custom links to a small file, and restore
+  it later. In *Redesign settings* and *All settings*.
+- **Update pop-out** — "Updated to 1.0.N" the first time you use a new
+  version; it opens *What's new* in All settings.
+- **Profile menu editor** in Redesign settings: choose the four tiles and the
+  list below them, add courses, pages, quick actions or **custom links** with
+  an **icon library**.
+- **Today strip**, **Due** and **Grades** views in the account menu (grades
+  blurred until you choose Show), a class-progress ring on the avatar, and
+  smoother open / close animations.
+- Click your **name** in the menu to open Profile & account.
+- Options to **hide Grades and Resources** from the header (they move into
+  the account menu).
+- **Health** in the Developer view: whether each Schoology page or feed the
+  redesign reads still looked as expected, with a "Check reads now" button.
+
+### Changed
+- Grades, Notifications and Messages open **instantly** from the last copy
+  and refresh in place; the Grade Report starts loading when you open the
+  menu.
+- When Schoology changes a page the redesign reads, its view now says so
+  ("Schoology changed its Grade Report page…") instead of showing an empty
+  list.
+- *All settings* now has Pop-outs, School, Backup and What's new, plus
+  buttons that open School schedule, Customize courses and the Profile menu
+  editor on Schoology. Its privacy notes list everything that's read.
+- The README's version badge follows the version automatically.
+
+### Fixed
+- Message subjects no longer overflow the menu; the Inbox link opens the
+  right page; course tiles show their subject icon.
+- No square focus outline around the menu's search field.
+
 ## 2026-12-03 — 1.0.15 to 1.0.34
 
 ### Added

@@ -1271,6 +1271,81 @@ html.sgyr .sgyr-tour__text {
   line-height: 1.5;
 }
 
+/* School picker step */
+html.sgyr .sgyr-tour__picker {
+  display: grid;
+  gap: var(--sgyr-space-2);
+  margin-top: var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-tour__schools {
+  display: grid;
+  gap: 6px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+html.sgyr .sgyr-tour__school {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  padding: 8px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  cursor: pointer;
+  transition: border-color 150ms var(--sgyr-ease), background 150ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-tour__school:hover { border-color: var(--sgyr-border-strong); }
+
+html.sgyr .sgyr-tour__school:has(input:checked) {
+  border-color: var(--sgyr-accent);
+  background: color-mix(in srgb, var(--sgyr-accent) 10%, transparent);
+}
+
+html.sgyr .sgyr-tour__school input {
+  margin: 0;
+  accent-color: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-tour__school-text {
+  display: grid;
+  min-width: 0;
+  font-size: var(--sgyr-text-sm);
+  line-height: 1.3;
+}
+
+html.sgyr .sgyr-tour__school-text span {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-tour__day {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-tour__day-select {
+  padding: 4px 8px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+}
+
+html.sgyr .sgyr-tour__note {
+  margin: 0 !important;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  line-height: 1.4;
+}
+
+html.sgyr .sgyr-tour__note:empty { display: none; }
+
 html.sgyr .sgyr-tour__dots {
   display: flex;
   gap: 5px;

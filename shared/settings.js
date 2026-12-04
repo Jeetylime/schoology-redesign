@@ -167,13 +167,30 @@
     ])
   });
   const SPECIAL_KINDS = ['delay', 'half'];
-  const SCHEDULE_DEFAULT = Object.freeze({ anchorDate: '2026-12-03', anchorDay: 2, cycle: 5, noSchool: [], special: {}, bells: BELL_PRESETS.regular });
+
+  // Schools with built-in bell schedules, offered by the welcome tour and
+  // the options page. 'other' keeps whatever times you set yourself and has
+  // no built-in delay / half-day presets.
+  const SCHOOLS = Object.freeze({
+    rustin: Object.freeze({ id: 'rustin', name: 'Bayard Rustin High School', district: 'West Chester Area SD', cycle: 5, presets: BELL_PRESETS })
+  });
+  const SCHOOL_IDS = [...Object.keys(SCHOOLS), 'other'];
+
+  /** Bell presets for a school id: { regular, delay, half } or null. */
+  function presetsFor(school) {
+    const known = SCHOOLS[school || 'rustin'];
+    return known ? known.presets : null;
+  }
+
+  const SCHEDULE_DEFAULT = Object.freeze({ school: '', anchorDate: '2026-12-03', anchorDay: 2, cycle: 5, noSchool: [], special: {}, bells: BELL_PRESETS.regular });
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
   function normalizeSchedule(value) {
     const v = value && typeof value === 'object' ? value : {};
     const out = {
+      // '' = not chosen yet (treated as the first built-in school).
+      school: SCHOOL_IDS.includes(v.school) ? v.school : '',
       anchorDate: DATE_RE.test(v.anchorDate) ? v.anchorDate : SCHEDULE_DEFAULT.anchorDate,
       anchorDay: Number.isInteger(v.anchorDay) && v.anchorDay >= 1 && v.anchorDay <= 10 ? v.anchorDay : SCHEDULE_DEFAULT.anchorDay,
       cycle: Number.isInteger(v.cycle) && v.cycle >= 2 && v.cycle <= 10 ? v.cycle : SCHEDULE_DEFAULT.cycle,
@@ -488,6 +505,66 @@
     }
   };
 
+  /* ------------------------------------------------------------------ */
+  /* Backups                                                             */
+  /* ------------------------------------------------------------------ */
+
+  // Your own setup, not caches: settings (theme, reading, shortcuts, course
+  // overrides, school schedule) plus the account menu layout and custom links.
+  const BACKUP_KEYS = Object.freeze(['sgyrTiles', 'sgyrMenuList']);
+  const BACKUP_APP = 'schoology-redesign';
+
+  async function exportBackup() {
+    const local = area();
+    const data = {};
+    if (local) {
+      const result = await local.get(BACKUP_KEYS);
+      for (const key of BACKUP_KEYS) if (result && key in result) data[key] = result[key];
+    }
+    let ext = '';
+    try { ext = root.chrome.runtime.getManifest().version; } catch (err) { /* not in the extension */ }
+    return { app: BACKUP_APP, kind: 'backup', format: 1, exportedAt: new Date().toISOString(), extensionVersion: ext, settings: await load(), data };
+  }
+
+  const keyList = (value, max) => (Array.isArray(value) ? value.filter((k) => typeof k === 'string' && k.length <= 400).slice(0, max) : null);
+
+  /**
+   * Restore a backup made by exportBackup(). Throws a readable Error when the
+   * file isn't one. Returns { settings, tiles, list } as stored.
+   */
+  async function importBackup(raw) {
+    let obj = raw;
+    if (typeof raw === 'string') {
+      try { obj = JSON.parse(raw); } catch (err) { throw new Error('That file isn’t a Schoology Redesign backup.'); }
+    }
+    if (!obj || obj.app !== BACKUP_APP || obj.kind !== 'backup' || !obj.settings || typeof obj.settings !== 'object') {
+      throw new Error('That file isn’t a Schoology Redesign backup.');
+    }
+    if (obj.format > 1) throw new Error('This backup is from a newer version. Update the extension first.');
+    const local = area();
+    const current = await load();
+    // Keep the redesign switched on/off as it is now.
+    const settings = normalize(Object.assign({}, obj.settings, { enabled: current.enabled }));
+    const data = obj.data && typeof obj.data === 'object' ? obj.data : {};
+    const tiles = keyList(data.sgyrTiles, 4);
+    const list = keyList(data.sgyrMenuList, 20);
+    const write = { [STORAGE_KEY]: settings };
+    if (tiles && tiles.length === 4) write.sgyrTiles = tiles;
+    if (list) write.sgyrMenuList = list;
+    if (local) {
+      queue = queue.then(() => local.set(write)).catch(() => {});
+      await queue;
+    }
+    return { settings, tiles: write.sgyrTiles || null, list: write.sgyrMenuList || null };
+  }
+
+  /** "schoology-redesign-backup-2026-12-04.json" */
+  function backupFileName() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return 'schoology-redesign-backup-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.json';
+  }
+
   SGYR.settingsStore = Object.freeze({
     STORAGE_KEY,
     SCHEMA,
@@ -502,6 +579,11 @@
     onChange,
     kv,
     BELL_PRESETS,
+    SCHOOLS,
+    presetsFor,
+    exportBackup,
+    importBackup,
+    backupFileName,
     shortcuts: Object.freeze({
       isMac,
       parseCombo,

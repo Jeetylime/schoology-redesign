@@ -196,11 +196,19 @@
     }, 'Reset to school times');
     return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-bells' },
       h('h3', { id: 'sgyr-sched-bells', class: 'sgyr-sched__heading' }, 'Bell times (regular day)'),
-      h('p', { class: 'sgyr-sched__hint' }, 'Rustin High School times, editable. Lunch & Learn is the Golden Knight Block. 2-Hour Delay and Half-Day times are built in: pick them under Bell schedule on those days.'),
+      h('p', { class: 'sgyr-sched__hint' }, bellsHint()),
       h('table', { class: 'sgyr-sched__bells' },
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, h('span', { class: 'sgyr-visually-hidden' }, 'Period')), h('th', { scope: 'col' }, 'Starts'), h('th', { scope: 'col' }, 'Ends'))),
         h('tbody', null, rows)),
       h('div', { class: 'sgyr-sched__row' }, reset));
+  }
+
+  function bellsHint() {
+    const store = SGYR.settingsStore;
+    const cfg = (SGYR.state.settings && SGYR.state.settings.schoolSchedule) || {};
+    const school = store.SCHOOLS[cfg.school || 'rustin'];
+    if (!school) return 'Your school’s regular times: enter when each period starts and ends. Delay and half days keep these times.';
+    return school.name + ' times, editable.' + (school.id === 'rustin' ? ' Lunch & Learn is the Golden Knight Block.' : '') + ' 2-Hour Delay and Half-Day times are built in: pick them under Bell schedule on those days.';
   }
 
   /* Calendar export ---------------------------------------------------- */

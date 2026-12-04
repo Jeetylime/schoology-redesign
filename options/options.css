@@ -549,3 +549,22 @@ html.sgyr .preview__button {
   outline: 2px solid var(--sgyr-focus-color);
   outline-offset: 2px;
 }
+
+/* What's new (from CHANGELOG.md) */
+html.sgyr .whats-new h3 {
+  margin: 0 0 var(--sgyr-space-2);
+  font-size: var(--sgyr-text-base);
+}
+
+html.sgyr .whats-new h4 {
+  margin: var(--sgyr-space-4) 0 var(--sgyr-space-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html.sgyr #school-select {
+  max-width: 100%;
+}

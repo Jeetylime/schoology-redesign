@@ -29,7 +29,7 @@ SHIM = """<script>
       },
       onChanged: { addListener: (fn) => listeners.add(fn), removeListener: (fn) => listeners.delete(fn) }
     },
-    runtime: { id: 'preview', openOptionsPage() { console.info('[preview] openOptionsPage'); }, sendMessage() { return Promise.resolve(); } }
+    runtime: { id: 'preview', getManifest: () => ({ version: '1.0.0', version_name: '1.0.0 · preview' }), openOptionsPage() { console.info('[preview] openOptionsPage'); }, sendMessage() { return Promise.resolve(); } }
   };
 })();
 </script>"""
@@ -52,6 +52,8 @@ def inline(page: pathlib.Path) -> str:
     html = html.replace("<head>", "<head>\n" + SHIM, 1)
     # Icons: point at the real files so the preview shows them.
     html = html.replace('src="../assets/', 'src="../../assets/')
+    # "What's new" reads the changelog relative to the page.
+    html = html.replace("fetch('../CHANGELOG.md'", "fetch('../../CHANGELOG.md'")
     return html
 
 

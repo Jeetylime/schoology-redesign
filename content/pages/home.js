@@ -548,6 +548,7 @@
 
   function refreshItems(todo) {
     items = parseTodo(todo);
+    SGYR.reads.note('todo', true, items.length);
     renderDueSection();
     // Saved so the command palette can search assignments on every page.
     const cache = items.map((item) => ({
@@ -565,7 +566,11 @@
   async function startDue() {
     const todo = await SGYR.observer.waitFor(SGYR.sel.get('home.todo'), { timeout: 8000 });
     if (!todo || !hero || !hero.isConnected) {
-      if (!todo) SGYR.sel.report('home.todo', SGYR.sel.get('home.todo'));
+      if (!todo) {
+        SGYR.sel.report('home.todo', SGYR.sel.get('home.todo'));
+        // Only a real home page counts: the hero exists but the To-Do panel doesn't.
+        if (hero && hero.isConnected) SGYR.reads.note('todo', false, 0, 'No To-Do panel (#todo) on Home');
+      }
       return;
     }
     const ui = await SGYR.settingsStore.kv.get(UI_KEY, {});

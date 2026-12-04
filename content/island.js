@@ -13,6 +13,7 @@
  *  setting         0         a redesign setting was changed
  *  copied          0         a result's link was copied from search
  *  opening         0         a Schoology dropdown is being opened
+ *  updated         2         first page after the extension updated
  *
  * settings.popouts: 'all' | 'important' (priority ≥ 2) | 'off'.
  * Events that should show once are remembered in kv 'sgyrIsland'.
@@ -280,6 +281,26 @@
     show({ id: 'opening', icon: 'external', tone: 'slate', text: 'Opening ' + label + '…', duration: 1400 });
   }
 
+  /* Updated ------------------------------------------------------------------ */
+
+  const VERSION_KEY = 'sgyrLastVersion';
+
+  /** Once per new version (not on first install): "Updated to 1.0.N". */
+  async function checkUpdated() {
+    let version = '';
+    try { version = chrome.runtime.getManifest().version; } catch (err) { return; }
+    if (!version) return;
+    const last = await SGYR.settingsStore.kv.get(VERSION_KEY, null).catch(() => null);
+    if (last === version) return;
+    await SGYR.settingsStore.kv.set(VERSION_KEY, version).catch(() => {});
+    if (!last) return;
+    show({ id: 'updated', icon: 'sparkle', tone: 'violet', text: 'Updated to ' + version, sub: 'See what’s new', priority: 2, duration: 7000, run: openWhatsNew });
+  }
+
+  function openWhatsNew() {
+    try { chrome.runtime.sendMessage({ type: 'sgyr:open-options', section: 'whats-new' }); } catch (err) { /* context gone */ }
+  }
+
   /* Dev previews ------------------------------------------------------------ */
 
   const DEMO = {
@@ -291,7 +312,8 @@
     grade: () => show({ id: 'grade', icon: 'award', tone: 'green', text: 'Grade posted', sub: 'English 11', priority: 3, duration: 6000 }, true),
     setting: () => show({ id: 'setting', icon: 'check', tone: 'accent', text: 'Dark theme on', duration: 1600 }, true),
     copied: () => show({ id: 'copied', icon: 'link', tone: 'accent', text: 'Link copied', sub: 'Organic Chemistry & Forensics', duration: 1600 }, true),
-    opening: () => show({ id: 'opening', icon: 'external', tone: 'slate', text: 'Opening Messages…', duration: 1400 }, true)
+    opening: () => show({ id: 'opening', icon: 'external', tone: 'slate', text: 'Opening Messages…', duration: 1400 }, true),
+    updated: () => show({ id: 'updated', icon: 'sparkle', tone: 'violet', text: 'Updated to ' + (chrome.runtime.getManifest().version || '1.0'), sub: 'See what’s new', priority: 2, duration: 7000, run: openWhatsNew }, true)
   };
 
   function demo(kind) {
@@ -369,6 +391,7 @@
     };
     // Let the page settle first.
     ready.then(() => setTimeout(run, 1200));
+    ready.then(() => setTimeout(() => checkUpdated().catch(() => {}), 1600));
     tick = setInterval(() => ready.then(run), 30 * 1000);
   }
 

@@ -11,6 +11,10 @@
  * fake unread counts, reset what the pop-outs remember, and replay or
  * re-arm the welcome tour. Nothing here is
  * saved except the resets, which clear the island's own memory.
+ *
+ * Health: whether each Schoology page / feed the extension reads still had
+ * the expected layout last time (SGYR.reads), and the required Schoology
+ * elements that were missing on this page (SGYR.diagnostics.missing).
  */
 (() => {
   'use strict';
@@ -50,6 +54,49 @@
 
   const mins = (hhmm) => { const [a, b] = hhmm.split(':').map(Number); return a * 60 + b; };
 
+  const READ_LABEL = {
+    grades: 'Grade Report', notifications: 'Notifications feed', messages: 'Messages feed',
+    upcoming: 'Upcoming events', todo: 'To-Do list (Home)', courses: 'My Courses', materials: 'Course materials'
+  };
+
+  function ago(at) {
+    const s = Math.round((Date.now() - at) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) return Math.round(s / 3600) + ' h ago';
+    return Math.round(s / 86400) + ' d ago';
+  }
+
+  /** Read health and missing elements, filled into `box`. */
+  async function renderHealth(box) {
+    const all = SGYR.reads ? await SGYR.reads.all() : {};
+    const names = Object.keys(READ_LABEL).concat(Object.keys(all).filter((k) => !READ_LABEL[k]));
+    const rows = names.map((name) => {
+      const r = all[name];
+      const state = !r ? 'is-unknown' : r.ok ? 'is-ok' : 'is-bad';
+      const text = !r ? 'not read yet' : (r.ok ? (r.count === null ? 'ok' : r.count + ' found') : (r.detail || 'unexpected layout')) + ' · ' + ago(r.at);
+      return h('li', { class: 'sgyr-devv__health ' + state },
+        h('span', { class: 'sgyr-devv__dot', 'aria-hidden': 'true' }),
+        h('span', null, READ_LABEL[name] || name),
+        h('span', { class: 'sgyr-devv__t' }, (r && !r.ok ? 'Changed? ' : '') + text));
+    });
+    const missing = (SGYR.diagnostics && SGYR.diagnostics.missing) || [];
+    const here = missing.filter((m) => m.page === location.pathname);
+    box.replaceChildren(
+      h('ul', { class: 'sgyr-devv__log sgyr-devv__healthlist' }, rows),
+      h('p', { class: 'sgyr-devv__muted' }, here.length
+        ? 'Missing on this page: ' + here.map((m) => m.path).join(', ')
+        : 'No required Schoology elements missing on this page.'));
+  }
+
+  /** Re-read the feeds and the Grade Report now (skips nothing it can't). */
+  async function checkReads() {
+    const V = SGYR.accountViews;
+    if (!V) return;
+    V.clearCache();
+    await Promise.allSettled([V.gradeReport(), V.notifications(), V.messages(), V.nextEvent()]);
+  }
+
   function render(onBack) {
     stopTimer();
     const I = SGYR.island;
@@ -58,6 +105,8 @@
     const status = h('dl', { class: 'sgyr-devv__status' });
     const log = h('ol', { class: 'sgyr-devv__log' });
     const clock = h('input', { type: 'datetime-local', class: 'sgyr-devv__input', step: '60' });
+    const health = h('div', null, h('p', { class: 'sgyr-devv__muted' }, 'Loading…'));
+    renderHealth(health).catch(() => {});
 
     function refresh() {
       if (!D) return;
@@ -107,6 +156,9 @@
       ? h('p', { class: 'sgyr-devv__muted' }, 'Pop-outs are not running on this page.')
       : h('div', null,
         section('Now', status),
+        section('Health', health,
+          row(btn('Check reads now', (e) => { const b = e.currentTarget; b.textContent = 'Checking…'; checkReads().then(() => renderHealth(health)).finally(() => { b.textContent = 'Check reads now'; }); }, 'is-primary')),
+          h('p', { class: 'sgyr-devv__muted' }, 'Red means a Schoology page or feed no longer looks the way the redesign expects; that feature falls back to Schoology’s own.')),
         section('Fire a pop-out',
           h('div', { class: 'sgyr-devv__chips' }, I.DEMO_KINDS.map((k) => btn(k, () => I.demo(k)))),
           row(btn('Queue all', () => D.queueAll(), 'is-primary'), btn('Clear queue', () => D.clearQueue()))),
