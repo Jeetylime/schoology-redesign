@@ -116,24 +116,21 @@
 
   /* Dev panel ---------------------------------------------------------------- */
 
-  let devPanel = null;
-
   function devBump(kind, n) {
     devExtra[kind] = n === 0 ? 0 : Math.max(0, devExtra[kind] + n);
     renderTrigger();
     if (isOpen() && currentView === 'main') buildPanel();
   }
 
-  function toggleDev() {
-    if (devPanel) { devPanel.remove(); devPanel = null; return; }
-    const btn = (text, run) => h('button', { type: 'button', class: 'sgyr-dev__btn', on: { click: run } }, text);
-    devPanel = owned(h('div', { class: 'sgyr-dev', role: 'region', 'aria-label': 'Redesign dev tools' },
-      h('div', { class: 'sgyr-dev__title' }, 'dev', h('button', { type: 'button', class: 'sgyr-dev__x', 'aria-label': 'Close dev tools', on: { click: toggleDev } }, '×')),
-      h('div', { class: 'sgyr-dev__row' }, h('span', null, 'notif'), btn('+1', () => devBump('notifications', 1)), btn('+5', () => devBump('notifications', 5))),
-      h('div', { class: 'sgyr-dev__row' }, h('span', null, 'msg'), btn('+1', () => devBump('messages', 1)), btn('+5', () => devBump('messages', 5))),
-      h('div', { class: 'sgyr-dev__row sgyr-dev__row--wrap' }, h('span', null, 'pop'), (SGYR.island ? SGYR.island.DEMO_KINDS : []).map((k) => btn(k, () => SGYR.island.demo(k)))),
-      h('div', { class: 'sgyr-dev__row' }, btn('clear fakes', () => { devBump('notifications', 0); devBump('messages', 0); }))));
-    document.body.appendChild(devPanel);
+  // Hidden way into the Developer view: 5 quick clicks (or Alt-click) on the name.
+  let secretClicks = [];
+  function secretTap(event) {
+    const t = Date.now();
+    secretClicks = secretClicks.filter((x) => t - x < 2500).concat(t);
+    if (event.altKey || secretClicks.length >= 5) {
+      secretClicks = [];
+      showView('dev');
+    }
   }
 
   function profileInfo() {
@@ -229,7 +226,7 @@
     const hint = combo ? SGYR.settingsStore.shortcuts.comboText(combo) : '';
     const day = SGYR.schedule ? SGYR.schedule.dayOf(new Date()) : null;
     mainView.replaceChildren(...[
-      h('div', { class: 'sgyr-am__head' },
+      h('div', { class: 'sgyr-am__head', on: { click: secretTap } },
         avatar ? h('img', { class: 'sgyr-am__head-avatar', src: avatar, alt: '' }) : null,
         h('div', { class: 'sgyr-am__head-text' },
           h('span', { class: 'sgyr-am__name' }, name || 'Your account'),
@@ -286,12 +283,15 @@
 
   /** Slide between the menu and a second view (settings or search). */
   function showView(name) {
-    currentView = name === 'settings' || name === 'search' ? name : 'main';
+    currentView = ['settings', 'search', 'dev'].includes(name) ? name : 'main';
     if (currentView !== 'search' && SGYR.palette) SGYR.palette.unembed();
     let focusTarget = null;
     if (currentView === 'settings') {
       settingsView.replaceChildren(SGYR.quickSettings.render(() => showView('main')));
       focusTarget = settingsView.querySelector('input:checked, input, button');
+    } else if (currentView === 'dev' && SGYR.devTools) {
+      settingsView.replaceChildren(SGYR.devTools.render(() => showView('main')));
+      focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (currentView === 'search') {
       const { view, field } = searchView();
       settingsView.replaceChildren(view);
@@ -351,7 +351,8 @@
     document.addEventListener('keydown', (event) => {
       if (event.altKey && event.shiftKey && event.code === 'KeyD') {
         event.preventDefault();
-        toggleDev();
+        if (isOpen() && currentView === 'dev') close(true);
+        else open('dev');
         return;
       }
       if (event.key === 'Escape' && isOpen()) {
@@ -374,8 +375,7 @@
 
   function stop() {
     clearInterval(timer);
-    if (devPanel) devPanel.remove();
-    devPanel = null;
+    if (SGYR.devTools) SGYR.devTools.stop();
     if (resizeObserver) resizeObserver.disconnect();
     resizeObserver = null;
     SGYR.appearance.setFlag('fold', null);
@@ -387,5 +387,5 @@
     settingsView = null;
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, devBump, canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();

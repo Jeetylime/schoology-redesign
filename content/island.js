@@ -40,6 +40,9 @@
   let gradeSnap = null;
   let gradeTimer = 0;
   const gradeChanges = [];
+  // Dev tools: pretend clock, keep chips open, ignore once-only memory.
+  const dev = { offset: 0, hold: false, ignoreOnce: false, log: [] };
+  const now = () => new Date(Date.now() + dev.offset);
 
   /* Showing ----------------------------------------------------------------- */
 
@@ -60,6 +63,8 @@
   function show(item, force) {
     if (!host || (!force && !allowed(item.priority || 0))) return;
     const next = Object.assign({ priority: 0, duration: 4200, tone: 'accent', icon: 'sparkle' }, item);
+    dev.log.unshift({ at: now(), text: next.text, priority: next.priority });
+    dev.log.length = Math.min(dev.log.length, 12);
     if (current && current.id && current.id === next.id) {
       current = next;
       paint();
@@ -83,7 +88,7 @@
 
   function armHide() {
     clearTimeout(hideTimer);
-    if (hovering || !current) return;
+    if (hovering || dev.hold || !current) return;
     hideTimer = setTimeout(dismiss, current.duration);
   }
 
@@ -129,6 +134,7 @@
   }
 
   function once(key) {
+    if (dev.ignoreOnce) return true;
     if (seen[key]) return false;
     seen[key] = Date.now();
     SGYR.settingsStore.kv.set(SEEN_KEY, seen).catch(() => {});
@@ -141,11 +147,11 @@
   const courseName = (course) => (course ? SGYR.courseNames.simplify(course.title).name : '');
 
   function checkDay() {
-    const now = new Date();
-    const day = S().dayOf(now);
-    if (!day || !once('day:' + S().ymd(now))) return;
-    const kind = S().kindOf(now);
-    const hr = now.getHours();
+    const at = now();
+    const day = S().dayOf(at);
+    if (!day || !once('day:' + S().ymd(at))) return;
+    const kind = S().kindOf(at);
+    const hr = at.getHours();
     const hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     if (kind !== 'regular') {
       show({ id: 'day', icon: 'alert', tone: 'amber', text: S().KIND_LABEL[kind] + ' today', sub: 'Day ' + day + ' · bell times adjusted', priority: 2, duration: 6000, run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() });
@@ -155,11 +161,12 @@
   }
 
   function checkClassEnding() {
-    const st = S().status();
+    const at = now();
+    const st = S().status(at);
     if (st.state !== 'class' || !st.now) return;
-    const left = S().minutesUntil(st.now.end);
+    const left = S().minutesUntil(st.now.end, at);
     if (left < 1 || left > 5) return;
-    if (!once('end:' + S().ymd(new Date()) + ':' + st.now.id)) return;
+    if (!once('end:' + S().ymd(at) + ':' + st.now.id)) return;
     const name = courseName(st.now.course);
     show({ id: 'end', icon: 'clock', tone: 'blue', text: st.now.label + ' ends in ' + left + ' min', sub: name, priority: 2 });
     if (st.next && st.next.course) {
@@ -176,10 +183,10 @@
   }
 
   async function checkDueTonight() {
-    const now = new Date();
-    if (now.getHours() < 17) return;
-    const today = S().ymd(now);
-    const items = (await dueItems()).filter((i) => i.due && S().ymd(i.due) === today && i.due > now);
+    const at = now();
+    if (at.getHours() < 17) return;
+    const today = S().ymd(at);
+    const items = (await dueItems()).filter((i) => i.due && S().ymd(i.due) === today && i.due > at);
     if (!items.length || !once('tonight:' + today)) return;
     const first = items.slice().sort((a, b) => a.due - b.due)[0];
     const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(first.due);
@@ -284,6 +291,58 @@
     if (DEMO[kind]) DEMO[kind]();
   }
 
+  /* Dev tools API (account menu → Developer view) --------------------------- */
+
+  function runChecks() {
+    return (ready || Promise.resolve()).then(async () => {
+      SGYR.safe('island: day', checkDay);
+      SGYR.safe('island: class', checkClassEnding);
+      await checkDueTonight().catch(() => {});
+    });
+  }
+
+  async function reset(what) {
+    const kv = SGYR.settingsStore.kv;
+    if (what === 'once' || what === 'all') { seen = {}; await kv.set(SEEN_KEY, {}).catch(() => {}); }
+    if (what === 'grades' || what === 'all') { gradeSnap = null; await kv.set(GRADES_KEY, null).catch(() => {}); }
+    if (what === 'todo' || what === 'all') await kv.set(DUE_KEY, null).catch(() => {});
+  }
+
+  function clearQueue() {
+    queue = [];
+    dismiss();
+  }
+
+  const devApi = Object.freeze({
+    get offset() { return dev.offset; },
+    setTime(date) { dev.offset = date ? date.getTime() - Date.now() : 0; },
+    now,
+    setHold(on) { dev.hold = !!on; if (!on) armHide(); },
+    get hold() { return dev.hold; },
+    setIgnoreOnce(on) { dev.ignoreOnce = !!on; },
+    get ignoreOnce() { return dev.ignoreOnce; },
+    runChecks,
+    reset,
+    clearQueue,
+    queueAll() { Object.keys(DEMO).forEach((k) => DEMO[k]()); },
+    custom(text, sub, tone, priority) { show({ id: 'custom-' + Date.now(), icon: 'sparkle', tone: tone || 'accent', text: text || 'Hello from dev', sub, priority: priority || 0 }, true); },
+    info() {
+      const at = now();
+      const st = S() ? S().status(at) : null;
+      return {
+        time: at,
+        state: st ? st.state : '—',
+        period: st && st.now ? st.now.label + ' until ' + S().timeLabel(st.now.end) : st && st.next ? 'next ' + st.next.label + ' at ' + S().timeLabel(st.next.start) : '—',
+        day: S() ? S().dayOf(at) : null,
+        kind: S() ? S().kindOf(at) : '',
+        queued: queue.length + (current ? 1 : 0),
+        level: level(),
+        remembered: Object.keys(seen).length,
+        log: dev.log.slice()
+      };
+    }
+  });
+
   /* Lifecycle --------------------------------------------------------------- */
 
   function start() {
@@ -317,5 +376,5 @@
     gradeSnap = null;
   }
 
-  SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO) });
+  SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO), dev: devApi });
 })();
