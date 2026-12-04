@@ -105,10 +105,34 @@
     }
   }
 
+  // Fake unread counts added by the dev panel (Alt+Shift+D); never saved.
+  const devExtra = { notifications: 0, messages: 0 };
+
   function unread(kind) {
     const el = original(kind);
     const m = /(\d+)\s+unread/i.exec((el && el.getAttribute('aria-label')) || '');
-    return m ? Number(m[1]) : 0;
+    return (m ? Number(m[1]) : 0) + (devExtra[kind] || 0);
+  }
+
+  /* Dev panel ---------------------------------------------------------------- */
+
+  let devPanel = null;
+
+  function devBump(kind, n) {
+    devExtra[kind] = n === 0 ? 0 : Math.max(0, devExtra[kind] + n);
+    renderTrigger();
+    if (isOpen() && currentView === 'main') buildPanel();
+  }
+
+  function toggleDev() {
+    if (devPanel) { devPanel.remove(); devPanel = null; return; }
+    const btn = (text, run) => h('button', { type: 'button', class: 'sgyr-dev__btn', on: { click: run } }, text);
+    devPanel = owned(h('div', { class: 'sgyr-dev', role: 'region', 'aria-label': 'Redesign dev tools' },
+      h('div', { class: 'sgyr-dev__title' }, 'dev', h('button', { type: 'button', class: 'sgyr-dev__x', 'aria-label': 'Close dev tools', on: { click: toggleDev } }, '×')),
+      h('div', { class: 'sgyr-dev__row' }, h('span', null, 'notif'), btn('+1', () => devBump('notifications', 1)), btn('+5', () => devBump('notifications', 5))),
+      h('div', { class: 'sgyr-dev__row' }, h('span', null, 'msg'), btn('+1', () => devBump('messages', 1)), btn('+5', () => devBump('messages', 5))),
+      h('div', { class: 'sgyr-dev__row' }, btn('clear fakes', () => { devBump('notifications', 0); devBump('messages', 0); }))));
+    document.body.appendChild(devPanel);
   }
 
   function profileInfo() {
@@ -120,16 +144,45 @@
 
   /* Trigger ---------------------------------------------------------------- */
 
+  // Unread kinds shown as chips in the trigger pill: icon tells which.
+  const BADGES = [
+    { kind: 'notifications', icon: 'bell', tone: 'amber', one: 'new notification', many: 'new notifications' },
+    { kind: 'messages', icon: 'mail', tone: 'teal', one: 'new message', many: 'new messages' }
+  ];
+  const lastCount = {};
+  const fresh = {}; // kind -> timestamp until which the label stays expanded
+
+  function badge(spec, count) {
+    const isNew = fresh[spec.kind] > Date.now();
+    return h('span', { class: 'sgyr-am__badge sgyr-am__badge--' + spec.tone + (isNew ? ' is-new' : ''), 'data-kind': spec.kind, 'aria-hidden': 'true' },
+      glyph(spec.icon, 13),
+      h('span', { class: 'sgyr-am__badge-count' }, count > 99 ? '99+' : String(count)),
+      h('span', { class: 'sgyr-am__badge-label' }, count === 1 ? spec.one : spec.many));
+  }
+
   function renderTrigger() {
     if (!trigger) return;
     const { name, avatar } = profileInfo();
-    const count = unread('messages') + unread('notifications');
+    const parts = [];
+    const now = Date.now();
+    for (const spec of BADGES) {
+      const count = unread(spec.kind);
+      // A count that went up gets a pop and its label for a few seconds.
+      if (lastCount[spec.kind] !== undefined && count > lastCount[spec.kind]) {
+        fresh[spec.kind] = now + 5000;
+        setTimeout(renderTrigger, 5100);
+      }
+      lastCount[spec.kind] = count;
+      if (count) parts.push({ spec, count });
+    }
     trigger.replaceChildren(...[
       avatar ? h('img', { class: 'sgyr-am__avatar', src: avatar, alt: '' }) : h('span', { class: 'sgyr-am__avatar sgyr-am__avatar--blank' }, glyph('user', 18)),
-      count ? h('span', { class: 'sgyr-am__dot', 'aria-hidden': 'true' }) : null,
+      parts.length ? h('span', { class: 'sgyr-am__badges' }, parts.map((p) => badge(p.spec, p.count))) : null,
       glyph('chevron', 14)
     ].filter(Boolean));
-    trigger.setAttribute('aria-label', 'Menu' + (name ? ' for ' + name : '') + (count ? ', ' + count + ' unread' : ''));
+    const said = parts.map((p) => p.count + ' ' + (p.count === 1 ? p.spec.one : p.spec.many)).join(', ');
+    trigger.setAttribute('aria-label', 'Menu' + (name ? ' for ' + name : '') + (said ? ', ' + said : ''));
+    trigger.title = said ? said.charAt(0).toUpperCase() + said.slice(1) : '';
   }
 
   function place() {
@@ -293,6 +346,11 @@
 
     const signal = SGYR.session.signal;
     document.addEventListener('keydown', (event) => {
+      if (event.altKey && event.shiftKey && event.code === 'KeyD') {
+        event.preventDefault();
+        toggleDev();
+        return;
+      }
       if (event.key === 'Escape' && isOpen()) {
         event.stopPropagation();
         if (currentView !== 'main') showView('main');
@@ -313,6 +371,8 @@
 
   function stop() {
     clearInterval(timer);
+    if (devPanel) devPanel.remove();
+    devPanel = null;
     if (resizeObserver) resizeObserver.disconnect();
     resizeObserver = null;
     SGYR.appearance.setFlag('fold', null);

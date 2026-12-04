@@ -87,15 +87,63 @@ html.sgyr .sgyr-am__avatar {
   background: var(--sgyr-surface-3);
 }
 
-html.sgyr .sgyr-am__dot {
-  position: absolute;
-  top: 2px;
-  left: 27px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--sgyr-surface-2);
-  border-radius: 50%;
-  background: var(--sgyr-accent);
+/* Unread chips in the trigger: icon = kind, number = count. A count
+   that goes up pops and briefly spells out "2 new messages". */
+html.sgyr .sgyr-am__badges {
+  display: inline-flex;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-am__badge {
+  --tone: var(--sgyr-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px 0 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-am__badge--amber { --tone: #9a5a00; }
+html.sgyr .sgyr-am__badge--teal { --tone: #0b7d72; }
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-am__badge--amber { --tone: #f5a524; }
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-am__badge--teal { --tone: #2cc5b5; }
+
+html.sgyr .sgyr-am__badge-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 320ms var(--sgyr-ease), opacity 200ms var(--sgyr-ease), margin 320ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__badge.is-new {
+  animation: sgyr-am-pop 420ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-am__badge.is-new .sgyr-am__badge-label {
+  max-width: 140px;
+  margin-left: 2px;
+  opacity: 1;
+}
+
+@keyframes sgyr-am-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge-label {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* Panel ------------------------------------------------------------------ */
@@ -492,3 +540,43 @@ html.sgyr .sgyr-am-search__results {
 html.sgyr .sgyr-am-search__results .sgyr-palette__list {
   max-height: none;
 }
+
+/* Dev panel (Alt+Shift+D): fake unread counts for testing the trigger chips */
+html.sgyr .sgyr-dev {
+  position: fixed;
+  z-index: 2147483000;
+  bottom: 10px;
+  left: 10px;
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px dashed var(--sgyr-border-strong);
+  border-radius: 8px;
+  background: var(--sgyr-surface-raised);
+  color: var(--sgyr-text-muted);
+  font: 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  opacity: 0.85;
+}
+
+html.sgyr .sgyr-dev__title,
+html.sgyr .sgyr-dev__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-dev__title { justify-content: space-between; text-transform: uppercase; letter-spacing: 0.08em; }
+html.sgyr .sgyr-dev__row > span { width: 38px; }
+
+html.sgyr .sgyr-dev__btn,
+html.sgyr .sgyr-dev__x {
+  padding: 2px 6px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 4px;
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-dev__x { padding: 0 5px; border: 0; background: none; }
