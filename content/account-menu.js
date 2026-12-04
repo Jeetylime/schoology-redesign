@@ -612,6 +612,10 @@
     if (SGYR.accountViews && tiles.includes('calendar')) {
       tasks.push(SGYR.accountViews.nextEvent().then((ev) => { nextEvent = ev; }));
     }
+    // Grade Report is a slow page: start reading it as soon as Grades is reachable.
+    if (SGYR.accountViews && (tiles.includes('grades') || list.includes('grades') || (SGYR.state.settings || {}).hideHeaderGrades)) {
+      SGYR.accountViews.prefetchGrades();
+    }
     Promise.all(tasks).then(() => {
       if (!isOpen() || currentView !== 'main' || mainView.querySelector('.sgyr-am__picker')) return;
       const input = mainView.querySelector('.sgyr-am__search-input');

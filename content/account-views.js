@@ -331,10 +331,33 @@
 
   const TREND_KEY = 'sgyrGradeTrend';
 
-  /** Course grades from the Grade Report: [{ id, name, subject, grade, value, sort }] */
+  const GRADES_KEY = 'sgyrGradeCache';
+  let gradesInflight = null;
+
+  /** Last grades read (memory, then local storage) for an instant first paint. */
+  async function cachedGrades() {
+    const hit = cache.get('grades');
+    if (hit) return hit;
+    const saved = await SGYR.settingsStore.kv.get(GRADES_KEY, null).catch(() => null);
+    if (saved && Array.isArray(saved.value)) { cache.set('grades', saved); return saved; }
+    return null;
+  }
+
+  /** Course grades from the Grade Report: [{ id, name, subject, grade, value, sort, delta }] */
   async function gradeReport() {
     const hit = cache.get('grades');
     if (hit && Date.now() - hit.at < 2 * TTL) return hit.value;
+    // One request at a time: a prefetch and the view share it.
+    if (!gradesInflight) gradesInflight = loadGrades().finally(() => { gradesInflight = null; });
+    return gradesInflight;
+  }
+
+  /** Warm the cache in the background (menu open, hover). */
+  function prefetchGrades() {
+    gradeReport().catch(() => {});
+  }
+
+  async function loadGrades() {
     const response = await fetch('/grades/grades', { credentials: 'same-origin' });
     if (!response.ok) throw new Error('grades ' + response.status);
     const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -367,7 +390,9 @@
       row.delta = row.value !== null && prev !== null && prev !== undefined ? Math.round((row.value - prev) * 100) / 100 : 0;
     }
     SGYR.settingsStore.kv.set(TREND_KEY, trend).catch(() => {});
-    cache.set('grades', { at: Date.now(), value: rows });
+    const entry = { at: Date.now(), value: rows };
+    cache.set('grades', entry);
+    SGYR.settingsStore.kv.set(GRADES_KEY, entry).catch(() => {});
     return rows;
   }
 
@@ -385,7 +410,8 @@
       reveal.setAttribute('aria-pressed', String(shown));
       reveal.textContent = shown ? 'Hide' : 'Show';
     });
-    gradeReport().then((rows) => {
+    const meta = view.querySelector('.sgyr-amv__meta');
+    const paint = (rows) => {
       if (!rows.length) { body.replaceChildren(failed('No grades yet.')); return; }
       body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, rows.map((r) => {
         const up = r.delta > 0;
@@ -396,9 +422,24 @@
           up || down ? h('span', { class: 'sgyr-amv__trend ' + (up ? 'is-up' : 'is-down'), title: (up ? 'Up ' : 'Down ') + Math.abs(r.delta) + ' since it last changed' }, up ? '▲' : '▼', h('span', { class: 'sgyr-visually-hidden' }, (up ? ' up ' : ' down ') + Math.abs(r.delta))) : null,
           h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)));
       })));
-    }).catch(() => body.replaceChildren(failed('Couldn’t load grades.')));
+    };
+    // Last-known grades paint at once; the fresh read replaces them when it lands.
+    let shownAt = 0;
+    cachedGrades().then((saved) => {
+      if (!saved || shownAt) return;
+      shownAt = saved.at;
+      paint(saved.value);
+      if (Date.now() - saved.at > 2 * TTL) { view.classList.add('is-refreshing'); meta.textContent = 'Updating…'; }
+    });
+    gradeReport().then((rows) => {
+      const entry = cache.get('grades');
+      if (shownAt && entry && entry.at === shownAt) return;
+      shownAt = entry ? entry.at : Date.now();
+      paint(rows);
+    }).catch(() => { if (!shownAt) body.replaceChildren(failed('Couldn’t load grades.')); })
+      .finally(() => { view.classList.remove('is-refreshing'); meta.textContent = 'Hover a course to peek'; });
     return view;
   }
 
-  SGYR.accountViews = Object.freeze({ dueSummary, dueView, gradeReport, gradesView,  notifications, messages, nextEvent, notificationsView, messagesView, profileView });
+  SGYR.accountViews = Object.freeze({ dueSummary, dueView, gradeReport, gradesView, prefetchGrades, notifications, messages, nextEvent, notificationsView, messagesView, profileView });
 })();
