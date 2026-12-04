@@ -43,6 +43,10 @@
     grid: ['M4 4h7v7H4z', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
     sun: ['M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'],
     moon: ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+    home: ['M4 11l8-7 8 7v9H4z', 'M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
+    link: [null, 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
+    download: ['M5 18.5h14v1.5H5z', 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14'],
+    sparkle: ['M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'],
     due: ['M5 5h14v14H5z', 'M6.5 4h11A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4zM9 3v3M15 3v3M8.5 12.5l2.5 2.5 4.5-5'],
     chevron: [null, 'M6 9l6 6 6-6']
   };
@@ -230,7 +234,7 @@
     if (opts.title) attrs.title = opts.title;
     if (opts.tile) attrs['data-tile'] = opts.tile;
     return opts.href
-      ? h('a', Object.assign(attrs, { href: opts.href }), content)
+      ? h('a', Object.assign(attrs, { href: opts.href }, opts.newTab ? { target: '_blank', rel: 'noopener' } : {}), content)
       : h('button', Object.assign(attrs, { type: 'button', on: { click: () => { if (!opts.keepOpen) close(false); opts.run(); } } }), content);
   }
 
@@ -244,44 +248,134 @@
     requestAnimationFrame(() => el.click());
   }
 
-  /* Tiles ------------------------------------------------------------------ */
+  /* Catalog: everything a tile or list row can be -------------------------- */
 
-  // Four pinned tiles (kv 'sgyrTiles'); right-click or long-press to swap.
+  // Four tiles (kv 'sgyrTiles') and the list below them (kv 'sgyrMenuList'),
+  // edited in Redesign settings → Profile menu, or right-click a tile.
   const TILE_KEY = 'sgyrTiles';
+  const LIST_KEY = 'sgyrMenuList';
   const DEFAULT_TILES = ['notifications', 'messages', 'calendar', 'apps'];
+  const DEFAULT_LIST = ['profile', 'settings', 'courseEditor', 'schedule'];
   let tiles = DEFAULT_TILES.slice();
+  let list = DEFAULT_LIST.slice();
+  let layoutDirty = false;
   let nextEvent = null;
-
-  const TILES = {
-    notifications: () => ({ icon: 'bell', tone: 'amber', label: 'Notifications', count: unread('notifications'), keepOpen: true, run: () => showView('notifications') }),
-    messages: () => ({ icon: 'mail', tone: 'teal', label: 'Messages', count: unread('messages'), keepOpen: true, run: () => showView('messages') }),
-    calendar: () => ({ icon: 'calendar', tone: 'rose', label: 'Calendar', href: '/calendar', sub: nextEvent ? nextEvent.date : '', title: nextEvent ? 'Next: ' + nextEvent.title + ' · ' + nextEvent.date : '' }),
-    apps: () => ({ icon: 'apps', tone: 'violet', label: 'Apps', run: () => openOriginal('apps') }),
-    grades: () => ({ icon: 'chart', tone: 'blue', label: 'Grades', keepOpen: true, run: () => showView('grades') }),
-    due: () => ({ icon: 'due', tone: dueInfo ? dueInfo.tone : 'amber', label: 'Due', sub: dueInfo ? dueInfo.label : '', count: dueInfo ? dueInfo.count : 0, keepOpen: true, run: () => showView('due') }),
-    groups: () => ({ icon: 'users', tone: 'teal', label: 'Groups', href: '/groups/my' }),
-    resources: () => ({ icon: 'folder', tone: 'amber', label: 'Resources', href: '/resources' }),
-    courses: () => ({ icon: 'book', tone: 'violet', label: 'Courses', href: '/courses' })
-  };
-  const TILE_NAMES = { notifications: 'Notifications', messages: 'Messages', calendar: 'Calendar', apps: 'Apps', due: 'Due', grades: 'Grades', groups: 'Groups', resources: 'Resources', courses: 'Courses' };
   let dueInfo = null;
 
-  function courseTile(id) {
+  const CATALOG = {
+    // Menu
+    search: { group: 'Menu', label: 'Search', opts: () => ({ icon: 'search', tone: 'blue', keepOpen: true, run: () => showView('search') }) },
+    notifications: { group: 'Menu', label: 'Notifications', opts: () => ({ icon: 'bell', tone: 'amber', count: unread('notifications'), keepOpen: true, run: () => showView('notifications') }) },
+    messages: { group: 'Menu', label: 'Messages', opts: () => ({ icon: 'mail', tone: 'teal', count: unread('messages'), keepOpen: true, run: () => showView('messages') }) },
+    due: { group: 'Menu', label: 'Due', opts: () => ({ icon: 'due', tone: dueInfo ? dueInfo.tone : 'amber', sub: dueInfo ? dueInfo.label : '', count: dueInfo ? dueInfo.count : 0, keepOpen: true, run: () => showView('due') }) },
+    grades: { group: 'Menu', label: 'Grades', opts: () => ({ icon: 'chart', tone: 'blue', keepOpen: true, run: () => showView('grades') }) },
+    profile: { group: 'Menu', label: 'Profile & account', opts: () => ({ icon: 'user', tone: 'slate', keepOpen: true, run: () => showView('profile') }) },
+    settings: { group: 'Menu', label: 'Settings', opts: () => ({ icon: 'sliders', tone: 'slate', keepOpen: true, run: () => showView('settings') }) },
+    // Pages
+    home: { group: 'Pages', label: 'Home', opts: () => ({ icon: 'home', tone: 'blue', href: '/home' }) },
+    calendar: { group: 'Pages', label: 'Calendar', opts: () => ({ icon: 'calendar', tone: 'rose', href: '/calendar', sub: nextEvent ? nextEvent.date : '', title: nextEvent ? 'Next: ' + nextEvent.title + ' · ' + nextEvent.date : '' }) },
+    courses: { group: 'Pages', label: 'Courses', opts: () => ({ icon: 'book', tone: 'violet', href: '/courses' }) },
+    groups: { group: 'Pages', label: 'Groups', opts: () => ({ icon: 'users', tone: 'teal', href: '/groups/my' }) },
+    resources: { group: 'Pages', label: 'Resources', opts: () => ({ icon: 'folder', tone: 'amber', href: '/resources' }) },
+    gradeReport: { group: 'Pages', label: 'Grade Report', opts: () => ({ icon: 'chart', tone: 'blue', href: '/grades/grades' }) },
+    apps: { group: 'Pages', label: 'Apps', opts: () => ({ icon: 'apps', tone: 'violet', run: () => openOriginal('apps') }) },
+    // Quick actions
+    theme: { group: 'Quick actions', label: 'Switch light / dark', opts: () => ({ icon: isDark() ? 'sun' : 'moon', tone: 'slate', keepOpen: true, run: () => SGYR.settingsStore.save({ theme: isDark() ? 'light' : 'dark' }).then(() => setTimeout(() => { if (isOpen() && currentView === 'main') buildPanel(); }, 80)) }) },
+    schedule: { group: 'Quick actions', label: 'School schedule', opts: () => ({ icon: 'clock', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }) },
+    courseEditor: { group: 'Quick actions', label: 'Customize courses', opts: () => ({ icon: 'book', tone: 'slate', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }) },
+    exportIcs: { group: 'Quick actions', label: 'Export class schedule', opts: () => ({ icon: 'download', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year') }) },
+    tour: { group: 'Quick actions', label: 'Take the tour', opts: () => ({ icon: 'sparkle', tone: 'slate', run: () => SGYR.tour && SGYR.tour.start(true) }) }
+  };
+
+  function courseOf(id) {
     const dir = SGYR.destinations && SGYR.destinations.snapshot();
-    const course = dir && dir.courses.find((c) => String(c.id) === id);
-    if (!course) return null;
-    const name = SGYR.courseNames.simplify(course.title).name;
-    return { subject: SGYR.courseNames.subjectForId(id, course.title), tone: 'slate', label: name, href: '/course/' + id + '/materials', title: name };
+    return dir ? dir.courses.find((c) => String(c.id) === id) : null;
   }
 
-  function tileOpts(key) {
-    if (key.startsWith('course:')) return courseTile(key.slice(7));
-    return TILES[key] ? TILES[key]() : null;
+  /** "link:<label>|<url>" → { label, url } */
+  function parseLink(key) {
+    const [l, u] = key.slice(5).split('|');
+    try { return { label: decodeURIComponent(l || ''), url: decodeURIComponent(u || '') }; } catch (err) { return { label: '', url: '' }; }
+  }
+
+  function linkKey(label, url) {
+    return 'link:' + encodeURIComponent(label) + '|' + encodeURIComponent(url);
+  }
+
+  /** Display name for any key (settings UI, picker). */
+  function labelFor(key) {
+    if (key.startsWith('course:')) {
+      const c = courseOf(key.slice(7));
+      return c ? SGYR.courseNames.simplify(c.title).name : 'Course';
+    }
+    if (key.startsWith('link:')) return parseLink(key).label || 'Link';
+    return CATALOG[key] ? CATALOG[key].label : key;
+  }
+
+  /** item() options for a key, or null when it can't be shown. */
+  function entryOpts(key) {
+    if (key.startsWith('course:')) {
+      const id = key.slice(7);
+      const c = courseOf(id);
+      if (!c) return null;
+      const name = SGYR.courseNames.simplify(c.title).name;
+      return { subject: SGYR.courseNames.subjectForId(id, c.title), tone: 'slate', label: name, href: '/course/' + id + '/materials', title: name };
+    }
+    if (key.startsWith('link:')) {
+      const { label, url } = parseLink(key);
+      if (!url) return null;
+      let external = false;
+      try { external = new URL(url, location.href).origin !== location.origin; } catch (err) { return null; }
+      return { icon: 'link', tone: 'slate', label: label || url, href: url, newTab: external, title: url };
+    }
+    const entry = CATALOG[key];
+    return entry ? Object.assign({ label: entry.label }, entry.opts()) : null;
+  }
+
+  /** Everything that can be added: [{ key, label, group }] (courses included). */
+  function catalog() {
+    const out = Object.entries(CATALOG).map(([key, e]) => ({ key, label: e.label, group: e.group }));
+    const dir = SGYR.destinations && SGYR.destinations.snapshot();
+    for (const c of dir ? dir.courses : []) {
+      if (SGYR.courseNames.isHidden(c.id)) continue;
+      out.push({ key: 'course:' + c.id, label: SGYR.courseNames.simplify(c.title).name, group: 'Courses' });
+    }
+    return out;
+  }
+
+  // Settings must stay reachable from the menu.
+  function withSettings(nextTiles, nextList) {
+    return nextTiles.includes('settings') || nextList.includes('settings') ? nextList : nextList.concat('settings');
   }
 
   async function loadTiles() {
-    const saved = await SGYR.settingsStore.kv.get(TILE_KEY, null).catch(() => null);
-    if (Array.isArray(saved) && saved.length === 4) tiles = saved;
+    const [savedTiles, savedList] = await Promise.all([
+      SGYR.settingsStore.kv.get(TILE_KEY, null).catch(() => null),
+      SGYR.settingsStore.kv.get(LIST_KEY, null).catch(() => null)
+    ]);
+    if (Array.isArray(savedTiles) && savedTiles.length === 4) tiles = savedTiles;
+    if (Array.isArray(savedList)) list = savedList.slice(0, 20);
+    list = withSettings(tiles, list);
+  }
+
+  function layout() {
+    return { tiles: tiles.slice(), list: list.slice(), defaults: { tiles: DEFAULT_TILES.slice(), list: DEFAULT_LIST.slice() } };
+  }
+
+  /** Save tiles and/or list; the main view redraws next time it shows. */
+  function setLayout(next) {
+    if (next.tiles && next.tiles.length === 4) tiles = next.tiles.slice();
+    if (next.list) list = next.list.filter((k, i, a) => a.indexOf(k) === i).slice(0, 20);
+    list = withSettings(tiles, list);
+    SGYR.settingsStore.kv.set(TILE_KEY, tiles).catch(() => {});
+    SGYR.settingsStore.kv.set(LIST_KEY, list).catch(() => {});
+    layoutDirty = true;
+    if (isOpen() && currentView === 'main') {
+      layoutDirty = false;
+      buildPanel();
+      fitHeight();
+      refreshExtras();
+    }
   }
 
   function setTile(index, key) {
@@ -289,18 +383,14 @@
     const already = next.indexOf(key);
     if (already >= 0) next[already] = next[index]; // swap places
     next[index] = key;
-    tiles = next;
-    SGYR.settingsStore.kv.set(TILE_KEY, tiles).catch(() => {});
-    buildPanel();
-    fitHeight();
-    refreshExtras();
+    setLayout({ tiles: next });
   }
 
   /** Small picker over the grid: choose what a tile shows. */
   function openPicker(index, anchor) {
     closePicker();
-    const dir = SGYR.destinations && SGYR.destinations.snapshot();
-    const courses = (dir ? dir.courses : []).filter((c) => !SGYR.courseNames.isHidden(c.id));
+    const all = catalog();
+    const groups = ['Menu', 'Pages', 'Quick actions', 'Courses'];
     const choice = (key, label) => h('button', {
       type: 'button',
       class: 'sgyr-am__pick' + (tiles[index] === key ? ' is-on' : ''),
@@ -309,11 +399,13 @@
       on: { click: () => { closePicker(); setTile(index, key); } }
     }, label);
     const picker = h('div', { class: 'sgyr-am__picker', role: 'menu', 'aria-label': 'Choose a tile' },
-      h('div', { class: 'sgyr-am__pick-h' }, 'Show in this tile'),
-      h('div', { class: 'sgyr-am__pick-grid' }, Object.keys(TILE_NAMES).map((k) => choice(k, TILE_NAMES[k]))),
-      courses.length ? h('div', { class: 'sgyr-am__pick-h' }, 'A course') : null,
-      courses.length ? h('div', { class: 'sgyr-am__pick-list' }, courses.map((c) => choice('course:' + c.id, SGYR.courseNames.simplify(c.title).name))) : null,
-      h('button', { type: 'button', class: 'sgyr-am__pick-reset', on: { click: () => { closePicker(); tiles = DEFAULT_TILES.slice(); SGYR.settingsStore.kv.set(TILE_KEY, tiles).catch(() => {}); buildPanel(); fitHeight(); } } }, 'Reset tiles'));
+      groups.map((g) => {
+        const items = all.filter((e) => e.group === g);
+        if (!items.length) return null;
+        return [h('div', { class: 'sgyr-am__pick-h' }, g), h('div', { class: g === 'Courses' ? 'sgyr-am__pick-list' : 'sgyr-am__pick-grid' }, items.map((e) => choice(e.key, e.label)))];
+      }).flat().filter(Boolean),
+      h('button', { type: 'button', class: 'sgyr-am__pick-reset', on: { click: () => { closePicker(); setLayout({ tiles: DEFAULT_TILES.slice() }); } } }, 'Reset tiles'),
+      h('button', { type: 'button', class: 'sgyr-am__pick-reset', on: { click: () => { closePicker(); showView('settings'); setTimeout(() => { const sec = settingsView.querySelector('#sgyr-qs-menu'); if (sec) sec.scrollIntoView({ block: 'start' }); }, 400); } } }, 'Edit profile menu…'));
     mainView.append(picker);
     const a = anchor.getBoundingClientRect();
     const m = mainView.getBoundingClientRect();
@@ -397,8 +489,9 @@
   function headerExtras() {
     const s = SGYR.state.settings || {};
     const rows = [];
-    if (s.hideHeaderGrades && !tiles.includes('grades')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', keepOpen: true, run: () => showView('grades') }));
-    if (s.hideHeaderResources && !tiles.includes('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', href: '/resources' }));
+    const has = (k) => tiles.includes(k) || list.includes(k);
+    if (s.hideHeaderGrades && !has('grades') && !has('gradeReport')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', keepOpen: true, run: () => showView('grades') }));
+    if (s.hideHeaderResources && !has('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', href: '/resources' }));
     return rows;
   }
 
@@ -445,7 +538,7 @@
     const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
     const grid = h('div', { class: 'sgyr-am__grid' });
     tiles.forEach((key, i) => {
-      const opts = tileOpts(key) || TILES[DEFAULT_TILES[i]]();
+      const opts = entryOpts(key) || entryOpts(DEFAULT_TILES[i]);
       const el = item(Object.assign({ tile: key }, opts));
       el.title = (opts.title ? opts.title + '\n' : '') + 'Right-click to change';
       bindTile(el, i);
@@ -463,10 +556,11 @@
       grid,
       h('div', { class: 'sgyr-am__list' },
         ...headerExtras(),
-        item({ icon: 'user', tone: 'slate', label: 'Profile & account', keepOpen: true, run: () => showView('profile') }),
-        item({ icon: 'sliders', tone: 'slate', label: 'Settings', keepOpen: true, run: () => showView('settings') }),
-        item({ icon: 'book', tone: 'slate', label: 'Customize courses', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }),
-        item({ icon: 'clock', tone: 'slate', label: 'School schedule', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }))
+        ...list.map((key) => {
+          const opts = entryOpts(key);
+          // List rows share one calm style; courses keep their subject icon.
+          return opts ? item(Object.assign({}, opts, { tone: 'slate', sub: '', count: opts.count || 0 })) : null;
+        }).filter(Boolean))
     ].filter(Boolean));
     // Stagger the rows in (styles: .sgyr-am__view--main > * { --i }).
     Array.from(mainView.children).forEach((el, i) => el.style.setProperty('--i', String(i)));
@@ -577,6 +671,7 @@
       settingsView.replaceChildren(view);
       focusTarget = field;
     } else {
+      if (layoutDirty) { layoutDirty = false; buildPanel(); refreshExtras(); }
       focusTarget = mainView.querySelector('.sgyr-am__search-input');
       const toggle = mainView.querySelector('.sgyr-am__theme');
       if (toggle) paintThemeToggle(toggle);
@@ -710,5 +805,5 @@
     settingsView = null;
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, devBump, canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, devBump, layout, setLayout, catalog, labelFor, linkKey, canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();

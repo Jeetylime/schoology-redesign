@@ -57,6 +57,114 @@
     return h('section', { class: 'sgyr-qs__section' }, h('h3', { class: 'sgyr-qs__section-title' }, title), ...children);
   }
 
+  /* Profile menu editor --------------------------------------------------- */
+
+  const GROUPS = ['Menu', 'Pages', 'Quick actions', 'Courses'];
+
+  function options(all, selected) {
+    return GROUPS.map((g) => {
+      const items = all.filter((e) => e.group === g);
+      if (!items.length) return null;
+      return h('optgroup', { label: g }, items.map((e) => h('option', { value: e.key, selected: e.key === selected }, e.label)));
+    }).filter(Boolean);
+  }
+
+  /** Section: four tile pickers and an editable list (account-menu.js). */
+  function menuSection() {
+    const AM = SGYR.accountMenu;
+    const wrap = h('section', { class: 'sgyr-qs__section sgyr-qs-menu', id: 'sgyr-qs-menu' }, h('h3', { class: 'sgyr-qs__section-title' }, 'Profile menu'));
+    if (!AM || !AM.layout) return wrap;
+    const body = h('div', { class: 'sgyr-qs-menu__body' });
+    wrap.append(body);
+    const icon2 = (name) => icon(name, { size: 14 });
+
+    function draw(focusKey) {
+      const { tiles, list, defaults } = AM.layout();
+      const all = AM.catalog();
+      // Keep custom links and anything not in the catalog selectable.
+      const known = new Set(all.map((e) => e.key));
+      for (const k of tiles.concat(list)) if (!known.has(k)) all.push({ key: k, label: AM.labelFor(k), group: k.startsWith('course:') ? 'Courses' : 'Menu' });
+
+      const tilePickers = h('div', { class: 'sgyr-qs-menu__tiles' }, tiles.map((key, i) => {
+        const sel = h('select', { class: 'sgyr-qs__select', id: 'sgyr-qs-tile-' + i, 'aria-label': 'Tile ' + (i + 1) }, options(all, key));
+        sel.addEventListener('change', () => {
+          const next = tiles.slice();
+          const at = next.indexOf(sel.value);
+          if (at >= 0) next[at] = next[i]; // swap with the tile that had it
+          next[i] = sel.value;
+          AM.setLayout({ tiles: next });
+          draw('tile-' + i);
+        });
+        return h('label', { class: 'sgyr-qs-menu__tile', for: 'sgyr-qs-tile-' + i }, h('span', { class: 'sgyr-qs-menu__n' }, String(i + 1)), sel);
+      }));
+
+      const move = (i, d) => {
+        const next = list.slice();
+        const [k] = next.splice(i, 1);
+        next.splice(i + d, 0, k);
+        AM.setLayout({ list: next });
+        draw('row-' + k + (d < 0 ? '-up' : '-down'));
+      };
+      const remove = (i) => {
+        const next = list.slice();
+        next.splice(i, 1);
+        AM.setLayout({ list: next });
+        draw('add');
+      };
+      const onlySettings = (k) => k === 'settings' && !tiles.includes('settings');
+
+      const rows = h('ol', { class: 'sgyr-qs-menu__list' }, list.map((key, i) => h('li', { class: 'sgyr-qs-menu__row' },
+        h('span', { class: 'sgyr-qs-menu__label' }, AM.labelFor(key), key.startsWith('link:') ? h('span', { class: 'sgyr-qs__hint' }, ' link') : null),
+        h('button', { type: 'button', class: 'sgyr-qs-menu__btn', 'data-k': 'row-' + key + '-up', 'aria-label': 'Move ' + AM.labelFor(key) + ' up', disabled: i === 0, on: { click: () => move(i, -1) } }, icon2('arrowLeft')),
+        h('button', { type: 'button', class: 'sgyr-qs-menu__btn is-down', 'data-k': 'row-' + key + '-down', 'aria-label': 'Move ' + AM.labelFor(key) + ' down', disabled: i === list.length - 1, on: { click: () => move(i, 1) } }, icon2('arrowLeft')),
+        h('button', { type: 'button', class: 'sgyr-qs-menu__btn', 'aria-label': 'Remove ' + AM.labelFor(key), title: onlySettings(key) ? 'Settings stays so you can always get back here' : 'Remove', disabled: onlySettings(key), on: { click: () => remove(i) } }, icon2('close')))));
+
+      const add = h('select', { class: 'sgyr-qs__select', 'aria-label': 'Add to the list', 'data-k': 'add' },
+        h('option', { value: '' }, 'Add to the list…'),
+        options(all.filter((e) => !list.includes(e.key)), ''));
+      add.addEventListener('change', () => {
+        if (!add.value) return;
+        AM.setLayout({ list: list.concat(add.value) });
+        draw('add');
+      });
+
+      const linkLabel = h('input', { type: 'text', class: 'sgyr-qs__input', placeholder: 'Label', 'aria-label': 'Link label', maxlength: '40' });
+      const linkUrl = h('input', { type: 'url', class: 'sgyr-qs__input', placeholder: '/course/… or https://…', 'aria-label': 'Link address' });
+      const linkMsg = h('span', { class: 'sgyr-qs__hint', 'aria-live': 'polite' });
+      const addLink = h('button', { type: 'button', class: 'sgyr-button sgyr-qs-menu__add', on: { click: () => {
+        const label = linkLabel.value.trim();
+        let url = linkUrl.value.trim();
+        if (!label || !url) { linkMsg.textContent = 'Add a label and an address.'; return; }
+        if (!url.startsWith('/')) {
+          if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+          try { new URL(url); } catch (err) { linkMsg.textContent = 'That address doesn’t look right.'; return; }
+        }
+        AM.setLayout({ list: list.concat(AM.linkKey(label, url)) });
+        draw('add');
+      } } }, 'Add link');
+
+      body.replaceChildren(
+        h('p', { class: 'sgyr-qs__label' }, 'Tiles'),
+        tilePickers,
+        h('p', { class: 'sgyr-qs__label' }, 'List'),
+        rows,
+        add,
+        h('details', { class: 'sgyr-qs-menu__link' },
+          h('summary', null, 'Add a custom link'),
+          h('div', { class: 'sgyr-qs-menu__link-row' }, linkLabel, linkUrl, addLink),
+          linkMsg),
+        h('button', { type: 'button', class: 'sgyr-qs__link sgyr-qs-menu__reset', on: { click: () => { AM.setLayout({ tiles: defaults.tiles, list: defaults.list }); draw(); } } }, 'Reset profile menu'));
+
+      if (focusKey) {
+        const target = focusKey.startsWith('tile-') ? body.querySelector('#sgyr-qs-' + focusKey) : body.querySelector('[data-k="' + CSS.escape(focusKey) + '"]');
+        if (target && !target.disabled) target.focus({ preventScroll: true });
+        else if (focusKey !== 'add') { const a = body.querySelector('[data-k="add"]'); if (a) a.focus({ preventScroll: true }); }
+      }
+    }
+    draw();
+    return wrap;
+  }
+
   /** The settings view: { head, body, foot } elements, bound to the store. */
   function render(onBack) {
     if (binding) binding.unsubscribe();
@@ -91,6 +199,7 @@
           toggle('sgyr-qs-hide-grades', 'hideHeaderGrades', 'Hide Grades in the header', 'Grades moves into this menu'),
           toggle('sgyr-qs-hide-resources', 'hideHeaderResources', 'Hide Resources in the header', 'Resources moves into this menu')),
         segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
+      menuSection(),
       section('Accessibility',
         h('div', { class: 'sgyr-qs__switches' },
           toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
