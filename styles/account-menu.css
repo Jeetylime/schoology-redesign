@@ -1423,3 +1423,43 @@ html.sgyr .sgyr-am__icon.sgyr-subject-chip {
 html.sgyr .sgyr-amv__list > li {
   min-width: 0;
 }
+
+/* Name in the menu head: a button into Profile & account, with a nudge arrow */
+html.sgyr button.sgyr-am__head-text {
+  align-items: flex-start;
+  margin: -4px 0 -4px -6px;
+  padding: 4px 8px 4px 6px;
+  border: 0;
+  border-radius: var(--sgyr-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+html.sgyr button.sgyr-am__head-text:hover {
+  background: color-mix(in srgb, var(--sgyr-text) 6%, transparent);
+}
+
+html.sgyr .sgyr-am__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-am__name-arrow {
+  display: inline-grid;
+  place-items: center;
+  color: var(--sgyr-text-muted);
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.4), color 150ms ease;
+}
+
+html.sgyr button.sgyr-am__head-text:hover .sgyr-am__name-arrow,
+html.sgyr button.sgyr-am__head-text:focus-visible .sgyr-am__name-arrow {
+  color: var(--sgyr-text);
+  transform: translateX(3px);
+}
+
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__name-arrow { transition: none; transform: none !important; }

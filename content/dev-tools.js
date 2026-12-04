@@ -2,7 +2,7 @@
  * Schoology Redesign — Developer view of the account menu.
  *
  * Hidden on purpose. Ways in:
- *   - click the name at the top of the account menu 5 times quickly
+ *   - click the photo at the top of the account menu 5 times quickly
  *   - Option/Alt-click that name
  *   - Alt+Shift+` (backquote) anywhere; Alt+Shift+D is the theme shortcut
  *

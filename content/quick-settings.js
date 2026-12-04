@@ -69,6 +69,45 @@
     }).filter(Boolean);
   }
 
+  /** A grid of icon buttons (radio group); onPick(name). */
+  function iconGrid(selected, onPick, label) {
+    const AM = SGYR.accountMenu;
+    const grid = h('div', { class: 'sgyr-qs-icons', role: 'radiogroup', 'aria-label': label || 'Icon' });
+    const buttons = AM.LINK_ICONS.map((name) => {
+      const b = h('button', {
+        type: 'button',
+        class: 'sgyr-qs-icons__btn' + (name === selected ? ' is-on' : ''),
+        role: 'radio',
+        'aria-checked': String(name === selected),
+        'aria-label': name,
+        title: name,
+        tabindex: name === selected ? '0' : '-1',
+        on: { click: () => {
+          buttons.forEach((x) => { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); x.tabIndex = -1; });
+          b.classList.add('is-on');
+          b.setAttribute('aria-checked', 'true');
+          b.tabIndex = 0;
+          onPick(name);
+        } }
+      }, AM.glyph(name, 18));
+      return b;
+    });
+    // Arrow keys move between icons.
+    grid.addEventListener('keydown', (event) => {
+      const i = buttons.indexOf(document.activeElement);
+      if (i < 0) return;
+      const step = { ArrowRight: 1, ArrowDown: 6, ArrowLeft: -1, ArrowUp: -6 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = buttons[(i + step + buttons.length) % buttons.length];
+      next.focus();
+      next.click();
+    });
+    if (!buttons.some((b) => b.tabIndex === 0) && buttons[0]) buttons[0].tabIndex = 0;
+    grid.append(...buttons);
+    return grid;
+  }
+
   /** Section: four tile pickers and an editable list (account-menu.js). */
   function menuSection() {
     const AM = SGYR.accountMenu;
@@ -113,11 +152,33 @@
       };
       const onlySettings = (k) => k === 'settings' && !tiles.includes('settings');
 
-      const rows = h('ol', { class: 'sgyr-qs-menu__list' }, list.map((key, i) => h('li', { class: 'sgyr-qs-menu__row' },
-        h('span', { class: 'sgyr-qs-menu__label' }, AM.labelFor(key), key.startsWith('link:') ? h('span', { class: 'sgyr-qs__hint' }, ' link') : null),
+      const changeIcon = (key, name) => {
+        const link = AM.parseLink(key);
+        const fresh = AM.linkKey(link.label, link.url, name);
+        AM.setLayout({ list: list.map((k) => (k === key ? fresh : k)), tiles: tiles.map((k) => (k === key ? fresh : k)) });
+        draw('icon-' + fresh);
+      };
+      const rows = h('ol', { class: 'sgyr-qs-menu__list' }, list.map((key, i) => h('li', { class: 'sgyr-qs-menu__item' }, h('div', { class: 'sgyr-qs-menu__row' },
+        key.startsWith('link:') ? h('button', {
+          type: 'button',
+          class: 'sgyr-qs-menu__icon',
+          'data-k': 'icon-' + key,
+          'aria-label': 'Change icon for ' + AM.labelFor(key),
+          'aria-expanded': 'false',
+          on: { click: (event) => {
+            const li = event.currentTarget.closest('li');
+            const open = li.querySelector('.sgyr-qs-icons');
+            event.currentTarget.setAttribute('aria-expanded', String(!open));
+            if (open) { open.remove(); return; }
+            li.append(iconGrid(AM.parseLink(key).icon, (name) => changeIcon(key, name), 'Icon for ' + AM.labelFor(key)));
+            const on = li.querySelector('.sgyr-qs-icons .is-on');
+            if (on) on.focus();
+          } }
+        }, AM.glyph(AM.parseLink(key).icon, 16)) : null,
+        h('span', { class: 'sgyr-qs-menu__label' }, AM.labelFor(key)),
         h('button', { type: 'button', class: 'sgyr-qs-menu__btn', 'data-k': 'row-' + key + '-up', 'aria-label': 'Move ' + AM.labelFor(key) + ' up', disabled: i === 0, on: { click: () => move(i, -1) } }, icon2('arrowLeft')),
         h('button', { type: 'button', class: 'sgyr-qs-menu__btn is-down', 'data-k': 'row-' + key + '-down', 'aria-label': 'Move ' + AM.labelFor(key) + ' down', disabled: i === list.length - 1, on: { click: () => move(i, 1) } }, icon2('arrowLeft')),
-        h('button', { type: 'button', class: 'sgyr-qs-menu__btn', 'aria-label': 'Remove ' + AM.labelFor(key), title: onlySettings(key) ? 'Settings stays so you can always get back here' : 'Remove', disabled: onlySettings(key), on: { click: () => remove(i) } }, icon2('close')))));
+        h('button', { type: 'button', class: 'sgyr-qs-menu__btn', 'aria-label': 'Remove ' + AM.labelFor(key), title: onlySettings(key) ? 'Settings stays so you can always get back here' : 'Remove', disabled: onlySettings(key), on: { click: () => remove(i) } }, icon2('close'))))));
 
       const add = h('select', { class: 'sgyr-qs__select', 'aria-label': 'Add to the list', 'data-k': 'add' },
         h('option', { value: '' }, 'Add to the list…'),
@@ -131,6 +192,8 @@
       const linkLabel = h('input', { type: 'text', class: 'sgyr-qs__input', placeholder: 'Label', 'aria-label': 'Link label', maxlength: '40' });
       const linkUrl = h('input', { type: 'url', class: 'sgyr-qs__input', placeholder: '/course/… or https://…', 'aria-label': 'Link address' });
       const linkMsg = h('span', { class: 'sgyr-qs__hint', 'aria-live': 'polite' });
+      let linkIcon = 'link';
+      const linkIcons = iconGrid(linkIcon, (name) => { linkIcon = name; }, 'Icon for the new link');
       const addLink = h('button', { type: 'button', class: 'sgyr-button sgyr-qs-menu__add', on: { click: () => {
         const label = linkLabel.value.trim();
         let url = linkUrl.value.trim();
@@ -139,7 +202,7 @@
           if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
           try { new URL(url); } catch (err) { linkMsg.textContent = 'That address doesn’t look right.'; return; }
         }
-        AM.setLayout({ list: list.concat(AM.linkKey(label, url)) });
+        AM.setLayout({ list: list.concat(AM.linkKey(label, url, linkIcon)) });
         draw('add');
       } } }, 'Add link');
 
@@ -151,7 +214,7 @@
         add,
         h('details', { class: 'sgyr-qs-menu__link' },
           h('summary', null, 'Add a custom link'),
-          h('div', { class: 'sgyr-qs-menu__link-row' }, linkLabel, linkUrl, addLink),
+          h('div', { class: 'sgyr-qs-menu__link-row' }, linkLabel, linkUrl, h('span', { class: 'sgyr-qs__label sgyr-qs-menu__sub' }, 'Icon'), linkIcons, addLink),
           linkMsg),
         h('button', { type: 'button', class: 'sgyr-qs__link sgyr-qs-menu__reset', on: { click: () => { AM.setLayout({ tiles: defaults.tiles, list: defaults.list }); draw(); } } }, 'Reset profile menu'));
 

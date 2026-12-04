@@ -199,7 +199,7 @@ git config core.hooksPath .githooks
 ```
 
 **Developer view.** For testing pop-outs, unread counts and the tour, open the
-avatar menu and click your name five times (or press `` ⌥⇧` ``).
+avatar menu and click your photo five times (or press `` ⌥⇧` ``).
 
 When Schoology changes its markup, update `selectors/schoology.js`. See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design and

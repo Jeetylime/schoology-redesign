@@ -46,6 +46,20 @@
     home: ['M4 11l8-7 8 7v9H4z', 'M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
     link: [null, 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
     download: ['M5 18.5h14v1.5H5z', 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14'],
+    globe: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z'],
+    star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z', 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+    heart: ['M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z', 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'],
+    bookmark: ['M6.5 4h11v16l-5.5-4-5.5 4z', 'M6.5 4h11v16l-5.5-4-5.5 4z'],
+    music: ['M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', 'M9 18V6l11-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM9 9.5l11-2'],
+    play: ['M4 6h16v12H4z', 'M5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5zM10 9v6l5-3z'],
+    code: [null, 'M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13'],
+    flask: ['M7 17l3-6h4l3 6z', 'M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8A1.3 1.3 0 0 0 19 19l-5.5-9.5v-6'],
+    calculator: ['M6 3.5h12v17H6z', 'M7.5 3.5h9A1.5 1.5 0 0 1 18 5v14a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5zM8.5 6.5h7v3h-7zM9 13h.01M12 13h.01M15 13h.01M9 16.5h.01M12 16.5h.01M15 16.5h.01'],
+    pencil: ['M15 5l4 4L9 19H5v-4z', 'M15 5l4 4L9 19H5v-4zM13 7l4 4'],
+    trophy: ['M7 4h10v5a5 5 0 0 1-10 0z', 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v3M8.5 20.5h7M10 17h4v3.5h-4z'],
+    game: ['M4 9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z', 'M7 6h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM8 10.5v3M6.5 12h3M15.5 11h.01M17.5 13h.01'],
+    coffee: ['M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z', 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M11 3.5v2.5M14 3.5v2.5'],
+    pin: ['M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11z', 'M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
     sparkle: ['M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'],
     due: ['M5 5h14v14H5z', 'M6.5 4h11A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4zM9 3v3M15 3v3M8.5 12.5l2.5 2.5 4.5-5'],
     chevron: [null, 'M6 9l6 6 6-6']
@@ -293,13 +307,29 @@
   }
 
   /** "link:<label>|<url>" → { label, url } */
+  // Icons a custom link can use, each with its tile colour.
+  const LINK_ICONS = [
+    ['link', 'slate'], ['globe', 'blue'], ['star', 'amber'], ['heart', 'rose'], ['bookmark', 'violet'],
+    ['book', 'violet'], ['pencil', 'amber'], ['calculator', 'blue'], ['flask', 'green'], ['code', 'violet'],
+    ['chart', 'blue'], ['calendar', 'rose'], ['mail', 'teal'], ['folder', 'amber'], ['users', 'teal'],
+    ['music', 'rose'], ['play', 'rose'], ['game', 'violet'], ['trophy', 'amber'], ['coffee', 'amber'],
+    ['pin', 'green'], ['home', 'blue'], ['clock', 'slate'], ['sparkle', 'violet']
+  ];
+  const LINK_TONE = Object.fromEntries(LINK_ICONS);
+
+  /** "link:<label>|<url>|<icon>" → { label, url, icon } */
   function parseLink(key) {
-    const [l, u] = key.slice(5).split('|');
-    try { return { label: decodeURIComponent(l || ''), url: decodeURIComponent(u || '') }; } catch (err) { return { label: '', url: '' }; }
+    const [l, u, i] = key.slice(5).split('|');
+    try {
+      const icon = decodeURIComponent(i || 'link');
+      return { label: decodeURIComponent(l || ''), url: decodeURIComponent(u || ''), icon: LINK_TONE[icon] ? icon : 'link' };
+    } catch (err) {
+      return { label: '', url: '', icon: 'link' };
+    }
   }
 
-  function linkKey(label, url) {
-    return 'link:' + encodeURIComponent(label) + '|' + encodeURIComponent(url);
+  function linkKey(label, url, icon) {
+    return 'link:' + encodeURIComponent(label) + '|' + encodeURIComponent(url) + '|' + encodeURIComponent(icon || 'link');
   }
 
   /** Display name for any key (settings UI, picker). */
@@ -322,11 +352,11 @@
       return { subject: SGYR.courseNames.subjectForId(id, c.title), tone: 'slate', label: name, href: '/course/' + id + '/materials', title: name };
     }
     if (key.startsWith('link:')) {
-      const { label, url } = parseLink(key);
+      const { label, url, icon: linkIcon } = parseLink(key);
       if (!url) return null;
       let external = false;
       try { external = new URL(url, location.href).origin !== location.origin; } catch (err) { return null; }
-      return { icon: 'link', tone: 'slate', label: label || url, href: url, newTab: external, title: url };
+      return { icon: linkIcon, tone: LINK_TONE[linkIcon], label: label || url, href: url, newTab: external, title: url };
     }
     const entry = CATALOG[key];
     return entry ? Object.assign({ label: entry.label }, entry.opts()) : null;
@@ -546,9 +576,15 @@
     });
     mainView.replaceChildren(...[
       h('div', { class: 'sgyr-am__head' },
-        avatar ? h('img', { class: 'sgyr-am__head-avatar', src: avatar, alt: '' }) : null,
-        h('div', { class: 'sgyr-am__head-text', on: { click: secretTap } },
-          h('span', { class: 'sgyr-am__name' }, name || 'Your account'),
+        // The photo keeps the hidden way into the Developer view (5 quick clicks).
+        avatar ? h('img', { class: 'sgyr-am__head-avatar', src: avatar, alt: '', on: { click: secretTap } }) : null,
+        h('button', {
+          type: 'button',
+          class: 'sgyr-am__head-text',
+          'aria-label': (name || 'Your account') + ', open profile and account',
+          on: { click: (event) => (event.altKey ? showView('dev') : showView('profile')) }
+        },
+          h('span', { class: 'sgyr-am__name' }, name || 'Your account', h('span', { class: 'sgyr-am__name-arrow', 'aria-hidden': 'true' }, icon('chevronRight', { size: 14 }))),
           h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(now) : new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(now))),
         themeToggle()),
       todayStrip(),
@@ -805,5 +841,5 @@
     settingsView = null;
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, devBump, layout, setLayout, catalog, labelFor, linkKey, canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();
