@@ -39,8 +39,10 @@ html.sgyr :is(#main, #main-inner, [tabindex="-1"]):focus:not(:focus-visible) {
   outline: none;
 }
 
-/* Inside the palette search row the row itself shows focus. */
-html.sgyr .sgyr-palette__input:focus-visible {
+/* Inside the palette / menu search rows the row itself shows focus. */
+html.sgyr .sgyr-palette__input:focus-visible,
+html.sgyr #sgyr-am .sgyr-am__search-input:focus-visible,
+html.sgyr #sgyr-am .sgyr-am-search__input:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }
