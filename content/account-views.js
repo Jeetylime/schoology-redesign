@@ -1,0 +1,263 @@
+/*
+ * Schoology Redesign — slide-in views and data for the account menu.
+ *
+ * Feeds (same-origin, the ones Schoology's own header dropdowns use):
+ *   /iapi2/site-navigation/notifications  { data: [{ type, sentence, args, viewed, created, realm, realmId }] }
+ *   /iapi2/site-navigation/messages       { data: [{ name, profilePictureUrl, isNew, title, message, lastUpdated, threadId }] }
+ *   /home/upcoming_ajax                   { html } — Upcoming Events list
+ * Profile links (profile, school, logout token) are read from Schoology's
+ * profile dropdown, opened invisibly once (html[data-sgyr-harvest]).
+ *
+ * Reading the feeds does not mark anything as read in Schoology; the
+ * "Open in Schoology" buttons do.
+ */
+(() => {
+  'use strict';
+
+  const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
+  if (SGYR.accountViews) return;
+
+  const { h, icon } = SGYR.dom;
+  const TTL = 60 * 1000;
+  const cache = new Map();
+
+  async function getJson(url) {
+    const hit = cache.get(url);
+    if (hit && Date.now() - hit.at < TTL) return hit.value;
+    const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(url + ' ' + response.status);
+    const value = await response.json();
+    cache.set(url, { at: Date.now(), value });
+    return value;
+  }
+
+  /* Feeds ------------------------------------------------------------------ */
+
+  const ARG_URL = {
+    s_content_course_section: (id) => '/course/' + id + '/materials',
+    s_content_group: (id) => '/group/' + id,
+    s_content_grade_item: (id) => '/assignment/' + id,
+    s_content_discussion: (id) => '/discussion/' + id,
+    s_content_page: (id) => '/page/' + id,
+    s_content_event: (id) => '/event/' + id
+  };
+
+  function argTitle(arg) {
+    if (arg.type === 's_content_course_section') return SGYR.courseNames.simplify(arg.title || '').name;
+    return arg.title || '';
+  }
+
+  async function notifications() {
+    const json = await getJson('/iapi2/site-navigation/notifications');
+    return (json.data || []).map((n) => {
+      const args = n.args || [];
+      const parts = String(n.sentence || '').split('%s');
+      const linkArg = args.slice().reverse().find((a) => ARG_URL[a.type] && a.id);
+      return {
+        type: n.type,
+        parts,
+        args: args.map(argTitle),
+        unread: !n.viewed,
+        when: n.created || '',
+        url: linkArg ? ARG_URL[linkArg.type](linkArg.id) : (n.realm === 'course' && n.realmId ? '/course/' + n.realmId + '/materials' : '/home/notifications')
+      };
+    });
+  }
+
+  async function messages() {
+    const json = await getJson('/iapi2/site-navigation/messages');
+    return (json.data || []).map((m) => ({
+      name: m.name || '',
+      avatar: m.profilePictureUrl || '',
+      unread: !!m.isNew,
+      mine: !!m.isLastMessageFromCurrentUser,
+      title: m.title || '',
+      preview: m.message || '',
+      when: m.lastUpdated || '',
+      url: '/messages/view/' + m.threadId
+    }));
+  }
+
+  /** The first upcoming event: { title, date (short), url } or null. */
+  async function nextEvent() {
+    const hit = cache.get('next-event');
+    if (hit && Date.now() - hit.at < 5 * TTL) return hit.value;
+    let value = null;
+    try {
+      const json = await getJson('/home/upcoming_ajax');
+      const doc = new DOMParser().parseFromString(json.html || '', 'text/html');
+      const event = doc.querySelector('.upcoming-event');
+      if (event) {
+        let header = event.previousElementSibling;
+        while (header && !header.classList.contains('date-header')) header = header.previousElementSibling;
+        const link = event.querySelector('.event-title a');
+        const title = (event.querySelector('.event-title') || event).textContent.replace(/\s+/g, ' ').trim();
+        const dateText = header ? header.textContent.trim() : '';
+        const parsed = dateText ? new Date(dateText.replace(/^[A-Za-z]+,\s*/, '')) : null;
+        const date = parsed && !Number.isNaN(parsed.getTime())
+          ? new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(parsed)
+          : dateText;
+        value = { title, date, url: link ? link.getAttribute('href') : '/calendar' };
+      }
+    } catch (err) {
+      SGYR.log.debug('next event failed', err);
+    }
+    cache.set('next-event', { at: Date.now(), value });
+    return value;
+  }
+
+  /* Profile links (read from Schoology's dropdown, invisibly) --------------- */
+
+  let profileLinks = null;
+
+  async function harvestProfile(button) {
+    if (profileLinks) return profileLinks;
+    if (!button) return null;
+    SGYR.appearance.setFlag('harvest', 'on');
+    try {
+      button.click();
+      const li = button.closest('li');
+      const logout = await SGYR.observer.waitFor('#header a[href^="/logout"]', { timeout: 2500 });
+      const links = Array.from((li || document).querySelectorAll('a[href]'));
+      const find = (re) => { const a = links.find((x) => re.test(x.getAttribute('href') || '')); return a ? a.getAttribute('href') : ''; };
+      const school = links.find((x) => /^\/school\//.test(x.getAttribute('href') || ''));
+      profileLinks = {
+        profile: find(/^\/user\/\d+/),
+        school: school ? school.getAttribute('href') : '',
+        schoolName: school ? school.textContent.trim() : '',
+        settings: find(/^\/settings/) || '/settings/account',
+        subscriptions: find(/^\/subscriptions/) || '/subscriptions',
+        logout: logout ? logout.getAttribute('href') : ''
+      };
+    } finally {
+      // Close it again (its toggle button; Escape would close our menu too).
+      if (button.getAttribute('aria-expanded') === 'true') button.click();
+      setTimeout(() => SGYR.appearance.setFlag('harvest', null), 150);
+    }
+    return profileLinks;
+  }
+
+  /* View helpers ------------------------------------------------------------- */
+
+  function head(title, onBack, extra) {
+    return h('div', { class: 'sgyr-qs__head sgyr-amv__head' },
+      h('button', { type: 'button', class: 'sgyr-icon-button sgyr-qs__back', 'aria-label': 'Back to menu', on: { click: onBack } }, icon('arrowLeft', { size: 18 })),
+      h('h2', { class: 'sgyr-qs__title' }, title),
+      extra || null);
+  }
+
+  function skeleton(n) {
+    return h('ul', { class: 'sgyr-amv__list', 'aria-busy': 'true' },
+      Array.from({ length: n }, () => h('li', { class: 'sgyr-amv__row is-skeleton' }, h('span', { class: 'sgyr-amv__lead' }), h('span', { class: 'sgyr-amv__lines' }, h('span'), h('span')))));
+  }
+
+  function failed(text, fallback) {
+    return h('div', { class: 'sgyr-amv__empty' },
+      h('p', null, text),
+      fallback ? h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: fallback } }, 'Open Schoology’s menu') : null);
+  }
+
+  const NOTE_ICON = { grade_add: ['award', 'green'], course_materials_add: ['fileText', 'blue'], discussion: ['discussion', 'violet'] };
+
+  /* Notifications view ------------------------------------------------------- */
+
+  function notificationsView({ onBack, openOriginal }) {
+    const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
+    const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Notifications' },
+      head('Notifications', onBack, h('a', { class: 'sgyr-amv__all', href: '/home/notifications' }, 'See all')),
+      body,
+      h('div', { class: 'sgyr-amv__foot' },
+        h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => openOriginal('notifications') } }, 'Open in Schoology')));
+    notifications().then((list) => {
+      if (!list.length) { body.replaceChildren(failed('You’re all caught up.')); return; }
+      body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((n) => {
+        const [ic, tone] = NOTE_ICON[n.type] || (/discussion/.test(n.type) ? NOTE_ICON.discussion : ['inbox', 'slate']);
+        const text = [];
+        n.parts.forEach((part, i) => {
+          if (part) text.push(part);
+          if (i < n.args.length && i < n.parts.length - 1) text.push(h('strong', null, n.args[i]));
+        });
+        return h('li', null, h('a', { class: 'sgyr-amv__row' + (n.unread ? ' is-unread' : ''), href: n.url },
+          h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--' + tone }, icon(ic, { size: 16 })),
+          h('span', { class: 'sgyr-amv__lines' },
+            h('span', { class: 'sgyr-amv__text' }, text),
+            h('span', { class: 'sgyr-amv__meta' }, n.when))));
+      })));
+    }).catch(() => body.replaceChildren(failed('Couldn’t load notifications.', () => openOriginal('notifications'))));
+    return view;
+  }
+
+  /* Messages view ------------------------------------------------------------ */
+
+  function messagesView({ onBack, openOriginal }) {
+    const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
+    const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Messages' },
+      head('Messages', onBack, h('a', { class: 'sgyr-amv__all', href: '/messages/inbox' }, 'Inbox')),
+      body,
+      h('div', { class: 'sgyr-amv__foot' },
+        h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => openOriginal('messages') } }, 'Open in Schoology'),
+        h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/messages/new' }, icon('mail', { size: 14 }), 'New message')));
+    messages().then((list) => {
+      if (!list.length) { body.replaceChildren(failed('No messages yet.')); return; }
+      body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((m) => h('li', null,
+        h('a', { class: 'sgyr-amv__row' + (m.unread ? ' is-unread' : ''), href: m.url },
+          m.avatar ? h('img', { class: 'sgyr-amv__lead sgyr-amv__avatar', src: m.avatar, alt: '' }) : h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--teal' }, icon('user', { size: 16 })),
+          h('span', { class: 'sgyr-amv__lines' },
+            h('span', { class: 'sgyr-amv__top' }, h('strong', null, m.name), h('span', { class: 'sgyr-amv__meta' }, m.when)),
+            h('span', { class: 'sgyr-amv__text' }, m.title),
+            h('span', { class: 'sgyr-amv__meta sgyr-amv__preview' }, (m.mine ? 'You: ' : '') + m.preview)))))));
+    }).catch(() => body.replaceChildren(failed('Couldn’t load messages.', () => openOriginal('messages'))));
+    return view;
+  }
+
+  /* Profile view ------------------------------------------------------------- */
+
+  function profileView({ onBack, profile, button }) {
+    const rows = h('div', { class: 'sgyr-amv__body sgyr-amv__body--profile' }, skeleton(3));
+    const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Profile and account' },
+      head('Profile & account', onBack),
+      h('div', { class: 'sgyr-amv__hero' },
+        profile.avatar ? h('img', { class: 'sgyr-amv__hero-avatar', src: profile.avatar, alt: '' }) : h('span', { class: 'sgyr-amv__hero-avatar sgyr-am__icon sgyr-am__icon--slate' }, icon('user', { size: 22 })),
+        h('div', null,
+          h('strong', { class: 'sgyr-amv__hero-name' }, profile.name || 'Your account'),
+          h('span', { class: 'sgyr-amv__meta', 'data-school': '' }, ''))),
+      rows);
+    const link = (ic, label, href, sub) => h('a', { class: 'sgyr-amv__row sgyr-amv__row--link', href },
+      h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--slate' }, icon(ic, { size: 16 })),
+      h('span', { class: 'sgyr-amv__lines' }, h('span', { class: 'sgyr-amv__text' }, label), sub ? h('span', { class: 'sgyr-amv__meta' }, sub) : null),
+      icon('chevronRight', { size: 14 }));
+    harvestProfile(button).then((links) => {
+      const l = links || {};
+      const school = view.querySelector('[data-school]');
+      if (school) school.textContent = l.schoolName || '';
+      const signOut = h('button', { type: 'button', class: 'sgyr-amv__row sgyr-amv__row--danger' },
+        h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--rose' }, icon('external', { size: 16 })),
+        h('span', { class: 'sgyr-amv__lines' }, h('span', { class: 'sgyr-amv__text' }, 'Sign out')));
+      const confirm = h('div', { class: 'sgyr-amv__confirm', hidden: true },
+        h('span', null, 'Sign out of Schoology?'),
+        h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { confirm.hidden = true; signOut.hidden = false; signOut.focus(); } } }, 'Cancel'),
+        h('a', { class: 'sgyr-button sgyr-button--danger', href: l.logout || '/logout' }, 'Sign out'));
+      signOut.addEventListener('click', () => {
+        signOut.hidden = true;
+        confirm.hidden = false;
+        const cancel = confirm.querySelector('button');
+        if (cancel) cancel.focus();
+      });
+      rows.replaceChildren(
+        h('div', { class: 'sgyr-amv__group' },
+          l.profile ? link('user', 'Your profile', l.profile) : null,
+          l.school ? link('home', l.schoolName || 'School', l.school, 'School page') : null,
+          link('sliders', 'Account settings', l.settings || '/settings/account', 'Password, email, notifications'),
+          link('inbox', 'Subscriptions', l.subscriptions || '/subscriptions')),
+        h('div', { class: 'sgyr-amv__group' }, signOut, confirm));
+      // Schoology's dropdown may have taken focus while it was read.
+      if (view.isConnected && !view.contains(document.activeElement)) {
+        const back = view.querySelector('.sgyr-qs__back');
+        if (back) back.focus({ preventScroll: true });
+      }
+    });
+    return view;
+  }
+
+  SGYR.accountViews = Object.freeze({ notifications, messages, nextEvent, notificationsView, messagesView, profileView });
+})();

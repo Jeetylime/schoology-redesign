@@ -37,6 +37,12 @@
     sliders: ['M14 4.5h3v4h-3zM7 15.5h3v4H7z', 'M4 6.5h10M17 6.5h3M14 4.5h3v4h-3zM4 17.5h3M10 17.5h10M7 15.5h3v4H7z'],
     clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'],
     book: ['M5 4.5h10.5a2 2 0 0 1 2 2V19H7a2 2 0 0 1-2-2z', 'M5 17V6.5a2 2 0 0 1 2-2h12V17H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12M9 8.5h6'],
+    chart: ['M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z', 'M4 20h16M5 20V11h3v9M10.5 20V5h3v15M16 20v-7h3v7'],
+    users: ['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5'],
+    folder: ['M3.5 7.5h17V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z', 'M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z'],
+    grid: ['M4 4h7v7H4z', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+    sun: ['M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'],
+    moon: ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
     chevron: [null, 'M6 9l6 6 6-6']
   };
 
@@ -198,12 +204,14 @@
 
   function item(opts) {
     const content = [
-      h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + opts.tone }, glyph(opts.icon, 20)),
-      h('span', { class: 'sgyr-am__label' }, opts.label),
+      h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + opts.tone }, opts.subject ? h('span', { class: 'sgyr-am__subject', 'data-sgyr-subject': opts.subject }) : glyph(opts.icon, 20)),
+      h('span', { class: 'sgyr-am__label' }, opts.label, opts.sub ? h('span', { class: 'sgyr-am__sub-label' }, opts.sub) : null),
       opts.count ? h('span', { class: 'sgyr-am__count' }, String(opts.count)) : null,
       opts.hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, opts.hint) : null
     ];
-    const attrs = { class: 'sgyr-am__item', 'aria-label': opts.label + (opts.count ? ', ' + opts.count + ' unread' : '') };
+    const attrs = { class: 'sgyr-am__item', 'aria-label': opts.label + (opts.sub ? ', ' + opts.sub : '') + (opts.count ? ', ' + opts.count + ' unread' : '') };
+    if (opts.title) attrs.title = opts.title;
+    if (opts.tile) attrs['data-tile'] = opts.tile;
     return opts.href
       ? h('a', Object.assign(attrs, { href: opts.href }), content)
       : h('button', Object.assign(attrs, { type: 'button', on: { click: () => { if (!opts.keepOpen) close(false); opts.run(); } } }), content);
@@ -219,30 +227,202 @@
     requestAnimationFrame(() => el.click());
   }
 
+  /* Tiles ------------------------------------------------------------------ */
+
+  // Four pinned tiles (kv 'sgyrTiles'); right-click or long-press to swap.
+  const TILE_KEY = 'sgyrTiles';
+  const DEFAULT_TILES = ['notifications', 'messages', 'calendar', 'apps'];
+  let tiles = DEFAULT_TILES.slice();
+  let nextEvent = null;
+
+  const TILES = {
+    notifications: () => ({ icon: 'bell', tone: 'amber', label: 'Notifications', count: unread('notifications'), keepOpen: true, run: () => showView('notifications') }),
+    messages: () => ({ icon: 'mail', tone: 'teal', label: 'Messages', count: unread('messages'), keepOpen: true, run: () => showView('messages') }),
+    calendar: () => ({ icon: 'calendar', tone: 'rose', label: 'Calendar', href: '/calendar', sub: nextEvent ? nextEvent.date : '', title: nextEvent ? 'Next: ' + nextEvent.title + ' · ' + nextEvent.date : '' }),
+    apps: () => ({ icon: 'apps', tone: 'violet', label: 'Apps', run: () => openOriginal('apps') }),
+    grades: () => ({ icon: 'chart', tone: 'blue', label: 'Grades', href: '/grades/grades' }),
+    groups: () => ({ icon: 'users', tone: 'teal', label: 'Groups', href: '/groups/my' }),
+    resources: () => ({ icon: 'folder', tone: 'amber', label: 'Resources', href: '/resources' }),
+    courses: () => ({ icon: 'book', tone: 'violet', label: 'Courses', href: '/courses' })
+  };
+  const TILE_NAMES = { notifications: 'Notifications', messages: 'Messages', calendar: 'Calendar', apps: 'Apps', grades: 'Grades', groups: 'Groups', resources: 'Resources', courses: 'Courses' };
+
+  function courseTile(id) {
+    const dir = SGYR.destinations && SGYR.destinations.snapshot();
+    const course = dir && dir.courses.find((c) => String(c.id) === id);
+    if (!course) return null;
+    const name = SGYR.courseNames.simplify(course.title).name;
+    return { subject: SGYR.courseNames.subjectForId(id, course.title), tone: 'slate', label: name, href: '/course/' + id + '/materials', title: name };
+  }
+
+  function tileOpts(key) {
+    if (key.startsWith('course:')) return courseTile(key.slice(7));
+    return TILES[key] ? TILES[key]() : null;
+  }
+
+  async function loadTiles() {
+    const saved = await SGYR.settingsStore.kv.get(TILE_KEY, null).catch(() => null);
+    if (Array.isArray(saved) && saved.length === 4) tiles = saved;
+  }
+
+  function setTile(index, key) {
+    const next = tiles.slice();
+    const already = next.indexOf(key);
+    if (already >= 0) next[already] = next[index]; // swap places
+    next[index] = key;
+    tiles = next;
+    SGYR.settingsStore.kv.set(TILE_KEY, tiles).catch(() => {});
+    buildPanel();
+    fitHeight();
+  }
+
+  /** Small picker over the grid: choose what a tile shows. */
+  function openPicker(index, anchor) {
+    closePicker();
+    const dir = SGYR.destinations && SGYR.destinations.snapshot();
+    const courses = (dir ? dir.courses : []).filter((c) => !SGYR.courseNames.isHidden(c.id));
+    const choice = (key, label) => h('button', {
+      type: 'button',
+      class: 'sgyr-am__pick' + (tiles[index] === key ? ' is-on' : ''),
+      role: 'menuitemradio',
+      'aria-checked': String(tiles[index] === key),
+      on: { click: () => { closePicker(); setTile(index, key); } }
+    }, label);
+    const picker = h('div', { class: 'sgyr-am__picker', role: 'menu', 'aria-label': 'Choose a tile' },
+      h('div', { class: 'sgyr-am__pick-h' }, 'Show in this tile'),
+      h('div', { class: 'sgyr-am__pick-grid' }, Object.keys(TILE_NAMES).map((k) => choice(k, TILE_NAMES[k]))),
+      courses.length ? h('div', { class: 'sgyr-am__pick-h' }, 'A course') : null,
+      courses.length ? h('div', { class: 'sgyr-am__pick-list' }, courses.map((c) => choice('course:' + c.id, SGYR.courseNames.simplify(c.title).name))) : null,
+      h('button', { type: 'button', class: 'sgyr-am__pick-reset', on: { click: () => { closePicker(); tiles = DEFAULT_TILES.slice(); SGYR.settingsStore.kv.set(TILE_KEY, tiles).catch(() => {}); buildPanel(); fitHeight(); } } }, 'Reset tiles'));
+    mainView.append(picker);
+    const a = anchor.getBoundingClientRect();
+    const m = mainView.getBoundingClientRect();
+    picker.style.top = Math.round(a.bottom - m.top + 6) + 'px';
+    const first = picker.querySelector('.is-on') || picker.querySelector('button');
+    if (first) first.focus();
+    picker.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.stopPropagation(); closePicker(); anchor.focus(); }
+    });
+  }
+
+  function closePicker() {
+    const old = mainView && mainView.querySelector('.sgyr-am__picker');
+    if (old) old.remove();
+  }
+
+  function bindTile(el, index) {
+    el.addEventListener('contextmenu', (event) => { event.preventDefault(); openPicker(index, el); });
+    let pressTimer = 0;
+    el.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') return;
+      pressTimer = setTimeout(() => { el.dataset.longpress = '1'; openPicker(index, el); }, 550);
+    });
+    for (const type of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(type, () => clearTimeout(pressTimer));
+    el.addEventListener('click', (event) => {
+      if (el.dataset.longpress) { event.preventDefault(); event.stopImmediatePropagation(); delete el.dataset.longpress; }
+    }, true);
+  }
+
+  /* Head extras -------------------------------------------------------------- */
+
+  function themeToggle() {
+    const dark = document.documentElement.getAttribute('data-sgyr-scheme') === 'dark';
+    return h('button', {
+      type: 'button',
+      class: 'sgyr-am__theme',
+      'aria-label': dark ? 'Switch to light theme' : 'Switch to dark theme',
+      title: dark ? 'Light theme' : 'Dark theme',
+      on: { click: (event) => {
+        event.stopPropagation();
+        SGYR.settingsStore.save({ theme: dark ? 'light' : 'dark' }).then(() => setTimeout(() => { if (isOpen() && currentView === 'main') buildPanel(); }, 60));
+      } }
+    }, glyph(dark ? 'sun' : 'moon', 18));
+  }
+
+  function searchField() {
+    const s = SGYR.state.settings;
+    const combo = s && s.shortcutsEnabled ? s.shortcuts.palette : '';
+    const hint = combo ? SGYR.settingsStore.shortcuts.comboText(combo) : '';
+    const field = h('input', {
+      type: 'search',
+      class: 'sgyr-am__search-input',
+      placeholder: 'Search courses, pages…',
+      'aria-label': 'Search courses, pages and actions',
+      autocomplete: 'off',
+      spellcheck: 'false'
+    });
+    // Typing here slides over to the search view, carrying the text.
+    field.addEventListener('input', () => showView('search', field.value));
+    field.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === 'ArrowDown') { event.preventDefault(); showView('search', field.value); }
+    });
+    return h('label', { class: 'sgyr-am__search' }, glyph('search', 18), field, hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, hint) : null);
+  }
+
+  let recents = [];
+
+  function recentRow() {
+    const list = recents.filter((r) => r.u && r.u !== location.pathname).slice(0, 3);
+    if (!list.length) return null;
+    return h('div', { class: 'sgyr-am__recent', role: 'group', 'aria-label': 'Recent' },
+      h('span', { class: 'sgyr-am__recent-h' }, 'Recent'),
+      list.map((r) => h('a', { class: 'sgyr-am__chip', href: r.u, title: r.t + (r.c ? ' · ' + r.c : '') }, r.t)));
+  }
+
   function buildPanel() {
     const { name, avatar } = profileInfo();
-    const settings = SGYR.state.settings;
-    const combo = settings && settings.shortcutsEnabled ? settings.shortcuts.palette : '';
-    const hint = combo ? SGYR.settingsStore.shortcuts.comboText(combo) : '';
-    const day = SGYR.schedule ? SGYR.schedule.dayOf(new Date()) : null;
+    const now = new Date();
+    const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
+    const grid = h('div', { class: 'sgyr-am__grid' });
+    tiles.forEach((key, i) => {
+      const opts = tileOpts(key) || TILES[DEFAULT_TILES[i]]();
+      const el = item(Object.assign({ tile: key }, opts));
+      el.title = (opts.title ? opts.title + '\n' : '') + 'Right-click to change';
+      bindTile(el, i);
+      grid.append(el);
+    });
     mainView.replaceChildren(...[
-      h('div', { class: 'sgyr-am__head', on: { click: secretTap } },
+      h('div', { class: 'sgyr-am__head' },
         avatar ? h('img', { class: 'sgyr-am__head-avatar', src: avatar, alt: '' }) : null,
-        h('div', { class: 'sgyr-am__head-text' },
+        h('div', { class: 'sgyr-am__head-text', on: { click: secretTap } },
           h('span', { class: 'sgyr-am__name' }, name || 'Your account'),
-          h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(new Date()) : new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())))),
-      h('div', { class: 'sgyr-am__grid' },
-        item({ icon: 'search', tone: 'blue', label: 'Search', hint, keepOpen: true, run: () => showView('search') }),
-        item({ icon: 'bell', tone: 'amber', label: 'Notifications', count: unread('notifications'), run: () => openOriginal('notifications') }),
-        item({ icon: 'mail', tone: 'teal', label: 'Messages', count: unread('messages'), run: () => openOriginal('messages') }),
-        item({ icon: 'calendar', tone: 'rose', label: 'Calendar', href: '/calendar' }),
-        item({ icon: 'apps', tone: 'violet', label: 'Apps', run: () => openOriginal('apps') })),
+          h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(now) : new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(now))),
+        themeToggle()),
+      searchField(),
+      grid,
+      recentRow(),
       h('div', { class: 'sgyr-am__list' },
-        item({ icon: 'user', tone: 'slate', label: 'Profile & account', run: () => openOriginal('profile') }),
+        item({ icon: 'user', tone: 'slate', label: 'Profile & account', keepOpen: true, run: () => showView('profile') }),
         item({ icon: 'sliders', tone: 'slate', label: 'Settings', keepOpen: true, run: () => showView('settings') }),
         item({ icon: 'book', tone: 'slate', label: 'Customize courses', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }),
         item({ icon: 'clock', tone: 'slate', label: 'School schedule', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }))
     ].filter(Boolean));
+    // Stagger the rows in (styles: .sgyr-am__view--main > * { --i }).
+    Array.from(mainView.children).forEach((el, i) => el.style.setProperty('--i', String(i)));
+    Array.from(grid.children).forEach((el, i) => el.style.setProperty('--i', String(2 + i * 0.5)));
+  }
+
+  /** Data the main view shows that comes from the network or storage. */
+  function refreshExtras() {
+    const tasks = [];
+    if (SGYR.accountViews && tiles.includes('calendar')) {
+      tasks.push(SGYR.accountViews.nextEvent().then((ev) => { nextEvent = ev; }));
+    }
+    if (SGYR.library) tasks.push(SGYR.library.items().then((lib) => { recents = lib.recent || []; }).catch(() => {}));
+    Promise.all(tasks).then(() => {
+      if (!isOpen() || currentView !== 'main' || mainView.querySelector('.sgyr-am__picker')) return;
+      const input = mainView.querySelector('.sgyr-am__search-input');
+      if (input && input.value) return;
+      const active = document.activeElement;
+      const hadSearch = active === input;
+      const focusedTile = active && active.dataset ? active.dataset.tile : '';
+      buildPanel();
+      mainView.classList.add('is-settled');
+      fitHeight();
+      const again = hadSearch ? mainView.querySelector('.sgyr-am__search-input')
+        : focusedTile ? mainView.querySelector('[data-tile="' + CSS.escape(focusedTile) + '"]') : null;
+      if (again) again.focus({ preventScroll: true });
+    });
   }
 
   function isOpen() {
@@ -257,11 +437,12 @@
     if (!active) return;
     const max = window.innerHeight - panel.getBoundingClientRect().top - 16;
     const want = currentView === 'search' ? 520 : active.scrollHeight;
+    if (currentView === 'main') closePicker();
     panel.style.height = Math.min(want, max) + 'px';
   }
 
   /** The search view: a text field that filters results right below it. */
-  function searchView() {
+  function searchView(initial) {
     const field = h('input', {
       type: 'search',
       class: 'sgyr-am-search__input',
@@ -278,12 +459,21 @@
         h('label', { class: 'sgyr-am-search__box' }, icon('search', { size: 16 }), field)),
       results);
     if (SGYR.palette) SGYR.palette.embed(results, field);
+    if (initial) {
+      field.value = initial;
+      field.dispatchEvent(new Event('input'));
+    }
     return { view, field };
   }
 
   /** Slide between the menu and a second view (settings or search). */
-  function showView(name) {
-    currentView = ['settings', 'search', 'dev'].includes(name) ? name : 'main';
+  const DETAIL_VIEWS = ['settings', 'search', 'dev', 'notifications', 'messages', 'profile'];
+
+  function showView(name, initial) {
+    currentView = DETAIL_VIEWS.includes(name) ? name : 'main';
+    closePicker();
+    const back = () => showView('main');
+    const V = SGYR.accountViews;
     if (currentView !== 'search' && SGYR.palette) SGYR.palette.unembed();
     let focusTarget = null;
     if (currentView === 'settings') {
@@ -292,19 +482,37 @@
     } else if (currentView === 'dev' && SGYR.devTools) {
       settingsView.replaceChildren(SGYR.devTools.render(() => showView('main')));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
+    } else if (V && currentView === 'notifications') {
+      settingsView.replaceChildren(V.notificationsView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); } }));
+      focusTarget = settingsView.querySelector('.sgyr-qs__back');
+    } else if (V && currentView === 'messages') {
+      settingsView.replaceChildren(V.messagesView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); } }));
+      focusTarget = settingsView.querySelector('.sgyr-qs__back');
+    } else if (V && currentView === 'profile') {
+      settingsView.replaceChildren(V.profileView({ onBack: back, profile: profileInfo(), button: original('profile') }));
+      focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (currentView === 'search') {
-      const { view, field } = searchView();
+      const { view, field } = searchView(initial);
       settingsView.replaceChildren(view);
       focusTarget = field;
     } else {
-      focusTarget = mainView.querySelector('.sgyr-am__item');
+      focusTarget = mainView.querySelector('.sgyr-am__search-input');
     }
     panel.dataset.view = currentView === 'main' ? 'main' : 'settings';
     panel.dataset.detail = currentView;
     mainView.inert = currentView !== 'main';
     settingsView.inert = currentView === 'main';
     fitHeight();
+    // Feeds load after the view is shown: refit when the content changes.
+    if (currentView !== 'main' && currentView !== 'search') watchHeight();
     if (focusTarget) focusTarget.focus({ preventScroll: true });
+  }
+
+  let heightObserver = null;
+  function watchHeight() {
+    if (heightObserver) heightObserver.disconnect();
+    heightObserver = new MutationObserver(() => { if (isOpen()) fitHeight(); });
+    heightObserver.observe(settingsView, { childList: true, subtree: true });
   }
 
   function open(view) {
@@ -313,13 +521,17 @@
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-instant');
+    mainView.classList.remove('is-settled');
     showView(view);
     requestAnimationFrame(() => panel.classList.remove('is-instant'));
+    refreshExtras();
   }
 
   function close(restoreFocus) {
     if (!isOpen()) return;
     if (currentView === 'search' && SGYR.palette) SGYR.palette.unembed();
+    closePicker();
+    if (heightObserver) heightObserver.disconnect();
     panel.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) trigger.focus();
@@ -346,6 +558,7 @@
     SGYR.appearance.setFlag('fold', 'on');
     renderTrigger();
     place();
+    loadTiles();
 
     const signal = SGYR.session.signal;
     document.addEventListener('keydown', (event) => {
@@ -357,7 +570,8 @@
       }
       if (event.key === 'Escape' && isOpen()) {
         event.stopPropagation();
-        if (currentView !== 'main') showView('main');
+        if (mainView.querySelector('.sgyr-am__picker')) closePicker();
+        else if (currentView !== 'main') showView('main');
         else close(true);
       }
     }, { capture: true, signal });
