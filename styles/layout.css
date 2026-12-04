@@ -31,6 +31,9 @@ html.sgyr #header > header {
   background: transparent !important;
   box-shadow: none !important;
   border: 0 !important;
+  /* Schoology's drop-shadow filter haloes everything in the bar (a soft
+     glow around the open menu button); #header has its own shadow. */
+  filter: none !important;
   min-height: var(--sgyr-header-h);
 }
 
@@ -84,15 +87,26 @@ html.sgyr #header nav[aria-label="Header Navigation"] :is(li, a, button, span, d
   word-spacing: normal !important;
 }
 
+/* Schoology paints focused header buttons with a white fill, a white
+   1px inset ring and a grey border (a white glow / outline after a click). The fill always
+   comes from --sgyr-nav-bg instead, and the ring is dropped; keyboard focus
+   keeps the redesign's own outline. */
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > :is(button, a:not([href="/home"])),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button {
+  background-color: var(--sgyr-nav-bg, transparent) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
 html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > :is(button, a:not([href="/home"])):hover,
 html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button:hover {
-  background: var(--sgyr-surface-3);
+  --sgyr-nav-bg: var(--sgyr-surface-3);
   color: var(--sgyr-text);
 }
 
 html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > button[aria-expanded="true"],
 html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button[aria-expanded="true"] {
-  background: var(--sgyr-accent-soft);
+  --sgyr-nav-bg: var(--sgyr-accent-soft);
   color: var(--sgyr-accent-soft-text);
 }
 
@@ -244,14 +258,14 @@ html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="course-list"], [data-sg
 html.sgyr[data-sgyr-page="groups"] #header [data-sgyr-nav="groups"],
 html.sgyr[data-sgyr-page="resources"] #header [data-sgyr-nav="resources"],
 html.sgyr[data-sgyr-page="grades"] #header [data-sgyr-nav="grades"] {
-  background: var(--sgyr-surface-3);
+  --sgyr-nav-bg: var(--sgyr-surface-3);
   color: var(--sgyr-text) !important;
   font-weight: var(--sgyr-weight-semibold);
 }
 
 /* Open menu: accent (wins over "current section"). */
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type button[aria-expanded="true"] {
-  background: var(--sgyr-accent-soft) !important;
+  --sgyr-nav-bg: var(--sgyr-accent-soft);
   color: var(--sgyr-accent-soft-text) !important;
 }
 

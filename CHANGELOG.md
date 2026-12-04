@@ -3,6 +3,14 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-04 — 1.0.48
+
+### Fixed
+- Courses and Groups no longer get a white outline / glow when opened:
+  Schoology's focus fill, inset ring and border on header buttons, and the
+  drop-shadow filter on its header bar, are removed. Keyboard focus keeps
+  the redesign's own outline.
+
 ## 2026-12-04 — 1.0.47
 
 ### Added
