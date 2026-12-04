@@ -462,8 +462,10 @@
   async function resetNow() {
     const local = area();
     const current = await load();
-    // Resetting keeps the redesign switched on/off as the user left it.
-    const next = normalize({ enabled: current.enabled });
+    // Resetting keeps the redesign switched on/off as the user left it, and
+    // keeps your own data — hidden courses, period labels and the school
+    // schedule — which are edited elsewhere and aren't "settings" to reset.
+    const next = normalize({ enabled: current.enabled, courseOverrides: current.courseOverrides, schoolSchedule: current.schoolSchedule });
     if (local) await local.set({ [STORAGE_KEY]: next });
     return next;
   }

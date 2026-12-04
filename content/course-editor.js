@@ -68,7 +68,7 @@
     return h('li', { class: 'sgyr-ce__row' + (visible ? '' : ' is-hidden'), dataset: { id: course.id } },
       h('label', { class: 'sgyr-ce__show', for: switchId },
         toggle,
-        h('span', { class: 'sgyr-visually-hidden' }, 'Show in menus')),
+        h('span', { class: 'sgyr-visually-hidden' }, 'Show ' + shown.name + (copy ? ' (copy ' + copy + ')' : '') + ' in menus')),
       h('div', { class: 'sgyr-ce__text', id: 'sgyr-ce-name-' + course.id },
         h('span', { class: 'sgyr-ce__name' },
           h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': subject, 'aria-hidden': 'true' }),

@@ -198,10 +198,11 @@
         const label = linkLabel.value.trim();
         let url = linkUrl.value.trim();
         if (!label || !url) { linkMsg.textContent = 'Add a label and an address.'; return; }
-        if (!url.startsWith('/')) {
-          if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-          try { new URL(url); } catch (err) { linkMsg.textContent = 'That address doesn’t look right.'; return; }
-        }
+        // "//host/…" and bare "host/…" are other sites: make them https.
+        if (url.startsWith('//')) url = 'https:' + url;
+        else if (!url.startsWith('/') && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+        url = AM.safeLinkUrl(url);
+        if (!url) { linkMsg.textContent = 'That address doesn’t look right.'; return; }
         AM.setLayout({ list: list.concat(AM.linkKey(label, url, linkIcon)) });
         draw('add');
       } } }, 'Add link');

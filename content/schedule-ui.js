@@ -171,11 +171,29 @@
     const cfg = S.config();
     const byId = new Map(cfg.bells.map((b) => [b.id, b]));
     const inputs = [];
+    const problem = h('p', { class: 'sgyr-sched__error', hidden: true });
     const save = async () => {
       const bells = [];
+      const bad = [];
       for (const { id, start, end } of inputs) {
-        if (start.value && end.value && end.value > start.value) bells.push({ id, start: start.value, end: end.value });
+        // A period is either fully cleared (it doesn't meet) or has an end
+        // after its start; anything in between waits instead of being dropped.
+        const empty = !start.value && !end.value;
+        const ok = empty || (start.value && end.value && end.value > start.value);
+        for (const el of [start, end]) {
+          if (ok) el.removeAttribute('aria-invalid');
+          else el.setAttribute('aria-invalid', 'true');
+        }
+        if (!ok) bad.push(S.PERIOD_LABEL(id));
+        else if (!empty) bells.push({ id, start: start.value, end: end.value });
       }
+      if (bad.length) {
+        problem.textContent = bad.join(', ') + (bad.length === 1 ? ' needs' : ' need') + ' an end time after the start time. Not saved yet.';
+        problem.hidden = false;
+        announce(problem.textContent);
+        return;
+      }
+      problem.hidden = true;
       await S.setBells(bells);
       announce('Bell times saved.');
     };
@@ -200,6 +218,7 @@
       h('table', { class: 'sgyr-sched__bells' },
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, h('span', { class: 'sgyr-visually-hidden' }, 'Period')), h('th', { scope: 'col' }, 'Starts'), h('th', { scope: 'col' }, 'Ends'))),
         h('tbody', null, rows)),
+      problem,
       h('div', { class: 'sgyr-sched__row' }, reset));
   }
 

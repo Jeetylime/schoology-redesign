@@ -75,6 +75,9 @@
     }
     const courseToggle = courseEl.querySelector(':scope > div > a[role="button"]');
     const table = courseEl.querySelector('.gradebook-course-grades');
+    // The course heading is a link-button: Enter works natively, Space would
+    // scroll the page instead.
+    if (courseToggle) SGYR.a11y.makeKeyboardButton(courseToggle, { enter: false, space: true });
     if (courseToggle && table) setExpanded(courseToggle, table.getClientRects().length > 0);
   }
 

@@ -25,7 +25,9 @@
   const { h } = SGYR.dom;
   let timer = 0;
 
-  const btn = (text, run, extra) => h('button', { type: 'button', class: 'sgyr-devv__btn' + (extra ? ' ' + extra : ''), on: { click: run } }, text);
+  // run(event, button): the button is passed along because event.currentTarget
+  // is gone by the time a promise resolves.
+  const btn = (text, run, extra) => h('button', { type: 'button', class: 'sgyr-devv__btn' + (extra ? ' ' + extra : ''), on: { click: (event) => run(event, event.currentTarget) } }, text);
   const section = (title, ...kids) => h('section', { class: 'sgyr-devv__section' }, h('h3', { class: 'sgyr-devv__h' }, title), ...kids);
   const row = (...kids) => h('div', { class: 'sgyr-devv__row' }, ...kids);
   const pad = (n) => String(n).padStart(2, '0');
@@ -172,7 +174,7 @@
             btn('7:25 AM', () => setClock(schoolDayAt(7 * 60 + 25))),
             btn('5:30 PM', () => setClock(schoolDayAt(17 * 60 + 30))),
             btn('Real time', () => setClock(null))),
-          row(btn('Run checks', (e) => { D.runChecks().then(refresh); flash(e.currentTarget, 'Ran'); }, 'is-primary')),
+          row(btn('Run checks', (e, b) => { D.runChecks().then(refresh); flash(b, 'Ran'); }, 'is-primary')),
           h('p', { class: 'sgyr-devv__muted' }, 'Checks: class ending (≤5 min left), day greeting, due tonight (after 5 PM). Turn on “Ignore show-once” to repeat them.')),
         section('Behaviour',
           switchRow('Hold chips open', () => D.hold, (v) => D.setHold(v)),
@@ -183,14 +185,14 @@
           row(btn('Clear fakes', () => { bump('notifications', 0); bump('messages', 0); }))),
         section('Memory',
           h('div', { class: 'sgyr-devv__chips' },
-            btn('Forget shown', (e) => D.reset('once').then(() => { refresh(); flash(e.currentTarget, 'Done'); })),
-            btn('Forget grades', (e) => D.reset('grades').then(() => flash(e.currentTarget, 'Done'))),
-            btn('Forget To-Do', (e) => D.reset('todo').then(() => flash(e.currentTarget, 'Done'))),
-            btn('Forget all', (e) => D.reset('all').then(() => { refresh(); flash(e.currentTarget, 'Done'); }))),
+            btn('Forget shown', (e, b) => D.reset('once').then(() => { refresh(); flash(b, 'Done'); })),
+            btn('Forget grades', (e, b) => D.reset('grades').then(() => flash(b, 'Done'))),
+            btn('Forget To-Do', (e, b) => D.reset('todo').then(() => flash(b, 'Done'))),
+            btn('Forget all', (e, b) => D.reset('all').then(() => { refresh(); flash(b, 'Done'); }))),
           h('p', { class: 'sgyr-devv__muted' }, 'After forgetting grades or To-Do, the next visit only records; the one after can pop.')),
         section('Welcome tour',
           row(btn('Start tour', () => SGYR.tour && SGYR.tour.start(true), 'is-primary'),
-            btn('Show on next load', (e) => SGYR.tour && SGYR.tour.reset().then(() => flash(e.currentTarget, 'Will show')))),
+            btn('Show on next load', (e, b) => SGYR.tour && SGYR.tour.reset().then(() => flash(b, 'Will show')))),
           h('p', { class: 'sgyr-devv__muted' }, 'It starts by itself once, on the first session after install.')),
         section('Recent pop-outs', log));
 

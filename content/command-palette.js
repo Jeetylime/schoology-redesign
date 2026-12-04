@@ -159,13 +159,23 @@
     return items;
   }
 
+  /** Same page, different spelling: "https://site/assignment/1/info" = "/assignment/1". */
+  const samePage = (url) => {
+    let u = String(url || '');
+    if (u.startsWith(location.origin)) u = u.slice(location.origin.length);
+    return u.replace(/[?#].*$/, '').replace(/\/info\/?$/, '').replace(/\/$/, '');
+  };
+
   function allItems(query) {
     const items = [];
+    // Each page is listed once: To-Do first, then Recent, then Materials.
+    const seenUrls = new Set();
     // On home the live To-Do list; elsewhere the copy saved on the last
     // home visit. All of it is searchable; 5 show with an empty query.
     const live = SGYR.homePage && SGYR.homePage.dueSoon ? SGYR.homePage.dueSoon(Infinity) : [];
     const due = (live.length ? live : cachedDue).slice(0, query ? Infinity : 5);
     for (const task of due) {
+      seenUrls.add(samePage(task.url));
       items.push({
         id: 'due-' + task.url,
         group: 'Due soon',
@@ -177,6 +187,8 @@
       });
     }
     for (const r of library.recent) {
+      if (seenUrls.has(samePage(r.u))) continue;
+      seenUrls.add(samePage(r.u));
       items.push({
         id: 'recent-' + r.u,
         group: 'Recent',
@@ -188,9 +200,9 @@
       });
     }
     if (query) {
-      const seenUrls = new Set(items.map((i) => i.url));
       for (const m of library.materials) {
-        if (seenUrls.has(m.url)) continue;
+        if (seenUrls.has(samePage(m.url))) continue;
+        seenUrls.add(samePage(m.url));
         items.push({
           id: 'material-' + m.url,
           group: 'Materials',
@@ -380,7 +392,28 @@
     const el = options[index].el;
     el.setAttribute('aria-selected', 'true');
     input.setAttribute('aria-activedescendant', el.id);
-    if (opts && opts.scroll) el.scrollIntoView({ block: 'nearest' });
+    if (opts && opts.scroll) scrollToOption(el);
+  }
+
+  /**
+   * Bring an option into view by scrolling only its list. scrollIntoView
+   * would also nudge the account menu's clipped panel around it.
+   */
+  function scrollToOption(el) {
+    let box = el.parentElement;
+    while (box && box !== document.body) {
+      const oy = getComputedStyle(box).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && box.scrollHeight > box.clientHeight) break;
+      box = box.parentElement;
+    }
+    if (!box || box === document.body) return;
+    const r = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    // Leave room for the sticky group label above the first option.
+    const label = el.closest('[role="group"]') && el.closest('[role="group"]').querySelector('.sgyr-palette__group-label');
+    const pad = label && el.previousElementSibling === label ? label.offsetHeight + 4 : 4;
+    if (r.top < b.top + pad) box.scrollTop -= b.top + pad - r.top;
+    else if (r.bottom > b.bottom - 4) box.scrollTop += r.bottom - b.bottom + 4;
   }
 
   function move(delta) {

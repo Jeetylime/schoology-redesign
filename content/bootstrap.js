@@ -118,15 +118,7 @@
     setTimeout(() => SGYR.safe('open from options', () => {
       if (m[1] === 'courses') SGYR.courseEditor.open();
       else if (m[1] === 'schedule') SGYR.scheduleUI.open();
-      else {
-        SGYR.accountMenu.open('settings');
-        setTimeout(() => {
-          // Scroll the settings list only (scrollIntoView would also move the panel).
-          const section = document.getElementById('sgyr-qs-menu');
-          const list = section && section.closest('.sgyr-qs__body');
-          if (list) list.scrollTo({ top: list.scrollTop + section.getBoundingClientRect().top - list.getBoundingClientRect().top - 8, behavior: 'smooth' });
-        }, 450);
-      }
+      else SGYR.accountMenu.editMenu();
     }), 900);
   }
 

@@ -22,10 +22,25 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
   position: absolute !important;
   width: 1px !important;
+  min-width: 0 !important;
+  max-width: 1px !important;
   height: 1px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
   overflow: hidden !important;
   clip-path: inset(50%) !important;
   opacity: 0 !important;
+}
+
+/* The profile button's avatar-ring styling (header-menus.css) is more
+   specific than the rule above; while the menu is folded it must still
+   shrink to nothing, or it pokes past the right edge on narrow windows. */
+html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-child > li:last-child > div > button {
+  width: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Their dropdowns open under the new trigger, at the right edge. */
@@ -340,6 +355,7 @@ html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label {
 }
 
 html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label,
+html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label-text,
 html.sgyr .sgyr-am__sub-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -409,7 +425,10 @@ html.sgyr .sgyr-am__view {
 }
 
 html.sgyr .sgyr-am__view--main {
+  max-height: var(--sgyr-am-max, none);
   padding: var(--sgyr-space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__view--main,
@@ -855,6 +874,7 @@ html.sgyr .sgyr-am__view--main { position: relative; }
 
 html.sgyr .sgyr-am__picker {
   position: absolute;
+  box-sizing: border-box;
   z-index: 2;
   right: var(--sgyr-space-3);
   left: var(--sgyr-space-3);

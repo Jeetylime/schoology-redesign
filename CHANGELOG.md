@@ -3,6 +3,37 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-04 — 1.0.44 (full test pass)
+
+### Fixed
+- **Security:** custom links are checked when the menu draws them, so a
+  `javascript:` or `data:` address from an edited or restored backup can
+  never become a clickable link; `//host` addresses are treated as other
+  sites.
+- **Reset settings** no longer wipes hidden courses, period labels or your
+  school schedule.
+- **Bell times:** an end time before the start (or a half-cleared period) no
+  longer silently deletes that period; the field is marked and nothing is
+  saved until it's fixed.
+- The account menu **scrolls on short windows** instead of cutting off the
+  bottom rows; the tile picker fits inside it and follows the scroll.
+- **Pages no longer scroll sideways** (course and assignment pages at full
+  width, every page on narrow windows): Schoology's hidden profile button
+  stuck out past the edge.
+- On narrow windows the menu keeps your **name**, and the **Apps** tile no
+  longer opens Notifications (Schoology hides Apps there; a pop-out says so).
+- **Grade Report:** Space on a course expands it instead of scrolling the
+  page.
+- **Search** lists each page once (To-Do, recent pages and materials no
+  longer repeat the same assignment), and moving through results no longer
+  nudges the menu panel.
+- Long tile names end in "…" and show in full on hover.
+- "Edit profile menu…" from the tile picker no longer pushes the panel's
+  header out of view.
+- Developer view: "Forget …" and "Show on next load" no longer throw an error.
+- Customize courses: each checkbox is named after its course for screen
+  readers.
+
 ## 2026-12-04 — 1.0.35 to 1.0.43
 
 ### Added

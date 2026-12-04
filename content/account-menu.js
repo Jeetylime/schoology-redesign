@@ -118,10 +118,9 @@
       case 'notifications': return buttons.find((b) => /notification/.test(label(b))) || null;
       case 'calendar': return buttons.find((b) => /calendar/.test(label(b))) || null;
       case 'search': return buttons.find((b) => /^search/.test(label(b))) || null;
-      case 'apps': {
-        const li = list.children[1];
-        return li ? li.querySelector('button') : null;
-      }
+      // Narrow windows drop Search, Apps and Calendar from this list, so
+      // match by label rather than position.
+      case 'apps': return buttons.find((b) => /\bapps\b/.test(label(b))) || null;
       case 'profile': {
         const li = list.lastElementChild;
         return li ? li.querySelector('button') : null;
@@ -158,11 +157,19 @@
     }
   }
 
+  // Schoology leaves the name out of its profile button on narrow windows;
+  // the last one seen is kept (kv 'sgyrProfileName') to fill in.
+  let savedName = '';
+
   function profileInfo() {
     const button = original('profile');
     const img = button && button.querySelector('img');
-    const name = button ? button.textContent.replace(/\s+/g, ' ').trim() : '';
-    return { name, avatar: img ? img.getAttribute('src') : '' };
+    const shown = button ? button.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (shown && shown !== savedName) {
+      savedName = shown;
+      SGYR.settingsStore.kv.set('sgyrProfileName', shown).catch(() => {});
+    }
+    return { name: shown || savedName, avatar: img ? img.getAttribute('src') : '' };
   }
 
   /* Trigger ---------------------------------------------------------------- */
@@ -240,7 +247,7 @@
       opts.subject
         ? h('span', { class: 'sgyr-am__icon sgyr-subject-chip', 'data-sgyr-subject': opts.subject, 'aria-hidden': 'true' })
         : h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + opts.tone }, glyph(opts.icon, 20)),
-      h('span', { class: 'sgyr-am__label' }, opts.label, opts.sub ? h('span', { class: 'sgyr-am__sub-label' }, opts.sub) : null),
+      h('span', { class: 'sgyr-am__label' }, h('span', { class: 'sgyr-am__label-text' }, opts.label), opts.sub ? h('span', { class: 'sgyr-am__sub-label' }, opts.sub) : null),
       opts.count ? h('span', { class: 'sgyr-am__count' }, String(opts.count)) : null,
       opts.hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, opts.hint) : null
     ];
@@ -254,7 +261,10 @@
 
   function openOriginal(kind) {
     const el = original(kind);
-    if (!el) return;
+    if (!el) {
+      if (kind === 'apps' && SGYR.island) SGYR.island.show({ id: 'apps-missing', icon: 'alert', tone: 'slate', text: 'Apps needs a wider window', sub: 'Schoology hides it at this size', duration: 3200 }, true);
+      return;
+    }
     SGYR.appearance.setFlag('fold-open', kind);
     const LABEL = { notifications: 'notifications', messages: 'Messages', apps: 'Apps' };
     if (LABEL[kind] && SGYR.island) SGYR.island.opening(LABEL[kind]);
@@ -318,11 +328,28 @@
   const LINK_TONE = Object.fromEntries(LINK_ICONS);
 
   /** "link:<label>|<url>|<icon>" → { label, url, icon } */
+  /**
+   * Only a path on this site ("/course/…") or an http(s) address can be a
+   * link. Anything else (javascript:, data:, "//host") from a hand-edited or
+   * restored layout is dropped, so it never becomes a clickable href.
+   */
+  function safeLinkUrl(url) {
+    const u = String(url || '').trim();
+    if (/^\/(?![\/\\])/.test(u)) return u;
+    if (!/^https?:\/\//i.test(u)) return '';
+    try {
+      const parsed = new URL(u);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (err) {
+      return '';
+    }
+  }
+
   function parseLink(key) {
     const [l, u, i] = key.slice(5).split('|');
     try {
       const icon = decodeURIComponent(i || 'link');
-      return { label: decodeURIComponent(l || ''), url: decodeURIComponent(u || ''), icon: LINK_TONE[icon] ? icon : 'link' };
+      return { label: decodeURIComponent(l || ''), url: safeLinkUrl(decodeURIComponent(u || '')), icon: LINK_TONE[icon] ? icon : 'link' };
     } catch (err) {
       return { label: '', url: '', icon: 'link' };
     }
@@ -445,12 +472,13 @@
         return [h('div', { class: 'sgyr-am__pick-h' }, g), h('div', { class: g === 'Courses' ? 'sgyr-am__pick-list' : 'sgyr-am__pick-grid' }, items.map((e) => choice(e.key, e.label)))];
       }).flat().filter(Boolean),
       h('button', { type: 'button', class: 'sgyr-am__pick-reset', on: { click: () => { closePicker(); setLayout({ tiles: DEFAULT_TILES.slice() }); } } }, 'Reset tiles'),
-      h('button', { type: 'button', class: 'sgyr-am__pick-reset', on: { click: () => { closePicker(); showView('settings'); setTimeout(() => { const sec = settingsView.querySelector('#sgyr-qs-menu'); if (sec) sec.scrollIntoView({ block: 'start' }); }, 400); } } }, 'Edit profile menu…'));
+      h('button', { type: 'button', class: 'sgyr-am__pick-reset', on: { click: () => { closePicker(); editMenu(); } } }, 'Edit profile menu…'));
     mainView.append(picker);
     const a = anchor.getBoundingClientRect();
     const m = mainView.getBoundingClientRect();
+    // Below the tile, in the main view's scrolled content.
     const top = Math.round(a.bottom - m.top + 6);
-    picker.style.top = top + 'px';
+    picker.style.top = top + mainView.scrollTop + 'px';
     // Fit inside the panel (it clips): scroll within what's left below.
     picker.style.maxHeight = Math.max(160, mainView.clientHeight - top - 10) + 'px';
     const first = picker.querySelector('.is-on') || picker.querySelector('button');
@@ -580,7 +608,9 @@
     tiles.forEach((key, i) => {
       const opts = entryOpts(key) || entryOpts(DEFAULT_TILES[i]);
       const el = item(Object.assign({ tile: key }, opts));
-      el.title = (opts.title ? opts.title + '\n' : '') + 'Right-click to change';
+      // Tiles are narrow: lead with the full name when it may be cut short.
+      const full = !opts.title && opts.label.length > 11 ? opts.label : '';
+      el.title = [opts.title, full, 'Right-click to change'].filter(Boolean).join('\n');
       bindTile(el, i);
       grid.append(el);
     });
@@ -654,10 +684,24 @@
   function fitHeight() {
     const active = currentView === 'main' ? mainView : settingsView;
     if (!active) return;
-    const max = window.innerHeight - panel.getBoundingClientRect().top - 16;
+    const max = Math.max(160, window.innerHeight - panel.getBoundingClientRect().top - 16);
+    // The main view scrolls inside this when the window is short.
+    panel.style.setProperty('--sgyr-am-max', max + 'px');
     const want = currentView === 'search' ? 520 : active.scrollHeight;
     if (currentView === 'main') closePicker();
     panel.style.height = Math.min(want, max) + 'px';
+  }
+
+  /** Open Redesign settings scrolled to the Profile menu editor. */
+  function editMenu() {
+    if (!isOpen()) open('settings');
+    else showView('settings');
+    setTimeout(() => {
+      // Scroll the settings list only (scrollIntoView would also move the panel).
+      const section = settingsView && settingsView.querySelector('#sgyr-qs-menu');
+      const list = section && section.closest('.sgyr-qs__body');
+      if (list) list.scrollTo({ top: list.scrollTop + section.getBoundingClientRect().top - list.getBoundingClientRect().top - 8, behavior: 'smooth' });
+    }, 450);
   }
 
   /** The search view: a text field that filters results right below it. */
@@ -811,6 +855,9 @@
     renderTrigger();
     place();
     loadTiles();
+    SGYR.settingsStore.kv.get('sgyrProfileName', '').then((n) => {
+      if (n && !savedName) { savedName = n; renderTrigger(); }
+    }).catch(() => {});
     // The calendar tile shows the last known next event until a fresh read.
     if (SGYR.accountViews) SGYR.accountViews.savedFeed('nextEvent').then((e) => { if (e && !nextEvent) nextEvent = e.value; }).catch(() => {});
     try { chrome.storage.onChanged.addListener(onStorage); } catch (err) { /* context gone */ }
@@ -834,6 +881,7 @@
       if (isOpen() && !wrap.contains(event.target)) close(false);
     }, { capture: true, signal });
     window.addEventListener('resize', place, { signal });
+    window.addEventListener('resize', () => { if (isOpen()) fitHeight(); }, { signal });
     resizeObserver = new ResizeObserver(place);
     resizeObserver.observe(header);
     // Unread counts and the avatar come from Schoology's header, which can
@@ -859,5 +907,5 @@
     settingsView = null;
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, open, close, editMenu, safeLinkUrl, refresh: renderTrigger, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();
