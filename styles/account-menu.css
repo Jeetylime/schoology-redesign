@@ -317,14 +317,17 @@ html.sgyr .sgyr-am__grid {
   border-bottom: 1px solid var(--sgyr-divider);
 }
 
+/* Icons sit on one line whatever the label below holds (the Calendar
+   tile's extra date line hangs below, it doesn't push its icon up). */
 html.sgyr .sgyr-am__grid > .sgyr-am__item {
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
   min-width: 0;
-  min-height: 78px;
-  padding: var(--sgyr-space-2) 4px;
-  font-size: var(--sgyr-text-xs);
+  min-height: 84px;
+  padding: 12px 2px 8px;
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
   text-align: center;
 }
 
@@ -779,7 +782,7 @@ html.sgyr .sgyr-devv__muted {
 
 html.sgyr .sgyr-devv__muted { margin: 0; font-size: var(--sgyr-text-xs); }
 
-/* Main view: theme toggle, search field, recent chips, tile picker ------- */
+/* Main view: theme toggle, search field, tile picker --------------------- */
 html.sgyr .sgyr-am__theme {
   display: inline-grid;
   flex: 0 0 auto;
@@ -843,47 +846,6 @@ html.sgyr .sgyr-am__search-input::placeholder { color: var(--sgyr-text-muted); o
 html.sgyr .sgyr-am__search-input::-webkit-search-cancel-button { display: none; }
 
 html.sgyr .sgyr-am__grid { padding-top: var(--sgyr-space-2); }
-
-/* Recent: one compact line of chips */
-html.sgyr .sgyr-am__recent {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: var(--sgyr-space-2) 2px;
-  overflow: hidden;
-  border-bottom: 1px solid var(--sgyr-divider);
-}
-
-html.sgyr .sgyr-am__recent-h {
-  flex: 0 0 auto;
-  margin-right: 2px;
-  color: var(--sgyr-text-muted);
-  font-size: 10.5px;
-  font-weight: var(--sgyr-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-html.sgyr .sgyr-am__chip {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 120px;
-  padding: 3px 9px;
-  overflow: hidden;
-  border: 1px solid var(--sgyr-border);
-  border-radius: var(--sgyr-radius-pill);
-  background: var(--sgyr-surface-2, var(--sgyr-surface));
-  color: var(--sgyr-text-2) !important;
-  font-size: 11.5px;
-  text-decoration: none !important;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.sgyr .sgyr-am__chip:hover {
-  border-color: var(--sgyr-accent);
-  color: var(--sgyr-text) !important;
-}
 
 /* Tile picker */
 html.sgyr .sgyr-am__view--main { position: relative; }

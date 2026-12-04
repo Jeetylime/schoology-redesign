@@ -359,16 +359,6 @@
     return h('label', { class: 'sgyr-am__search' }, glyph('search', 18), field, hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, hint) : null);
   }
 
-  let recents = [];
-
-  function recentRow() {
-    const list = recents.filter((r) => r.u && r.u !== location.pathname).slice(0, 3);
-    if (!list.length) return null;
-    return h('div', { class: 'sgyr-am__recent', role: 'group', 'aria-label': 'Recent' },
-      h('span', { class: 'sgyr-am__recent-h' }, 'Recent'),
-      list.map((r) => h('a', { class: 'sgyr-am__chip', href: r.u, title: r.t + (r.c ? ' · ' + r.c : '') }, r.t)));
-  }
-
   function buildPanel() {
     const { name, avatar } = profileInfo();
     const now = new Date();
@@ -390,7 +380,6 @@
         themeToggle()),
       searchField(),
       grid,
-      recentRow(),
       h('div', { class: 'sgyr-am__list' },
         item({ icon: 'user', tone: 'slate', label: 'Profile & account', keepOpen: true, run: () => showView('profile') }),
         item({ icon: 'sliders', tone: 'slate', label: 'Settings', keepOpen: true, run: () => showView('settings') }),
@@ -408,7 +397,6 @@
     if (SGYR.accountViews && tiles.includes('calendar')) {
       tasks.push(SGYR.accountViews.nextEvent().then((ev) => { nextEvent = ev; }));
     }
-    if (SGYR.library) tasks.push(SGYR.library.items().then((lib) => { recents = lib.recent || []; }).catch(() => {}));
     Promise.all(tasks).then(() => {
       if (!isOpen() || currentView !== 'main' || mainView.querySelector('.sgyr-am__picker')) return;
       const input = mainView.querySelector('.sgyr-am__search-input');
