@@ -1131,8 +1131,3 @@ html.sgyr[data-sgyr-hide-grades="on"] #header nav[aria-label="Header Navigation"
 html.sgyr[data-sgyr-hide-resources="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:has(> a[href="/resources"]) {
   display: none !important;
 }
-
-html.sgyr .sgyr-am__list--extra {
-  padding-bottom: var(--sgyr-space-2);
-  border-bottom: 1px solid var(--sgyr-divider);
-}

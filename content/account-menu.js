@@ -375,13 +375,13 @@
     return h('label', { class: 'sgyr-am__search' }, glyph('search', 18), field, hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, hint) : null);
   }
 
-  /** Grades / Resources hidden from the header show here (unless pinned). */
+  /** Grades / Resources hidden from the header: rows in the list (unless pinned). */
   function headerExtras() {
     const s = SGYR.state.settings || {};
     const rows = [];
-    if (s.hideHeaderGrades && !tiles.includes('grades')) rows.push(item({ icon: 'chart', tone: 'blue', label: 'Grades', href: '/grades/grades' }));
-    if (s.hideHeaderResources && !tiles.includes('resources')) rows.push(item({ icon: 'folder', tone: 'amber', label: 'Resources', href: '/resources' }));
-    return rows.length ? h('div', { class: 'sgyr-am__list sgyr-am__list--extra' }, rows) : null;
+    if (s.hideHeaderGrades && !tiles.includes('grades')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', href: '/grades/grades' }));
+    if (s.hideHeaderResources && !tiles.includes('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', href: '/resources' }));
+    return rows;
   }
 
   function buildPanel() {
@@ -405,8 +405,8 @@
         themeToggle()),
       searchField(),
       grid,
-      headerExtras(),
       h('div', { class: 'sgyr-am__list' },
+        ...headerExtras(),
         item({ icon: 'user', tone: 'slate', label: 'Profile & account', keepOpen: true, run: () => showView('profile') }),
         item({ icon: 'sliders', tone: 'slate', label: 'Settings', keepOpen: true, run: () => showView('settings') }),
         item({ icon: 'book', tone: 'slate', label: 'Customize courses', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }),
