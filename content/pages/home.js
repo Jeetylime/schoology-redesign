@@ -329,6 +329,20 @@
   function renderHero() {
     const now = new Date();
     const name = firstName();
+    const settings = SGYR.state.settings;
+    const paletteCombo = settings && settings.shortcutsEnabled ? settings.shortcuts.palette : '';
+    const sc = SGYR.settingsStore.shortcuts;
+
+    const jump = h('button', {
+      type: 'button',
+      class: 'sgyr-button sgyr-dash-jump',
+      on: { click: () => SGYR.palette.open() }
+    }, icon('search', { size: 18 }), h('span', null, 'Jump to…'));
+    if (paletteCombo) {
+      jump.append(h('span', { class: 'sgyr-dash-jump__keys', 'aria-hidden': 'true' }, sc.comboKeys(paletteCombo).map((k) => h('kbd', { class: 'sgyr-kbd' }, k))));
+      jump.setAttribute('aria-keyshortcuts', sc.comboAria(paletteCombo));
+    }
+
     const title = h('h1', { id: 'sgyr-dash-title', class: 'sgyr-dash-hero__title' }, T.greeting(now) + (name ? ', ' + name : ''));
     // The phone-width header shows only an avatar: remember the name from
     // wider layouts and fall back to it.
@@ -348,6 +362,7 @@
         h('p', { class: 'sgyr-eyebrow', id: 'sgyr-dash-date' }, dateLine(now)),
         title),
       h('div', { class: 'sgyr-dash-actions' },
+        jump,
         h('a', { class: 'sgyr-button sgyr-button--ghost', href: '/calendar' }, icon('calendar', { size: 18 }), 'Calendar'),
         h('a', { class: 'sgyr-button sgyr-button--ghost', href: '/grades/grades' }, icon('chart', { size: 18 }), 'Grades'))));
     return el;

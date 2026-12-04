@@ -41,8 +41,6 @@
   let cachedDue = []; // To-Do list saved on the last home visit
   let library = { materials: [], recent: [] }; // SGYR.library.items()
   let subjectMap = new Map();
-  let field = null; // header search field; results drop down under it
-  let anchored = false;
 
   /* ------------------------------------------------------------------ */
   /* Items                                                               */
@@ -363,7 +361,6 @@
     const el = options[index].el;
     el.setAttribute('aria-selected', 'true');
     input.setAttribute('aria-activedescendant', el.id);
-    if (anchored && field) field.setAttribute('aria-activedescendant', el.id);
     if (opts && opts.scroll) el.scrollIntoView({ block: 'nearest' });
   }
 
@@ -397,8 +394,7 @@
 
   function showHelp() {
     if (!dialog) build();
-    if (anchored) close();
-    if (!dialog.open) open(true);
+    if (!dialog.open) open();
     mode = 'help';
     const s = settings();
     const sc = SGYR.settingsStore.shortcuts;
@@ -562,14 +558,8 @@
     }
   }
 
-  function open(modal) {
+  function open() {
     if (!SGYR.state.active) return;
-    // With the header search on screen, Cmd+K just focuses it.
-    if (modal !== true && fieldVisible() && !(dialog && dialog.open && !anchored)) {
-      field.focus();
-      field.select();
-      return;
-    }
     if (!dialog || !dialog.isConnected) build();
     if (dialog.open) {
       input.focus();
@@ -584,10 +574,6 @@
     dialog.showModal();
     render();
     input.focus();
-    loadExtras();
-  }
-
-  function loadExtras() {
     SGYR.destinations.ensureFresh();
     if (SGYR.library) {
       SGYR.library.items().then((lib) => {
@@ -603,112 +589,10 @@
     }
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Header search field                                                 */
-  /* ------------------------------------------------------------------ */
-
-  function fieldVisible() {
-    return !!(field && field.isConnected && field.getClientRects().length);
-  }
-
-  /** Results as a dropdown under the header field (non-modal). */
-  function openAnchored() {
-    if (!SGYR.state.active) return;
-    if (!dialog || !dialog.isConnected) build();
-    if (dialog.open && !anchored) return;
-    if (!dialog.open) {
-      anchored = true;
-      dialog.classList.add('is-anchored');
-      mode = 'search';
-      helpView.hidden = true;
-      listbox.hidden = false;
-      dialog.show();
-      loadExtras();
-    }
-    placeAnchored();
-    input.value = field.value;
-    render();
-    field.setAttribute('aria-expanded', 'true');
-  }
-
-  function placeAnchored() {
-    if (!anchored || !field) return;
-    const box = field.closest('.sgyr-hsearch') || field;
-    const r = box.getBoundingClientRect();
-    const width = Math.max(r.width, Math.min(560, window.innerWidth - 24));
-    const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
-    dialog.style.top = Math.round(r.bottom + 8) + 'px';
-    dialog.style.left = Math.round(left) + 'px';
-    dialog.style.width = Math.round(width) + 'px';
-  }
-
-  function headerField() {
-    if (field && field.isConnected) return field.closest('.sgyr-hsearch');
-    const settingsNow = settings();
-    const sc = SGYR.settingsStore.shortcuts;
-    const combo = settingsNow.shortcutsEnabled ? settingsNow.shortcuts.palette : '';
-    field = h('input', {
-      type: 'search',
-      class: 'sgyr-hsearch__input',
-      role: 'combobox',
-      'aria-expanded': 'false',
-      'aria-controls': 'sgyr-palette-list',
-      'aria-autocomplete': 'list',
-      'aria-label': 'Search courses, pages and actions',
-      autocomplete: 'off',
-      autocapitalize: 'off',
-      spellcheck: 'false',
-      placeholder: 'Jump to…'
-    });
-    if (combo) field.setAttribute('aria-keyshortcuts', sc.comboAria(combo));
-    const keys = combo ? h('span', { class: 'sgyr-hsearch__keys', 'aria-hidden': 'true' }, sc.comboKeys(combo).map((k) => h('kbd', { class: 'sgyr-kbd' }, k))) : null;
-    const signal = SGYR.session.signal;
-    field.addEventListener('focus', openAnchored, { signal });
-    field.addEventListener('click', openAnchored, { signal });
-    field.addEventListener('input', () => {
-      if (!anchored || !dialog.open) openAnchored();
-      input.value = field.value;
-      if (mode !== 'search') showSearch(false);
-      else render();
-    }, { signal });
-    field.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        if (field.value) { field.value = ''; input.value = ''; render(); }
-        else { close(); field.blur(); }
-        return;
-      }
-      if (event.key === 'Tab') { close(); return; }
-      if (!anchored || !dialog.open) openAnchored();
-      onInputKeydown(event);
-    }, { signal });
-    // Click anywhere else closes the dropdown.
-    document.addEventListener('pointerdown', (event) => {
-      if (!anchored || !dialog || !dialog.open) return;
-      if (dialog.contains(event.target) || field.closest('.sgyr-hsearch').contains(event.target)) return;
-      close();
-    }, { capture: true, signal });
-    window.addEventListener('resize', placeAnchored, { signal });
-    window.addEventListener('scroll', placeAnchored, { signal, passive: true });
-    return h('div', { class: 'sgyr-hsearch', role: 'search' },
-      icon('search', { size: 16, className: 'sgyr-hsearch__icon' }), field, keys);
-  }
-
   function close() {
     if (!dialog || !dialog.open) return;
     dialog.close();
     clearTimeout(statusTimer);
-    if (anchored) {
-      anchored = false;
-      dialog.classList.remove('is-anchored');
-      dialog.style.top = dialog.style.left = dialog.style.width = '';
-      if (field) {
-        field.value = '';
-        field.setAttribute('aria-expanded', 'false');
-        field.removeAttribute('aria-activedescendant');
-      }
-      return;
-    }
     const target = returnFocus;
     returnFocus = null;
     if (target && target.isConnected && typeof target.focus === 'function') {
@@ -722,6 +606,7 @@
   }
 
   function openHelp() {
+    open();
     showHelp();
   }
 
@@ -737,9 +622,7 @@
     options = [];
     activeIndex = -1;
     returnFocus = null;
-    anchored = false;
-    field = null;
   }
 
-  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, stop, headerField, get isOpen() { return !!(dialog && dialog.open); } });
+  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, stop, get isOpen() { return !!(dialog && dialog.open); } });
 })();

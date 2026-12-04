@@ -43,12 +43,7 @@
     const rect = nav.getBoundingClientRect();
     const header = document.getElementById('header');
     const top = header ? header.getBoundingClientRect().top + window.scrollY : 0;
-    const left = Math.round(rect.right + 12);
-    badgeWrap.style.left = left + 'px';
-    // The search fills the space up to the account menu.
-    const am = document.getElementById('sgyr-am');
-    const right = am && am.getClientRects().length ? am.getBoundingClientRect().left : window.innerWidth - 96;
-    badgeWrap.style.setProperty('--sgyr-hsearch-room', Math.max(0, right - left - 24) + 'px');
+    badgeWrap.style.left = Math.round(rect.right + 12) + 'px';
     badgeWrap.style.top = Math.round(top + (header ? header.offsetHeight : 64) / 2) + 'px';
   }
 
@@ -68,7 +63,7 @@
       title: 'School schedule',
       on: { click: () => open() }
     });
-    badgeWrap = owned(h('div', { id: 'sgyr-day', class: 'sgyr-day' }, badge, SGYR.palette.headerField()));
+    badgeWrap = owned(h('div', { id: 'sgyr-day', class: 'sgyr-day' }, badge));
     const header = document.getElementById('header');
     if (!header) return;
     header.before(badgeWrap);
