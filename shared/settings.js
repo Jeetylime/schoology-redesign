@@ -54,6 +54,9 @@
     density: { type: 'enum', values: ['comfortable', 'standard', 'compact'], default: 'standard' },
     // Course, assignment and material pages use the whole window width.
     wideCourses: { type: 'boolean', default: true },
+    // Hide header links that are also in the account menu.
+    hideHeaderGrades: { type: 'boolean', default: false },
+    hideHeaderResources: { type: 'boolean', default: false },
     // Pop-outs beside the account menu (content/island.js).
     popouts: { type: 'enum', values: ['all', 'important', 'off'], default: 'all' },
     responsiveNav: { type: 'boolean', default: true },

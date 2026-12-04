@@ -26,7 +26,9 @@
     nav: 'data-sgyr-nav',
     wideCourses: 'data-sgyr-course-width',
     accentColor: 'data-sgyr-accent',
-    surfaceStyle: 'data-sgyr-surface'
+    surfaceStyle: 'data-sgyr-surface',
+    hideHeaderGrades: 'data-sgyr-hide-grades',
+    hideHeaderResources: 'data-sgyr-hide-resources'
   };
 
   const STYLE_PROPS = ['--sgyr-text-scale'];
@@ -68,6 +70,8 @@
     html.setAttribute(ATTRS.wideCourses, settings.wideCourses ? 'full' : 'standard');
     html.setAttribute(ATTRS.accentColor, settings.accentColor);
     html.setAttribute(ATTRS.surfaceStyle, settings.surfaceStyle);
+    html.setAttribute(ATTRS.hideHeaderGrades, settings.hideHeaderGrades ? 'on' : 'off');
+    html.setAttribute(ATTRS.hideHeaderResources, settings.hideHeaderResources ? 'on' : 'off');
     html.style.setProperty('--sgyr-text-scale', String(settings.textScale));
   }
 

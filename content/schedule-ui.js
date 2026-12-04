@@ -71,6 +71,8 @@
     placeBadge();
     resizeObserver = new ResizeObserver(placeBadge);
     resizeObserver.observe(header);
+    const navList = document.querySelector('#header nav[aria-label="Header Navigation"] > ul');
+    if (navList) resizeObserver.observe(navList);
     window.addEventListener('resize', placeBadge, { signal: SGYR.session.signal });
     // The date can change while a tab stays open.
     const timer = setInterval(renderBadge, 60 * 1000);

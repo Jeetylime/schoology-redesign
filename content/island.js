@@ -254,6 +254,8 @@
     readingWidth: (v) => 'Text width · ' + cap(v),
     density: (v) => 'Density · ' + ({ comfortable: 'Roomy', standard: 'Standard', compact: 'Compact' })[v],
     wideCourses: (v) => 'Full-width courses ' + (v ? 'on' : 'off'),
+    hideHeaderGrades: (v) => v ? 'Grades moved to your menu' : 'Grades back in the header',
+    hideHeaderResources: (v) => v ? 'Resources moved to your menu' : 'Resources back in the header',
     reduceMotion: (v) => 'Reduce motion ' + (v ? 'on' : 'off'),
     enhancedFocus: (v) => 'Stronger focus ' + (v ? 'on' : 'off'),
     popouts: (v) => 'Pop-outs · ' + ({ all: 'All', important: 'Important only', off: 'Off' })[v]

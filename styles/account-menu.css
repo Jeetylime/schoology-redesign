@@ -1125,3 +1125,14 @@ html.sgyr .sgyr-button--danger {
 html.sgyr[data-sgyr-harvest] #header nav[aria-label="Header Navigation"] > ul:last-child {
   visibility: hidden !important;
 }
+
+/* Header links moved into the menu (settings hideHeaderGrades / Resources) */
+html.sgyr[data-sgyr-hide-grades="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:last-child:has(> button[data-sgy-sitenav="nav-trigger"]),
+html.sgyr[data-sgyr-hide-resources="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:has(> a[href="/resources"]) {
+  display: none !important;
+}
+
+html.sgyr .sgyr-am__list--extra {
+  padding-bottom: var(--sgyr-space-2);
+  border-bottom: 1px solid var(--sgyr-divider);
+}
