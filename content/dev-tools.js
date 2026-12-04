@@ -8,7 +8,8 @@
  *
  * Lets you fire every pop-out (content/island.js), pretend it's another
  * time and run the real checks, keep chips open, ignore "show once",
- * fake unread counts and reset what the pop-outs remember. Nothing here is
+ * fake unread counts, reset what the pop-outs remember, and replay or
+ * re-arm the welcome tour. Nothing here is
  * saved except the resets, which clear the island's own memory.
  */
 (() => {
@@ -135,6 +136,10 @@
             btn('Forget To-Do', (e) => D.reset('todo').then(() => flash(e.currentTarget, 'Done'))),
             btn('Forget all', (e) => D.reset('all').then(() => { refresh(); flash(e.currentTarget, 'Done'); }))),
           h('p', { class: 'sgyr-devv__muted' }, 'After forgetting grades or To-Do, the next visit only records; the one after can pop.')),
+        section('Welcome tour',
+          row(btn('Start tour', () => SGYR.tour && SGYR.tour.start(true), 'is-primary'),
+            btn('Show on next load', (e) => SGYR.tour && SGYR.tour.reset().then(() => flash(e.currentTarget, 'Will show')))),
+          h('p', { class: 'sgyr-devv__muted' }, 'It starts by itself once, on the first session after install.')),
         section('Recent pop-outs', log));
 
     let version = '';

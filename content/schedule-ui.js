@@ -201,11 +201,102 @@
       h('div', { class: 'sgyr-sched__row' }, reset));
   }
 
+  /* Calendar export ---------------------------------------------------- */
+
+  const icsEscape = (t) => String(t).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const icsStamp = (d, hhmm) => SGYR.schedule.ymd(d).replace(/-/g, '') + 'T' + hhmm.replace(':', '') + '00';
+
+  /** A school year ends mid-June: the June 20 after `from`. */
+  function endOfYear(from) {
+    const y = from.getMonth() >= 6 ? from.getFullYear() + 1 : from.getFullYear();
+    return new Date(y, 5, 20, 12);
+  }
+
+  /** .ics text for every class meeting from today until `until`. */
+  function buildIcs(until) {
+    const S = SGYR.schedule;
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Schoology Redesign//Class schedule//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Class schedule'];
+    let count = 0;
+    for (let d = S.fromYmd(S.ymd(new Date())); d <= until && count < 4000; d.setDate(d.getDate() + 1)) {
+      const day = S.dayOf(d);
+      if (!day) continue;
+      const classes = S.classesOn(day);
+      const kind = S.kindOf(d);
+      for (const bell of S.bellsFor(d)) {
+        const course = classes.get(bell.id);
+        if (!course) continue;
+        const name = SGYR.courseNames.simplify(course.title).name;
+        lines.push('BEGIN:VEVENT',
+          'UID:sgyr-' + S.ymd(d) + '-' + bell.id + '@schoology-redesign',
+          'DTSTAMP:' + stamp,
+          'DTSTART:' + icsStamp(d, bell.start),
+          'DTEND:' + icsStamp(d, bell.end),
+          'SUMMARY:' + icsEscape(name),
+          'DESCRIPTION:' + icsEscape(S.PERIOD_LABEL(bell.id) + ' · Day ' + day + (kind !== 'regular' ? ' · ' + S.KIND_LABEL[kind] : '') + '\n' + location.origin + '/course/' + course.id + '/materials'),
+          'URL:' + location.origin + '/course/' + course.id + '/materials',
+          'END:VEVENT');
+        count += 1;
+      }
+    }
+    lines.push('END:VCALENDAR');
+    // Lines over 75 octets are folded (RFC 5545).
+    const folded = lines.map((line) => {
+      const parts = [];
+      let rest = line;
+      while (rest.length > 60) { parts.push(rest.slice(0, 60)); rest = " " + rest.slice(60); }
+      parts.push(rest);
+      return parts.join('\r\n');
+    });
+    return { text: folded.join('\r\n') + '\r\n', count };
+  }
+
+  function exportIcs(range) {
+    const now = new Date();
+    const until = range === 'year' ? endOfYear(now) : new Date(now.getTime() + (range === 'month' ? 31 : 7) * 864e5);
+    const { text, count } = buildIcs(until);
+    if (!count) {
+      announce('No classes found to export. Check your courses and bell times.');
+      return 0;
+    }
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+    const a = h('a', { href: url, download: 'class-schedule.ics', hidden: true });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    announce('Exported ' + count + ' classes to class-schedule.ics.');
+    return count;
+  }
+
+  function exportSection() {
+    const range = h('select', { id: 'sgyr-sched-range', class: 'sgyr-sched__select' },
+      h('option', { value: 'week' }, 'Next week'),
+      h('option', { value: 'month' }, 'Next month'),
+      h('option', { value: 'year', selected: true }, 'Rest of the school year'));
+    const result = h('p', { class: 'sgyr-sched__hint', 'aria-live': 'polite' });
+    const go = h('button', {
+      type: 'button',
+      class: 'sgyr-button sgyr-button--primary',
+      on: { click: () => {
+        const n = exportIcs(range.value);
+        result.textContent = n ? 'Downloaded class-schedule.ics with ' + n + ' classes. Open it to add them to Apple Calendar, or import it in Google Calendar (Settings → Import).' : 'Nothing to export yet.';
+      } }
+    }, icon('calendar', { size: 16 }), 'Export .ics');
+    return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-export' },
+      h('h3', { id: 'sgyr-sched-export', class: 'sgyr-sched__heading' }, 'Add to your calendar'),
+      h('p', { class: 'sgyr-sched__hint' }, 'One event per class, following the Day rotation and your bell times. Days off and delay days count only if they’re marked here, so export again after changes.'),
+      h('div', { class: 'sgyr-sched__row' },
+        h('label', { for: 'sgyr-sched-range', class: 'sgyr-visually-hidden' }, 'How far ahead'),
+        range, go),
+      result);
+  }
+
   function render() {
     if (!body) return;
     const focused = document.activeElement && body.contains(document.activeElement) ? document.activeElement : null;
     const focusKey = focused ? (focused.id || focused.getAttribute('aria-label')) : '';
-    body.replaceChildren(todaySection(), daysOffSection(), bellsSection());
+    body.replaceChildren(todaySection(), daysOffSection(), bellsSection(), exportSection());
     if (focusKey) {
       const again = body.querySelector('#' + CSS.escape(focusKey)) || body.querySelector('[aria-label="' + CSS.escape(focusKey) + '"]');
       if (again) again.focus();
@@ -272,5 +363,5 @@
     returnFocus = null;
   }
 
-  SGYR.scheduleUI = Object.freeze({ start, stop, open, close, refresh });
+  SGYR.scheduleUI = Object.freeze({ start, stop, open, close, refresh, exportIcs });
 })();

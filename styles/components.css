@@ -1185,3 +1185,134 @@ html.sgyr #body li.add-event .smartbox-boxtab::before {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18M12 14v4M10 16h4'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18M12 14v4M10 16h4'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+/* Welcome tour (content/tour.js) */
+html.sgyr .sgyr-tour {
+  position: fixed;
+  z-index: 2147482000;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 200ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-tour.is-in { opacity: 1; }
+
+html.sgyr .sgyr-tour__shade {
+  position: absolute;
+  inset: 0;
+}
+
+/* The spotlight: a hole whose giant shadow dims everything else. */
+html.sgyr .sgyr-tour__spot {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px var(--sgyr-accent), 0 0 0 9999px rgba(8, 10, 16, 0.62);
+  pointer-events: none;
+  transition: left 300ms var(--sgyr-ease), top 300ms var(--sgyr-ease), width 300ms var(--sgyr-ease), height 300ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-tour__spot[hidden] { display: none; }
+html.sgyr .sgyr-tour:has(.sgyr-tour__spot[hidden]) .sgyr-tour__shade { background: rgba(8, 10, 16, 0.62); }
+
+html.sgyr .sgyr-tour__card {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 24px));
+  padding: var(--sgyr-space-4);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-raised);
+  box-shadow: var(--sgyr-shadow-lg);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+  transition: left 300ms var(--sgyr-ease), top 300ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-tour__card.is-centered {
+  top: 50% !important;
+  left: 50% !important;
+  width: min(400px, calc(100vw - 24px));
+  transform: translate(-50%, -50%);
+}
+
+html.sgyr .sgyr-tour__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+html.sgyr .sgyr-tour__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+}
+
+html.sgyr .sgyr-tour__count {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-tour__title {
+  margin: var(--sgyr-space-3) 0 var(--sgyr-space-1) !important;
+  font-size: var(--sgyr-text-lg) !important;
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: 1.25;
+}
+
+html.sgyr .sgyr-tour__text {
+  margin: 0 !important;
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-sm);
+  line-height: 1.5;
+}
+
+html.sgyr .sgyr-tour__dots {
+  display: flex;
+  gap: 5px;
+  margin: var(--sgyr-space-3) 0;
+}
+
+html.sgyr .sgyr-tour__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sgyr-border-strong);
+  transition: width 200ms var(--sgyr-ease), background 200ms var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-tour__dot.is-on {
+  width: 18px;
+  background: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-tour__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+html.sgyr .sgyr-tour__nav {
+  display: flex;
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-tour__skip {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-tour__skip:hover { color: var(--sgyr-text); }
+
+html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-tour, .sgyr-tour__spot, .sgyr-tour__card, .sgyr-tour__dot) {
+  transition: none !important;
+}

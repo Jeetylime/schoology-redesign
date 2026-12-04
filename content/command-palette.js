@@ -107,6 +107,24 @@
         run: () => SGYR.scheduleUI && SGYR.scheduleUI.open()
       },
       {
+        id: 'action-export-ics',
+        group: 'Actions',
+        title: 'Export class schedule',
+        subtitle: 'Download an .ics for Apple or Google Calendar',
+        icon: 'calendar',
+        keywords: 'ics calendar export google apple outlook download classes schedule',
+        run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year')
+      },
+      {
+        id: 'action-tour',
+        group: 'Actions',
+        title: 'Take the tour',
+        subtitle: 'A quick look at what the redesign adds',
+        icon: 'sparkle',
+        keywords: 'tour welcome help intro guide walkthrough onboarding',
+        run: () => SGYR.tour && SGYR.tour.start(true)
+      },
+      {
         id: 'action-quick-settings',
         group: 'Actions',
         title: 'Redesign settings',
