@@ -157,6 +157,20 @@
     return directory;
   }
 
+  /**
+   * Your groups from Schoology's groups feed (nav-menus.js). The feed is the
+   * whole list, so it replaces what was gathered from pages.
+   */
+  async function addGroups(list) {
+    const dir = await load();
+    const next = mergeList([], list).list;
+    if (JSON.stringify(next) === JSON.stringify(dir.groups)) return dir;
+    directory = { courses: dir.courses, groups: next, updatedAt: dir.updatedAt };
+    await SGYR.settingsStore.kv.set(CACHE_KEY, directory);
+    for (const fn of listeners) SGYR.safe('directory listener', () => fn(directory));
+    return directory;
+  }
+
   /** Collect courses/groups from whatever Schoology rendered on this page. */
   async function harvest() {
     const page = SGYR.state.page || {};
@@ -230,5 +244,5 @@
     return (directory && directory.courses.find((c) => String(c.id) === String(id))) || null;
   }
 
-  SGYR.destinations = Object.freeze({ STATIC, load, harvest, ensureFresh, onUpdate, notify, start, stop, splitCourseTitle, snapshot, course });
+  SGYR.destinations = Object.freeze({ STATIC, load, harvest, ensureFresh, addGroups, onUpdate, notify, start, stop, splitCourseTitle, snapshot, course });
 })();

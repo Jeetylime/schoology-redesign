@@ -1,7 +1,9 @@
 /*
  * Schoology Redesign — header Courses / Groups menus.
  *
- * Schoology renders these menus (React) as large picture cards. The redesign
+ * Schoology renders these menus (React) as large picture cards. They're now
+ * replaced by compact menus (nav-menus.js); these styles still apply when
+ * "Schoology's menu" opens the original. The redesign
  * (styles/header-menus.css) turns them into a compact list with a themed
  * subject icon per course. This script only adds two data attributes:
  *   [role="menu"][data-sgyr-menu="courses"|"groups"]  — which menu it is

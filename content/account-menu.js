@@ -791,6 +791,7 @@
 
   function open(view) {
     if (!panel) return;
+    if (SGYR.navMenus) SGYR.navMenus.close();
     clearTimeout(closingTimer);
     panel.classList.remove('is-closing');
     buildPanel();

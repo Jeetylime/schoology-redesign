@@ -29,7 +29,8 @@ schoology-redesign/
 │   ├── accessibility.js              viewport meta, live region, name repair, toggle keyboard support
 │   ├── destinations.js               static destinations + discovered courses/groups cache
 │   ├── navigation.js                 header enhancements + collapsible narrow-screen navigation
-│   ├── header-menus.js               tags Courses/Groups menus + subject per course for icon styling
+│   ├── header-menus.js               styles Schoology's own header dropdowns (fallback for the menus below)
+│   ├── nav-menus.js                  compact Courses / Groups / Grades menus (replace Schoology's panels)
 │   ├── course-names.js               simple course names, periods, subjects, hidden courses
 │   ├── account-views.js              menu data (feeds, Grade Report, profile links) and slide-in views
 │   ├── account-menu.js               the avatar menu: tiles, list, views, unread chips, layout

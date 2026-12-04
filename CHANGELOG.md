@@ -3,6 +3,27 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-04 — 1.0.47
+
+### Added
+- **Compact Courses, Groups and Grades menus** in the top bar, in the same
+  style as the account menu, opening right under their buttons instead of
+  Schoology's full-width panels:
+  - **Courses** lists today's classes first in period order (Now · 9 min
+    left, Next · 1:31 PM; finished ones fade), then other days; with a
+    filter, Customize courses and All courses.
+  - **Groups** lists your groups with their logos (admin ones marked) and
+    All groups. Groups now show up in search too.
+  - **Grades** offers Grade Report, Mastery and the quick Grades view.
+  - Keyboard: Enter opens into the filter, ↑ ↓ Home End move, typing
+    filters, Escape clears then closes. "Schoology's menu" still opens the
+    original.
+
+### Changed
+- **Modern top bar**: frosted bar, the redesign's own font, pill-shaped
+  items, a drawn chevron that turns when open, and the section you're in
+  highlighted (Courses on course pages, Grades on grade pages, …).
+
 ## 2026-12-04 — 1.0.46
 
 ### Added
