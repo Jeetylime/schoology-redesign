@@ -41,6 +41,7 @@
   let cachedDue = []; // To-Do list saved on the last home visit
   let library = { materials: [], recent: [] }; // SGYR.library.items()
   let subjectMap = new Map();
+  let embedded = null; // { field } while results show inside the account menu
 
   /* ------------------------------------------------------------------ */
   /* Items                                                               */
@@ -394,7 +395,8 @@
 
   function showHelp() {
     if (!dialog) build();
-    if (!dialog.open) open();
+    if (embedded) close();
+    if (!dialog.open) open(true);
     mode = 'help';
     const s = settings();
     const sc = SGYR.settingsStore.shortcuts;
@@ -558,9 +560,15 @@
     }
   }
 
-  function open() {
+  function open(modal) {
     if (!SGYR.state.active) return;
+    // The account menu's search view is the main search when it's on screen.
+    if (modal !== true && !(dialog && dialog.open) && SGYR.accountMenu && SGYR.accountMenu.canSearch()) {
+      SGYR.accountMenu.open('search');
+      return;
+    }
     if (!dialog || !dialog.isConnected) build();
+    unembed();
     if (dialog.open) {
       input.focus();
       input.select();
@@ -574,6 +582,10 @@
     dialog.showModal();
     render();
     input.focus();
+    loadExtras();
+  }
+
+  function loadExtras() {
     SGYR.destinations.ensureFresh();
     if (SGYR.library) {
       SGYR.library.items().then((lib) => {
@@ -589,7 +601,53 @@
     }
   }
 
+  /**
+   * Show results inside another container (the account menu's search view),
+   * driven by its own text field instead of the dialog's.
+   */
+  function embed(host, field) {
+    if (!SGYR.state.active) return;
+    if (!dialog || !dialog.isConnected) build();
+    if (dialog.open) close();
+    unembed();
+    embedded = { field };
+    mode = 'search';
+    helpView.hidden = true;
+    input.value = '';
+    for (const [k, v] of Object.entries({ role: 'combobox', 'aria-controls': 'sgyr-palette-list', 'aria-autocomplete': 'list', 'aria-expanded': 'true' })) field.setAttribute(k, v);
+    host.append(listbox, emptyState, statusEl);
+    const signal = SGYR.session.signal;
+    field.addEventListener('input', () => {
+      if (!embedded || embedded.field !== field) return;
+      input.value = field.value;
+      render();
+      field.setAttribute('aria-activedescendant', input.getAttribute('aria-activedescendant') || '');
+    }, { signal });
+    field.addEventListener('keydown', (event) => {
+      if (!embedded || embedded.field !== field) return;
+      onInputKeydown(event);
+      const id = input.getAttribute('aria-activedescendant');
+      if (id) field.setAttribute('aria-activedescendant', id);
+    }, { signal });
+    render();
+    loadExtras();
+  }
+
+  /** Put the results back in the dialog. */
+  function unembed() {
+    if (!embedded) return;
+    embedded = null;
+    const body = dialog && dialog.querySelector('.sgyr-palette__body');
+    if (body) body.prepend(listbox, emptyState);
+    if (dialog) dialog.append(statusEl);
+  }
+
   function close() {
+    if (embedded) {
+      unembed();
+      if (SGYR.accountMenu) SGYR.accountMenu.close(false);
+      return;
+    }
     if (!dialog || !dialog.open) return;
     dialog.close();
     clearTimeout(statusTimer);
@@ -601,12 +659,11 @@
   }
 
   function toggle() {
-    if (dialog && dialog.open) close();
+    if (embedded || (dialog && dialog.open)) close();
     else open();
   }
 
   function openHelp() {
-    open();
     showHelp();
   }
 
@@ -622,7 +679,8 @@
     options = [];
     activeIndex = -1;
     returnFocus = null;
+    embedded = null;
   }
 
-  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, stop, get isOpen() { return !!(dialog && dialog.open); } });
+  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, stop, embed, unembed, get isOpen() { return !!(dialog && dialog.open); } });
 })();

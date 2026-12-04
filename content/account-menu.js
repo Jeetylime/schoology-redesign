@@ -23,7 +23,7 @@
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.accountMenu) return;
 
-  const { h, owned } = SGYR.dom;
+  const { h, owned, icon } = SGYR.dom;
 
   // Custom two-tone icons (24×24): a soft filled shape (currentColor at low
   // opacity) under a 1.8px stroke.
@@ -179,7 +179,7 @@
           h('span', { class: 'sgyr-am__name' }, name || 'Your account'),
           h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(new Date()) : new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())))),
       h('div', { class: 'sgyr-am__grid' },
-        item({ icon: 'search', tone: 'blue', label: 'Search', hint, run: () => SGYR.palette && SGYR.palette.open() }),
+        item({ icon: 'search', tone: 'blue', label: 'Search', hint, keepOpen: true, run: () => showView('search') }),
         item({ icon: 'bell', tone: 'amber', label: 'Notifications', count: unread('notifications'), run: () => openOriginal('notifications') }),
         item({ icon: 'mail', tone: 'teal', label: 'Messages', count: unread('messages'), run: () => openOriginal('messages') }),
         item({ icon: 'calendar', tone: 'rose', label: 'Calendar', href: '/calendar' }),
@@ -200,26 +200,55 @@
 
   /** Fit the panel to the visible view (animated by CSS). */
   function fitHeight() {
-    const active = currentView === 'settings' ? settingsView : mainView;
+    const active = currentView === 'main' ? mainView : settingsView;
     if (!active) return;
     const max = window.innerHeight - panel.getBoundingClientRect().top - 16;
-    panel.style.height = Math.min(active.scrollHeight, max) + 'px';
+    const want = currentView === 'search' ? 520 : active.scrollHeight;
+    panel.style.height = Math.min(want, max) + 'px';
   }
 
-  /** Slide between the menu and the settings view in the same panel. */
+  /** The search view: a text field that filters results right below it. */
+  function searchView() {
+    const field = h('input', {
+      type: 'search',
+      class: 'sgyr-am-search__input',
+      'aria-label': 'Search courses, pages and actions',
+      placeholder: 'Search courses, pages, materials…',
+      autocomplete: 'off',
+      autocapitalize: 'off',
+      spellcheck: 'false'
+    });
+    const results = h('div', { class: 'sgyr-am-search__results' });
+    const view = h('div', { class: 'sgyr-am-search', role: 'search' },
+      h('div', { class: 'sgyr-qs__head sgyr-am-search__head' },
+        h('button', { type: 'button', class: 'sgyr-icon-button sgyr-qs__back', 'aria-label': 'Back to menu', on: { click: () => showView('main') } }, icon('arrowLeft', { size: 18 })),
+        h('label', { class: 'sgyr-am-search__box' }, icon('search', { size: 16 }), field)),
+      results);
+    if (SGYR.palette) SGYR.palette.embed(results, field);
+    return { view, field };
+  }
+
+  /** Slide between the menu and a second view (settings or search). */
   function showView(name) {
-    currentView = name === 'settings' ? 'settings' : 'main';
+    currentView = name === 'settings' || name === 'search' ? name : 'main';
+    if (currentView !== 'search' && SGYR.palette) SGYR.palette.unembed();
+    let focusTarget = null;
     if (currentView === 'settings') {
       settingsView.replaceChildren(SGYR.quickSettings.render(() => showView('main')));
+      focusTarget = settingsView.querySelector('input:checked, input, button');
+    } else if (currentView === 'search') {
+      const { view, field } = searchView();
+      settingsView.replaceChildren(view);
+      focusTarget = field;
+    } else {
+      focusTarget = mainView.querySelector('.sgyr-am__item');
     }
-    panel.dataset.view = currentView;
+    panel.dataset.view = currentView === 'main' ? 'main' : 'settings';
+    panel.dataset.detail = currentView;
     mainView.inert = currentView !== 'main';
-    settingsView.inert = currentView !== 'settings';
+    settingsView.inert = currentView === 'main';
     fitHeight();
-    const target = currentView === 'settings'
-      ? settingsView.querySelector('input:checked, input, button')
-      : mainView.querySelector('.sgyr-am__item');
-    if (target) target.focus({ preventScroll: true });
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
   }
 
   function open(view) {
@@ -228,12 +257,13 @@
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-instant');
-    showView(view === 'settings' ? 'settings' : 'main');
+    showView(view);
     requestAnimationFrame(() => panel.classList.remove('is-instant'));
   }
 
   function close(restoreFocus) {
     if (!isOpen()) return;
+    if (currentView === 'search' && SGYR.palette) SGYR.palette.unembed();
     panel.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) trigger.focus();
@@ -265,7 +295,7 @@
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && isOpen()) {
         event.stopPropagation();
-        if (currentView === 'settings') showView('main');
+        if (currentView !== 'main') showView('main');
         else close(true);
       }
     }, { capture: true, signal });
@@ -294,5 +324,5 @@
     settingsView = null;
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, open, close, refresh: renderTrigger, canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();

@@ -427,3 +427,68 @@ html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul
 html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li {
   animation: sgyr-unfold 0s 2.5s forwards;
 }
+
+/* Search view: type in place, results fill the panel below the field */
+html.sgyr .sgyr-am-search {
+  display: flex;
+  flex-direction: column;
+  height: min(520px, calc(100vh - var(--sgyr-header-h) - 40px));
+}
+
+html.sgyr .sgyr-am-search__box {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  height: 34px;
+  margin: 0;
+  padding: 0 var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+  color: var(--sgyr-text-muted);
+  cursor: text;
+}
+
+html.sgyr .sgyr-am-search__box:focus-within {
+  border-color: var(--sgyr-accent);
+  box-shadow: 0 0 0 3px var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-am-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+html.sgyr .sgyr-am-search__input::placeholder {
+  color: var(--sgyr-text-muted);
+  opacity: 1;
+}
+
+html.sgyr .sgyr-am-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+html.sgyr .sgyr-am-search__results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-am-search__results .sgyr-palette__list {
+  max-height: none;
+}
