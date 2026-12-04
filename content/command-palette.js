@@ -540,12 +540,12 @@
     SGYR.destinations.load().then((dir) => {
       directory = dir;
       subjectMap = SGYR.courseNames.assignSubjects(dir.courses || []);
-      if (dialog && dialog.open && mode === 'search') render();
+      if (showing()) render();
     });
     SGYR.destinations.onUpdate((dir) => {
       directory = dir;
       subjectMap = SGYR.courseNames.assignSubjects(dir.courses || []);
-      if (dialog && dialog.open && mode === 'search') render();
+      if (showing()) render();
     });
   }
 
@@ -613,18 +613,23 @@
     loadExtras();
   }
 
+  /** Results are on screen: in the dialog, or embedded in the account menu. */
+  function showing() {
+    return mode === 'search' && !!(embedded || (dialog && dialog.open));
+  }
+
   function loadExtras() {
     SGYR.destinations.ensureFresh();
     if (SGYR.library) {
       SGYR.library.items().then((lib) => {
         library = lib;
-        if (dialog && dialog.open && mode === 'search') render();
+        if (showing()) render();
       }).catch(() => {});
     }
     if (SGYR.homePage && SGYR.homePage.cachedDue && !(SGYR.homePage.dueSoon && SGYR.homePage.dueSoon().length)) {
       SGYR.homePage.cachedDue().then((list) => {
         cachedDue = list;
-        if (dialog && dialog.open && mode === 'search') render();
+        if (showing()) render();
       });
     }
   }

@@ -35,6 +35,7 @@
   let hideTimer = 0;
   let tick = 0;
   let hovering = false;
+  let pending = false;
   let seen = {};
   let ready = null;
   let gradeSnap = null;
@@ -74,7 +75,11 @@
     queue = queue.filter((q) => !next.id || q.id !== next.id);
     queue.push(next);
     queue.sort((a, b) => b.priority - a.priority);
-    if (!current) advance();
+    // Wait a tick so pop-outs raised together are ordered by priority.
+    if (!current && !pending) {
+      pending = true;
+      setTimeout(() => { pending = false; if (!current) advance(); }, 0);
+    }
   }
 
   function advance() {

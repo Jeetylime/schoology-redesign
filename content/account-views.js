@@ -113,15 +113,23 @@
   async function harvestProfile(button) {
     if (profileLinks) return profileLinks;
     if (!button) return null;
+    const li = button.closest('li');
+    if (!li) return null;
+    // Let the menu finish moving focus first: Schoology closes its dropdown
+    // when focus moves, which would happen mid-read.
+    await new Promise((resolve) => setTimeout(resolve, 60));
     SGYR.appearance.setFlag('harvest', 'on');
     try {
       button.click();
-      const li = button.closest('li');
-      const logout = await SGYR.observer.waitFor('#header a[href^="/logout"]', { timeout: 2500 });
-      const links = Array.from((li || document).querySelectorAll('a[href]'));
+      let logout = null;
+      for (let i = 0; i < 30 && !logout; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        logout = li.querySelector('a[href^="/logout"]');
+      }
+      const links = Array.from(li.querySelectorAll('a[href]'));
       const find = (re) => { const a = links.find((x) => re.test(x.getAttribute('href') || '')); return a ? a.getAttribute('href') : ''; };
       const school = links.find((x) => /^\/school\//.test(x.getAttribute('href') || ''));
-      profileLinks = {
+      const found = {
         profile: find(/^\/user\/\d+/),
         school: school ? school.getAttribute('href') : '',
         schoolName: school ? school.textContent.trim() : '',
@@ -129,12 +137,14 @@
         subscriptions: find(/^\/subscriptions/) || '/subscriptions',
         logout: logout ? logout.getAttribute('href') : ''
       };
+      // Only remember a complete read; otherwise try again next time.
+      if (found.profile && found.logout) profileLinks = found;
+      return found;
     } finally {
       // Close it again (its toggle button; Escape would close our menu too).
       if (button.getAttribute('aria-expanded') === 'true') button.click();
       setTimeout(() => SGYR.appearance.setFlag('harvest', null), 150);
     }
-    return profileLinks;
   }
 
   /* View helpers ------------------------------------------------------------- */
@@ -189,10 +199,19 @@
 
   /* Messages view ------------------------------------------------------------ */
 
+  /** "[AP Cybersecurity: 7(A-E)] Submit…" → "Cybersecurity · Submit…". */
+  function subjectLine(title) {
+    const m = /^\[([^\]]+)\]\s*(.*)$/.exec(title || '');
+    if (!m) return title;
+    const realm = m[1].replace(/:\s*[^:]*$/, '');
+    const name = SGYR.courseNames.simplify(realm).name || realm;
+    return name + ' · ' + m[2];
+  }
+
   function messagesView({ onBack, openOriginal }) {
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
     const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Messages' },
-      head('Messages', onBack, h('a', { class: 'sgyr-amv__all', href: '/messages/inbox' }, 'Inbox')),
+      head('Messages', onBack, h('a', { class: 'sgyr-amv__all', href: '/messages' }, 'Inbox')),
       body,
       h('div', { class: 'sgyr-amv__foot' },
         h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => openOriginal('messages') } }, 'Open in Schoology'),
@@ -204,7 +223,7 @@
           m.avatar ? h('img', { class: 'sgyr-amv__lead sgyr-amv__avatar', src: m.avatar, alt: '' }) : h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--teal' }, icon('user', { size: 16 })),
           h('span', { class: 'sgyr-amv__lines' },
             h('span', { class: 'sgyr-amv__top' }, h('strong', null, m.name), h('span', { class: 'sgyr-amv__meta' }, m.when)),
-            h('span', { class: 'sgyr-amv__text' }, m.title),
+            h('span', { class: 'sgyr-amv__text is-line' }, subjectLine(m.title)),
             h('span', { class: 'sgyr-amv__meta sgyr-amv__preview' }, (m.mine ? 'You: ' : '') + m.preview)))))));
     }).catch(() => body.replaceChildren(failed('Couldn’t load messages.', () => openOriginal('messages'))));
     return view;

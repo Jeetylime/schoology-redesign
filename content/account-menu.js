@@ -111,7 +111,7 @@
     }
   }
 
-  // Fake unread counts added by the dev panel (Alt+Shift+D); never saved.
+  // Fake unread counts added by the Developer view; never saved.
   const devExtra = { notifications: 0, messages: 0 };
 
   function unread(kind) {
@@ -204,7 +204,9 @@
 
   function item(opts) {
     const content = [
-      h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + opts.tone }, opts.subject ? h('span', { class: 'sgyr-am__subject', 'data-sgyr-subject': opts.subject }) : glyph(opts.icon, 20)),
+      opts.subject
+        ? h('span', { class: 'sgyr-am__icon sgyr-subject-chip', 'data-sgyr-subject': opts.subject, 'aria-hidden': 'true' })
+        : h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + opts.tone }, glyph(opts.icon, 20)),
       h('span', { class: 'sgyr-am__label' }, opts.label, opts.sub ? h('span', { class: 'sgyr-am__sub-label' }, opts.sub) : null),
       opts.count ? h('span', { class: 'sgyr-am__count' }, String(opts.count)) : null,
       opts.hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, opts.hint) : null
@@ -297,7 +299,10 @@
     mainView.append(picker);
     const a = anchor.getBoundingClientRect();
     const m = mainView.getBoundingClientRect();
-    picker.style.top = Math.round(a.bottom - m.top + 6) + 'px';
+    const top = Math.round(a.bottom - m.top + 6);
+    picker.style.top = top + 'px';
+    // Fit inside the panel (it clips): scroll within what's left below.
+    picker.style.maxHeight = Math.max(160, mainView.clientHeight - top - 10) + 'px';
     const first = picker.querySelector('.is-on') || picker.querySelector('button');
     if (first) first.focus();
     picker.addEventListener('keydown', (event) => {
@@ -325,18 +330,29 @@
 
   /* Head extras -------------------------------------------------------------- */
 
+  const isDark = () => document.documentElement.getAttribute('data-sgyr-scheme') === 'dark';
+
+  function paintThemeToggle(button) {
+    const dark = isDark();
+    button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    button.title = dark ? 'Light theme' : 'Dark theme';
+    button.replaceChildren(glyph(dark ? 'sun' : 'moon', 18));
+  }
+
   function themeToggle() {
-    const dark = document.documentElement.getAttribute('data-sgyr-scheme') === 'dark';
-    return h('button', {
+    const button = h('button', {
       type: 'button',
       class: 'sgyr-am__theme',
-      'aria-label': dark ? 'Switch to light theme' : 'Switch to dark theme',
-      title: dark ? 'Light theme' : 'Dark theme',
       on: { click: (event) => {
         event.stopPropagation();
-        SGYR.settingsStore.save({ theme: dark ? 'light' : 'dark' }).then(() => setTimeout(() => { if (isOpen() && currentView === 'main') buildPanel(); }, 60));
+        // Read the theme now, not when the menu was drawn (views slide in
+        // and out without redrawing the main one).
+        SGYR.settingsStore.save({ theme: isDark() ? 'light' : 'dark' })
+          .then(() => setTimeout(() => paintThemeToggle(button), 80));
       } }
-    }, glyph(dark ? 'sun' : 'moon', 18));
+    });
+    paintThemeToggle(button);
+    return button;
   }
 
   function searchField() {
@@ -485,6 +501,10 @@
       focusTarget = field;
     } else {
       focusTarget = mainView.querySelector('.sgyr-am__search-input');
+      const toggle = mainView.querySelector('.sgyr-am__theme');
+      if (toggle) paintThemeToggle(toggle);
+      // Text typed before sliding into search shouldn't linger here.
+      if (focusTarget) focusTarget.value = '';
     }
     panel.dataset.view = currentView === 'main' ? 'main' : 'settings';
     panel.dataset.detail = currentView;
@@ -550,7 +570,7 @@
 
     const signal = SGYR.session.signal;
     document.addEventListener('keydown', (event) => {
-      if (event.altKey && event.shiftKey && event.code === 'KeyD') {
+      if (event.altKey && event.shiftKey && event.code === 'Backquote') {
         event.preventDefault();
         if (isOpen() && currentView === 'dev') close(true);
         else open('dev');

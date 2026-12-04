@@ -276,6 +276,7 @@ html.sgyr .sgyr-am__icon--teal { --tone: 172; }
 html.sgyr .sgyr-am__icon--rose { --tone: 350; }
 html.sgyr .sgyr-am__icon--violet { --tone: 262; }
 html.sgyr .sgyr-am__icon--slate { --tone: 215; }
+html.sgyr .sgyr-am__icon--green { --tone: 145; }
 
 html.sgyr .sgyr-am__icon--slate {
   background: var(--sgyr-surface-3);
@@ -358,12 +359,7 @@ html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__count {
 }
 
 /* A course pinned to a tile: its subject icon (styles/subject-icons.css). */
-html.sgyr .sgyr-am__subject {
-  display: block;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-}
+html.sgyr .sgyr-am__icon.sgyr-subject-chip { --sgyr-chip-size: 34px; border-radius: 10px; }
 
 html.sgyr .sgyr-am__list {
   display: flex;
@@ -843,6 +839,13 @@ html.sgyr .sgyr-am__search-input {
 }
 
 html.sgyr .sgyr-am__search-input::placeholder { color: var(--sgyr-text-muted); opacity: 1; }
+html.sgyr .sgyr-am__search-input:focus,
+html.sgyr .sgyr-am__search-input:focus-visible,
+html.sgyr .sgyr-am-search__input:focus,
+html.sgyr .sgyr-am-search__input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
 html.sgyr .sgyr-am__search-input::-webkit-search-cancel-button { display: none; }
 
 html.sgyr .sgyr-am__grid { padding-top: var(--sgyr-space-2); }
@@ -1025,10 +1028,18 @@ html.sgyr .sgyr-amv__meta {
   white-space: nowrap;
 }
 
+/* Message rows: one line each, ellipsised (subjects can be long). */
+html.sgyr .sgyr-amv__top > strong,
+html.sgyr .sgyr-amv__lines > .sgyr-amv__text.is-line,
 html.sgyr .sgyr-amv__preview {
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
+html.sgyr .sgyr-amv__top > .sgyr-amv__meta { flex: 0 0 auto; }
 
 html.sgyr .sgyr-amv__foot {
   display: flex;

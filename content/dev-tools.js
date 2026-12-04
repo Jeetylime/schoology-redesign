@@ -4,7 +4,7 @@
  * Hidden on purpose. Ways in:
  *   - click the name at the top of the account menu 5 times quickly
  *   - Option/Alt-click that name
- *   - Alt+Shift+D anywhere
+ *   - Alt+Shift+` (backquote) anywhere; Alt+Shift+D is the theme shortcut
  *
  * Lets you fire every pop-out (content/island.js), pretend it's another
  * time and run the real checks, keep chips open, ignore "show once",
