@@ -278,5 +278,127 @@
     return view;
   }
 
-  SGYR.accountViews = Object.freeze({ notifications, messages, nextEvent, notificationsView, messagesView, profileView });
+  /* Due ---------------------------------------------------------------------- */
+
+  const DUE_GROUPS = [['overdue', 'Overdue'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['later', 'Later']];
+
+  /** To-Do items saved on the last home visit, bucketed (home.js). */
+  async function dueItems() {
+    const home = SGYR.homePage;
+    if (!home || !home.cachedDue) return [];
+    return home.cachedDue();
+  }
+
+  /** For the Due tile: { label, tone, count } */
+  async function dueSummary() {
+    const items = await dueItems();
+    const now = new Date();
+    const tonight = items.filter((i) => i.bucket === 'today' && i.due && i.due > now).length;
+    const overdue = items.filter((i) => i.bucket === 'overdue').length;
+    const tomorrow = items.filter((i) => i.bucket === 'tomorrow').length;
+    if (tonight) return { label: tonight + ' tonight', tone: 'amber', count: tonight };
+    if (tomorrow) return { label: tomorrow + ' tomorrow', tone: 'blue', count: 0 };
+    if (overdue) return { label: overdue + ' overdue', tone: 'rose', count: 0 };
+    return { label: 'All clear', tone: 'green', count: 0 };
+  }
+
+  function dueView({ onBack }) {
+    const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
+    const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'What’s due' },
+      head('What’s due', onBack, h('a', { class: 'sgyr-amv__all', href: '/home' }, 'Home')),
+      body);
+    dueItems().then((items) => {
+      if (!items.length) { body.replaceChildren(failed('Nothing due. Open Home once to refresh this list.')); return; }
+      const time = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      const groups = DUE_GROUPS.map(([key, label]) => {
+        const list = items.filter((i) => i.bucket === key).sort((a, b) => (a.due || 0) - (b.due || 0));
+        if (!list.length) return null;
+        return h('section', { class: 'sgyr-amv__group sgyr-amv__due-group', 'data-bucket': key },
+          h('h3', { class: 'sgyr-amv__group-h' }, label, h('span', { class: 'sgyr-amv__group-n' }, String(list.length))),
+          h('ul', { class: 'sgyr-amv__list' }, list.map((i) => h('li', null,
+            h('a', { class: 'sgyr-amv__row', href: i.url || '/home' },
+              h('span', { class: 'sgyr-amv__lead sgyr-amv__due-dot', 'data-bucket': key, 'aria-hidden': 'true' }),
+              h('span', { class: 'sgyr-amv__lines' },
+                h('span', { class: 'sgyr-amv__text is-line' }, i.title),
+                h('span', { class: 'sgyr-amv__meta sgyr-amv__preview' }, [i.course || '', i.due ? time.format(i.due) : i.statusLabel || ''].filter(Boolean).join(' · '))))))));
+      }).filter(Boolean);
+      body.replaceChildren(...groups);
+    }).catch(() => body.replaceChildren(failed('Couldn’t load your To-Do list.')));
+    return view;
+  }
+
+  /* Grades ------------------------------------------------------------------- */
+
+  const TREND_KEY = 'sgyrGradeTrend';
+
+  /** Course grades from the Grade Report: [{ id, name, subject, grade, value, sort }] */
+  async function gradeReport() {
+    const hit = cache.get('grades');
+    if (hit && Date.now() - hit.at < 2 * TTL) return hit.value;
+    const response = await fetch('/grades/grades', { credentials: 'same-origin' });
+    if (!response.ok) throw new Error('grades ' + response.status);
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const C = SGYR.courseNames;
+    const rows = [];
+    for (const li of doc.querySelectorAll('li.s-grades-course-item')) {
+      const link = li.querySelector('a[role="button"]');
+      if (!link) continue;
+      const full = Array.from(link.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const course = C.findCourse(full);
+      const at = full.lastIndexOf(': ');
+      const title = course ? course.title : (at > 0 ? full.slice(0, at) : full);
+      const section = course ? course.section : (at > 0 ? full.slice(at + 2) : '');
+      const id = course ? String(course.id) : '';
+      const shown = C.display(title, section, id);
+      if (shown.hidden) continue;
+      const cell = li.querySelector('tr.course-row td.grade-column');
+      const grade = cell ? cell.textContent.replace(/\s+/g, ' ').trim() : '';
+      const value = parseFloat(grade);
+      rows.push({ id, key: id || title, name: C.simplify(title).name, subject: C.subjectForId(id, title), grade: grade || '—', value: Number.isFinite(value) ? value : null, sort: shown.sort });
+    }
+    rows.sort((a, b) => a.sort - b.sort);
+    // Trend since the grade last changed: { key: { now, prev } }.
+    const trend = (await SGYR.settingsStore.kv.get(TREND_KEY, {}).catch(() => ({}))) || {};
+    for (const row of rows) {
+      const t = trend[row.key];
+      if (!t) trend[row.key] = { now: row.value, prev: null };
+      else if (t.now !== row.value) { t.prev = t.now; t.now = row.value; }
+      const prev = trend[row.key].prev;
+      row.delta = row.value !== null && prev !== null && prev !== undefined ? Math.round((row.value - prev) * 100) / 100 : 0;
+    }
+    SGYR.settingsStore.kv.set(TREND_KEY, trend).catch(() => {});
+    cache.set('grades', { at: Date.now(), value: rows });
+    return rows;
+  }
+
+  function gradesView({ onBack }) {
+    const body = h('div', { class: 'sgyr-amv__body' }, skeleton(5));
+    const reveal = h('button', { type: 'button', class: 'sgyr-amv__all sgyr-amv__reveal', 'aria-pressed': 'false' }, 'Show');
+    const view = h('div', { class: 'sgyr-amv sgyr-amv--grades is-private', role: 'group', 'aria-label': 'Grades' },
+      head('Grades', onBack, reveal),
+      body,
+      h('div', { class: 'sgyr-amv__foot' },
+        h('span', { class: 'sgyr-amv__meta' }, 'Hover a course to peek'),
+        h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/grades/grades' }, 'Grade Report')));
+    reveal.addEventListener('click', () => {
+      const shown = view.classList.toggle('is-private') === false;
+      reveal.setAttribute('aria-pressed', String(shown));
+      reveal.textContent = shown ? 'Hide' : 'Show';
+    });
+    gradeReport().then((rows) => {
+      if (!rows.length) { body.replaceChildren(failed('No grades yet.')); return; }
+      body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, rows.map((r) => {
+        const up = r.delta > 0;
+        const down = r.delta < 0;
+        return h('li', null, h('a', { class: 'sgyr-amv__row sgyr-amv__grade-row', href: r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades' },
+          h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-subject-chip', 'data-sgyr-subject': r.subject, 'aria-hidden': 'true' }),
+          h('span', { class: 'sgyr-amv__lines' }, h('span', { class: 'sgyr-amv__text is-line' }, r.name)),
+          up || down ? h('span', { class: 'sgyr-amv__trend ' + (up ? 'is-up' : 'is-down'), title: (up ? 'Up ' : 'Down ') + Math.abs(r.delta) + ' since it last changed' }, up ? '▲' : '▼', h('span', { class: 'sgyr-visually-hidden' }, (up ? ' up ' : ' down ') + Math.abs(r.delta))) : null,
+          h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)));
+      })));
+    }).catch(() => body.replaceChildren(failed('Couldn’t load grades.')));
+    return view;
+  }
+
+  SGYR.accountViews = Object.freeze({ dueSummary, dueView, gradeReport, gradesView,  notifications, messages, nextEvent, notificationsView, messagesView, profileView });
 })();

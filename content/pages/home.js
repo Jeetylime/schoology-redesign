@@ -632,7 +632,7 @@
 
   /** Items for the command palette's "Due soon" group (current page only). */
   function toTask(item, now) {
-    return { title: item.title, url: item.url, course: item.course ? SGYR.courseNames.simplify(item.course).name : '', state: item.bucket, statusLabel: statusLabel(item, now) };
+    return { title: item.title, url: item.url, course: item.course ? SGYR.courseNames.simplify(item.course).name : '', state: item.bucket, bucket: item.bucket, due: item.due || null, statusLabel: statusLabel(item, now) };
   }
 
   const RANK = { today: 0, tomorrow: 1, overdue: 2, week: 3, later: 4 };

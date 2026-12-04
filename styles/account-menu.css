@@ -1131,3 +1131,295 @@ html.sgyr[data-sgyr-hide-grades="on"] #header nav[aria-label="Header Navigation"
 html.sgyr[data-sgyr-hide-resources="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:has(> a[href="/resources"]) {
   display: none !important;
 }
+
+/* ======================================================================
+   Polish: glass panel, spring open / close, smoother view slides
+   ====================================================================== */
+
+html.sgyr .sgyr-am__panel {
+  background: color-mix(in srgb, var(--sgyr-surface-raised) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border-color: color-mix(in srgb, var(--sgyr-border-strong) 70%, transparent);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform-origin: calc(100% - 30px) -10px;
+  animation: sgyr-am-open 300ms cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+}
+
+/* Accent glow along the top edge */
+html.sgyr .sgyr-am__panel::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -120px;
+  right: -60px;
+  left: -60px;
+  height: 260px;
+  background: radial-gradient(ellipse 55% 50% at 72% 50%, color-mix(in srgb, var(--sgyr-accent) 30%, transparent), transparent 100%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+html.sgyr .sgyr-am__track { position: relative; z-index: 1; }
+
+html.sgyr[data-sgyr-contrast="more"] .sgyr-am__panel {
+  background: var(--sgyr-surface-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.sgyr[data-sgyr-contrast="more"] .sgyr-am__panel::before { display: none; }
+
+@keyframes sgyr-am-open {
+  from { opacity: 0; transform: translateY(-10px) scale(0.94); filter: blur(2px); }
+  60% { opacity: 1; filter: none; }
+}
+
+html.sgyr .sgyr-am__panel.is-closing {
+  animation: sgyr-am-close 170ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes sgyr-am-close {
+  to { opacity: 0; transform: translateY(-6px) scale(0.96); }
+}
+
+/* Views slide with a soft spring; the one leaving fades and shrinks a bit */
+html.sgyr .sgyr-am__track {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.sgyr .sgyr-am__view {
+  transition: opacity 260ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease;
+}
+
+html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__view--main,
+html.sgyr .sgyr-am__panel[data-view="main"] .sgyr-am__view--settings {
+  transform: scale(0.97);
+  filter: blur(1px);
+}
+
+html.sgyr .sgyr-am__panel {
+  transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Trigger: gentle press, chevron springs */
+html.sgyr .sgyr-am__trigger {
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1.3), background var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease), box-shadow 200ms ease;
+}
+
+html.sgyr .sgyr-am__trigger:active { transform: scale(0.95); }
+
+html.sgyr .sgyr-am__trigger .sgyr-am__glyph:last-child {
+  transition: transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+/* Tiles and rows: lift on hover */
+html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__icon {
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item:hover .sgyr-am__icon { transform: translateY(-2px) scale(1.06); }
+html.sgyr .sgyr-am__grid > .sgyr-am__item:active .sgyr-am__icon { transform: scale(0.94); }
+
+html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__icon) {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sgyr :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__icon) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ======================================================================
+   Avatar ring: accent, filling like a clock through the current period
+   ====================================================================== */
+
+html.sgyr .sgyr-am__ring {
+  --sgyr-ring: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sgyr-accent) 45%, transparent);
+}
+
+html.sgyr .sgyr-am__ring.is-live {
+  background: conic-gradient(var(--sgyr-accent) calc(var(--sgyr-ring) * 360deg), color-mix(in srgb, var(--sgyr-accent) 20%, transparent) 0);
+}
+
+html.sgyr .sgyr-am__ring > .sgyr-am__avatar {
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 2px var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-am__trigger { padding-left: 2px; }
+
+/* ======================================================================
+   Today strip
+   ====================================================================== */
+
+html.sgyr .sgyr-am__today {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sgyr-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  margin: var(--sgyr-space-3) 0 0;
+  padding: 8px 12px 10px;
+  overflow: hidden;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: color-mix(in srgb, var(--sgyr-accent) 9%, var(--sgyr-surface-2, var(--sgyr-surface)));
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+html.sgyr .sgyr-am__today:hover { border-color: var(--sgyr-accent); }
+
+html.sgyr .sgyr-am__today-main {
+  overflow: hidden;
+  font-weight: var(--sgyr-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-am__today-side {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-am__today-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--sgyr-accent) 18%, transparent);
+}
+
+html.sgyr .sgyr-am__today-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: 0 3px 3px 0;
+  background: var(--sgyr-accent);
+  transition: width 600ms ease;
+}
+
+html.sgyr .sgyr-am__today + .sgyr-am__search { margin-top: var(--sgyr-space-2); }
+
+/* ======================================================================
+   Due and Grades views
+   ====================================================================== */
+
+html.sgyr .sgyr-amv__group-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 8px 2px !important;
+  color: var(--sgyr-text-muted);
+  font-size: 11px !important;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-amv__group-n {
+  padding: 0 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  font-size: 10.5px;
+  letter-spacing: 0;
+}
+
+html.sgyr .sgyr-amv__due-group + .sgyr-amv__due-group { border-top: 0; }
+
+html.sgyr .sgyr-amv__due-dot {
+  width: 10px !important;
+  height: 10px !important;
+  margin: 6px 11px 0;
+  border-radius: 50%;
+  background: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-amv__due-dot[data-bucket="overdue"] { background: var(--sgyr-danger, #d64545); }
+html.sgyr .sgyr-amv__due-dot[data-bucket="today"] { background: #f5a524; }
+html.sgyr .sgyr-amv__due-dot[data-bucket="tomorrow"] { background: var(--sgyr-accent); }
+
+html.sgyr .sgyr-amv__grade-row { align-items: center; }
+
+html.sgyr .sgyr-amv__grade-row .sgyr-subject-chip {
+  --sgyr-chip-size: 30px;
+  border-radius: 9px;
+}
+
+html.sgyr .sgyr-amv__grade {
+  flex: 0 0 auto;
+  min-width: 56px;
+  padding: 3px 8px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  font-size: var(--sgyr-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sgyr-weight-semibold);
+  text-align: center;
+  transition: filter 200ms ease, opacity 200ms ease;
+}
+
+html.sgyr .sgyr-amv__grade.is-empty { background: transparent; color: var(--sgyr-text-muted); font-weight: 400; }
+
+html.sgyr .sgyr-amv__trend { font-size: 10px; }
+html.sgyr .sgyr-amv__trend.is-up { color: #2fb36b; }
+html.sgyr .sgyr-amv__trend.is-down { color: var(--sgyr-danger, #d64545); }
+
+/* Privacy: grades blurred until you hover / focus a row, or press Show */
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__grade:not(.is-empty),
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__trend {
+  filter: blur(6px);
+  opacity: 0.7;
+}
+
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible) :is(.sgyr-amv__grade, .sgyr-amv__trend) {
+  filter: none;
+  opacity: 1;
+}
+
+html.sgyr .sgyr-amv__reveal {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+html.sgyr .sgyr-am__grid .sgyr-am__icon--green { --tone: 145; }
+
+/* Subject chips inside menu icon slots: flex, or the icon collapses to 0px */
+html.sgyr .sgyr-am__icon.sgyr-subject-chip {
+  display: inline-flex !important;
+}
+
+/* Grid items won't shrink below their text otherwise (long names overflow) */
+html.sgyr .sgyr-amv__list > li {
+  min-width: 0;
+}

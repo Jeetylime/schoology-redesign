@@ -43,6 +43,7 @@
     grid: ['M4 4h7v7H4z', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
     sun: ['M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'],
     moon: ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+    due: ['M5 5h14v14H5z', 'M6.5 4h11A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4zM9 3v3M15 3v3M8.5 12.5l2.5 2.5 4.5-5'],
     chevron: [null, 'M6 9l6 6 6-6']
   };
 
@@ -164,6 +165,18 @@
       h('span', { class: 'sgyr-am__badge-label' }, count === 1 ? spec.one : spec.many));
   }
 
+  /** 0–1 through the current class, or null when not in one. */
+  function periodProgress() {
+    const S = SGYR.schedule;
+    if (!S) return null;
+    try {
+      const st = S.status();
+      return st.state === 'class' && st.now ? S.progress(st.now) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
   function renderTrigger() {
     if (!trigger) return;
     const { name, avatar } = profileInfo();
@@ -179,8 +192,10 @@
       lastCount[spec.kind] = count;
       if (count) parts.push({ spec, count });
     }
+    const ring = periodProgress();
     trigger.replaceChildren(...[
-      avatar ? h('img', { class: 'sgyr-am__avatar', src: avatar, alt: '' }) : h('span', { class: 'sgyr-am__avatar sgyr-am__avatar--blank' }, glyph('user', 18)),
+      h('span', { class: 'sgyr-am__ring' + (ring === null ? '' : ' is-live'), style: ring === null ? '' : '--sgyr-ring: ' + ring.toFixed(3), title: ring === null ? '' : Math.round(ring * 100) + '% through this period' },
+        avatar ? h('img', { class: 'sgyr-am__avatar', src: avatar, alt: '' }) : h('span', { class: 'sgyr-am__avatar sgyr-am__avatar--blank' }, glyph('user', 18))),
       parts.length ? h('span', { class: 'sgyr-am__badges' }, parts.map((p) => badge(p.spec, p.count))) : null,
       glyph('chevron', 14)
     ].filter(Boolean));
@@ -242,12 +257,14 @@
     messages: () => ({ icon: 'mail', tone: 'teal', label: 'Messages', count: unread('messages'), keepOpen: true, run: () => showView('messages') }),
     calendar: () => ({ icon: 'calendar', tone: 'rose', label: 'Calendar', href: '/calendar', sub: nextEvent ? nextEvent.date : '', title: nextEvent ? 'Next: ' + nextEvent.title + ' · ' + nextEvent.date : '' }),
     apps: () => ({ icon: 'apps', tone: 'violet', label: 'Apps', run: () => openOriginal('apps') }),
-    grades: () => ({ icon: 'chart', tone: 'blue', label: 'Grades', href: '/grades/grades' }),
+    grades: () => ({ icon: 'chart', tone: 'blue', label: 'Grades', keepOpen: true, run: () => showView('grades') }),
+    due: () => ({ icon: 'due', tone: dueInfo ? dueInfo.tone : 'amber', label: 'Due', sub: dueInfo ? dueInfo.label : '', count: dueInfo ? dueInfo.count : 0, keepOpen: true, run: () => showView('due') }),
     groups: () => ({ icon: 'users', tone: 'teal', label: 'Groups', href: '/groups/my' }),
     resources: () => ({ icon: 'folder', tone: 'amber', label: 'Resources', href: '/resources' }),
     courses: () => ({ icon: 'book', tone: 'violet', label: 'Courses', href: '/courses' })
   };
-  const TILE_NAMES = { notifications: 'Notifications', messages: 'Messages', calendar: 'Calendar', apps: 'Apps', grades: 'Grades', groups: 'Groups', resources: 'Resources', courses: 'Courses' };
+  const TILE_NAMES = { notifications: 'Notifications', messages: 'Messages', calendar: 'Calendar', apps: 'Apps', due: 'Due', grades: 'Grades', groups: 'Groups', resources: 'Resources', courses: 'Courses' };
+  let dueInfo = null;
 
   function courseTile(id) {
     const dir = SGYR.destinations && SGYR.destinations.snapshot();
@@ -276,6 +293,7 @@
     SGYR.settingsStore.kv.set(TILE_KEY, tiles).catch(() => {});
     buildPanel();
     fitHeight();
+    refreshExtras();
   }
 
   /** Small picker over the grid: choose what a tile shows. */
@@ -379,9 +397,46 @@
   function headerExtras() {
     const s = SGYR.state.settings || {};
     const rows = [];
-    if (s.hideHeaderGrades && !tiles.includes('grades')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', href: '/grades/grades' }));
+    if (s.hideHeaderGrades && !tiles.includes('grades')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', keepOpen: true, run: () => showView('grades') }));
     if (s.hideHeaderResources && !tiles.includes('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', href: '/resources' }));
     return rows;
+  }
+
+  /* Today strip -------------------------------------------------------------- */
+
+  function todayStrip() {
+    const S = SGYR.schedule;
+    if (!S) return null;
+    let st;
+    try { st = S.status(); } catch (err) { return null; }
+    const name = (slot) => (slot && slot.course ? SGYR.courseNames.simplify(slot.course.title).name : '');
+    let main = '';
+    let side = '';
+    let progress = null;
+    if (st.state === 'class' && st.now) {
+      const left = Math.max(0, S.minutesUntil(st.now.end));
+      main = st.now.label + ' · ' + left + ' min left';
+      progress = S.progress(st.now);
+      side = st.next ? 'Next: ' + (name(st.next) || st.next.label) : 'Last class';
+    } else if ((st.state === 'before' || st.state === 'passing') && st.next) {
+      main = (name(st.next) || st.next.label) + ' at ' + S.timeLabel(st.next.start);
+      side = 'in ' + Math.max(0, S.minutesUntil(st.next.start)) + ' min';
+    } else if (st.state === 'setup') {
+      main = 'Set your bell times';
+    } else {
+      const nd = st.nextDay;
+      main = st.state === 'off' ? 'No school today' : 'Done for today';
+      side = nd ? new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(nd.date) + ' · Day ' + nd.day : '';
+    }
+    return h('button', {
+      type: 'button',
+      class: 'sgyr-am__today' + (progress !== null ? ' is-class' : ''),
+      'aria-label': main + (side ? '. ' + side : '') + '. Open school schedule',
+      on: { click: () => { close(false); if (SGYR.scheduleUI) SGYR.scheduleUI.open(); } }
+    },
+      h('span', { class: 'sgyr-am__today-main' }, main),
+      side ? h('span', { class: 'sgyr-am__today-side' }, side) : null,
+      progress !== null ? h('span', { class: 'sgyr-am__today-bar', style: '--p: ' + progress.toFixed(3), 'aria-hidden': 'true' }) : null);
   }
 
   function buildPanel() {
@@ -403,6 +458,7 @@
           h('span', { class: 'sgyr-am__name' }, name || 'Your account'),
           h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(now) : new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(now))),
         themeToggle()),
+      todayStrip(),
       searchField(),
       grid,
       h('div', { class: 'sgyr-am__list' },
@@ -420,6 +476,9 @@
   /** Data the main view shows that comes from the network or storage. */
   function refreshExtras() {
     const tasks = [];
+    if (SGYR.accountViews && tiles.includes('due')) {
+      tasks.push(SGYR.accountViews.dueSummary().then((d) => { dueInfo = d; }).catch(() => {}));
+    }
     if (SGYR.accountViews && tiles.includes('calendar')) {
       tasks.push(SGYR.accountViews.nextEvent().then((ev) => { nextEvent = ev; }));
     }
@@ -439,8 +498,10 @@
     });
   }
 
+  let closingTimer = 0;
+
   function isOpen() {
-    return !!(panel && !panel.hidden);
+    return !!(panel && !panel.hidden && !panel.classList.contains('is-closing'));
   }
 
   let currentView = 'main';
@@ -481,7 +542,7 @@
   }
 
   /** Slide between the menu and a second view (settings or search). */
-  const DETAIL_VIEWS = ['settings', 'search', 'dev', 'notifications', 'messages', 'profile'];
+  const DETAIL_VIEWS = ['settings', 'search', 'dev', 'notifications', 'messages', 'profile', 'due', 'grades'];
 
   function showView(name, initial) {
     currentView = DETAIL_VIEWS.includes(name) ? name : 'main';
@@ -501,6 +562,12 @@
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (V && currentView === 'messages') {
       settingsView.replaceChildren(V.messagesView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); } }));
+      focusTarget = settingsView.querySelector('.sgyr-qs__back');
+    } else if (V && currentView === 'due') {
+      settingsView.replaceChildren(V.dueView({ onBack: back }));
+      focusTarget = settingsView.querySelector('.sgyr-qs__back');
+    } else if (V && currentView === 'grades') {
+      settingsView.replaceChildren(V.gradesView({ onBack: back }));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (V && currentView === 'profile') {
       settingsView.replaceChildren(V.profileView({ onBack: back, profile: profileInfo(), button: original('profile') }));
@@ -535,6 +602,8 @@
 
   function open(view) {
     if (!panel) return;
+    clearTimeout(closingTimer);
+    panel.classList.remove('is-closing');
     buildPanel();
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
@@ -543,6 +612,14 @@
     showView(view);
     requestAnimationFrame(() => panel.classList.remove('is-instant'));
     refreshExtras();
+    // Keep the Today strip current while the menu stays open.
+    clearInterval(todayTimer);
+    todayTimer = setInterval(() => {
+      if (!isOpen() || currentView !== 'main') return;
+      const old = mainView.querySelector('.sgyr-am__today');
+      const fresh = todayStrip();
+      if (old && fresh) old.replaceWith(fresh);
+    }, 30000);
   }
 
   function close(restoreFocus) {
@@ -550,10 +627,22 @@
     if (currentView === 'search' && SGYR.palette) SGYR.palette.unembed();
     closePicker();
     if (heightObserver) heightObserver.disconnect();
-    panel.hidden = true;
+    clearInterval(todayTimer);
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) trigger.focus();
+    // Play the closing animation, then hide (instantly with reduced motion).
+    const reduce = document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { panel.hidden = true; return; }
+    panel.classList.add('is-closing');
+    clearTimeout(closingTimer);
+    closingTimer = setTimeout(() => {
+      if (!panel) return;
+      panel.classList.remove('is-closing');
+      panel.hidden = true;
+    }, 170);
   }
+
+  let todayTimer = 0;
 
   /* Lifecycle --------------------------------------------------------------- */
 
@@ -607,6 +696,8 @@
 
   function stop() {
     clearInterval(timer);
+    clearInterval(todayTimer);
+    clearTimeout(closingTimer);
     if (SGYR.devTools) SGYR.devTools.stop();
     if (resizeObserver) resizeObserver.disconnect();
     resizeObserver = null;
