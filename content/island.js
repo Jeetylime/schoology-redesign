@@ -1,0 +1,321 @@
+/*
+ * Schoology Redesign — pop-outs from the account menu ("island").
+ *
+ * Short, glanceable chips that slide out to the left of the avatar pill,
+ * one at a time, then tuck back in. Hover holds one open; clicking acts.
+ *
+ *  Kind            Priority  When
+ *  class ending    2         ≤5 min before the bell (then "Next: …")
+ *  day             1         first load of a school day; delay / half days
+ *  due tonight     3         after 5 PM, work due later today
+ *  new assignment  2         an item appears on the To-Do list (home)
+ *  grade posted    3         a course grade changed (Grades page)
+ *  setting         0         a redesign setting was changed
+ *  copied          0         a result's link was copied from search
+ *  opening         0         a Schoology dropdown is being opened
+ *
+ * settings.popouts: 'all' | 'important' (priority ≥ 2) | 'off'.
+ * Events that should show once are remembered in kv 'sgyrIsland'.
+ */
+(() => {
+  'use strict';
+
+  const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
+  if (SGYR.island) return;
+
+  const { h, owned, icon } = SGYR.dom;
+  const SEEN_KEY = 'sgyrIsland';
+  const GRADES_KEY = 'sgyrGradeSnap';
+  const DUE_KEY = 'sgyrDueSeen';
+
+  let host = null;
+  let el = null;
+  let queue = [];
+  let current = null;
+  let hideTimer = 0;
+  let tick = 0;
+  let hovering = false;
+  let seen = {};
+  let ready = null;
+  let gradeSnap = null;
+  let gradeTimer = 0;
+  const gradeChanges = [];
+
+  /* Showing ----------------------------------------------------------------- */
+
+  function level() {
+    const s = SGYR.state.settings;
+    return (s && s.popouts) || 'all';
+  }
+
+  function allowed(priority) {
+    const l = level();
+    return l === 'all' || (l === 'important' && priority >= 2);
+  }
+
+  /**
+   * show({ id, icon, tone, text, sub, href, run, priority, duration })
+   * Same id replaces a queued one. Higher priority goes first.
+   */
+  function show(item, force) {
+    if (!host || (!force && !allowed(item.priority || 0))) return;
+    const next = Object.assign({ priority: 0, duration: 4200, tone: 'accent', icon: 'sparkle' }, item);
+    if (current && current.id && current.id === next.id) {
+      current = next;
+      paint();
+      armHide();
+      return;
+    }
+    queue = queue.filter((q) => !next.id || q.id !== next.id);
+    queue.push(next);
+    queue.sort((a, b) => b.priority - a.priority);
+    if (!current) advance();
+  }
+
+  function advance() {
+    current = queue.shift() || null;
+    if (!current) return;
+    paint();
+    // Next frame so the slide-out transition runs.
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (el) el.classList.add('is-out'); }));
+    armHide();
+  }
+
+  function armHide() {
+    clearTimeout(hideTimer);
+    if (hovering || !current) return;
+    hideTimer = setTimeout(dismiss, current.duration);
+  }
+
+  function dismiss() {
+    clearTimeout(hideTimer);
+    if (!el) return;
+    el.classList.remove('is-out');
+    setTimeout(() => {
+      current = null;
+      if (el && !el.classList.contains('is-out')) el.replaceChildren();
+      advance();
+    }, 320);
+  }
+
+  function paint() {
+    if (!el || !current) return;
+    const c = current;
+    const tag = c.href ? 'a' : 'button';
+    const body = h(tag, Object.assign({ class: 'sgyr-island__body' }, c.href ? { href: c.href } : { type: 'button' }),
+      h('span', { class: 'sgyr-island__icon sgyr-island__icon--' + c.tone }, icon(c.icon, { size: 15 })),
+      h('span', { class: 'sgyr-island__text' },
+        h('strong', null, c.text),
+        c.sub ? h('span', { class: 'sgyr-island__sub' }, c.sub) : null));
+    body.addEventListener('click', (event) => {
+      if (c.run) {
+        event.preventDefault();
+        SGYR.safe('island action', c.run);
+      }
+      dismiss();
+    });
+    el.replaceChildren(body);
+    el.dataset.tone = c.tone;
+    SGYR.a11y && SGYR.a11y.announce && SGYR.a11y.announce(c.text + (c.sub ? '. ' + c.sub : ''));
+  }
+
+  /* Once-only memory -------------------------------------------------------- */
+
+  async function load() {
+    const raw = await SGYR.settingsStore.kv.get(SEEN_KEY, {}).catch(() => ({}));
+    const cutoff = Date.now() - 4 * 864e5;
+    seen = {};
+    for (const [k, t] of Object.entries(raw || {})) if (t > cutoff) seen[k] = t;
+  }
+
+  function once(key) {
+    if (seen[key]) return false;
+    seen[key] = Date.now();
+    SGYR.settingsStore.kv.set(SEEN_KEY, seen).catch(() => {});
+    return true;
+  }
+
+  /* Sources ----------------------------------------------------------------- */
+
+  const S = () => SGYR.schedule;
+  const courseName = (course) => (course ? SGYR.courseNames.simplify(course.title).name : '');
+
+  function checkDay() {
+    const now = new Date();
+    const day = S().dayOf(now);
+    if (!day || !once('day:' + S().ymd(now))) return;
+    const kind = S().kindOf(now);
+    const hr = now.getHours();
+    const hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    if (kind !== 'regular') {
+      show({ id: 'day', icon: 'alert', tone: 'amber', text: S().KIND_LABEL[kind] + ' today', sub: 'Day ' + day + ' · bell times adjusted', priority: 2, duration: 6000, run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() });
+    } else {
+      show({ id: 'day', icon: hr < 12 ? 'sunrise' : 'sun', tone: 'accent', text: hello + ' · Day ' + day, priority: 1 });
+    }
+  }
+
+  function checkClassEnding() {
+    const st = S().status();
+    if (st.state !== 'class' || !st.now) return;
+    const left = S().minutesUntil(st.now.end);
+    if (left < 1 || left > 5) return;
+    if (!once('end:' + S().ymd(new Date()) + ':' + st.now.id)) return;
+    const name = courseName(st.now.course);
+    show({ id: 'end', icon: 'clock', tone: 'blue', text: st.now.label + ' ends in ' + left + ' min', sub: name, priority: 2 });
+    if (st.next && st.next.course) {
+      show({ id: 'end-next', icon: 'arrowRight', tone: 'blue', text: 'Next: ' + courseName(st.next.course), sub: st.next.label + ' · ' + S().timeLabel(st.next.start), priority: 2, href: '/course/' + st.next.course.id + '/materials' });
+    }
+  }
+
+  async function dueItems() {
+    const home = SGYR.homePage;
+    if (!home) return [];
+    const live = home.dueSoon ? home.dueSoon(50) : [];
+    const list = await (home.cachedDue ? home.cachedDue() : []);
+    return list.length ? list : live;
+  }
+
+  async function checkDueTonight() {
+    const now = new Date();
+    if (now.getHours() < 17) return;
+    const today = S().ymd(now);
+    const items = (await dueItems()).filter((i) => i.due && S().ymd(i.due) === today && i.due > now);
+    if (!items.length || !once('tonight:' + today)) return;
+    const first = items.slice().sort((a, b) => a.due - b.due)[0];
+    const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(first.due);
+    show({
+      id: 'tonight', icon: 'alert', tone: 'amber', priority: 3, duration: 6500,
+      text: items.length === 1 ? 'Due by ' + time : items.length + ' due tonight',
+      sub: first.title, href: first.url
+    });
+  }
+
+  /** Called by home with the live To-Do list. */
+  async function dueSeen(items) {
+    await ready;
+    const urls = items.map((i) => i.url).filter(Boolean);
+    const prev = await SGYR.settingsStore.kv.get(DUE_KEY, null).catch(() => null);
+    SGYR.settingsStore.kv.set(DUE_KEY, urls.slice(0, 200)).catch(() => {});
+    if (!Array.isArray(prev)) return; // first visit: just remember
+    const known = new Set(prev);
+    const fresh = items.filter((i) => i.url && !known.has(i.url));
+    if (!fresh.length) return;
+    const first = fresh[0];
+    const course = first.course ? SGYR.courseNames.simplify(first.course).name : '';
+    show({
+      id: 'new', icon: 'fileText', tone: 'violet', priority: 2, duration: 5500,
+      text: fresh.length === 1 ? 'New · ' + (course || 'assignment') : fresh.length + ' new assignments',
+      sub: first.title, href: first.url
+    });
+  }
+
+  /** Called by the Grades page for each course row. */
+  async function gradeSeen(key, name, grade) {
+    if (!key || !grade) return;
+    await ready;
+    if (!gradeSnap) gradeSnap = await SGYR.settingsStore.kv.get(GRADES_KEY, null).catch(() => null);
+    const first = !gradeSnap;
+    if (first) gradeSnap = {};
+    if (!first && gradeSnap[key] !== undefined && gradeSnap[key] !== grade) gradeChanges.push(name);
+    gradeSnap[key] = grade;
+    // Rows arrive in a burst: save and announce once they settle.
+    clearTimeout(gradeTimer);
+    gradeTimer = setTimeout(() => {
+      SGYR.settingsStore.kv.set(GRADES_KEY, gradeSnap).catch(() => {});
+      if (!gradeChanges.length) return;
+      const names = gradeChanges.splice(0);
+      // The number stays off the chip, for privacy.
+      show({ id: 'grade', icon: 'award', tone: 'green', priority: 3, duration: 6000, text: names.length === 1 ? 'Grade posted' : names.length + ' grades updated', sub: names.slice(0, 2).join(', ') + (names.length > 2 ? '…' : '') });
+    }, 800);
+  }
+
+  /* Settings changes -------------------------------------------------------- */
+
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const SETTING_TEXT = {
+    theme: (v) => ({ system: 'Theme follows system', light: 'Light theme on', dark: 'Dark theme on', contrast: 'High contrast on' })[v],
+    accentColor: (v) => 'Accent · ' + cap(v),
+    surfaceStyle: (v) => 'Background · ' + ({ default: 'Default', neutral: 'Neutral gray', warm: 'Warm', slate: 'Slate blue', midnight: 'Midnight', black: 'True black' })[v],
+    textScale: (v) => 'Text size ' + Math.round(v * 100) + '%',
+    font: (v) => 'Font · ' + ({ standard: 'Standard', readable: 'Readable', dyslexic: 'Dyslexia-friendly' })[v],
+    lineHeight: (v) => 'Line spacing · ' + cap(v === 'standard' ? 'normal' : v),
+    readingWidth: (v) => 'Text width · ' + cap(v),
+    density: (v) => 'Density · ' + ({ comfortable: 'Roomy', standard: 'Standard', compact: 'Compact' })[v],
+    wideCourses: (v) => 'Full-width courses ' + (v ? 'on' : 'off'),
+    reduceMotion: (v) => 'Reduce motion ' + (v ? 'on' : 'off'),
+    enhancedFocus: (v) => 'Stronger focus ' + (v ? 'on' : 'off'),
+    popouts: (v) => 'Pop-outs · ' + ({ all: 'All', important: 'Important only', off: 'Off' })[v]
+  };
+
+  function onSettings(next, prev) {
+    if (!prev) return;
+    for (const [key, text] of Object.entries(SETTING_TEXT)) {
+      if (next[key] === prev[key]) continue;
+      const label = text(next[key]);
+      if (label) show({ id: 'setting', icon: 'check', tone: 'accent', text: label, duration: 1600 }, key === 'popouts' && next.popouts !== 'off');
+    }
+  }
+
+  /* Small confirmations ----------------------------------------------------- */
+
+  function copied(title) {
+    show({ id: 'copied', icon: 'link', tone: 'accent', text: 'Link copied', sub: title, duration: 1600 });
+  }
+
+  function opening(label) {
+    show({ id: 'opening', icon: 'external', tone: 'slate', text: 'Opening ' + label + '…', duration: 1400 });
+  }
+
+  /* Dev previews ------------------------------------------------------------ */
+
+  const DEMO = {
+    end: () => { show({ id: 'end', icon: 'clock', tone: 'blue', text: 'Period 3 ends in 5 min', sub: 'Computer Science A', priority: 2 }, true); show({ id: 'end-next', icon: 'arrowRight', tone: 'blue', text: 'Next: English 11', sub: 'Period 4 · 10:41 AM', priority: 2 }, true); },
+    day: () => show({ id: 'day', icon: 'sunrise', tone: 'accent', text: 'Good morning · Day 3', priority: 1 }, true),
+    delay: () => show({ id: 'day', icon: 'alert', tone: 'amber', text: '2-Hour Delay today', sub: 'Day 3 · bell times adjusted', priority: 2, duration: 6000 }, true),
+    tonight: () => show({ id: 'tonight', icon: 'alert', tone: 'amber', text: 'Due by 11:59 PM', sub: 'Deleted Scene', priority: 3, duration: 6500 }, true),
+    new: () => show({ id: 'new', icon: 'fileText', tone: 'violet', text: 'New · US History', sub: 'The Campaign of 1916', priority: 2, duration: 5500 }, true),
+    grade: () => show({ id: 'grade', icon: 'award', tone: 'green', text: 'Grade posted', sub: 'English 11', priority: 3, duration: 6000 }, true),
+    setting: () => show({ id: 'setting', icon: 'check', tone: 'accent', text: 'Dark theme on', duration: 1600 }, true),
+    copied: () => show({ id: 'copied', icon: 'link', tone: 'accent', text: 'Link copied', sub: 'Organic Chemistry & Forensics', duration: 1600 }, true),
+    opening: () => show({ id: 'opening', icon: 'external', tone: 'slate', text: 'Opening Messages…', duration: 1400 }, true)
+  };
+
+  function demo(kind) {
+    if (DEMO[kind]) DEMO[kind]();
+  }
+
+  /* Lifecycle --------------------------------------------------------------- */
+
+  function start() {
+    host = document.getElementById('sgyr-am');
+    if (!host) return;
+    el = owned(h('div', { class: 'sgyr-island' }));
+    el.addEventListener('pointerenter', () => { hovering = true; clearTimeout(hideTimer); });
+    el.addEventListener('pointerleave', () => { hovering = false; armHide(); });
+    el.addEventListener('focusin', () => { hovering = true; clearTimeout(hideTimer); });
+    el.addEventListener('focusout', () => { hovering = false; armHide(); });
+    host.prepend(el);
+    ready = load();
+    const run = () => {
+      SGYR.safe('island: day', checkDay);
+      SGYR.safe('island: class', checkClassEnding);
+      checkDueTonight().catch(() => {});
+    };
+    // Let the page settle first.
+    ready.then(() => setTimeout(run, 1200));
+    tick = setInterval(() => ready.then(run), 30 * 1000);
+  }
+
+  function stop() {
+    clearInterval(tick);
+    clearTimeout(hideTimer);
+    clearTimeout(gradeTimer);
+    queue = [];
+    current = null;
+    host = null;
+    el = null;
+    gradeSnap = null;
+  }
+
+  SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO) });
+})();

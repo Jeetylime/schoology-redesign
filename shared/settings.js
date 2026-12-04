@@ -54,6 +54,8 @@
     density: { type: 'enum', values: ['comfortable', 'standard', 'compact'], default: 'standard' },
     // Course, assignment and material pages use the whole window width.
     wideCourses: { type: 'boolean', default: true },
+    // Pop-outs beside the account menu (content/island.js).
+    popouts: { type: 'enum', values: ['all', 'important', 'off'], default: 'all' },
     responsiveNav: { type: 'boolean', default: true },
     reduceMotion: { type: 'boolean', default: false },
     enhancedFocus: { type: 'boolean', default: false },

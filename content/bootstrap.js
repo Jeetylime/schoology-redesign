@@ -85,6 +85,7 @@
     SGYR.safe('schedule stop', () => SGYR.scheduleUI.stop());
     SGYR.safe('navigation stop', () => SGYR.navigation.stop());
     SGYR.safe('header menus stop', () => SGYR.headerMenus.stop());
+    SGYR.safe('island stop', () => SGYR.island.stop());
     SGYR.safe('account menu stop', () => SGYR.accountMenu.stop());
     SGYR.safe('destinations stop', () => SGYR.destinations.stop());
     SGYR.safe('a11y stop', () => SGYR.a11y.stop());
@@ -123,6 +124,7 @@
     SGYR.safe('navigation start', () => SGYR.navigation.start());
     SGYR.safe('header menus start', () => SGYR.headerMenus.start());
     SGYR.safe('account menu start', () => SGYR.accountMenu.start());
+    SGYR.safe('island start', () => SGYR.island.start());
     SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
@@ -200,6 +202,7 @@
       restartSession();
       return;
     }
+    SGYR.safe('island settings', () => SGYR.island.onSettings(next, prev));
     for (const module of activeModules) {
       if (module.onSettings) SGYR.safe(module.id + ' settings', () => module.onSettings(next, prev));
     }

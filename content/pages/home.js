@@ -559,6 +559,7 @@
       schoologyDue: item.schoologyDue
     }));
     SGYR.settingsStore.kv.set(DUE_CACHE_KEY, { savedAt: Date.now(), items: cache }).catch(() => {});
+    if (SGYR.island) SGYR.island.dueSeen(cache);
   }
 
   async function startDue() {

@@ -49,6 +49,7 @@
     // Course grade on the collapsed row (Schoology's own text, e.g. "87.09%").
     const gradeCell = courseEl.querySelector('tr.course-row td.grade-column');
     const grade = gradeCell ? gradeCell.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (grade && SGYR.island) SGYR.island.gradeSeen(id || title, SGYR.courseNames.simplify(title).name, grade);
     if (grade && !link.querySelector('.sgyr-grade-pill')) {
       link.append(owned(h('span', { class: 'sgyr-grade-pill' }, h('span', { class: 'sgyr-visually-hidden' }, 'Course grade: '), grade)));
     }

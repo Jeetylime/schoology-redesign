@@ -533,6 +533,16 @@
 
   function onInputKeydown(event) {
     if (event.isComposing) return;
+    // Cmd/Ctrl+C with no text selected copies the highlighted result's link.
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'c' && event.target.selectionStart === event.target.selectionEnd) {
+      const picked = options[activeIndex] && options[activeIndex].item;
+      if (picked && picked.url) {
+        event.preventDefault();
+        const url = new URL(picked.url, location.href).href;
+        navigator.clipboard.writeText(url).then(() => SGYR.island && SGYR.island.copied(picked.title)).catch(() => {});
+      }
+      return;
+    }
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();

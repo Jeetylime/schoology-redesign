@@ -131,6 +131,7 @@
       h('div', { class: 'sgyr-dev__title' }, 'dev', h('button', { type: 'button', class: 'sgyr-dev__x', 'aria-label': 'Close dev tools', on: { click: toggleDev } }, '×')),
       h('div', { class: 'sgyr-dev__row' }, h('span', null, 'notif'), btn('+1', () => devBump('notifications', 1)), btn('+5', () => devBump('notifications', 5))),
       h('div', { class: 'sgyr-dev__row' }, h('span', null, 'msg'), btn('+1', () => devBump('messages', 1)), btn('+5', () => devBump('messages', 5))),
+      h('div', { class: 'sgyr-dev__row sgyr-dev__row--wrap' }, h('span', null, 'pop'), (SGYR.island ? SGYR.island.DEMO_KINDS : []).map((k) => btn(k, () => SGYR.island.demo(k)))),
       h('div', { class: 'sgyr-dev__row' }, btn('clear fakes', () => { devBump('notifications', 0); devBump('messages', 0); }))));
     document.body.appendChild(devPanel);
   }
@@ -215,6 +216,8 @@
     const el = original(kind);
     if (!el) return;
     SGYR.appearance.setFlag('fold-open', kind);
+    const LABEL = { notifications: 'notifications', messages: 'Messages', apps: 'Apps' };
+    if (LABEL[kind] && SGYR.island) SGYR.island.opening(LABEL[kind]);
     // Let our panel close first so Schoology's dropdown takes focus.
     requestAnimationFrame(() => el.click());
   }
