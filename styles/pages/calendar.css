@@ -162,6 +162,104 @@ html.sgyr #fcalendar td.fc-today .fc-day-number {
   font-weight: var(--sgyr-weight-bold);
 }
 
+/* School days: rotation Day, half / delay days, days off (calendar.js) ----- */
+
+/* Month grid: the tag shares the date row, on the right. Nothing here may
+   change positioning: FullCalendar measures these boxes to place events. */
+html.sgyr #fcalendar td[data-sgyr-cal] .fc-day-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+html.sgyr #fcalendar td[data-sgyr-cal] .fc-day-number .sgyr-cal-day {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-cal-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+html.sgyr .sgyr-cal-day__main,
+html.sgyr .sgyr-cal-day__extra {
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: var(--sgyr-radius-pill);
+  text-overflow: ellipsis;
+}
+
+html.sgyr .sgyr-cal-day__main {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+}
+
+html.sgyr .sgyr-cal-day__extra {
+  background: var(--sgyr-warning-soft);
+  color: var(--sgyr-warning);
+}
+
+/* Today's Day number picks up the accent. */
+html.sgyr #fcalendar td.fc-today .sgyr-cal-day__main {
+  background: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent);
+}
+
+/* Days off: shaded and quiet; the reason shows in the tag. */
+html.sgyr #fcalendar td[data-sgyr-cal="off"] {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--sgyr-text-muted) 9%, transparent) 7px 8px),
+    var(--sgyr-surface-2) !important;
+}
+
+html.sgyr #fcalendar td[data-sgyr-cal="off"] .sgyr-cal-day__main {
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr #fcalendar td.fc-other-month .sgyr-cal-day {
+  opacity: 0.6;
+}
+
+/* Week / day headers: the tag goes under "Tue 12/1". */
+html.sgyr #fcalendar th[data-sgyr-cal] .sgyr-cal-day {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+html.sgyr #fcalendar th[data-sgyr-cal="off"] {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--sgyr-text-muted) 9%, transparent) 7px 8px),
+    var(--sgyr-surface-2) !important;
+}
+
+/* Week / day views: the time-slot rows lie over the day columns; let the
+   columns' shading show through them. */
+html.sgyr #fcalendar .fc-agenda-slots td.fc-widget-content {
+  background: transparent !important;
+}
+
+/* High contrast: plain outlines instead of tints. */
+html.sgyr[data-sgyr-contrast="more"] .sgyr-cal-day__main,
+html.sgyr[data-sgyr-contrast="more"] .sgyr-cal-day__extra {
+  border: 1px solid currentColor;
+  background: transparent;
+}
+
 /* Events ------------------------------------------------------------------- */
 html.sgyr #fcalendar .fc-event {
   margin-bottom: 2px;

@@ -219,6 +219,16 @@
     return null;
   }
 
+  /**
+   * Does a built-in calendar cover this date (its school year plus summer)?
+   * true when the school has no calendar at all (nothing to go beyond).
+   */
+  function calendarCovers(school, key) {
+    const known = SCHOOLS[school || 'rustin'];
+    if (!known || !known.calendars || !known.calendars.length) return true;
+    return known.calendars.some((cal) => key >= cal.first.slice(0, 4) + '-07-01' && key <= cal.last.slice(0, 4) + '-08-31');
+  }
+
   /** Bell presets for a school id: { regular, delay, half } or null. */
   function presetsFor(school) {
     const known = SCHOOLS[school || 'rustin'];
@@ -629,6 +639,7 @@
     SCHOOLS,
     presetsFor,
     calendarDay,
+    calendarCovers,
     exportBackup,
     importBackup,
     backupFileName,

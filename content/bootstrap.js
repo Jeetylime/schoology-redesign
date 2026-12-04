@@ -216,6 +216,7 @@
       SGYR.safe('schedule: menus', () => SGYR.headerMenus.refresh());
       SGYR.safe('schedule: lists', () => SGYR.destinations.notify());
       SGYR.safe('schedule: home', () => SGYR.homePage && SGYR.homePage.refreshNow && SGYR.homePage.refreshNow());
+      SGYR.safe('schedule: calendar', () => SGYR.calendarPage && SGYR.calendarPage.refresh());
     }
     const shortcutsChanged = JSON.stringify(next.shortcuts) !== JSON.stringify(prev.shortcuts) || next.shortcutsEnabled !== prev.shortcutsEnabled;
     if (shortcutsChanged) {

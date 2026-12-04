@@ -3,6 +3,21 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-04 — 1.0.46
+
+### Added
+- **Rotation and days off on the Calendar.** Every school day shows its
+  Day ("Day 3") next to the date in Month view and under the column heading
+  in Week and Day views; half days add a "Half day" tag; days off are shaded
+  with the reason ("Winter break", "Closed", "No school" for ones you add).
+  Today's Day is highlighted. It follows your School schedule changes as you
+  make them, and stays blank beyond the school year the calendar covers.
+- **Whole school year** list in School schedule (under Days off): every day
+  off and half day of 2026–27, past ones faded.
+
+### Fixed
+- Week and Day views: today's column tint now shows behind the time rows.
+
 ## 2026-12-04 — 1.0.45
 
 ### Added

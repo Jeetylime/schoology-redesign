@@ -680,6 +680,21 @@ html.sgyr .sgyr-sched__tag.is-half {
   color: var(--sgyr-warning, var(--sgyr-text-2));
 }
 
+html.sgyr .sgyr-sched__year {
+  margin: var(--sgyr-space-2) 0;
+}
+
+html.sgyr .sgyr-sched__year > summary {
+  color: var(--sgyr-accent-text, var(--sgyr-accent));
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-sched__year li.is-past {
+  opacity: 0.55;
+}
+
 html.sgyr .sgyr-sched__sub {
   margin: var(--sgyr-space-3) 0 0 !important;
   color: var(--sgyr-text-muted);

@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.45-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.46-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -121,7 +121,7 @@ The extension is installed unpacked (it isn't on the Chrome Web Store).
 | **Course pages** | Large subject tile, clean sidebar, collapsible Apps, readable materials. |
 | **Assignments** | Due-date card with a plain-language status and a clear **Submit** button. |
 | **Grade Report** | Period order, subject icons and each course's grade without expanding it. |
-| **Calendar** | Events coloured by course; week and day views scroll to your first event. |
+| **Calendar** | Events coloured by course; each school day shows its rotation Day, half days are tagged and days off shaded with the reason; week and day views scroll to your first event. |
 | **Messages** | Simplified subjects, sender and date on one line, labelled delete buttons. |
 
 ### Keyboard shortcuts

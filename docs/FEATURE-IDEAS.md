@@ -56,7 +56,7 @@ repeated.
 
 | # | Feature | What it does | Data | Effort |
 | --- | --- | --- | --- | --- |
-| D1 | **Day numbers on the calendar** | Month and week views label each school day "Day 3", grey out days off and tag delay / half days. | Schedule | S |
+| D1 | **Day numbers on the calendar** — **done 1.0.46** | Month and week views label each school day "Day 3", grey out days off and tag delay / half days. | Schedule | S |
 | D2 | **Share a school schedule** | Export / import just the school schedule (bells, rotation, days off) as a file, so a friend at another school can set up in one step — and new schools can be added without code. | Schedule + backup format | M |
 | D3 | **Tomorrow preview** | After the last bell, a pop-out: "Tomorrow is Day 4 · first class Chemistry · 2 things due". | Schedule + To-Do | S |
 

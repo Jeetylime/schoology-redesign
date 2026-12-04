@@ -166,6 +166,7 @@
           h('span', null, range(u)),
           h('span', { class: 'sgyr-sched__tag' + (u.kind === 'half' ? ' is-half' : '') }, u.label))))
         : null,
+      calendar ? yearList(range) : null,
       upcoming.length ? h('p', { class: 'sgyr-sched__sub' }, 'Added by you') : null,
       upcoming.length
         ? h('ul', { class: 'sgyr-sched__offlist' }, upcoming.map((d) => h('li', null,
@@ -180,6 +181,24 @@
       h('div', { class: 'sgyr-sched__row' },
         h('label', { for: 'sgyr-sched-add', class: 'sgyr-visually-hidden' }, 'Date with no school'),
         date, add));
+  }
+
+  /** The whole school year's days off and half days, past ones faded. */
+  function yearList(range) {
+    const S = SGYR.schedule;
+    const all = S.allBuiltIn();
+    if (!all.length) return null;
+    const today = S.fromYmd(S.ymd(new Date()));
+    const count = (kind) => all.filter((u) => u.kind === kind).reduce((n, u) => {
+      let days = 0;
+      for (let d = new Date(u.from); d <= u.to; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) days += 1;
+      return n + days;
+    }, 0);
+    return h('details', { class: 'sgyr-sched__year' },
+      h('summary', null, 'Whole school year · ' + count('off') + ' days off, ' + count('half') + ' half days'),
+      h('ul', { class: 'sgyr-sched__offlist sgyr-sched__builtin' }, all.map((u) => h('li', { class: u.to < today ? 'is-past' : '' },
+        h('span', null, range(u)),
+        h('span', { class: 'sgyr-sched__tag' + (u.kind === 'half' ? ' is-half' : '') }, u.label)))));
   }
 
   function bellsSection() {

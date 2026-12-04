@@ -295,6 +295,49 @@
     return out;
   }
 
+  /**
+   * How a date looks on a calendar: { kind: 'school', day, type } with type
+   * 'regular' | 'half' | 'delay'; { kind: 'off', reason }; { kind: 'weekend' };
+   * or null when it's outside the school calendar's year (Day numbers
+   * there would only be guesses).
+   */
+  function describeDate(date) {
+    const c = config();
+    const key = ymd(date);
+    if (!SGYR.settingsStore.calendarCovers(c.school, key)) return null;
+    const dow = fromYmd(key).getDay();
+    if (dow === 0 || dow === 6) return { kind: 'weekend' };
+    const day = dayOf(date, c);
+    if (!day) return { kind: 'off', reason: offReason(date, c) || 'No school' };
+    return { kind: 'school', day, type: kindOf(date, c) };
+  }
+
+  /**
+   * Every day off and half day in the built-in school year(s), grouped like
+   * upcomingBuiltIn: [{ from, to, label, kind }]. Empty without a calendar.
+   */
+  function allBuiltIn() {
+    const c = config();
+    const school = SGYR.settingsStore.SCHOOLS[c.school || 'rustin'];
+    if (!school || !school.calendars) return [];
+    const out = [];
+    for (const cal of school.calendars) {
+      const end = fromYmd(cal.last);
+      for (let d = fromYmd(cal.first); d <= end; d = addDays(d, 1)) {
+        const dow = d.getDay();
+        if (dow === 0 || dow === 6) continue;
+        const known = builtIn(d, c);
+        if (!known) continue;
+        const kind = known.off ? 'off' : 'half';
+        const label = known.off ? known.reason : 'Half day';
+        const last = out[out.length - 1];
+        if (last && last.kind === kind && last.label === label && (d - last.to) / 864e5 <= 3) last.to = d;
+        else out.push({ from: d, to: d, label, kind });
+      }
+    }
+    return out;
+  }
+
   /** The built-in calendar's name, e.g. "Bayard Rustin High School 2026–27", or ''. */
   function calendarName() {
     const c = config();
@@ -305,6 +348,6 @@
 
   SGYR.schedule = Object.freeze({
     PERIOD_LABEL, KIND_LABEL, kindOf, bellsFor, setKind, ymd, fromYmd, isSchoolDay, dayOf, nextSchoolDay, letterOf, meetsOn, classesOn,
-    status, timeLabel, minutesUntil, progress, setToday, setNoSchool, setBells, config, offReason, upcomingBuiltIn, calendarName
+    status, timeLabel, minutesUntil, progress, setToday, setNoSchool, setBells, config, offReason, upcomingBuiltIn, calendarName, describeDate, allBuiltIn
   });
 })();
