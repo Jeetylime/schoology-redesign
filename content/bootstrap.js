@@ -86,6 +86,7 @@
     SGYR.safe('navigation stop', () => SGYR.navigation.stop());
     SGYR.safe('header menus stop', () => SGYR.headerMenus.stop());
     SGYR.safe('nav menus stop', () => SGYR.navMenus.stop());
+    SGYR.safe('today stop', () => SGYR.today.stop());
     SGYR.safe('island stop', () => SGYR.island.stop());
     SGYR.safe('tour stop', () => SGYR.tour.stop());
     SGYR.safe('account menu stop', () => SGYR.accountMenu.stop());
@@ -151,6 +152,7 @@
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
     SGYR.safe('open from options', openFromOptions);
+    SGYR.safe('today start', () => SGYR.today.start());
     startPageModules(page);
     if (pendingPalette) {
       pendingPalette = false;

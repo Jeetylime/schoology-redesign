@@ -44,6 +44,7 @@
     if (action.id === 'palette') return SGYR.palette.toggle();
     if (action.id === 'help') return SGYR.palette.openHelp();
     if (action.id === 'toggleTheme') return toggleTheme();
+    if (action.id === 'today') return SGYR.today && SGYR.today.toggle();
     if (action.url) location.assign(action.url);
     return undefined;
   }

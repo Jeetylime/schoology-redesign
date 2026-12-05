@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.48-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.49-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -47,6 +47,13 @@ interface is one click away.
 - **School schedule** — fix today's day, mark days off, switch to the 2-Hour
   Delay or Half-Day bell schedule, edit bell times, and **export your classes
   to a calendar** (`.ics` for Apple / Google Calendar).
+
+### Today
+A full-screen dashboard of widgets — what's on now, what's due tonight, the
+week ahead, missing work, grades, recent grades, messages, the school
+calendar and more. Open it from the **Today** button in the top bar, the
+avatar menu or `⌥⇧T`; press **Edit** to add, resize and arrange widgets. It
+can also show **instead of Home**.
 
 ### Top bar
 A frosted bar with the section you're in highlighted. **Courses**, **Groups**

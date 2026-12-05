@@ -29,7 +29,8 @@
     { id: 'calendar', label: 'Go to Calendar', defaultCombo: 'Alt+Shift+Digit4', url: '/calendar' },
     { id: 'messages', label: 'Go to Messages', defaultCombo: 'Alt+Shift+Digit5', url: '/messages' },
     { id: 'toggleTheme', label: 'Switch between light and dark theme', defaultCombo: 'Alt+Shift+KeyD' },
-    { id: 'help', label: 'Show keyboard shortcuts', defaultCombo: 'Alt+Shift+Slash' }
+    { id: 'help', label: 'Show keyboard shortcuts', defaultCombo: 'Alt+Shift+Slash' },
+    { id: 'today', label: 'Open Today', defaultCombo: 'Alt+Shift+KeyT' }
   ]);
 
   /* ------------------------------------------------------------------ */
@@ -59,6 +60,11 @@
     hideHeaderResources: { type: 'boolean', default: false },
     // Pop-outs beside the account menu (content/island.js).
     popouts: { type: 'enum', values: ['all', 'important', 'off'], default: 'all' },
+    // Today widget dashboard (content/today.js): its own view, or shown in
+    // place of Home; a top-bar button; open once when Schoology opens.
+    todayMode: { type: 'enum', values: ['separate', 'home'], default: 'separate' },
+    todayButton: { type: 'boolean', default: true },
+    todayOnOpen: { type: 'boolean', default: false },
     responsiveNav: { type: 'boolean', default: true },
     reduceMotion: { type: 'boolean', default: false },
     enhancedFocus: { type: 'boolean', default: false },
@@ -568,7 +574,7 @@
 
   // Your own setup, not caches: settings (theme, reading, shortcuts, course
   // overrides, school schedule) plus the account menu layout and custom links.
-  const BACKUP_KEYS = Object.freeze(['sgyrTiles', 'sgyrMenuList']);
+  const BACKUP_KEYS = Object.freeze(['sgyrTiles', 'sgyrMenuList', 'sgyrToday']);
   const BACKUP_APP = 'schoology-redesign';
 
   async function exportBackup() {
@@ -605,9 +611,11 @@
     const data = obj.data && typeof obj.data === 'object' ? obj.data : {};
     const tiles = keyList(data.sgyrTiles, 4);
     const list = keyList(data.sgyrMenuList, 20);
+    const today = Array.isArray(data.sgyrToday) ? data.sgyrToday.filter((w) => w && typeof w.type === 'string' && typeof w.size === 'string').slice(0, 40) : null;
     const write = { [STORAGE_KEY]: settings };
     if (tiles && tiles.length === 4) write.sgyrTiles = tiles;
     if (list) write.sgyrMenuList = list;
+    if (today) write.sgyrToday = today;
     if (local) {
       queue = queue.then(() => local.set(write)).catch(() => {});
       await queue;

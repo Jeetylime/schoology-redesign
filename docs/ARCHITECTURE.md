@@ -43,6 +43,7 @@ schoology-redesign/
 │   ├── schedule.js, schedule-ui.js   Day rotation and bell times; School schedule dialog, .ics export
 │   ├── shortcuts.js                  configurable keyboard shortcuts
 │   ├── library.js                    course materials index and recent pages for search
+│   ├── today.js                      Today widget dashboard (overlay, widgets, edit mode)
 │   ├── pages/                        one module per page family (home, courses, assignments, grades, calendar, messages)
 │   ├── bootstrap.js                  lifecycle: start / stop / restart on navigation & settings change
 │   └── content.js                    entry point

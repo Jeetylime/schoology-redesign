@@ -459,7 +459,7 @@
       const cell = li.querySelector('tr.course-row td.grade-column');
       const grade = cell ? cell.textContent.replace(/\s+/g, ' ').trim() : '';
       const value = parseFloat(grade);
-      rows.push({ id, key: id || title, name: C.simplify(title).name, subject: C.subjectForId(id, title), grade: grade || '—', value: Number.isFinite(value) ? value : null, sort: shown.sort });
+      rows.push({ id, key: id || title, name: C.simplify(title).name, subject: C.subjectForId(id, title), grade: grade || '—', value: Number.isFinite(value) ? value : null, sort: shown.sort, items: gradeItems(li) });
     }
     if (!rows.length && !doc.querySelector(SGYR.sel.get('grades.courseList'))) {
       SGYR.reads.note('grades', false, 0, 'No course list on the Grade Report');
@@ -481,6 +481,77 @@
     cache.set('grades', entry);
     SGYR.settingsStore.kv.set(GRADES_KEY, entry).catch(() => {});
     return rows;
+  }
+
+  /**
+   * Graded items in one course of the Grade Report:
+   * [{ key, title, url, due, score, max, status }] — status 'missing' |
+   * 'collected' | '' (from Schoology's exception markers). Newest due first.
+   */
+  function gradeItems(li) {
+    const items = [];
+    for (const tr of li.querySelectorAll('tr.item-row')) {
+      const link = tr.querySelector('.title-column a[href]');
+      const titleEl = link || tr.querySelector('.title-column .title, .title-column');
+      if (!titleEl) continue;
+      const title = (link ? link.textContent : (titleEl.firstChild || titleEl).textContent || '').replace(/\s+/g, ' ').trim();
+      // The link also holds a hidden type word ("…Pickleball 1assignment").
+      const clean = title.replace(/\s*(assignment|assessment|discussion|test\/quiz|external tool|page|link|file|media album)$/i, '').trim();
+      if (!clean) continue;
+      const dueText = ((tr.querySelector('.due-date') || {}).textContent || '').replace(/^\s*Due\s*/i, '').trim();
+      const gradeText = ((tr.querySelector('.grade-column') || {}).textContent || '').replace(/\s+/g, ' ');
+      const m = /(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/.exec(gradeText);
+      const exception = ((tr.querySelector('.exception-text') || {}).textContent || '').trim().toLowerCase();
+      const href = link ? link.getAttribute('href') : '';
+      items.push({
+        key: href || clean,
+        title: clean,
+        url: /^\/(assignment|course|discussion|page|assessment)\//.test(href || '') ? href : '',
+        due: dueText,
+        score: m ? Number(m[1]) : null,
+        max: m ? Number(m[2]) : null,
+        status: /missing/.test(exception) ? 'missing' : /collect/.test(exception) ? 'collected' : ''
+      });
+    }
+    return items.slice(0, 80);
+  }
+
+  const ITEMS_KEY = 'sgyrGradeItems';
+  const RECENT_KEY = 'sgyrGradeRecent';
+
+  /**
+   * Missing work and recently graded items across the Grade Report:
+   * { missing: [{ title, url, due, course, subject }], recent: [{ …, score, max, at }] }.
+   * "Recent" compares item scores with the last read (kv 'sgyrGradeItems');
+   * the first read only records, so old grades never flood in.
+   */
+  async function gradeDetails() {
+    const rows = await gradeReport();
+    const missing = [];
+    const now = {};
+    const course = (r) => ({ course: r.name, subject: r.subject, courseId: r.id });
+    for (const r of rows) {
+      for (const it of r.items || []) {
+        if (it.status === 'missing') missing.push(Object.assign({}, it, course(r)));
+        if (it.score !== null) now[r.key + '|' + it.key] = it.score + '/' + it.max;
+      }
+    }
+    const kv = SGYR.settingsStore.kv;
+    const [before, recentSaved] = await Promise.all([kv.get(ITEMS_KEY, null).catch(() => null), kv.get(RECENT_KEY, []).catch(() => [])]);
+    let recent = Array.isArray(recentSaved) ? recentSaved : [];
+    if (before) {
+      const fresh = [];
+      for (const r of rows) {
+        for (const it of r.items || []) {
+          const k = r.key + '|' + it.key;
+          if (now[k] && before[k] !== now[k]) fresh.push(Object.assign({ at: Date.now(), score: it.score, max: it.max }, { title: it.title, url: it.url }, course(r)));
+        }
+      }
+      if (fresh.length) recent = fresh.concat(recent).slice(0, 20);
+    }
+    kv.set(ITEMS_KEY, now).catch(() => {});
+    kv.set(RECENT_KEY, recent).catch(() => {});
+    return { rows, missing, recent };
   }
 
   function gradesView({ onBack }) {
@@ -521,5 +592,5 @@
     cache.clear();
   }
 
-  SGYR.accountViews = Object.freeze({ clearCache, dueSummary, dueView, gradeReport, gradesView, prefetchGrades, savedFeed, notifications, messages, nextEvent, notificationsView, messagesView, profileView });
+  SGYR.accountViews = Object.freeze({ clearCache, gradeDetails, cachedGrades, dueSummary, dueView, gradeReport, gradesView, prefetchGrades, savedFeed, notifications, messages, nextEvent, notificationsView, messagesView, profileView });
 })();

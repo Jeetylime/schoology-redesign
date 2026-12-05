@@ -3,6 +3,26 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-05 — 1.0.49
+
+### Added
+- **Today** — a full-screen dashboard of Apple-style widgets, opened from
+  the new Today button next to the Day badge, the account menu, search
+  ("today") or **Alt+Shift+T**. 15 widgets in up to four sizes: Now (with a
+  progress ring and today's or the next school day's classes), Due tonight,
+  Up next, Week ahead, Missing, Grades, Recent grades, Calendar,
+  Notifications, Messages, Today's classes, School calendar, Countdown,
+  Quick links and Recent pages. Grades stay blurred until Show.
+- **Edit** Today: widgets wiggle; remove, resize, move (drag or arrow
+  buttons), add from a gallery, reset. The layout is saved and included in
+  backups.
+- Settings → **Today**: show it on its own or **instead of Home** (with a
+  Classic Home button), the top-bar button, and "open when Schoology opens"
+  (once per session).
+- The Grade Report is now read item by item: **Missing** work and
+  **recently graded** assignments (compared with the last visit) come from
+  it.
+
 ## 2026-12-04 — 1.0.48
 
 ### Fixed

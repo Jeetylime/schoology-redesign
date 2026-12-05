@@ -62,6 +62,16 @@
     const scheme = SGYR.appearance.effectiveScheme(s);
     const items = [
       {
+        id: 'action-today',
+        group: 'Actions',
+        title: 'Open Today',
+        subtitle: 'Your widget dashboard',
+        icon: 'grid',
+        keywords: 'today dashboard widgets overview',
+        shortcutId: 'today',
+        run: () => SGYR.today && SGYR.today.open()
+      },
+      {
         id: 'action-theme',
         group: 'Actions',
         title: scheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',

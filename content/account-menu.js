@@ -308,6 +308,7 @@
     schedule: { group: 'Quick actions', label: 'School schedule', opts: () => ({ icon: 'clock', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }) },
     courseEditor: { group: 'Quick actions', label: 'Customize courses', opts: () => ({ icon: 'book', tone: 'slate', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }) },
     exportIcs: { group: 'Quick actions', label: 'Export class schedule', opts: () => ({ icon: 'download', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year') }) },
+    today: { group: 'Menu', label: 'Today', opts: () => ({ icon: 'apps', tone: 'violet', run: () => SGYR.today && SGYR.today.open() }) },
     tour: { group: 'Quick actions', label: 'Take the tour', opts: () => ({ icon: 'sparkle', tone: 'slate', run: () => SGYR.tour && SGYR.tour.start(true) }) }
   };
 

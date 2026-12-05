@@ -28,6 +28,7 @@
         <li><a href="#appearance">Appearance</a></li>
         <li><a href="#reading">Reading</a></li>
         <li><a href="#layout">Layout</a></li>
+        <li><a href="#today">Today</a></li>
         <li><a href="#school">School, courses and menu</a></li>
         <li><a href="#accessibility">Accessibility</a></li>
         <li><a href="#shortcuts">Keyboard shortcuts</a></li>
@@ -222,6 +223,27 @@
           </div>
           <p class="hint">Short heads-ups beside your avatar: class ending, work due tonight, new assignments, posted grades. Important leaves out greetings and confirmations.</p>
         </fieldset>
+      </section>
+
+      <section class="card" id="today" aria-labelledby="today-title">
+        <h2 id="today-title">Today</h2>
+        <p class="hint">A dashboard of widgets — your classes, what's due, grades, messages and more. Open it from the Today button, the avatar menu or with Alt+Shift+T, and press Edit there to add, resize and arrange widgets.</p>
+        <fieldset class="field">
+          <legend>Show Today</legend>
+          <div class="segmented">
+            <label><input type="radio" name="todayMode" data-setting="todayMode" value="separate" data-label="Show Today"><span class="segmented__face">On its own</span></label>
+            <label><input type="radio" name="todayMode" data-setting="todayMode" value="home" data-label="Show Today"><span class="segmented__face">Instead of Home</span></label>
+          </div>
+          <p class="hint">Instead of Home: opening Home shows Today, with a Classic Home button to get back.</p>
+        </fieldset>
+        <label class="switch-row" for="set-today-btn">
+          <span class="switch-row__text"><span class="switch-row__title">Today button in the top bar</span></span>
+          <input type="checkbox" role="switch" id="set-today-btn" data-setting="todayButton" data-label="Today button">
+        </label>
+        <label class="switch-row" for="set-today-open">
+          <span class="switch-row__text"><span class="switch-row__title">Open Today when Schoology opens</span><span class="switch-row__hint">Once per browser session, when Today is on its own.</span></span>
+          <input type="checkbox" role="switch" id="set-today-open" data-setting="todayOnOpen" data-label="Open Today on start">
+        </label>
       </section>
 
       <section class="card" id="school" aria-labelledby="school-title">
