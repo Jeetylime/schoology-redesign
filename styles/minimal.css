@@ -1,0 +1,106 @@
+/*
+ * Schoology Redesign — Minimal profile (html[data-sgyr-perf="minimal"]).
+ *
+ * A plain, quick Schoology for simpler use and the weakest devices: the
+ * system font, flat bordered boxes, one accent, no icon tiles, shadows,
+ * blur, gradients or animation. Today, pop-outs, the tour, the materials
+ * index and calendar labels are off (scripts check SGYR.minimal()).
+ * Also gets everything in performance.css (it counts as lite).
+ */
+
+html.sgyr[data-sgyr-perf="minimal"] {
+  --sgyr-font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --sgyr-radius-sm: 3px;
+  --sgyr-radius-md: 4px;
+  --sgyr-radius-lg: 6px;
+  --sgyr-radius-pill: 6px;
+  --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: none;
+  --sgyr-shadow-lg: none;
+  --sgyr-accent-soft: transparent;
+}
+
+/* Flat: one border, no shadow, no gradient, square-ish corners. */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-card, .sgyr-stat, .sgyr-now, .sgyr-am__panel, .sgyr-nm, .sgyr-palette, .sgyr-task, .sgyr-dash-due, .sgyr-sched, .sgyr-ce, dialog) {
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  background: var(--sgyr-surface) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* No icon tiles: text carries the meaning. */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-subject-chip, .sgyr-am__icon, .sgyr-palette__icon, .sgyr-am__head-avatar, .sgyr-nm__logo) {
+  display: none !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item {
+  min-height: 40px;
+  padding: 8px 4px;
+  border: 1px solid var(--sgyr-border);
+}
+
+/* Links look like links. */
+html.sgyr[data-sgyr-perf="minimal"] #main-content-wrapper a:not(.sgyr-button),
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__item, .sgyr-nm__row, .sgyr-palette__option) {
+  text-decoration: none;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #main-content-wrapper a:not(.sgyr-button):hover,
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__item, .sgyr-nm__row):hover {
+  text-decoration: underline !important;
+  background: transparent !important;
+}
+
+/* Header: a plain bar. */
+html.sgyr[data-sgyr-perf="minimal"] #header {
+  background: var(--sgyr-surface) !important;
+  border-bottom: 1px solid var(--sgyr-border-strong);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"]::before { display: none; }
+
+/* Buttons: outlined text, no fills or pills. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-button {
+  border-radius: var(--sgyr-radius-md) !important;
+  box-shadow: none !important;
+}
+
+/* No Today button (Today is off). */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-today-btn { display: none !important; }
+
+/* Keep the avatar (it's the menu button), without the class-progress ring. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__ring { background: none !important; padding: 0 !important; }
+
+/* One reading column ------------------------------------------------------ */
+/* Home and other two-column pages: the side column folds under the main
+   one, in a single comfortable width. */
+html.sgyr[data-sgyr-perf="minimal"] #center {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  max-width: 780px;
+  margin-inline: auto !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #right-column {
+  flex: none !important;
+  width: auto !important;
+  padding: 16px 0 0 !important;
+  border-left: 0 !important;
+  border-top: 1px solid var(--sgyr-border-strong) !important;
+}
+
+/* Text first: a touch larger, plainer, denser rows. */
+html.sgyr[data-sgyr-perf="minimal"] #main-content-wrapper { font-size: 1.05em; }
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task, .sgyr-am__item, .sgyr-nm__row) { min-height: 0 !important; padding-block: 6px !important; }
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task__icon, .sgyr-stat svg, .sgyr-badge svg) { display: none !important; }
+
+/* Activity feed: words only — no images, avatars or reader buttons. */
+html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed :is(img, .profile-picture, .immersive-reader-button, [class*="immersive-reader"], .attachments-images, iframe, video) {
+  display: none !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed > li {
+  padding-block: 10px !important;
+  border-bottom: 1px solid var(--sgyr-border);
+}

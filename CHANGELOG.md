@@ -3,6 +3,26 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-05 — 1.0.54
+
+### Added
+- **Minimal** performance mode: a plain, flat Schoology — system font,
+  square bordered boxes, no icon tiles, shadows, blur or animation — with
+  Today, pop-outs, the tour, the Now strip, calendar day labels and the
+  materials search index turned off. Fewest background requests (4 vs 12
+  on Home). Chosen by hand; Auto never picks it.
+- Minimal reads as one centred column (side column folded underneath),
+  with slightly larger plain text, denser rows, and a words-only activity
+  feed (no images, avatars or reader buttons).
+- Balanced and Minimal skip laying out and painting long lists (feed,
+  materials, Grade Report, messages, My Courses) until they're near the
+  screen.
+
+### Changed
+- **Lite is now called Balanced** (same behaviour). Its speed rules now
+  also apply in Minimal (they didn't before). The modes are Auto,
+  Full, Balanced and Minimal.
+
 ## 2026-12-05 — 1.0.53
 
 ### Changed

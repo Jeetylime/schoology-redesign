@@ -191,12 +191,12 @@
     markToday(root);
     colourEvents(root);
     revealEarliest(root);
-    SGYR.safe('calendar days', () => markDays(root));
+    if (!SGYR.minimal()) SGYR.safe('calendar days', () => markDays(root));
     stopWatch = SGYR.observer.watch(root, { childList: true, subtree: true, characterData: true }, () => {
       markToday(root);
       colourEvents(root);
       revealEarliest(root);
-      SGYR.safe('calendar days', () => markDays(root));
+      if (!SGYR.minimal()) SGYR.safe('calendar days', () => markDays(root));
     }, { debounce: 60 });
   }
 

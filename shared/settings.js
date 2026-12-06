@@ -66,7 +66,9 @@
     // Performance profile: 'auto' picks 'lite' on low-powered devices (school
     // Chromebooks); 'lite' drops blur, shadows and decorative animation and
     // does less background work (see isLite / deviceIsLowEnd).
-    performance: { type: 'enum', values: ['auto', 'full', 'lite'], default: 'auto' },
+    // 'lite' is shown as "Balanced"; 'minimal' is a plain, flat Schoology
+    // with whole features (Today, pop-outs, tour, materials index) off.
+    performance: { type: 'enum', values: ['auto', 'full', 'lite', 'minimal'], default: 'auto' },
     todayButton: { type: 'boolean', default: true },
     todayOnOpen: { type: 'boolean', default: false },
     responsiveNav: { type: 'boolean', default: true },
@@ -592,7 +594,12 @@
   /** Is the lite profile in effect for these settings on this device? */
   function isLite(settings) {
     const mode = (settings && settings.performance) || 'auto';
-    return mode === 'lite' || (mode === 'auto' && deviceIsLowEnd());
+    return mode === 'lite' || mode === 'minimal' || (mode === 'auto' && deviceIsLowEnd());
+  }
+
+  /** The Minimal profile: only when chosen, never by Auto. */
+  function isMinimal(settings) {
+    return !!(settings && settings.performance === 'minimal');
   }
 
   /* ------------------------------------------------------------------ */
@@ -677,6 +684,7 @@
     calendarCovers,
     deviceIsLowEnd,
     isLite,
+    isMinimal,
     exportBackup,
     importBackup,
     backupFileName,

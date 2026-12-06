@@ -146,13 +146,16 @@
     SGYR.safe('header menus start', () => SGYR.headerMenus.start());
     SGYR.safe('nav menus start', () => SGYR.navMenus.start());
     SGYR.safe('account menu start', () => SGYR.accountMenu.start());
-    SGYR.safe('island start', () => SGYR.island.start());
-    SGYR.safe('tour', () => SGYR.tour.auto());
+    // Minimal: no pop-outs, tour or Today at all.
+    if (!SGYR.minimal()) {
+      SGYR.safe('island start', () => SGYR.island.start());
+      SGYR.safe('tour', () => SGYR.tour.auto());
+    }
     SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
     SGYR.safe('open from options', openFromOptions);
-    SGYR.safe('today start', () => SGYR.today.start());
+    if (!SGYR.minimal()) SGYR.safe('today start', () => SGYR.today.start());
     startPageModules(page);
     if (pendingPalette) {
       pendingPalette = false;

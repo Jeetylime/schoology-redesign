@@ -214,6 +214,7 @@
   /* Lifecycle ------------------------------------------------------------- */
 
   function start(page) {
+    if (SGYR.minimal()) return; // Minimal: no materials index or recent pages
     SGYR.safe('library: index page', () => indexLivePage(page));
     const record = () => SGYR.safe('library: recent', () => recordRecent(page));
     if (SGYR.destinations.snapshot()) record();

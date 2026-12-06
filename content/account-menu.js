@@ -309,7 +309,7 @@
     schedule: { group: 'Quick actions', label: 'School schedule', opts: () => ({ icon: 'clock', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }) },
     courseEditor: { group: 'Quick actions', label: 'Customize courses', opts: () => ({ icon: 'book', tone: 'slate', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }) },
     exportIcs: { group: 'Quick actions', label: 'Export class schedule', opts: () => ({ icon: 'download', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year') }) },
-    today: { group: 'Menu', label: 'Today', opts: () => ({ icon: 'apps', tone: 'violet', run: () => SGYR.today && SGYR.today.open() }) },
+    today: { group: 'Menu', label: 'Today', opts: () => (SGYR.minimal() ? null : { icon: 'apps', tone: 'violet', run: () => SGYR.today && SGYR.today.open() }) },
     tour: { group: 'Quick actions', label: 'Take the tour', opts: () => ({ icon: 'sparkle', tone: 'slate', run: () => SGYR.tour && SGYR.tour.start(true) }) }
   };
 
@@ -388,7 +388,8 @@
       return { icon: linkIcon, tone: LINK_TONE[linkIcon], label: label || url, href: url, newTab: external, title: url };
     }
     const entry = CATALOG[key];
-    return entry ? Object.assign({ label: entry.label }, entry.opts()) : null;
+    const o = entry ? entry.opts() : null; // null: not available (e.g. Today in Minimal)
+    return o ? Object.assign({ label: entry.label }, o) : null;
   }
 
   /** Everything that can be added: [{ key, label, group }] (courses included). */

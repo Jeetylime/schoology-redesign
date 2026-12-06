@@ -47,6 +47,11 @@
     return !!(SGYR.settingsStore && SGYR.settingsStore.isLite(SGYR.state.settings));
   };
 
+  /** The Minimal profile (plain Schoology; heavy features off). */
+  SGYR.minimal = function minimal() {
+    return !!(SGYR.settingsStore && SGYR.settingsStore.isMinimal(SGYR.state.settings));
+  };
+
   SGYR.safe = function safe(label, fn) {
     try {
       return fn();

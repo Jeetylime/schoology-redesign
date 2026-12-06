@@ -9,54 +9,54 @@
  */
 
 /* No frosted glass: solid surfaces instead. */
-html.sgyr[data-sgyr-perf="lite"] :is(#header, .sgyr-am__panel, .sgyr-nm, .sgyr-today, .sgyr-today__gallery) {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(#header, .sgyr-am__panel, .sgyr-nm, .sgyr-today, .sgyr-today__gallery) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-html.sgyr[data-sgyr-perf="lite"] #header { background: var(--sgyr-surface) !important; box-shadow: none !important; }
-html.sgyr[data-sgyr-perf="lite"] :is(.sgyr-am__panel, .sgyr-nm) { background: var(--sgyr-surface-raised) !important; }
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) #header { background: var(--sgyr-surface) !important; box-shadow: none !important; }
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__panel, .sgyr-nm) { background: var(--sgyr-surface-raised) !important; }
 
 /* No decorative glow behind the account menu. */
-html.sgyr[data-sgyr-perf="lite"] .sgyr-am__panel::before { display: none !important; }
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__panel::before { display: none !important; }
 
 /* Shadows: a thin line instead of large blurred ones. */
-html.sgyr[data-sgyr-perf="lite"] :is(.sgyr-am__panel, .sgyr-nm, .sgyr-tw, .sgyr-island, .sgyr-palette, .sgyr-tour__card, .sgyr-today__gallery, .sgyr-card, .sgyr-stat, .sgyr-now, dialog) {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__panel, .sgyr-nm, .sgyr-tw, .sgyr-island, .sgyr-palette, .sgyr-tour__card, .sgyr-today__gallery, .sgyr-card, .sgyr-stat, .sgyr-now, dialog) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18) !important;
 }
 
 /* Today cards: flat fill, no tint gradient. */
-html.sgyr[data-sgyr-perf="lite"] .sgyr-tw { background: var(--sgyr-surface-raised) !important; }
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tw { background: var(--sgyr-surface-raised) !important; }
 
 /* Animation off — on the redesign's own animated pieces only. A universal
    "* { animation… }" rule (with ::before / ::after) made every full restyle
    slower than the animations it removed. Transitions that use the duration
    tokens collapse to zero through them. */
-html.sgyr[data-sgyr-perf="lite"] {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) {
   --sgyr-dur-fast: 0ms;
   --sgyr-dur-base: 0ms;
   --sgyr-dur-slow: 0ms;
 }
 
-html.sgyr[data-sgyr-perf="lite"] :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring) {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring) {
   animation: none !important;
   transition: none !important;
 }
 
-html.sgyr[data-sgyr-perf="lite"] .sgyr-am__view--main > *,
-html.sgyr[data-sgyr-perf="lite"] .sgyr-am__grid > * {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view--main > *,
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__grid > * {
   animation: none !important;
 }
 
 /* The Today edit "wiggle" becomes a dashed outline. */
-html.sgyr[data-sgyr-perf="lite"] .sgyr-today__grid.is-editing .sgyr-tw {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today__grid.is-editing .sgyr-tw {
   animation: none !important;
   outline: 2px dashed var(--sgyr-border-strong);
   outline-offset: -6px;
 }
 
 /* Blurred grades: a cheaper mask than a blur filter. */
-html.sgyr[data-sgyr-perf="lite"] .sgyr-today:not(.is-revealed) .sgyr-tw__secret {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today:not(.is-revealed) .sgyr-tw__secret {
   filter: none !important;
   color: transparent !important;
   border-radius: 4px;
@@ -64,4 +64,12 @@ html.sgyr[data-sgyr-perf="lite"] .sgyr-today:not(.is-revealed) .sgyr-tw__secret 
 }
 
 /* Account menu: no blurred/scaled view behind the one showing. */
-html.sgyr[data-sgyr-perf="lite"] .sgyr-am__view { filter: none !important; transform: none !important; }
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view { filter: none !important; transform: none !important; }
+
+/* Long lists: the browser skips laying out and painting rows until they're
+   near the screen (content-visibility), with a size estimate so the
+   scrollbar stays steady. */
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(ul.s-edge-feed > li, #folder-contents-table tr, .gradebook-course, form#privatemsg-list tbody tr, ul.courses-listing > li) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}

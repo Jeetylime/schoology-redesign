@@ -326,9 +326,9 @@
           toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
           toggle('sgyr-qs-focus', 'enhancedFocus', 'Stronger focus outline'),
           toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts')),
-        segmented('sgyr-qs-perf', 'performance', 'Performance', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Lite']]),
-        h('p', { class: 'sgyr-qs__hint' }, 'Lite turns off blur, shadows and animation and does less in the background — for school Chromebooks. ' +
-          (SGYR.settingsStore.deviceIsLowEnd() ? 'Auto uses Lite on this device.' : 'Auto uses Full on this device.'))),
+        segmented('sgyr-qs-perf', 'performance', 'Performance', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Balanced'], ['minimal', 'Minimal']]),
+        h('p', { class: 'sgyr-qs__hint' }, 'Balanced drops blur, shadows and animation for school Chromebooks. Minimal is a plain, flat Schoology with Today, pop-outs and the tour off — the fastest. ' +
+          (SGYR.settingsStore.deviceIsLowEnd() ? 'Auto uses Balanced on this device.' : 'Auto uses Full on this device.'))),
       backupSection(),
       h('p', { class: 'sgyr-visually-hidden', role: 'status', 'data-status': true }));
 

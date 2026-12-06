@@ -318,7 +318,7 @@
   }
 
   function startNow() {
-    if (!SGYR.schedule || !hero) return;
+    if (!SGYR.schedule || !hero || SGYR.minimal()) return;
     nowStrip = owned(h('section', { class: 'sgyr-now', 'aria-label': 'Now and next class', 'aria-live': 'off' }));
     hero.after(nowStrip);
     renderNow();
