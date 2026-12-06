@@ -28,17 +28,24 @@ html.sgyr[data-sgyr-perf="lite"] :is(.sgyr-am__panel, .sgyr-nm, .sgyr-tw, .sgyr-
 /* Today cards: flat fill, no tint gradient. */
 html.sgyr[data-sgyr-perf="lite"] .sgyr-tw { background: var(--sgyr-surface-raised) !important; }
 
-/* Animation off; transitions kept very short so changes still read as
-   responses (the same approach as Reduce motion, with feedback kept). */
-html.sgyr[data-sgyr-perf="lite"] *,
-html.sgyr[data-sgyr-perf="lite"] *::before,
-html.sgyr[data-sgyr-perf="lite"] *::after {
-  animation-duration: 1ms !important;
-  animation-delay: 0s !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 80ms !important;
-  transition-delay: 0s !important;
-  scroll-behavior: auto !important;
+/* Animation off — on the redesign's own animated pieces only. A universal
+   "* { animation… }" rule (with ::before / ::after) made every full restyle
+   slower than the animations it removed. Transitions that use the duration
+   tokens collapse to zero through them. */
+html.sgyr[data-sgyr-perf="lite"] {
+  --sgyr-dur-fast: 0ms;
+  --sgyr-dur-base: 0ms;
+  --sgyr-dur-slow: 0ms;
+}
+
+html.sgyr[data-sgyr-perf="lite"] :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring) {
+  animation: none !important;
+  transition: none !important;
+}
+
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__view--main > *,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__grid > * {
+  animation: none !important;
 }
 
 /* The Today edit "wiggle" becomes a dashed outline. */

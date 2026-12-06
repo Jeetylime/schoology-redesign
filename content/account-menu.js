@@ -283,6 +283,7 @@
   let tiles = DEFAULT_TILES.slice();
   let list = DEFAULT_LIST.slice();
   let layoutDirty = false;
+  let builtAt = 0; // when the main view was last built (lite reuses it)
   let nextEvent = null;
   let dueInfo = null;
 
@@ -602,6 +603,7 @@
   }
 
   function buildPanel() {
+    builtAt = Date.now();
     const { name, avatar } = profileInfo();
     const now = new Date();
     const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
@@ -647,6 +649,7 @@
   /** Data the main view shows that comes from the network or storage. */
   function refreshExtras() {
     const tasks = [];
+    const before = JSON.stringify([dueInfo, nextEvent]);
     if (SGYR.accountViews && tiles.includes('due')) {
       tasks.push(SGYR.accountViews.dueSummary().then((d) => { dueInfo = d; }).catch(() => {}));
     }
@@ -659,6 +662,8 @@
       if (!SGYR.lite()) SGYR.accountViews.prefetchGrades();
     }
     Promise.all(tasks).then(() => {
+      // Rebuild only when the loaded data changed what the tiles show.
+      if (JSON.stringify([dueInfo, nextEvent]) === before) return;
       if (!isOpen() || currentView !== 'main' || mainView.querySelector('.sgyr-am__picker')) return;
       const input = mainView.querySelector('.sgyr-am__search-input');
       if (input && input.value) return;
@@ -796,7 +801,8 @@
     if (SGYR.navMenus) SGYR.navMenus.close();
     clearTimeout(closingTimer);
     panel.classList.remove('is-closing');
-    buildPanel();
+    // Lite: reopening within a minute shows the menu as it was built.
+    if (!(SGYR.lite() && builtAt && Date.now() - builtAt < 60000 && !layoutDirty)) buildPanel();
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-instant');
@@ -823,7 +829,7 @@
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) trigger.focus();
     // Play the closing animation, then hide (instantly with reduced motion).
-    const reduce = document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = SGYR.lite() || document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { panel.hidden = true; return; }
     panel.classList.add('is-closing');
     clearTimeout(closingTimer);

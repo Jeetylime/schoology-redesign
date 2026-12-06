@@ -3,6 +3,25 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-05 — 1.0.53
+
+### Changed
+- **Much faster pages for everyone.** A full restyle of a busy Schoology
+  page (which happens whenever Schoology changes its layout, opens a
+  dialog, or the window resizes) dropped from ~370 ms to ~110 ms — the
+  redesign's CSS now adds ~10–15 ms instead of ~270 ms. Two rules caused
+  most of it: the text-selection colour (now set once at the root) and the
+  31 subject-icon rules (now matched by class or tag instead of a bare
+  attribute).
+- The account menu no longer rebuilds a second time after loading when
+  nothing changed; the Courses menu positions itself before it's added
+  (no forced layout): it opens in ~60 ms instead of ~120 ms.
+- **Lite is snappier still:** the account menu, Courses and Groups menus
+  are kept for a minute and reopen instantly (account menu ~15 ms); menus
+  and Today close without animation; Lite's animation switch targets the
+  redesign's own pieces instead of every element (that blanket rule had
+  made restyles slower).
+
 ## 2026-12-05 — 1.0.52
 
 ### Added

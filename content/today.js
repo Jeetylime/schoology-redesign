@@ -709,7 +709,7 @@
     editing = false;
     SGYR.appearance.setFlag('today', null);
     if (button) button.setAttribute('aria-expanded', 'false');
-    const reduce = document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = SGYR.lite() || document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.classList.remove('is-in');
     setTimeout(() => el.remove(), reduce || homeMode ? 0 : 160);
     if (!homeMode && returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });

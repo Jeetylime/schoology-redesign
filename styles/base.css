@@ -160,7 +160,11 @@ html.sgyr .popups-box :is(input[type="checkbox"], input[type="radio"]) {
 }
 
 /* Misc ----------------------------------------------------------------- */
-html.sgyr ::selection {
+/* On the root only: selection colours inherit down from there in Chrome.
+   A universal "html.sgyr ::selection" cost ~70 ms on every full restyle of
+   a busy page (it gave every element its own selection style). */
+html.sgyr::selection,
+html.sgyr body::selection {
   background: var(--sgyr-accent-soft-strong);
   color: var(--sgyr-text);
 }

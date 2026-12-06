@@ -231,7 +231,14 @@ resolves Auto with `deviceIsLowEnd()` (ChromeOS, ≤ 4 cores, ≤ 4 GB memory,
 Data Saver). `content/settings.js` sets `html[data-sgyr-perf]`;
 `styles/performance.css` (loaded last) removes blur, large shadows and
 animation; scripts check `SGYR.lite()` to skip the materials crawl and the
-Grade Report prefetch and to slow their timers.
+Grade Report prefetch, slow their timers, and keep built menus for a
+minute.
+
+**CSS performance rule:** every selector should end in a class, id or tag.
+Rules ending in a bare attribute (`[data-x]`), `*`, a pseudo-element on its
+own (`::selection`) or a multi-item `:is()` are tested against every
+element on the page — Schoology pages have ~9,000, mostly icon-sprite SVG
+parts — and made each full restyle ~270 ms slower before 1.0.53.
 
 ### Stored keys (`chrome.storage.local`)
 

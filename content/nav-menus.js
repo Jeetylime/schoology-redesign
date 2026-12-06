@@ -39,6 +39,7 @@
   let bypass = false;
   let closingTimer = 0;
   let groupsCache = null;
+  const built = {}; // lite: kind → { el, at } kept for a minute after closing
   const marked = new Set(); // buttons given data-sgyr-nav
 
   /* Buttons ----------------------------------------------------------------- */
@@ -333,9 +334,21 @@
     if (SGYR.palette && SGYR.palette.isOpen) SGYR.palette.close();
     openKind = kind;
     trigger = button;
-    panel = build(kind);
-    document.body.append(panel);
+    const kept = built[kind];
+    if (SGYR.lite() && kept && Date.now() - kept.at < 60000) {
+      // Lite: the same panel again, as it was (filter cleared).
+      panel = kept.el;
+      panel.classList.remove('is-closing');
+      const field = panel.querySelector('.sgyr-nm__filter-input');
+      if (field && field.value) { field.value = ''; field.dispatchEvent(new Event('input')); }
+    } else {
+      panel = build(kind);
+      built[kind] = { el: panel, at: Date.now() };
+    }
+    // Position before inserting: reading the button's box after the insert
+    // would force a layout of the whole page.
     place();
+    document.body.append(panel);
     patchAttr(button, 'aria-expanded', 'true');
     patchAttr(button, 'aria-controls', 'sgyr-nm');
     SGYR.appearance.setFlag('nav-menu', kind);
@@ -360,7 +373,7 @@
       if (restoreFocus) button.focus();
     }
     SGYR.appearance.setFlag('nav-menu', null);
-    const reduce = document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = SGYR.lite() || document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (instant || reduce) { el.remove(); return; }
     el.classList.add('is-closing');
     clearTimeout(closingTimer);
