@@ -4,28 +4,38 @@
  * (s 1×1, m 2×1, l 2×2, xl 4×2), each tinted by its --tone hue.
  */
 
-html.sgyr[data-sgyr-today] body { overflow: hidden !important; }
+/* On its own: a panel from just under the top bar to the bottom of the
+   window. No backdrop blur (it made scrolling slow); a solid page colour. */
+html.sgyr[data-sgyr-today="open"] body { overflow: hidden !important; }
 
 html.sgyr .sgyr-today {
   position: fixed;
-  inset: 0;
-  z-index: 1300;
-  background: color-mix(in srgb, var(--sgyr-bg) 74%, transparent);
-  -webkit-backdrop-filter: blur(26px) saturate(1.4);
-  backdrop-filter: blur(26px) saturate(1.4);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  /* top: set from the top bar's height when it opens */
+  z-index: 45;
+  background: var(--sgyr-bg);
   color: var(--sgyr-text);
   font-family: var(--sgyr-font-body);
   opacity: 0;
-  transition: opacity 200ms var(--sgyr-ease);
+  transition: opacity 160ms var(--sgyr-ease);
 }
 
 html.sgyr .sgyr-today.is-in { opacity: 1; }
 
-html.sgyr[data-sgyr-contrast="more"] .sgyr-today {
-  background: var(--sgyr-bg);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+/* Instead of Home: part of the page, where Schoology's Home content was. */
+html.sgyr[data-sgyr-today="home"] main#wrapper { display: none !important; }
+
+html.sgyr .sgyr-today.is-inline {
+  position: static;
+  z-index: auto;
+  background: transparent;
+  opacity: 1;
+  transition: none;
 }
+
+html.sgyr .sgyr-today.is-inline .sgyr-today__scroll { height: auto; overflow: visible; }
 
 html.sgyr .sgyr-today__scroll {
   height: 100%;
@@ -142,15 +152,17 @@ html.sgyr .sgyr-tw {
   border: 1px solid color-mix(in srgb, var(--sgyr-border-strong) 55%, transparent);
   border-radius: 24px;
   background:
-    radial-gradient(120% 90% at 0% 0%, hsl(var(--tone) 80% 60% / 0.13), transparent 60%),
-    color-mix(in srgb, var(--sgyr-surface-raised) 88%, transparent);
-  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  animation: sgyr-tw-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
+    linear-gradient(160deg, hsl(var(--tone) 80% 60% / 0.10), transparent 55%),
+    var(--sgyr-surface-raised);
+  box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.45);
+  /* Each card paints on its own; the browser can skip off-screen ones. */
+  contain: layout paint;
+  animation: sgyr-tw-in 260ms ease-out both;
+  animation-delay: calc(min(var(--i, 0), 8) * 25ms);
 }
 
 @keyframes sgyr-tw-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 
 html.sgyr .sgyr-tw__head {
@@ -208,15 +220,13 @@ html.sgyr .sgyr-tw__body {
   overflow: hidden;
 }
 
+/* Plain placeholder: no endless animation. */
 html.sgyr .sgyr-tw__skeleton {
   flex: 1 1 auto;
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--sgyr-surface-3) 25%, color-mix(in srgb, var(--sgyr-surface-3) 50%, transparent) 50%, var(--sgyr-surface-3) 75%) 0 0 / 200% 100%;
-  opacity: 0.6;
-  animation: sgyr-tw-shimmer 1.4s linear infinite;
+  background: var(--sgyr-surface-3);
+  opacity: 0.45;
 }
-
-@keyframes sgyr-tw-shimmer { to { background-position: -200% 0; } }
 
 /* Content pieces ----------------------------------------------------------- */
 html.sgyr .sgyr-tw__big {
@@ -698,3 +708,43 @@ html.sgyr .sgyr-day > * { vertical-align: middle; }
 
 html.sgyr .sgyr-tw__group--rule { flex: 0 0 auto; margin-top: 10px !important; padding-top: 8px; border-top: 1px solid var(--sgyr-divider); }
 html.sgyr .sgyr-tw__timeline.is-plain { margin-top: 2px; padding-top: 0; border-top: 0; }
+
+/* Links inside widgets (course names) */
+html.sgyr .sgyr-tw__link { color: inherit !important; text-decoration: none !important; }
+html.sgyr a.sgyr-tw__link:hover { text-decoration: underline !important; text-underline-offset: 3px; }
+html.sgyr .sgyr-tw__timeline li > a { display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0; color: inherit !important; text-decoration: none !important; }
+html.sgyr .sgyr-tw__timeline li > a:hover span:nth-child(2) { text-decoration: underline; text-underline-offset: 3px; }
+html.sgyr .sgyr-tw__timeline li > a span:nth-child(2) { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.sgyr .sgyr-tw__timeline li.is-now > a { font-weight: var(--sgyr-weight-semibold); }
+
+/* Current class */
+html.sgyr .sgyr-tw__class {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 6px 4px 4px;
+  margin: 0 -6px 0 -4px;
+  border-radius: 16px;
+  color: var(--sgyr-text) !important;
+  text-decoration: none !important;
+}
+
+html.sgyr .sgyr-tw__class:hover { background: color-mix(in srgb, var(--sgyr-text) 6%, transparent); }
+html.sgyr .sgyr-tw__class > svg { flex: 0 0 auto; color: var(--sgyr-text-muted); }
+html.sgyr .sgyr-tw__class-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+html.sgyr .sgyr-tw__class-text .sgyr-tw__title { margin: 0 !important; -webkit-line-clamp: 1; }
+html.sgyr .sgyr-tw__chip--big { --sgyr-chip-size: 52px; border-radius: 15px; }
+html.sgyr .sgyr-tw__kicker.is-live { color: hsl(145 60% 42%); }
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-tw__kicker.is-live { color: hsl(145 65% 62%); }
+
+html.sgyr .sgyr-tw__mini {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--sgyr-text) 7%, transparent);
+  color: var(--sgyr-text-2);
+}

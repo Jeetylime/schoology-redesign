@@ -525,8 +525,9 @@
    * "Recent" compares item scores with the last read (kv 'sgyrGradeItems');
    * the first read only records, so old grades never flood in.
    */
-  async function gradeDetails() {
-    const rows = await gradeReport();
+  /** rows: an already-read Grade Report (e.g. the saved copy); else read it. */
+  async function gradeDetails(given) {
+    const rows = Array.isArray(given) ? given : await gradeReport();
     const missing = [];
     const now = {};
     const course = (r) => ({ course: r.name, subject: r.subject, courseId: r.id });

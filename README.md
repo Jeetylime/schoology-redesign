@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.50-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.51-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -49,11 +49,12 @@ interface is one click away.
   to a calendar** (`.ics` for Apple / Google Calendar).
 
 ### Today
-A full-screen dashboard of widgets — what's on now, what's due tonight, the
-week ahead, missing work, grades, recent grades, messages, the school
-calendar and more. Open it from the **Today** button in the top bar, the
-avatar menu or `⌥⇧T`; press **Edit** to add, resize and arrange widgets. It
-can also show **instead of Home**.
+A dashboard of widgets under the top bar — your current class with its
+assignments and materials, what's on now, what's due tonight, the week
+ahead, missing work, grades, recent grades, messages, the school calendar
+and more. Open it from the **Today** button in the top bar, the avatar menu
+or `⌥⇧T`; press **Edit** to add, resize and arrange widgets. It can also be
+your **Home page** instead of Schoology's (Classic Home is one click away).
 
 ### Top bar
 A frosted bar with the section you're in highlighted. **Courses**, **Groups**

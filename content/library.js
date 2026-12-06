@@ -228,7 +228,25 @@
     while (stops.length) SGYR.safe('library stop', stops.pop());
   }
 
-  SGYR.library = Object.freeze({ items, crawl, parseMaterials });
+  /**
+   * One course's top-level materials now, when the background index hasn't
+   * reached it yet (Today's Current class). Read once per page per course.
+   */
+  const courseReads = new Map();
+  function courseMaterials(courseId) {
+    const id = String(courseId);
+    if (!courseReads.has(id)) {
+      courseReads.set(id, (async () => {
+        await loadIndex();
+        if (index.courses[id] && index.courses[id].items.length) return;
+        const doc = await fetchDoc('/course/' + id + '/materials').catch(() => null);
+        if (doc) await saveItems(id, parseMaterials(doc, ''), true);
+      })().then(items));
+    }
+    return courseReads.get(id);
+  }
+
+  SGYR.library = Object.freeze({ items, crawl, parseMaterials, courseMaterials });
 
   (SGYR.pages = SGYR.pages || []).push({
     id: 'library',

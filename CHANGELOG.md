@@ -3,6 +3,26 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-05 — 1.0.51
+
+### Added
+- **Current class** widget (now a default, added at the top of existing
+  layouts once): the class you're in — or the next one, or the next school
+  day's first — with its assignments and materials (newest first, read on
+  demand if the course isn't indexed yet), and a link into the course.
+
+### Changed
+- **Today is much faster**: no backdrop blur, no endless loading shimmer,
+  lighter cards, data kept for two minutes between opens, and grades
+  painted from the saved Grade Report (refreshed in idle time when over
+  five minutes old). All widgets now paint in about 0.15 s.
+- **The top bar stays usable**: Today opens under it (Courses, Groups,
+  search and the avatar menu all work on top of it).
+- **Instead of Home** now means it: Today is part of the Home page, in place
+  of Schoology's Home content — no ✕, no covering. Classic Home swaps back
+  for the session; the Today button brings it back.
+- Course names in the Now widget and its class lists are links.
+
 ## 2026-12-05 — 1.0.50
 
 ### Fixed
