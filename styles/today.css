@@ -251,10 +251,12 @@ html.sgyr .sgyr-tw__title {
   margin: 2px 0 2px !important;
   overflow: hidden;
   color: var(--sgyr-text);
+  flex: 0 0 auto;
+  padding-bottom: 0.08em;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.2;
+  line-height: 1.3;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -262,6 +264,7 @@ html.sgyr .sgyr-tw__title {
 html.sgyr .sgyr-tw--s .sgyr-tw__title { font-size: 16px; }
 
 html.sgyr :is(.sgyr-tw__muted, .sgyr-tw__foot, .sgyr-tw__empty) {
+  flex: 0 0 auto;
   margin: 0 !important;
   color: var(--sgyr-text-muted);
   font-size: 13px;
@@ -410,16 +413,23 @@ html.sgyr .sgyr-tw__feature { display: flex; flex-direction: column; gap: 2px; c
 /* Timeline (Now, large). */
 html.sgyr .sgyr-tw__timeline {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
+  min-height: 0;
   margin: 12px 0 0;
   padding: 10px 0 0;
-  overflow: hidden;
+  /* A long day scrolls inside the card instead of running off its edge. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
   border-top: 1px solid var(--sgyr-divider);
   list-style: none;
 }
 
-html.sgyr .sgyr-tw__timeline li { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 13px; }
+html.sgyr .sgyr-tw__timeline li { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 2px 0; font-size: 13px; line-height: 1.3; }
 html.sgyr .sgyr-tw__timeline .sgyr-tw__chip { --sgyr-chip-size: 22px; border-radius: 7px; }
 html.sgyr .sgyr-tw__timeline li.is-past { opacity: 0.5; }
 html.sgyr .sgyr-tw__timeline li.is-now { font-weight: var(--sgyr-weight-semibold); }
@@ -686,5 +696,5 @@ html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-today, .sgyr-tw, .sgyr-today__gal
 
 html.sgyr .sgyr-day > * { vertical-align: middle; }
 
-html.sgyr .sgyr-tw__group--rule { margin-top: 12px !important; padding-top: 10px; border-top: 1px solid var(--sgyr-divider); }
+html.sgyr .sgyr-tw__group--rule { flex: 0 0 auto; margin-top: 10px !important; padding-top: 8px; border-top: 1px solid var(--sgyr-divider); }
 html.sgyr .sgyr-tw__timeline.is-plain { margin-top: 2px; padding-top: 0; border-top: 0; }

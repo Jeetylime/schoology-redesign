@@ -149,7 +149,8 @@
       const first = next ? (() => { const bells = S().bellsFor(next.date); const classes = S().classesOn(next.day); const b = bells.find((x) => classes.get(x.id)); return b ? courseName(classes.get(b.id)) : ''; })() : '';
       out.push(h('p', { class: 'sgyr-tw__kicker' }, st.state === 'after' ? 'School’s out' : 'No school today'),
         h('p', { class: 'sgyr-tw__title' }, next ? fmt({ weekday: 'long' }, next.date) + ' · Day ' + next.day : 'Enjoy the break'),
-        first && size !== 's' ? muted('First class: ' + first) : null);
+        // Large lists the whole day below, so the first class isn't repeated.
+        first && size === 'm' ? muted('First class: ' + first) : null);
     } else {
       out.push(empty('Set your bell times in School schedule.'));
     }

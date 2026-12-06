@@ -3,6 +3,14 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-05 — 1.0.50
+
+### Fixed
+- Today's Now widget: the "Monday · Day 4" title no longer gets clipped,
+  and a long class list scrolls inside the card (with a fade) instead of
+  running past its edge; the "First class" line isn't repeated above the
+  full list.
+
 ## 2026-12-05 — 1.0.49
 
 ### Added
