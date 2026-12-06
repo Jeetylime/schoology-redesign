@@ -3,6 +3,14 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-05 — 1.0.55
+
+### Added
+- **Changelog in the app:** All settings → *What's new · Changelog* now
+  shows every release (newest open, earlier ones collapsed). Open it from
+  *What's new* in Redesign settings, by searching "what's new" or
+  "changelog", or pin it to the profile menu.
+
 ## 2026-12-05 — 1.0.54
 
 ### Added

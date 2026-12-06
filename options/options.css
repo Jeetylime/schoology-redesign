@@ -565,6 +565,18 @@ html.sgyr .whats-new h4 {
   letter-spacing: 0.04em;
 }
 
+html.sgyr .whats-new__older {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+}
+
+html.sgyr .whats-new__older > summary {
+  font-weight: var(--sgyr-weight-semibold);
+  cursor: pointer;
+}
+
 html.sgyr #school-select {
   max-width: 100%;
 }

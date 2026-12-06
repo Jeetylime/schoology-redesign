@@ -334,11 +334,17 @@
 
     const foot = h('div', { class: 'sgyr-qs__foot' },
       h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => SGYR.settingsStore.save({ enabled: false }) } }, 'Turn off redesign'),
+      h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: openChangelog } }, 'What’s new'),
       h('button', { type: 'button', class: 'sgyr-button sgyr-button--primary sgyr-qs__all', on: { click: openOptions } }, 'All settings', icon('arrowRight', { size: 14 })));
 
     const view = h('div', { class: 'sgyr-qs', role: 'group', 'aria-labelledby': 'sgyr-qs-title' }, head, body, foot);
     binding = SGYR.settingsUI.bind(view);
     return view;
+  }
+
+  function openChangelog() {
+    if (SGYR.accountMenu) SGYR.accountMenu.close(false);
+    try { chrome.runtime.sendMessage({ type: 'sgyr:open-options', section: 'whats-new' }); } catch (err) { /* context gone */ }
   }
 
   function openOptions() {
@@ -361,5 +367,5 @@
     binding = null;
   }
 
-  SGYR.quickSettings = Object.freeze({ start, stop, open, close, render });
+  SGYR.quickSettings = Object.freeze({ start, stop, open, close, render, openChangelog });
 })();

@@ -301,13 +301,30 @@
     } catch (err) { /* preview page */ }
     let text = '';
     try { text = await (await fetch('../CHANGELOG.md', { cache: 'no-store' })).text(); } catch (err) { return; }
-    // Sections start at "## "; show the newest one. Built with text nodes only.
-    const sections = text.split(/^## /m).slice(1, 2);
-    for (const section of sections) {
+    // Sections start at "## ": the newest open, every older release in a
+    // collapsed <details>. Built with text nodes only.
+    const sections = text.split(/^## /m).slice(1);
+    sections.forEach((section, index) => {
       const lines = section.split('\n');
-      const h3 = document.createElement('h3');
-      h3.textContent = lines.shift().trim();
-      body.append(h3);
+      const title = lines.shift().trim();
+      let target = body;
+      if (index === 0) {
+        const h3 = document.createElement('h3');
+        h3.textContent = title;
+        body.append(h3);
+      } else {
+        if (index === 1) {
+          const older = document.createElement('h4');
+          older.textContent = 'Earlier releases';
+          body.append(older);
+        }
+        target = document.createElement('details');
+        target.className = 'whats-new__older';
+        const summary = document.createElement('summary');
+        summary.textContent = title;
+        target.append(summary);
+        body.append(target);
+      }
       let list = null;
       let item = null;
       for (const raw of lines) {
@@ -315,10 +332,10 @@
         if (/^### /.test(line)) {
           const h4 = document.createElement('h4');
           h4.textContent = line.slice(4);
-          body.append(h4);
+          target.append(h4);
           list = null;
         } else if (/^- /.test(line)) {
-          if (!list) { list = document.createElement('ul'); list.className = 'facts'; body.append(list); }
+          if (!list) { list = document.createElement('ul'); list.className = 'facts'; target.append(list); }
           item = document.createElement('li');
           appendInline(item, line.slice(2));
           list.append(item);
@@ -326,7 +343,7 @@
           appendInline(item, ' ' + line.trim());
         }
       }
-    }
+    });
   }
 
   /** "**bold** and `code`" as text nodes, <strong> and <code>. */

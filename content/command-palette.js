@@ -62,6 +62,15 @@
     const scheme = SGYR.appearance.effectiveScheme(s);
     const items = [
       {
+        id: 'action-changelog',
+        group: 'Actions',
+        title: 'What’s new',
+        subtitle: 'The changelog — every release',
+        icon: 'sparkle',
+        keywords: 'changelog whats new updates version release notes',
+        run: () => SGYR.quickSettings && SGYR.quickSettings.openChangelog()
+      },
+      {
         id: 'action-today',
         group: 'Actions',
         title: 'Open Today',
