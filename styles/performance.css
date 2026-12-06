@@ -1,0 +1,60 @@
+/*
+ * Schoology Redesign — lite performance profile (html[data-sgyr-perf="lite"]).
+ *
+ * For low-powered devices (school Chromebooks): settings.performance 'lite',
+ * or 'auto' on a device SGYR.settingsStore.deviceIsLowEnd() flags. Drops the
+ * things that cost the most to paint — backdrop blur, large soft shadows,
+ * decorative glows and animations — and keeps the layout identical. Loaded
+ * after the component stylesheets so these win.
+ */
+
+/* No frosted glass: solid surfaces instead. */
+html.sgyr[data-sgyr-perf="lite"] :is(#header, .sgyr-am__panel, .sgyr-nm, .sgyr-today, .sgyr-today__gallery) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.sgyr[data-sgyr-perf="lite"] #header { background: var(--sgyr-surface) !important; box-shadow: none !important; }
+html.sgyr[data-sgyr-perf="lite"] :is(.sgyr-am__panel, .sgyr-nm) { background: var(--sgyr-surface-raised) !important; }
+
+/* No decorative glow behind the account menu. */
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__panel::before { display: none !important; }
+
+/* Shadows: a thin line instead of large blurred ones. */
+html.sgyr[data-sgyr-perf="lite"] :is(.sgyr-am__panel, .sgyr-nm, .sgyr-tw, .sgyr-island, .sgyr-palette, .sgyr-tour__card, .sgyr-today__gallery, .sgyr-card, .sgyr-stat, .sgyr-now, dialog) {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* Today cards: flat fill, no tint gradient. */
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tw { background: var(--sgyr-surface-raised) !important; }
+
+/* Animation off; transitions kept very short so changes still read as
+   responses (the same approach as Reduce motion, with feedback kept). */
+html.sgyr[data-sgyr-perf="lite"] *,
+html.sgyr[data-sgyr-perf="lite"] *::before,
+html.sgyr[data-sgyr-perf="lite"] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 80ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* The Today edit "wiggle" becomes a dashed outline. */
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today__grid.is-editing .sgyr-tw {
+  animation: none !important;
+  outline: 2px dashed var(--sgyr-border-strong);
+  outline-offset: -6px;
+}
+
+/* Blurred grades: a cheaper mask than a blur filter. */
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today:not(.is-revealed) .sgyr-tw__secret {
+  filter: none !important;
+  color: transparent !important;
+  border-radius: 4px;
+  background: var(--sgyr-surface-3);
+}
+
+/* Account menu: no blurred/scaled view behind the one showing. */
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__view { filter: none !important; transform: none !important; }

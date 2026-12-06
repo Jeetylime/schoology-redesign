@@ -63,6 +63,10 @@
     // Today widget dashboard (content/today.js): its own view, or shown in
     // place of Home; a top-bar button; open once when Schoology opens.
     todayMode: { type: 'enum', values: ['separate', 'home'], default: 'separate' },
+    // Performance profile: 'auto' picks 'lite' on low-powered devices (school
+    // Chromebooks); 'lite' drops blur, shadows and decorative animation and
+    // does less background work (see isLite / deviceIsLowEnd).
+    performance: { type: 'enum', values: ['auto', 'full', 'lite'], default: 'auto' },
     todayButton: { type: 'boolean', default: true },
     todayOnOpen: { type: 'boolean', default: false },
     responsiveNav: { type: 'boolean', default: true },
@@ -569,6 +573,29 @@
   };
 
   /* ------------------------------------------------------------------ */
+  /* Performance profile                                                 */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * A low-powered device: ChromeOS (school Chromebooks), or one that reports
+   * 4 or fewer CPU cores or 4 GB or less of memory. Data-saver also counts.
+   */
+  function deviceIsLowEnd() {
+    const nav = root.navigator || {};
+    const cores = nav.hardwareConcurrency || 8;
+    const memory = nav.deviceMemory || 8;
+    const chromeOS = /\bCrOS\b/.test(nav.userAgent || '');
+    const saver = !!(nav.connection && nav.connection.saveData);
+    return chromeOS || cores <= 4 || memory <= 4 || saver;
+  }
+
+  /** Is the lite profile in effect for these settings on this device? */
+  function isLite(settings) {
+    const mode = (settings && settings.performance) || 'auto';
+    return mode === 'lite' || (mode === 'auto' && deviceIsLowEnd());
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Backups                                                             */
   /* ------------------------------------------------------------------ */
 
@@ -648,6 +675,8 @@
     presetsFor,
     calendarDay,
     calendarCovers,
+    deviceIsLowEnd,
+    isLite,
     exportBackup,
     importBackup,
     backupFileName,

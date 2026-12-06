@@ -3,6 +3,18 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-05 — 1.0.52
+
+### Added
+- **Performance profile** (Redesign settings → Accessibility, and All
+  settings → Performance): **Auto** (default), **Full** or **Lite**. Auto
+  picks Lite on low-powered devices — ChromeOS, 4 or fewer CPU cores, 4 GB
+  or less memory, or Data Saver. Lite keeps the same layout but drops
+  frosted-glass blur, large soft shadows, glows and animation (transitions
+  stay short), skips the background crawl of course materials (a course is
+  read when you open it), skips the Grade Report prefetch on menu open, and
+  runs pop-out / Today / Now refreshes once a minute instead of every 30 s.
+
 ## 2026-12-05 — 1.0.51
 
 ### Added

@@ -655,7 +655,8 @@
     }
     // Grade Report is a slow page: start reading it as soon as Grades is reachable.
     if (SGYR.accountViews && (tiles.includes('grades') || list.includes('grades') || (SGYR.state.settings || {}).hideHeaderGrades)) {
-      SGYR.accountViews.prefetchGrades();
+      // Not in the lite profile: the Grade Report is a heavy page to parse.
+      if (!SGYR.lite()) SGYR.accountViews.prefetchGrades();
     }
     Promise.all(tasks).then(() => {
       if (!isOpen() || currentView !== 'main' || mainView.querySelector('.sgyr-am__picker')) return;
@@ -888,7 +889,7 @@
     resizeObserver.observe(header);
     // Unread counts and the avatar come from Schoology's header, which can
     // render or update after us.
-    timer = setInterval(renderTrigger, 15000);
+    timer = setInterval(renderTrigger, SGYR.lite() ? 30000 : 15000);
     SGYR.observer.waitFor('#header nav[aria-label="Header Navigation"] > ul:last-child img', { timeout: 8000 }).then(() => { renderTrigger(); place(); });
   }
 

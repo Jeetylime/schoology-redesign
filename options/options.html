@@ -31,6 +31,7 @@
         <li><a href="#today">Today</a></li>
         <li><a href="#school">School, courses and menu</a></li>
         <li><a href="#accessibility">Accessibility</a></li>
+        <li><a href="#performance">Performance</a></li>
         <li><a href="#shortcuts">Keyboard shortcuts</a></li>
         <li><a href="#backup">Backup</a></li>
         <li><a href="#other">Restore and reset</a></li>
@@ -309,6 +310,20 @@
             <input type="checkbox" role="switch" id="set-shortcuts" data-setting="shortcutsEnabled" data-label="Keyboard shortcuts">
           </label>
         </div>
+      </section>
+
+      <section class="card" id="performance" aria-labelledby="performance-title">
+        <h2 id="performance-title">Performance</h2>
+        <fieldset class="field">
+          <legend>Performance profile</legend>
+          <div class="segmented">
+            <label><input type="radio" name="performance" data-setting="performance" value="auto" data-label="Performance"><span class="segmented__face">Auto</span></label>
+            <label><input type="radio" name="performance" data-setting="performance" value="full" data-label="Performance"><span class="segmented__face">Full</span></label>
+            <label><input type="radio" name="performance" data-setting="performance" value="lite" data-label="Performance"><span class="segmented__face">Lite</span></label>
+          </div>
+          <p class="hint">Lite is for lower-powered devices such as school Chromebooks: no blur, soft shadows or animation, and less background work (course materials are read when you open a course, not all at once). The layout stays the same.</p>
+          <p class="hint" id="perf-auto"></p>
+        </fieldset>
       </section>
 
       <section class="card" id="shortcuts" aria-labelledby="shortcuts-title">

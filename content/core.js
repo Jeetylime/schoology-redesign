@@ -42,6 +42,11 @@
   });
 
   /** Run `fn`, containing any error so one enhancement never breaks another. */
+  /** The lite performance profile is on (settings.performance, or Auto on a low-end device). */
+  SGYR.lite = function lite() {
+    return !!(SGYR.settingsStore && SGYR.settingsStore.isLite(SGYR.state.settings));
+  };
+
   SGYR.safe = function safe(label, fn) {
     try {
       return fn();

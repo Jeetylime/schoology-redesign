@@ -339,6 +339,14 @@
     }
   }
 
+  // What Auto picks on this device.
+  const perfAuto = document.getElementById('perf-auto');
+  if (perfAuto) {
+    const nav = navigator;
+    const why = [/\bCrOS\b/.test(nav.userAgent) ? 'ChromeOS' : '', nav.hardwareConcurrency ? nav.hardwareConcurrency + ' CPU cores' : '', nav.deviceMemory ? nav.deviceMemory + ' GB memory' : ''].filter(Boolean).join(', ');
+    perfAuto.textContent = 'This device (' + why + '): Auto uses ' + (store.deviceIsLowEnd() ? 'Lite' : 'Full') + '.';
+  }
+
   renderWhatsNew();
   store.load().then(renderSchool);
   store.onChange((next) => renderSchool(next));

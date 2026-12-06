@@ -323,7 +323,7 @@
     hero.after(nowStrip);
     renderNow();
     clearInterval(nowTimer);
-    nowTimer = setInterval(renderNow, 30 * 1000);
+    nowTimer = setInterval(renderNow, (SGYR.lite() ? 60 : 30) * 1000);
   }
 
   function renderHero() {

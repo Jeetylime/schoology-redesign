@@ -224,6 +224,15 @@ Excluded entirely (no CSS, no palette, no shortcuts):
   `/home#sgyr-open=schedule|courses|menu` on the Schoology site you last used
   (`sgyrOrigin`); the hash is removed straight away.
 
+### Performance profile
+
+`settings.performance` is `auto`, `full` or `lite`; `settingsStore.isLite()`
+resolves Auto with `deviceIsLowEnd()` (ChromeOS, ≤ 4 cores, ≤ 4 GB memory,
+Data Saver). `content/settings.js` sets `html[data-sgyr-perf]`;
+`styles/performance.css` (loaded last) removes blur, large shadows and
+animation; scripts check `SGYR.lite()` to skip the materials crawl and the
+Grade Report prefetch and to slow their timers.
+
 ### Stored keys (`chrome.storage.local`)
 
 | Key | What |

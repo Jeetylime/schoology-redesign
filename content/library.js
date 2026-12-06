@@ -220,7 +220,9 @@
     else SGYR.destinations.load().then(record, record);
     // Background refresh when the page is idle.
     const idle = globalThis.requestIdleCallback || ((fn) => setTimeout(fn, 4000));
-    const handle = idle(() => crawl(), { timeout: 15000 });
+    // Lite profile: no background crawl; a course is read when you open it
+    // (and Today's Current class reads its own on demand).
+    const handle = SGYR.lite() ? 0 : idle(() => crawl(), { timeout: 15000 });
     stops.push(() => (globalThis.cancelIdleCallback || clearTimeout)(handle));
   }
 

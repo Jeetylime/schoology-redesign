@@ -28,7 +28,8 @@
     accentColor: 'data-sgyr-accent',
     surfaceStyle: 'data-sgyr-surface',
     hideHeaderGrades: 'data-sgyr-hide-grades',
-    hideHeaderResources: 'data-sgyr-hide-resources'
+    hideHeaderResources: 'data-sgyr-hide-resources',
+    performance: 'data-sgyr-perf'
   };
 
   const STYLE_PROPS = ['--sgyr-text-scale'];
@@ -72,6 +73,7 @@
     html.setAttribute(ATTRS.surfaceStyle, settings.surfaceStyle);
     html.setAttribute(ATTRS.hideHeaderGrades, settings.hideHeaderGrades ? 'on' : 'off');
     html.setAttribute(ATTRS.hideHeaderResources, settings.hideHeaderResources ? 'on' : 'off');
+    html.setAttribute(ATTRS.performance, SGYR.settingsStore.isLite(settings) ? 'lite' : 'full');
     html.style.setProperty('--sgyr-text-scale', String(settings.textScale));
   }
 

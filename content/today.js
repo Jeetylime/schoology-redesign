@@ -120,7 +120,7 @@
       const AV = SGYR.accountViews;
       const saved = AV.cachedGrades ? await AV.cachedGrades() : null;
       if (saved && Array.isArray(saved.value) && saved.value.length) {
-        if (Date.now() - saved.at > 5 * 60 * 1000) refreshGradesLater();
+        if (Date.now() - saved.at > (SGYR.lite() ? 30 : 5) * 60 * 1000) refreshGradesLater();
         return AV.gradeDetails(saved.value);
       }
       return AV.gradeDetails();
@@ -647,7 +647,7 @@
     if (root || !SGYR.state.active) return;
     homeMode = !!(opts && opts.home);
     // Data stays for two minutes, so reopening is instant.
-    if (Date.now() - dataAt > 2 * 60 * 1000) { data = {}; dataAt = Date.now(); }
+    if (Date.now() - dataAt > (SGYR.lite() ? 10 : 2) * 60 * 1000) { data = {}; dataAt = Date.now(); }
     editing = false;
     if (SGYR.accountMenu) SGYR.accountMenu.close(false);
     if (SGYR.navMenus) SGYR.navMenus.close();
@@ -692,7 +692,7 @@
         if (tile && !tile.contains(document.activeElement)) paint(w, tile);
       }
       renderHead();
-    }, 30 * 1000);
+    }, (SGYR.lite() ? 60 : 30) * 1000);
     if (button) button.setAttribute('aria-expanded', 'true');
   }
 

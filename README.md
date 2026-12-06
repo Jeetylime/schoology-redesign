@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.51-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.52-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -109,6 +109,9 @@ update (opens What's new). Choose **All**, **Important** or **Off**.
 - **Keyboard-first** — visible focus everywhere and configurable shortcuts that
   never fire while you type.
 - **Responsive** down to 320 px, and **reduced motion** respected throughout.
+- **Performance profile** — on school Chromebooks and other low-powered
+  devices, **Lite** (picked automatically) turns off blur, shadows and
+  animation and does less work in the background.
 - **Welcome tour** on first run, including picking your school; replay it any
   time by searching "tour".
 - **Backups** — save your whole setup (settings, shortcuts, course names,
