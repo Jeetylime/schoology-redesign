@@ -1591,7 +1591,12 @@ html.sgyr .sgyr-devv__health.is-bad { color: var(--sgyr-danger); }
 
 /* Reduced motion --------------------------------------------------------- */
 
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-am__trail, .sgyr-am__name-arrow, .sgyr-am__today-bar::after) {
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__track {
+  animation: none !important;
+  transition: none !important;
+}
+
+html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-am__trail, .sgyr-am__name-arrow, .sgyr-am__today-bar::after) {
   animation: none !important;
   transition: none !important;
   transform: none !important;

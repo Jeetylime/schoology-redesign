@@ -80,8 +80,9 @@
     const full = Array.from(link.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     const course = SGYR.courseNames.findCourse(full);
     const at = full.lastIndexOf(': ');
-    const title = course ? course.title : (at > 0 ? full.slice(0, at) : full);
-    const section = course ? course.section : (at > 0 ? full.slice(at + 2) : '');
+    const looksLikeSection = at > 0 && /(\d+\s*\(|period|sec|day|sem|q\d|mp\d)/i.test(full.slice(at + 2));
+    const title = course ? course.title : (looksLikeSection ? full.slice(0, at) : full);
+    const section = course ? course.section : (looksLikeSection ? full.slice(at + 2) : '');
     const id = course ? String(course.id) : '';
     const shown = SGYR.courseNames.display(title, section, id);
     item.style.setProperty('order', String(Math.round(shown.sort * 10)));

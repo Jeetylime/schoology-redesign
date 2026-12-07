@@ -812,6 +812,7 @@
       settingsView.replaceChildren(view);
       focusTarget = field;
     } else {
+      currentView = 'main';
       if (layoutDirty) { layoutDirty = false; buildPanel(); refreshExtras(); }
       focusTarget = mainView.querySelector('.sgyr-am__search-input');
       const toggle = mainView.querySelector('.sgyr-am__theme');

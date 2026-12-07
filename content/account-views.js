@@ -627,7 +627,7 @@
                 h('span', { class: 'sgyr-amv__grade-line' },
                   h('span', { class: 'sgyr-amv__grade-src is-ps' }, (match && match.current && match.current.term) || psData.activeTerm || 'PS'),
                   h('span', { class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match && match.current ? '' : ' is-empty'), title: match ? PS.summaryTitle(match) : '' }, match && match.current ? match.current.display : '—')))
-            : [trendEl, h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)])));
+            : [trendEl, h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)]));
       })));
     };
 

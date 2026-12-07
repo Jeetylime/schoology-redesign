@@ -377,6 +377,8 @@
   const psStatus = document.getElementById('ps-status');
   const psSyncBtn = document.getElementById('ps-sync-now');
   const psClearBtn = document.getElementById('ps-clear');
+  const psPreview = document.getElementById('ps-preview');
+  const psCourseList = document.getElementById('ps-course-list');
   const PS = SGYR.powerschool;
 
   async function renderPowerSchoolStatus() {
@@ -385,8 +387,19 @@
     if (data && data.courses && data.courses.length) {
       const term = data.activeTerm ? data.activeTerm + ' · ' : '';
       psStatus.textContent = 'Synced ' + term + data.courses.length + ' courses (' + PS.ageText(data.syncedAt) + ').';
+      if (psPreview && psCourseList) {
+        psCourseList.replaceChildren(...data.courses.map((c) => {
+          const li = document.createElement('li');
+          const prefix = c.exp ? c.exp + ' · ' : '';
+          const score = c.current ? ' — ' + c.current.display + ' (' + c.current.term + ')' : ' — ungraded';
+          li.textContent = prefix + c.name + score;
+          return li;
+        }));
+        psPreview.hidden = false;
+      }
     } else {
       psStatus.textContent = 'Not synced yet. Sign in to ps.wcasd.net or press Sync now.';
+      if (psPreview) psPreview.hidden = true;
     }
   }
 
