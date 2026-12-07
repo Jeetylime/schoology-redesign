@@ -1463,6 +1463,7 @@ html.sgyr .sgyr-island__icon--amber { --tone: 38; }
 html.sgyr .sgyr-island__icon--violet { --tone: 262; }
 html.sgyr .sgyr-island__icon--green { --tone: 145; }
 html.sgyr .sgyr-island__icon--slate { --tone: 215; filter: saturate(0.3); }
+html.sgyr .sgyr-island__icon--red { --tone: 2; }
 
 html.sgyr .sgyr-island__text {
   display: flex;

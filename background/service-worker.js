@@ -172,7 +172,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                   let snippet = '';
                   try {
                     const txt = await xRes.text();
-                    snippet = txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+                    const clean = txt
+                      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+                      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+                      .replace(/<title[\s\S]*?<\/title>/gi, ' ')
+                      .replace(/<[^>]+>/g, ' ')
+                      .replace(/\s+/g, ' ')
+                      .trim();
+                    const msgM = /(?:Message|Description)\s*[:\-]?\s*([^\n]{4,120})/i.exec(clean);
+                    snippet = (msgM ? msgM[1] : clean).trim().slice(0, 120);
                   } catch (err) { /* ignore body read error */ }
                   if (!xteReason) xteReason = 'xte-http-' + xRes.status + (snippet ? ': ' + snippet : '');
                   continue;

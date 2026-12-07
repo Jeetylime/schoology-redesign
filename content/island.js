@@ -41,7 +41,9 @@
   let ready = null;
   let gradeSnap = null;
   let gradeTimer = 0;
+  let psUnsub = null;
   const gradeChanges = [];
+  const gradeDrops = [];
   // Dev tools: pretend clock, keep chips open, ignore once-only memory.
   const dev = { offset: 0, hold: false, ignoreOnce: false, log: [] };
   const now = () => new Date(Date.now() + dev.offset);
@@ -222,24 +224,62 @@
     });
   }
 
-  /** Called by the Grades page for each course row. */
+  function parsePct(grade) {
+    const m = /(\d{1,3}(?:\.\d+)?)/.exec(String(grade || ''));
+    return m ? Number(m[1]) : null;
+  }
+
+  /** Called by the Grades page or PowerSchool sync for each course row. */
   async function gradeSeen(key, name, grade) {
     if (!key || !grade) return;
     await ready;
     if (!gradeSnap) gradeSnap = await SGYR.settingsStore.kv.get(GRADES_KEY, null).catch(() => null);
     const first = !gradeSnap;
     if (first) gradeSnap = {};
-    if (!first && gradeSnap[key] !== undefined && gradeSnap[key] !== grade) gradeChanges.push(name);
+    if (!first && gradeSnap[key] !== undefined && gradeSnap[key] !== grade) {
+      const prevNum = parsePct(gradeSnap[key]);
+      const nextNum = parsePct(grade);
+      if (prevNum !== null && nextNum !== null && prevNum - nextNum >= 4) {
+        gradeDrops.push({ name, drop: Math.round((prevNum - nextNum) * 10) / 10 });
+      } else {
+        gradeChanges.push(name);
+      }
+    }
     gradeSnap[key] = grade;
     // Rows arrive in a burst: save and announce once they settle.
     clearTimeout(gradeTimer);
     gradeTimer = setTimeout(() => {
       SGYR.settingsStore.kv.set(GRADES_KEY, gradeSnap).catch(() => {});
+      if (gradeDrops.length) {
+        const drops = gradeDrops.splice(0);
+        show({
+          id: 'grade-drop',
+          icon: 'alert',
+          tone: 'red',
+          priority: 3,
+          duration: 7500,
+          href: '/grades/grades',
+          text: drops.length === 1 ? 'Grade drop warning' : drops.length + ' grade drop warnings',
+          sub: drops.length === 1
+            ? drops[0].name + ' (down ' + drops[0].drop + ' pts)'
+            : drops.slice(0, 2).map((d) => d.name).join(', ') + (drops.length > 2 ? '…' : '')
+        });
+      }
       if (!gradeChanges.length) return;
       const names = gradeChanges.splice(0);
       // The number stays off the chip, for privacy.
-      show({ id: 'grade', icon: 'award', tone: 'green', priority: 3, duration: 6000, text: names.length === 1 ? 'Grade posted' : names.length + ' grades updated', sub: names.slice(0, 2).join(', ') + (names.length > 2 ? '…' : '') });
+      show({ id: 'grade', icon: 'award', tone: 'green', priority: 3, duration: 6000, href: '/grades/grades', text: names.length === 1 ? 'Grade posted' : names.length + ' grades updated', sub: names.slice(0, 2).join(', ') + (names.length > 2 ? '…' : '') });
     }, 800);
+  }
+
+  function checkPsGrades(psData) {
+    if (!psData || !Array.isArray(psData.courses)) return;
+    for (const c of psData.courses) {
+      if (c.current && c.current.percent !== null && c.current.percent !== undefined) {
+        const label = (SGYR.courseNames ? SGYR.courseNames.simplify(c.name).name : c.name) || c.name;
+        gradeSeen('ps:' + (c.id || c.name), label, c.current.percent + '%');
+      }
+    }
   }
 
   /* Settings changes -------------------------------------------------------- */
@@ -310,6 +350,7 @@
     tonight: () => show({ id: 'tonight', icon: 'alert', tone: 'amber', text: 'Due by 11:59 PM', sub: 'Deleted Scene', priority: 3, duration: 6500 }, true),
     new: () => show({ id: 'new', icon: 'fileText', tone: 'violet', text: 'New · US History', sub: 'The Campaign of 1916', priority: 2, duration: 5500 }, true),
     grade: () => show({ id: 'grade', icon: 'award', tone: 'green', text: 'Grade posted', sub: 'English 11', priority: 3, duration: 6000 }, true),
+    gradeDrop: () => show({ id: 'grade-drop', icon: 'alert', tone: 'red', text: 'Grade drop warning', sub: 'Pre-Calculus (down 5 pts)', priority: 3, duration: 7500, href: '/grades/grades' }, true),
     setting: () => show({ id: 'setting', icon: 'check', tone: 'accent', text: 'Dark theme on', duration: 1600 }, true),
     copied: () => show({ id: 'copied', icon: 'link', tone: 'accent', text: 'Link copied', sub: 'Organic Chemistry & Forensics', duration: 1600 }, true),
     opening: () => show({ id: 'opening', icon: 'external', tone: 'slate', text: 'Opening Messages…', duration: 1400 }, true),
@@ -392,6 +433,10 @@
     // Let the page settle first.
     ready.then(() => setTimeout(run, 1200));
     ready.then(() => setTimeout(() => checkUpdated().catch(() => {}), 1600));
+    if (SGYR.powerschool && SGYR.powerschool.enabled()) {
+      psUnsub = SGYR.powerschool.onChange(checkPsGrades);
+      ready.then(() => SGYR.powerschool.load().then(checkPsGrades).catch(() => {}));
+    }
     tick = setInterval(() => { if (!document.hidden) ready.then(run); }, (SGYR.lite() ? 60 : 30) * 1000);
   }
 
@@ -399,11 +444,14 @@
     clearInterval(tick);
     clearTimeout(hideTimer);
     clearTimeout(gradeTimer);
+    if (psUnsub) { psUnsub(); psUnsub = null; }
     queue = [];
     current = null;
     host = null;
     el = null;
     gradeSnap = null;
+    gradeChanges.length = 0;
+    gradeDrops.length = 0;
   }
 
   SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO), dev: devApi });
