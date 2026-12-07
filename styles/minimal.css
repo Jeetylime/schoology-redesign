@@ -362,21 +362,24 @@ html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__panel, .sgyr-nm) {
   box-shadow: var(--sgyr-shadow-md) !important;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__panel::before {
-  display: none !important;
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__panel {
+  width: 348px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__view--main {
+  gap: 8px;
+  padding: 10px;
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid {
-  gap: 4px;
-  padding: 8px 0;
+  gap: 5px;
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item {
-  min-height: 54px;
-  gap: 4px;
-  padding: 6px 4px;
-  border-radius: 5px;
-  font-size: 11px;
+  min-height: 44px;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon {
@@ -398,7 +401,7 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon.sgyr-subject-chip {
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__list .sgyr-am__item,
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row {
   min-height: 32px;
-  padding: 5px 8px;
+  padding: 4px 8px;
   border-radius: 5px;
 }
 

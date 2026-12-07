@@ -260,10 +260,12 @@
     const content = [
       opts.subject
         ? h('span', { class: 'sgyr-am__icon sgyr-subject-chip', 'data-sgyr-subject': opts.subject, 'aria-hidden': 'true' })
-        : h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + opts.tone }, glyph(opts.icon, 20)),
+        : h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + opts.tone }, glyph(opts.icon, opts.compact ? 16 : 18)),
       h('span', { class: 'sgyr-am__label' }, h('span', { class: 'sgyr-am__label-text' }, opts.label), opts.sub ? h('span', { class: 'sgyr-am__sub-label' }, opts.sub) : null),
       opts.count ? h('span', { class: 'sgyr-am__count' }, String(opts.count)) : null,
-      opts.hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, opts.hint) : null
+      opts.hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, opts.hint) : null,
+      !opts.tile && opts.chevron ? h('span', { class: 'sgyr-am__trail', 'aria-hidden': 'true' }, icon('chevronRight', { size: 14 }))
+        : !opts.tile && opts.newTab ? h('span', { class: 'sgyr-am__trail', 'aria-hidden': 'true' }, icon('external', { size: 13 })) : null
     ];
     const attrs = { class: 'sgyr-am__item', 'aria-label': opts.label + (opts.sub ? ', ' + opts.sub : '') + (opts.count ? ', ' + opts.count + ' unread' : '') };
     if (opts.title) attrs.title = opts.title;
@@ -293,7 +295,7 @@
   const TILE_KEY = 'sgyrTiles';
   const LIST_KEY = 'sgyrMenuList';
   const DEFAULT_TILES = ['notifications', 'messages', 'calendar', 'apps'];
-  const DEFAULT_LIST = ['profile', 'settings', 'courseEditor', 'schedule'];
+  const DEFAULT_LIST = ['settings', 'courseEditor', 'schedule'];
   let tiles = DEFAULT_TILES.slice();
   let list = DEFAULT_LIST.slice();
   let layoutDirty = false;
@@ -513,6 +515,12 @@
 
   function bindTile(el, index) {
     el.addEventListener('contextmenu', (event) => { event.preventDefault(); openPicker(index, el); });
+    el.addEventListener('keydown', (event) => {
+      if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+        event.preventDefault();
+        openPicker(index, el);
+      }
+    });
     let pressTimer = 0;
     el.addEventListener('pointerdown', (event) => {
       if (event.pointerType === 'mouse') return;
@@ -532,7 +540,7 @@
     const dark = isDark();
     button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     button.title = dark ? 'Light theme' : 'Dark theme';
-    button.replaceChildren(glyph(dark ? 'sun' : 'moon', 18));
+    button.replaceChildren(glyph(dark ? 'sun' : 'moon', 16));
   }
 
   function themeToggle() {
@@ -566,9 +574,9 @@
     // Typing here slides over to the search view, carrying the text.
     field.addEventListener('input', () => showView('search', field.value));
     field.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === 'ArrowDown') { event.preventDefault(); showView('search', field.value); }
+      if (event.key === 'Enter' || (event.key === 'ArrowDown' && field.value)) { event.preventDefault(); showView('search', field.value); }
     });
-    return h('label', { class: 'sgyr-am__search' }, glyph('search', 18), field, hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, hint) : null);
+    return h('label', { class: 'sgyr-am__search' }, glyph('search', 16), field, hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, hint) : null);
   }
 
   /** Grades / Resources hidden from the header: rows in the list (unless pinned). */
@@ -576,8 +584,8 @@
     const s = SGYR.state.settings || {};
     const rows = [];
     const has = (k) => tiles.includes(k) || list.includes(k);
-    if (s.hideHeaderGrades && !has('grades') && !has('gradeReport')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', keepOpen: true, run: () => showView('grades') }));
-    if (s.hideHeaderResources && !has('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', href: '/resources' }));
+    if (s.hideHeaderGrades && !has('grades') && !has('gradeReport')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', compact: true, chevron: true, keepOpen: true, run: () => showView('grades') }));
+    if (s.hideHeaderResources && !has('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', compact: true, href: '/resources' }));
     return rows;
   }
 
@@ -613,8 +621,11 @@
       'aria-label': main + (side ? '. ' + side : '') + '. Open school schedule',
       on: { click: () => { close(false); if (SGYR.scheduleUI) SGYR.scheduleUI.open(); } }
     },
-      h('span', { class: 'sgyr-am__today-main' }, main),
-      side ? h('span', { class: 'sgyr-am__today-side' }, side) : null,
+      progress !== null ? h('span', { class: 'sgyr-am__today-dot', 'aria-hidden': 'true' }) : null,
+      h('span', { class: 'sgyr-am__today-copy' },
+        h('span', { class: 'sgyr-am__today-main' }, main),
+        side ? h('span', { class: 'sgyr-am__today-side' }, side) : null),
+      h('span', { class: 'sgyr-am__trail', 'aria-hidden': 'true' }, icon('chevronRight', { size: 14 })),
       progress !== null ? h('span', { class: 'sgyr-am__today-bar', style: '--p: ' + progress.toFixed(3), 'aria-hidden': 'true' }) : null);
   }
 
@@ -624,20 +635,22 @@
     const { name, avatar } = profileInfo();
     const now = new Date();
     const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
+    const shortDate = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now);
+    const fullDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(now);
     const grid = h('div', { class: 'sgyr-am__grid' });
     tiles.forEach((key, i) => {
       const opts = entryOpts(key) || entryOpts(DEFAULT_TILES[i]);
       const el = item(Object.assign({ tile: key }, opts));
-      // Tiles are narrow: lead with the full name when it may be cut short.
-      const full = !opts.title && opts.label.length > 11 ? opts.label : '';
-      el.title = [opts.title, full, 'Right-click to change'].filter(Boolean).join('\n');
+      el.title = [opts.title, 'Right-click to change'].filter(Boolean).join('\n');
       bindTile(el, i);
       grid.append(el);
     });
     mainView.replaceChildren(...[
       h('div', { class: 'sgyr-am__head' },
         // The photo keeps the hidden way into the Developer view (5 quick clicks).
-        avatar ? h('img', { class: 'sgyr-am__head-avatar', src: avatar, alt: '', on: { click: secretTap } }) : null,
+        avatar
+          ? h('img', { class: 'sgyr-am__head-avatar', src: avatar, alt: '', on: { click: secretTap } })
+          : h('span', { class: 'sgyr-am__head-avatar sgyr-am__head-avatar--blank', on: { click: secretTap } }, glyph('user', 18)),
         h('button', {
           type: 'button',
           class: 'sgyr-am__head-text',
@@ -645,22 +658,22 @@
           on: { click: (event) => (event.altKey ? showView('dev') : showView('profile')) }
         },
           h('span', { class: 'sgyr-am__name' }, name || 'Your account', h('span', { class: 'sgyr-am__name-arrow', 'aria-hidden': 'true' }, icon('chevronRight', { size: 14 }))),
-          h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(now) : new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(now))),
-        themeToggle()),
+          h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + shortDate : fullDate)),
+        h('div', { class: 'sgyr-am__head-actions' }, themeToggle())),
       todayStrip(),
       searchField(),
+      h('div', { class: 'sgyr-am__section-head' },
+        h('span', { class: 'sgyr-am__section-label' }, 'Quick access'),
+        h('button', { type: 'button', class: 'sgyr-am__edit-btn', title: 'Customize tiles and menu list', on: { click: editMenu } }, 'Edit')),
       grid,
       h('div', { class: 'sgyr-am__list' },
         ...headerExtras(),
         ...list.map((key) => {
           const opts = entryOpts(key);
           // List rows share one calm style; courses keep their subject icon.
-          return opts ? item(Object.assign({}, opts, { tone: 'slate', sub: '', count: opts.count || 0 })) : null;
+          return opts ? item(Object.assign({}, opts, { compact: true, tone: 'slate', sub: '', count: opts.count || 0, chevron: !!(opts.keepOpen && key !== 'theme') })) : null;
         }).filter(Boolean))
     ].filter(Boolean));
-    // Stagger the rows in (styles: .sgyr-am__view--main > * { --i }).
-    Array.from(mainView.children).forEach((el, i) => el.style.setProperty('--i', String(i)));
-    Array.from(grid.children).forEach((el, i) => el.style.setProperty('--i', String(2 + i * 0.5)));
   }
 
   /** Data the main view shows that comes from the network or storage. */
@@ -820,9 +833,33 @@
     heightObserver.observe(settingsView, { childList: true, subtree: true });
   }
 
+  function bindMainKeys(view) {
+    view.addEventListener('keydown', (event) => {
+      if (currentView !== 'main' || view.querySelector('.sgyr-am__picker')) return;
+      const key = event.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      const target = event.target;
+      const isInput = target && target.tagName === 'INPUT';
+      if (isInput && (key === 'Home' || key === 'End')) return;
+      if (isInput && key === 'ArrowDown' && target.value) return;
+      const items = Array.from(view.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled)')).filter((el) => el.getClientRects().length);
+      if (!items.length) return;
+      event.preventDefault();
+      if (key === 'Home') { items[0].focus(); return; }
+      if (key === 'End') { items[items.length - 1].focus(); return; }
+      const idx = items.indexOf(target);
+      const step = key === 'ArrowDown' ? 1 : -1;
+      const next = idx < 0
+        ? (step > 0 ? items[0] : items[items.length - 1])
+        : items[(idx + step + items.length) % items.length];
+      next.focus();
+    });
+  }
+
   function ensurePanel() {
     if (panel || !wrap) return;
     mainView = h('div', { class: 'sgyr-am__view sgyr-am__view--main' });
+    bindMainKeys(mainView);
     settingsView = h('div', { class: 'sgyr-am__view sgyr-am__view--settings' });
     panel = h('div', { id: 'sgyr-am-panel', class: 'sgyr-am__panel', hidden: true, 'data-view': 'main' },
       h('div', { class: 'sgyr-am__track' }, mainView, settingsView));
@@ -885,7 +922,7 @@
       if (!panel) return;
       panel.classList.remove('is-closing');
       panel.hidden = true;
-    }, 170);
+    }, 130);
   }
 
   let todayTimer = 0;

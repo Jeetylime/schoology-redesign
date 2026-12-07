@@ -17,9 +17,6 @@ html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(#header, .
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) #header { background: var(--sgyr-surface) !important; box-shadow: none !important; }
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__panel, .sgyr-nm) { background: var(--sgyr-surface-raised) !important; }
 
-/* No decorative glow behind the account menu. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__panel::before { display: none !important; }
-
 /* Shadows: a thin line instead of large blurred ones. */
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__panel, .sgyr-nm, .sgyr-tw, .sgyr-island, .sgyr-palette, .sgyr-tour__card, .sgyr-today__gallery, .sgyr-card, .sgyr-stat, .sgyr-now, dialog) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18) !important;
@@ -38,14 +35,9 @@ html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) {
   --sgyr-dur-slow: 0ms;
 }
 
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring) {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__icon, .sgyr-am__trail, .sgyr-am__name-arrow, .sgyr-am__today-dot, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring) {
   animation: none !important;
   transition: none !important;
-}
-
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view--main > :is(.sgyr-am__head, .sgyr-am__today, .sgyr-am__search, .sgyr-am__grid, .sgyr-am__list),
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__grid > .sgyr-am__item {
-  animation: none !important;
 }
 
 /* The Today edit "wiggle" becomes a dashed outline. */

@@ -44,13 +44,47 @@ html.sgyr[data-sgyr-fold] #header nav[aria-label="Header Navigation"] > ul:last-
 }
 
 /* Their dropdowns open under the new trigger, at the right edge. */
-html.sgyr #header [data-sgyr-panel] {
+html.sgyr #header div[data-sgyr-panel],
+html.sgyr #header ul[data-sgyr-panel] {
   position: fixed !important;
   top: calc(var(--sgyr-header-h) + 6px) !important;
   right: 16px !important;
   left: auto !important;
   transform: none !important;
   z-index: 1200 !important;
+}
+
+/* If the menu never starts (script error), Schoology's icons come back. */
+@keyframes sgyr-unfold {
+  to {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    opacity: 1;
+  }
+}
+
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
+  animation: sgyr-unfold 0s 2.5s forwards;
+}
+
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child,
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li {
+  animation: sgyr-unfold 0s 2.5s forwards;
+}
+
+/* Reading Schoology's profile dropdown for its links: keep it invisible. */
+html.sgyr[data-sgyr-harvest] #header nav[aria-label="Header Navigation"] > ul:last-child {
+  visibility: hidden !important;
+}
+
+/* Header links moved into the menu (settings hideHeaderGrades / Resources) */
+html.sgyr[data-sgyr-hide-grades="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:last-child:has(> button[data-sgy-sitenav="nav-trigger"]),
+html.sgyr[data-sgyr-hide-resources="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:has(> a[href="/resources"]) {
+  display: none !important;
 }
 
 /* Trigger ---------------------------------------------------------------- */
@@ -66,14 +100,14 @@ html.sgyr .sgyr-am__trigger {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px 3px 3px;
+  padding: 2px 10px 2px 2px;
   border: 1px solid var(--sgyr-border-strong);
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-surface-3);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--sgyr-text-2);
   cursor: pointer;
-  transition: background var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease);
+  transition: background 150ms var(--sgyr-ease), border-color 150ms var(--sgyr-ease), box-shadow 150ms var(--sgyr-ease), color 150ms var(--sgyr-ease);
 }
 
 html.sgyr .sgyr-am__trigger:hover,
@@ -84,12 +118,26 @@ html.sgyr .sgyr-am__trigger[aria-expanded="true"] {
   box-shadow: 0 0 0 3px var(--sgyr-accent-soft);
 }
 
+html.sgyr .sgyr-am__trigger .sgyr-am__glyph:last-child {
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
 html.sgyr .sgyr-am__trigger[aria-expanded="true"] .sgyr-am__glyph:last-child {
   transform: rotate(180deg);
 }
 
-html.sgyr .sgyr-am__trigger .sgyr-am__glyph:last-child {
-  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+html.sgyr .sgyr-am__ring {
+  --sgyr-ring: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sgyr-accent) 40%, transparent);
+}
+
+html.sgyr .sgyr-am__ring.is-live {
+  background: conic-gradient(var(--sgyr-accent) calc(var(--sgyr-ring) * 360deg), color-mix(in srgb, var(--sgyr-accent) 20%, transparent) 0);
 }
 
 html.sgyr .sgyr-am__avatar {
@@ -102,8 +150,13 @@ html.sgyr .sgyr-am__avatar {
   background: var(--sgyr-surface-3);
 }
 
-/* Unread chips in the trigger: icon = kind, number = count. A count
-   that goes up pops and briefly spells out "2 new messages". */
+html.sgyr .sgyr-am__ring > .sgyr-am__avatar {
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 2px var(--sgyr-surface-3);
+}
+
+/* Unread chips in the trigger: icon = kind, number = count. */
 html.sgyr .sgyr-am__badges {
   display: inline-flex;
   gap: 4px;
@@ -136,11 +189,11 @@ html.sgyr .sgyr-am__badge-label {
   max-width: 0;
   overflow: hidden;
   opacity: 0;
-  transition: max-width 320ms var(--sgyr-ease), opacity 200ms var(--sgyr-ease), margin 320ms var(--sgyr-ease);
+  transition: max-width 280ms var(--sgyr-ease), opacity 180ms var(--sgyr-ease), margin 280ms var(--sgyr-ease);
 }
 
 html.sgyr .sgyr-am__badge.is-new {
-  animation: sgyr-am-pop 420ms var(--sgyr-ease);
+  animation: sgyr-am-pop 320ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 html.sgyr .sgyr-am__badge.is-new .sgyr-am__badge-label {
@@ -150,18 +203,12 @@ html.sgyr .sgyr-am__badge.is-new .sgyr-am__badge-label {
 }
 
 @keyframes sgyr-am-pop {
-  0% { transform: scale(0.6); }
-  60% { transform: scale(1.12); }
+  0% { transform: scale(0.75); }
+  65% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
 
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge,
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge-label {
-  animation: none !important;
-  transition: none !important;
-}
-
-/* Panel ------------------------------------------------------------------ */
+/* Panel shell & view sliding track --------------------------------------- */
 
 html.sgyr .sgyr-am__panel {
   contain: layout style;
@@ -169,81 +216,407 @@ html.sgyr .sgyr-am__panel {
   top: calc(100% + 10px);
   right: 0;
   box-sizing: border-box;
-  width: 340px;
+  width: 360px;
   max-width: calc(100vw - 16px);
-  padding: var(--sgyr-space-3);
-  border: 1px solid var(--sgyr-border);
-  border-radius: var(--sgyr-radius-lg);
-  background: var(--sgyr-surface-raised);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--sgyr-border-strong) 72%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sgyr-surface-raised) 88%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
   color: var(--sgyr-text);
-  box-shadow: var(--sgyr-shadow-lg);
+  box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   font-family: var(--sgyr-font-body);
-  animation: sgyr-am-in var(--sgyr-dur-fast) var(--sgyr-ease);
+  transform-origin: calc(100% - 28px) -8px;
+  transition: height 190ms cubic-bezier(0.2, 0, 0, 1);
+  animation: sgyr-am-open 150ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 html.sgyr .sgyr-am__panel[hidden] {
   display: none;
 }
 
-@keyframes sgyr-am-in {
-  from { opacity: 0; transform: translateY(-4px); }
+html.sgyr[data-sgyr-contrast="more"] .sgyr-am__panel {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__panel {
-  animation: none;
+@keyframes sgyr-am-open {
+  from { opacity: 0; transform: translateY(-5px) scale(0.985); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.sgyr .sgyr-am__panel {
-    animation: none;
-  }
+html.sgyr .sgyr-am__panel.is-closing {
+  animation: sgyr-am-close 120ms ease-in both;
+  pointer-events: none;
 }
+
+@keyframes sgyr-am-close {
+  to { opacity: 0; transform: translateY(-4px) scale(0.985); }
+}
+
+html.sgyr .sgyr-am__panel.is-instant,
+html.sgyr .sgyr-am__panel.is-instant .sgyr-am__track {
+  transition: none !important;
+}
+
+html.sgyr .sgyr-am__track {
+  display: grid;
+  grid-template-columns: 100% 100%;
+  align-items: start;
+  transition: transform 210ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__track {
+  transform: translateX(-100%);
+}
+
+html.sgyr .sgyr-am__view {
+  box-sizing: border-box;
+  min-width: 0;
+  transition: opacity 160ms ease;
+}
+
+html.sgyr .sgyr-am__view--main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: var(--sgyr-am-max, none);
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__view--main,
+html.sgyr .sgyr-am__panel[data-view="main"] .sgyr-am__view--settings {
+  opacity: 0;
+}
+
+/* Main view: Header ------------------------------------------------------ */
 
 html.sgyr .sgyr-am__head {
   display: flex;
   align-items: center;
-  gap: var(--sgyr-space-3);
-  padding: var(--sgyr-space-1) var(--sgyr-space-1) var(--sgyr-space-3);
+  gap: 10px;
+  padding: 2px 2px 10px;
   border-bottom: 1px solid var(--sgyr-divider);
 }
 
 html.sgyr .sgyr-am__head-avatar {
-  width: 40px;
-  height: 40px;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 2px var(--sgyr-border-strong);
 }
 
-html.sgyr .sgyr-am__head-text {
+html.sgyr .sgyr-am__head-avatar--blank {
+  display: inline-grid;
+  place-items: center;
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr button.sgyr-am__head-text {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
   min-width: 0;
+  margin: -4px 0 -4px -4px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+html.sgyr button.sgyr-am__head-text:hover {
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr button.sgyr-am__head-text:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color);
+  outline-offset: -1px;
 }
 
 html.sgyr .sgyr-am__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
   font-size: var(--sgyr-text-md);
   font-weight: var(--sgyr-weight-semibold);
+  line-height: 1.25;
+}
+
+html.sgyr .sgyr-am__name-arrow {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--sgyr-text-muted);
+  transition: transform 140ms ease, color 140ms ease;
+}
+
+html.sgyr button.sgyr-am__head-text:hover .sgyr-am__name-arrow,
+html.sgyr button.sgyr-am__head-text:focus-visible .sgyr-am__name-arrow {
+  color: var(--sgyr-text);
+  transform: translateX(2px);
 }
 
 html.sgyr .sgyr-am__sub {
+  max-width: 100%;
+  overflow: hidden;
   color: var(--sgyr-text-muted);
   font-size: var(--sgyr-text-xs);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Items */
+html.sgyr .sgyr-am__head-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-am__theme {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 9px;
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+  color: var(--sgyr-text-2);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+html.sgyr .sgyr-am__theme:hover {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-am__theme:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color);
+  outline-offset: 1px;
+}
+
+/* Main view: Today status strip ----------------------------------------- */
+
+html.sgyr .sgyr-am__today {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 10px;
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+html.sgyr .sgyr-am__today.is-class {
+  border-color: color-mix(in srgb, var(--sgyr-accent) 28%, var(--sgyr-border));
+  background: color-mix(in srgb, var(--sgyr-accent) 8%, var(--sgyr-surface-2, var(--sgyr-surface)));
+}
+
+html.sgyr .sgyr-am__today:hover {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-am__today:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color);
+  outline-offset: -1px;
+}
+
+html.sgyr .sgyr-am__today-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sgyr-accent);
+  box-shadow: 0 0 0 3px var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-am__today-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-am__today-main {
+  overflow: hidden;
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-am__today-side {
+  overflow: hidden;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-am__today-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--sgyr-accent) 16%, transparent);
+}
+
+html.sgyr .sgyr-am__today-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: 0 2px 2px 0;
+  background: var(--sgyr-accent);
+  transition: width 400ms ease;
+}
+
+/* Main view: Search bar -------------------------------------------------- */
+
+html.sgyr .sgyr-am__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+  color: var(--sgyr-text-muted);
+  cursor: text;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+html.sgyr .sgyr-am__search:focus-within {
+  border-color: var(--sgyr-accent);
+  box-shadow: 0 0 0 3px var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-am__search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+html.sgyr .sgyr-am__search-input::placeholder { color: var(--sgyr-text-muted); opacity: 1; }
+html.sgyr .sgyr-am__search-input:focus,
+html.sgyr .sgyr-am__search-input:focus-visible,
+html.sgyr .sgyr-am-search__input:focus,
+html.sgyr .sgyr-am-search__input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html.sgyr .sgyr-am__search-input::-webkit-search-cancel-button { display: none; }
+
+/* Main view: Quick access bento grid & list ------------------------------ */
+
+html.sgyr .sgyr-am__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+html.sgyr .sgyr-am__section-label {
+  color: var(--sgyr-text-muted);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-am__edit-btn {
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+html.sgyr .sgyr-am__edit-btn:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-am__edit-btn:focus-visible {
+  outline: 2px solid var(--sgyr-focus-color);
+  outline-offset: 0;
+}
+
+html.sgyr .sgyr-am__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding: 0;
+}
+
 html.sgyr .sgyr-am__item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--sgyr-space-3);
+  gap: 10px;
   box-sizing: border-box;
   width: 100%;
-  min-height: 40px;
-  padding: 6px var(--sgyr-space-2);
-  border: 0;
-  border-radius: var(--sgyr-radius-md);
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   color: var(--sgyr-text) !important;
   font: inherit;
@@ -252,6 +625,7 @@ html.sgyr .sgyr-am__item {
   text-align: left;
   text-decoration: none !important;
   cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
 html.sgyr .sgyr-am__item:hover {
@@ -260,7 +634,21 @@ html.sgyr .sgyr-am__item:hover {
 
 html.sgyr .sgyr-am__item:focus-visible {
   outline: 2px solid var(--sgyr-focus-color);
-  outline-offset: -2px;
+  outline-offset: -1px;
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item {
+  gap: 9px;
+  min-height: 52px;
+  padding: 8px 9px;
+  border-color: var(--sgyr-border);
+  border-radius: 10px;
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item:hover {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-3);
 }
 
 html.sgyr .sgyr-am__icon {
@@ -268,9 +656,9 @@ html.sgyr .sgyr-am__icon {
   display: inline-grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: hsl(var(--tone) 85% 94%);
   color: hsl(var(--tone) 60% 38%);
 }
@@ -299,24 +687,72 @@ html.sgyr .sgyr-am__icon--slate {
   color: var(--sgyr-text-2);
 }
 
+html.sgyr .sgyr-am__list .sgyr-am__icon,
+html.sgyr .sgyr-amv__row--link > .sgyr-amv__lead.sgyr-am__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+/* Subject chips inside menu icon slots: flex, or the icon collapses to 0px */
+html.sgyr .sgyr-am__icon.sgyr-subject-chip {
+  display: inline-flex !important;
+  --sgyr-chip-size: 32px;
+  border-radius: 8px;
+}
+
+html.sgyr .sgyr-am__list .sgyr-am__icon.sgyr-subject-chip {
+  --sgyr-chip-size: 28px;
+  border-radius: 7px;
+}
+
 html.sgyr .sgyr-am__label {
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
   min-width: 0;
 }
 
+html.sgyr .sgyr-am__label-text {
+  overflow: hidden;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label-text {
+  font-size: 13px;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-am__sub-label {
+  overflow: hidden;
+  color: var(--sgyr-text-muted);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-regular, 400);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 html.sgyr .sgyr-am__count {
-  min-width: 20px;
-  padding: 0 6px;
+  flex: 0 0 auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent);
   color: var(--sgyr-text-on-accent);
   font-size: 11px;
   font-weight: var(--sgyr-weight-bold, 700);
-  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
   text-align: center;
 }
 
 html.sgyr .sgyr-am__hint {
+  flex: 0 0 auto;
   padding: 1px 6px;
   border: 1px solid var(--sgyr-border);
   border-radius: 6px;
@@ -325,64 +761,26 @@ html.sgyr .sgyr-am__hint {
   font-size: 11px;
 }
 
-/* Search row, then a 4-tile grid, then the account list. */
-html.sgyr .sgyr-am__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  padding: var(--sgyr-space-3) 0;
-  border-bottom: 1px solid var(--sgyr-divider);
-}
-
-/* Icons sit on one line whatever the label below holds (the Calendar
-   tile's extra date line hangs below, it doesn't push its icon up). */
-html.sgyr .sgyr-am__grid > .sgyr-am__item {
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 6px;
-  min-width: 0;
-  min-height: 84px;
-  padding: 12px 2px 8px;
-  font-size: 11.5px;
-  letter-spacing: -0.01em;
-  text-align: center;
-}
-
-html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label {
-  display: flex;
+html.sgyr .sgyr-am__trail {
+  display: inline-grid;
   flex: 0 0 auto;
-  flex-direction: column;
-  max-width: 100%;
-}
-
-html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label,
-html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label-text,
-html.sgyr .sgyr-am__sub-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.sgyr .sgyr-am__sub-label {
+  place-items: center;
   color: var(--sgyr-text-muted);
-  font-size: 10.5px;
-  font-weight: var(--sgyr-weight-regular, 400);
+  transition: transform 140ms ease, color 140ms ease;
 }
 
-html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__count {
-  position: absolute;
-  top: 4px;
-  right: 8px;
+html.sgyr .sgyr-am__item:hover .sgyr-am__trail,
+html.sgyr .sgyr-am__today:hover .sgyr-am__trail {
+  color: var(--sgyr-text-2);
+  transform: translateX(2px);
 }
-
-/* A course pinned to a tile: its subject icon (styles/subject-icons.css). */
-html.sgyr .sgyr-am__icon.sgyr-subject-chip { --sgyr-chip-size: 34px; border-radius: 10px; }
 
 html.sgyr .sgyr-am__list {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: var(--sgyr-space-2);
+  padding-top: 8px;
+  border-top: 1px solid var(--sgyr-divider);
 }
 
 @media (forced-colors: active) {
@@ -391,63 +789,67 @@ html.sgyr .sgyr-am__list {
   }
 }
 
-/* ===================================================================== */
-/* Two views in one panel: the menu and Redesign settings                 */
-/* (quick-settings.js). Settings slides in from the right; the panel's    */
-/* height follows the visible view.                                       */
-/* ===================================================================== */
+/* Tile picker ------------------------------------------------------------ */
 
-html.sgyr .sgyr-am__panel {
-  padding: 0;
-  overflow: hidden;
-  transition: height 220ms var(--sgyr-ease);
-}
-
-html.sgyr .sgyr-am__panel.is-instant,
-html.sgyr .sgyr-am__panel.is-instant .sgyr-am__track {
-  transition: none !important;
-}
-
-html.sgyr .sgyr-am__track {
-  display: grid;
-  grid-template-columns: 100% 100%;
-  align-items: start;
-  transition: transform 260ms var(--sgyr-ease);
-}
-
-html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__track {
-  transform: translateX(-100%);
-}
-
-html.sgyr .sgyr-am__view {
+html.sgyr .sgyr-am__picker {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  left: 12px;
   box-sizing: border-box;
-  min-width: 0;
-  transition: opacity 200ms var(--sgyr-ease);
-}
-
-html.sgyr .sgyr-am__view--main {
-  max-height: var(--sgyr-am-max, none);
-  padding: var(--sgyr-space-3);
+  max-height: 280px;
+  padding: var(--sgyr-space-2);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-raised);
+  box-shadow: var(--sgyr-shadow-lg);
+  animation: sgyr-am-open 140ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__view--main,
-html.sgyr .sgyr-am__panel[data-view="main"] .sgyr-am__view--settings {
-  opacity: 0;
+html.sgyr .sgyr-am__pick-h {
+  margin: 4px 4px 6px;
+  color: var(--sgyr-text-muted);
+  font-size: 10.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__track, .sgyr-am__view) {
-  transition: none !important;
+html.sgyr .sgyr-am__pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.sgyr :is(.sgyr-am__panel, .sgyr-am__track, .sgyr-am__view) {
-    transition: none !important;
-  }
+html.sgyr .sgyr-am__pick-list {
+  display: grid;
+  gap: 2px;
 }
 
-/* Settings view (was a separate dialog) */
+html.sgyr .sgyr-am__pick,
+html.sgyr .sgyr-am__pick-reset {
+  padding: 6px 8px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-am__pick:hover,
+html.sgyr .sgyr-am__pick-reset:hover { background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-am__pick.is-on { border-color: var(--sgyr-accent); background: var(--sgyr-accent-soft); color: var(--sgyr-accent-soft-text); }
+html.sgyr .sgyr-am__pick-reset { width: 100%; margin-top: 6px; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-xs); }
+
+/* Embedded Settings view ------------------------------------------------- */
+
 html.sgyr .sgyr-am__view--settings .sgyr-qs {
   display: flex;
   flex-direction: column;
@@ -486,29 +888,8 @@ html.sgyr .sgyr-qs .sgyr-qs__select {
   min-height: 32px;
 }
 
-/* If the menu never starts (script error), Schoology's icons come back. */
-@keyframes sgyr-unfold {
-  to {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    opacity: 1;
-  }
-}
+/* Search subview --------------------------------------------------------- */
 
-html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
-html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
-  animation: sgyr-unfold 0s 2.5s forwards;
-}
-
-html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child,
-html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li {
-  animation: sgyr-unfold 0s 2.5s forwards;
-}
-
-/* Search view: type in place, results fill the panel below the field */
 html.sgyr .sgyr-am-search {
   display: flex;
   flex-direction: column;
@@ -524,7 +905,7 @@ html.sgyr .sgyr-am-search__box {
   margin: 0;
   padding: 0 var(--sgyr-space-3);
   border: 1px solid var(--sgyr-border);
-  border-radius: var(--sgyr-radius-pill);
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface-2, var(--sgyr-surface));
   color: var(--sgyr-text-muted);
   cursor: text;
@@ -573,6 +954,361 @@ html.sgyr .sgyr-am-search__results .sgyr-palette__list {
   max-height: none;
 }
 
+/* Notifications, Messages, Due, Grades, Profile subviews ----------------- */
+
+html.sgyr .sgyr-amv {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-amv__title-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__title-wrap .sgyr-qs__title {
+  flex: 0 1 auto;
+}
+
+html.sgyr .sgyr-amv__count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-amv__count[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-amv__all {
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--sgyr-accent-text, var(--sgyr-accent)) !important;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  text-decoration: none !important;
+}
+
+html.sgyr .sgyr-amv__all:hover {
+  background: var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-amv__pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+html.sgyr .sgyr-amv__pill-btn:hover {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-amv__body {
+  max-height: min(440px, calc(100vh - var(--sgyr-header-h) - 170px));
+  padding: 6px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.sgyr .sgyr-amv__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.sgyr .sgyr-amv__list > li {
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sgyr-text) !important;
+  font: inherit;
+  text-align: left;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+html.sgyr .sgyr-amv__row:hover { background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-amv__row--link,
+html.sgyr .sgyr-amv__row--danger { align-items: center; }
+html.sgyr .sgyr-amv__row--link > svg { color: var(--sgyr-text-muted); }
+
+html.sgyr .sgyr-amv__row.is-unread {
+  background: color-mix(in srgb, var(--sgyr-accent) 7%, transparent);
+}
+
+html.sgyr .sgyr-amv__row.is-unread:hover {
+  background: color-mix(in srgb, var(--sgyr-accent) 12%, transparent);
+}
+
+html.sgyr .sgyr-amv__row.is-unread::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-amv__row.is-unread .sgyr-amv__text { font-weight: var(--sgyr-weight-semibold); }
+
+html.sgyr .sgyr-amv__lead.sgyr-am__icon,
+html.sgyr .sgyr-amv__avatar {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+html.sgyr .sgyr-amv__avatar { object-fit: cover; background: var(--sgyr-surface-3); }
+
+html.sgyr .sgyr-amv__lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-right: 12px;
+}
+
+html.sgyr .sgyr-amv__text { line-height: 1.35; }
+html.sgyr .sgyr-amv__text strong { font-weight: var(--sgyr-weight-semibold); }
+
+html.sgyr .sgyr-amv__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-amv__meta {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  white-space: nowrap;
+}
+
+/* Message rows: one line each, ellipsised (subjects can be long). */
+html.sgyr .sgyr-amv__top > strong,
+html.sgyr .sgyr-amv__lines > .sgyr-amv__text.is-line,
+html.sgyr .sgyr-amv__preview {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-amv__top > .sgyr-amv__meta { flex: 0 0 auto; }
+
+html.sgyr .sgyr-amv__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-2);
+  padding: var(--sgyr-space-2) var(--sgyr-space-3);
+  border-top: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-amv__new { display: inline-flex; align-items: center; gap: 6px; }
+
+html.sgyr .sgyr-amv__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sgyr-space-2);
+  padding: var(--sgyr-space-5) var(--sgyr-space-3);
+  color: var(--sgyr-text-muted);
+  text-align: center;
+}
+
+html.sgyr .sgyr-amv__empty p { margin: 0; }
+
+/* Loading placeholders */
+html.sgyr .sgyr-amv__row.is-skeleton { cursor: default; }
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lead { width: 32px; height: 32px; border-radius: 50%; background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span { display: block; height: 10px; margin: 4px 0; border-radius: 4px; background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span:last-child { width: 50%; }
+html.sgyr .sgyr-amv__row.is-skeleton :is(.sgyr-amv__lead, .sgyr-amv__lines > span) { animation: sgyr-amv-pulse 1.2s ease-in-out infinite; }
+@keyframes sgyr-amv-pulse { 50% { opacity: 0.5; } }
+
+/* Profile subview */
+html.sgyr .sgyr-amv__hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 10px 4px;
+  padding: 12px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 10px;
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+}
+
+html.sgyr .sgyr-amv__hero > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+html.sgyr .sgyr-amv__hero-avatar {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--sgyr-border-strong);
+}
+
+html.sgyr .sgyr-amv__hero-name {
+  overflow: hidden;
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-amv__hero .sgyr-amv__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.sgyr .sgyr-amv__group {
+  display: grid;
+  gap: 2px;
+  padding: var(--sgyr-space-1) 0;
+}
+
+html.sgyr .sgyr-amv__group + .sgyr-amv__group { border-top: 1px solid var(--sgyr-divider); }
+
+html.sgyr .sgyr-amv__row--danger .sgyr-amv__text { color: var(--sgyr-danger, #d64545); }
+
+html.sgyr .sgyr-amv__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  padding: 8px;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+}
+
+html.sgyr .sgyr-amv__confirm[hidden] { display: none; }
+html.sgyr .sgyr-amv__confirm > span { flex: 1 1 100%; font-weight: var(--sgyr-weight-medium); }
+
+html.sgyr .sgyr-button--danger {
+  border-color: transparent !important;
+  background: var(--sgyr-danger, #d64545) !important;
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+/* Due and Grades views */
+html.sgyr .sgyr-amv__group-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 8px 2px !important;
+  color: var(--sgyr-text-muted);
+  font-size: 11px !important;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-amv__group-n {
+  padding: 0 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  font-size: 10.5px;
+  letter-spacing: 0;
+}
+
+html.sgyr .sgyr-amv__due-group + .sgyr-amv__due-group { border-top: 0; }
+
+html.sgyr .sgyr-amv__due-dot {
+  width: 10px !important;
+  height: 10px !important;
+  margin: 6px 11px 0;
+  border-radius: 50%;
+  background: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-amv__due-dot[data-bucket="overdue"] { background: var(--sgyr-danger, #d64545); }
+html.sgyr .sgyr-amv__due-dot[data-bucket="today"] { background: #f5a524; }
+html.sgyr .sgyr-amv__due-dot[data-bucket="tomorrow"] { background: var(--sgyr-accent); }
+
+html.sgyr .sgyr-amv__grade-row { align-items: center; }
+
+html.sgyr .sgyr-amv__grade-row .sgyr-subject-chip {
+  --sgyr-chip-size: 28px;
+  border-radius: 7px;
+}
+
+html.sgyr .sgyr-amv__grade {
+  flex: 0 0 auto;
+  min-width: 56px;
+  padding: 3px 8px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  font-size: var(--sgyr-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sgyr-weight-semibold);
+  text-align: center;
+  transition: filter 160ms ease, opacity 160ms ease;
+}
+
+html.sgyr .sgyr-amv__grade.is-empty { background: transparent; color: var(--sgyr-text-muted); font-weight: 400; }
+
+html.sgyr .sgyr-amv__trend { font-size: 10px; }
+html.sgyr .sgyr-amv__trend.is-up { color: #2fb36b; }
+html.sgyr .sgyr-amv__trend.is-down { color: var(--sgyr-danger, #d64545); }
+
+/* Privacy: grades blurred until you hover / focus a row, or press Show */
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__grade:not(.is-empty),
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__trend {
+  filter: blur(6px);
+  opacity: 0.7;
+}
+
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible) :is(.sgyr-amv__grade, .sgyr-amv__trend) {
+  filter: none;
+  opacity: 1;
+}
 
 /* Pop-outs ("island", content/island.js): slide out left of the avatar pill */
 html.sgyr .sgyr-island {
@@ -603,7 +1339,6 @@ html.sgyr .sgyr-island__body {
   text-decoration: none !important;
   white-space: nowrap;
   cursor: pointer;
-  /* Tucked into the pill: clipped from the left, nudged right, squished. */
   clip-path: inset(0 0 0 100% round 999px);
   opacity: 0;
   transform: translateX(14px) scale(0.92);
@@ -671,12 +1406,6 @@ html.sgyr .sgyr-island__sub {
   color: var(--sgyr-text-muted);
   font-size: var(--sgyr-text-xs);
   text-overflow: ellipsis;
-}
-
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-island__body {
-  transition: opacity 120ms linear !important;
-  transform: none !important;
-  clip-path: none !important;
 }
 
 @media (max-width: 47.99em) {
@@ -798,694 +1527,6 @@ html.sgyr .sgyr-devv__muted {
 
 html.sgyr .sgyr-devv__muted { margin: 0; font-size: var(--sgyr-text-xs); }
 
-/* Main view: theme toggle, search field, tile picker --------------------- */
-html.sgyr .sgyr-am__theme {
-  display: inline-grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--sgyr-border);
-  border-radius: 50%;
-  background: var(--sgyr-surface-2, var(--sgyr-surface));
-  color: var(--sgyr-text-2);
-  cursor: pointer;
-  transition: transform 300ms var(--sgyr-ease), border-color 120ms ease;
-}
-
-html.sgyr .sgyr-am__theme:hover {
-  border-color: var(--sgyr-accent);
-  color: var(--sgyr-text);
-  transform: rotate(20deg);
-}
-
-html.sgyr .sgyr-am__search {
-  display: flex;
-  align-items: center;
-  gap: var(--sgyr-space-2);
-  box-sizing: border-box;
-  height: 40px;
-  margin: var(--sgyr-space-3) 0 0;
-  padding: 0 var(--sgyr-space-2) 0 var(--sgyr-space-3);
-  border: 1px solid var(--sgyr-border);
-  border-radius: var(--sgyr-radius-pill);
-  background: var(--sgyr-surface-2, var(--sgyr-surface));
-  color: var(--sgyr-text-muted);
-  cursor: text;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
-}
-
-html.sgyr .sgyr-am__search:focus-within {
-  border-color: var(--sgyr-accent);
-  box-shadow: 0 0 0 3px var(--sgyr-accent-soft);
-}
-
-html.sgyr .sgyr-am__search-input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  box-shadow: none;
-  color: var(--sgyr-text);
-  font: inherit;
-  font-size: var(--sgyr-text-sm);
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-html.sgyr .sgyr-am__search-input::placeholder { color: var(--sgyr-text-muted); opacity: 1; }
-html.sgyr .sgyr-am__search-input:focus,
-html.sgyr .sgyr-am__search-input:focus-visible,
-html.sgyr .sgyr-am-search__input:focus,
-html.sgyr .sgyr-am-search__input:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-html.sgyr .sgyr-am__search-input::-webkit-search-cancel-button { display: none; }
-
-html.sgyr .sgyr-am__grid { padding-top: var(--sgyr-space-2); }
-
-/* Tile picker */
-html.sgyr .sgyr-am__view--main { position: relative; }
-
-html.sgyr .sgyr-am__picker {
-  position: absolute;
-  box-sizing: border-box;
-  z-index: 2;
-  right: var(--sgyr-space-3);
-  left: var(--sgyr-space-3);
-  max-height: 280px;
-  padding: var(--sgyr-space-2);
-  overflow-y: auto;
-  border: 1px solid var(--sgyr-border-strong);
-  border-radius: var(--sgyr-radius-md);
-  background: var(--sgyr-surface-raised);
-  box-shadow: var(--sgyr-shadow-lg);
-  animation: sgyr-am-in 160ms var(--sgyr-ease);
-}
-
-html.sgyr .sgyr-am__pick-h {
-  margin: 4px 4px 6px;
-  color: var(--sgyr-text-muted);
-  font-size: 10.5px;
-  font-weight: var(--sgyr-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-html.sgyr .sgyr-am__pick-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4px;
-}
-
-html.sgyr .sgyr-am__pick-list {
-  display: grid;
-  gap: 2px;
-}
-
-html.sgyr .sgyr-am__pick,
-html.sgyr .sgyr-am__pick-reset {
-  padding: 6px 8px;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--sgyr-text);
-  font: inherit;
-  font-size: var(--sgyr-text-sm);
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-html.sgyr .sgyr-am__pick:hover { background: var(--sgyr-surface-3); }
-html.sgyr .sgyr-am__pick.is-on { border-color: var(--sgyr-accent); background: var(--sgyr-accent-soft); color: var(--sgyr-accent-soft-text); }
-html.sgyr .sgyr-am__pick-reset { width: 100%; margin-top: 6px; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-xs); }
-
-/* Opening: rows rise in one after another */
-html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) > :is(.sgyr-am__head, .sgyr-am__today, .sgyr-am__search, .sgyr-am__grid, .sgyr-am__list),
-html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) .sgyr-am__grid > .sgyr-am__item {
-  animation: sgyr-am-rise 280ms var(--sgyr-ease) both;
-  animation-delay: calc(var(--i, 0) * 30ms);
-}
-
-html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) .sgyr-am__grid {
-  animation: none;
-}
-
-@keyframes sgyr-am-rise {
-  from { opacity: 0; transform: translateY(6px); }
-}
-
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__view--main > :is(.sgyr-am__head, .sgyr-am__today, .sgyr-am__search, .sgyr-am__grid, .sgyr-am__list),
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__grid > .sgyr-am__item {
-  animation: none !important;
-}
-
-/* Notifications, Messages and Profile views (content/account-views.js) */
-html.sgyr .sgyr-amv {
-  display: flex;
-  flex-direction: column;
-  font-size: var(--sgyr-text-sm);
-}
-
-html.sgyr .sgyr-amv__all {
-  color: var(--sgyr-accent-text, var(--sgyr-accent)) !important;
-  font-size: var(--sgyr-text-sm);
-  font-weight: var(--sgyr-weight-medium);
-  text-decoration: none !important;
-}
-
-html.sgyr .sgyr-amv__body {
-  max-height: min(440px, calc(100vh - var(--sgyr-header-h) - 170px));
-  padding: var(--sgyr-space-1) var(--sgyr-space-2);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-html.sgyr .sgyr-amv__list {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-html.sgyr .sgyr-amv__row {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sgyr-space-3);
-  box-sizing: border-box;
-  width: 100%;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--sgyr-radius-md);
-  background: transparent;
-  color: var(--sgyr-text) !important;
-  font: inherit;
-  text-align: left;
-  text-decoration: none !important;
-  cursor: pointer;
-}
-
-html.sgyr .sgyr-amv__row:hover { background: var(--sgyr-surface-3); }
-html.sgyr .sgyr-amv__row--link,
-html.sgyr .sgyr-amv__row--danger { align-items: center; }
-html.sgyr .sgyr-amv__row--link > svg { color: var(--sgyr-text-muted); }
-
-html.sgyr .sgyr-amv__row.is-unread::after {
-  content: "";
-  position: absolute;
-  top: 14px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--sgyr-accent);
-}
-
-html.sgyr .sgyr-amv__row.is-unread .sgyr-amv__text { font-weight: var(--sgyr-weight-semibold); }
-
-html.sgyr .sgyr-amv__lead.sgyr-am__icon,
-html.sgyr .sgyr-amv__avatar {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-}
-
-html.sgyr .sgyr-amv__avatar { object-fit: cover; background: var(--sgyr-surface-3); }
-
-html.sgyr .sgyr-amv__lines {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  padding-right: 12px;
-}
-
-html.sgyr .sgyr-amv__text { line-height: 1.35; }
-html.sgyr .sgyr-amv__text strong { font-weight: var(--sgyr-weight-semibold); }
-
-html.sgyr .sgyr-amv__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-html.sgyr .sgyr-amv__meta {
-  color: var(--sgyr-text-muted);
-  font-size: var(--sgyr-text-xs);
-  white-space: nowrap;
-}
-
-/* Message rows: one line each, ellipsised (subjects can be long). */
-html.sgyr .sgyr-amv__top > strong,
-html.sgyr .sgyr-amv__lines > .sgyr-amv__text.is-line,
-html.sgyr .sgyr-amv__preview {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.sgyr .sgyr-amv__top > .sgyr-amv__meta { flex: 0 0 auto; }
-
-html.sgyr .sgyr-amv__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sgyr-space-2);
-  padding: var(--sgyr-space-2) var(--sgyr-space-3);
-  border-top: 1px solid var(--sgyr-divider);
-}
-
-html.sgyr .sgyr-amv__new { display: inline-flex; align-items: center; gap: 6px; }
-
-html.sgyr .sgyr-amv__empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--sgyr-space-2);
-  padding: var(--sgyr-space-5) var(--sgyr-space-3);
-  color: var(--sgyr-text-muted);
-  text-align: center;
-}
-
-html.sgyr .sgyr-amv__empty p { margin: 0; }
-
-/* Loading placeholders */
-html.sgyr .sgyr-amv__row.is-skeleton { cursor: default; }
-html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lead { width: 32px; height: 32px; border-radius: 50%; background: var(--sgyr-surface-3); }
-html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span { display: block; height: 10px; margin: 4px 0; border-radius: 4px; background: var(--sgyr-surface-3); }
-html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span:last-child { width: 50%; }
-html.sgyr .sgyr-amv__row.is-skeleton :is(.sgyr-amv__lead, .sgyr-amv__lines > span) { animation: sgyr-amv-pulse 1.2s ease-in-out infinite; }
-@keyframes sgyr-amv-pulse { 50% { opacity: 0.5; } }
-
-/* Profile */
-html.sgyr .sgyr-amv__hero {
-  display: flex;
-  align-items: center;
-  gap: var(--sgyr-space-3);
-  padding: var(--sgyr-space-3) var(--sgyr-space-3) var(--sgyr-space-2);
-}
-
-html.sgyr .sgyr-amv__hero > div { display: flex; flex-direction: column; min-width: 0; }
-
-html.sgyr .sgyr-amv__hero-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px var(--sgyr-border-strong);
-}
-
-html.sgyr .sgyr-amv__hero-name { font-size: var(--sgyr-text-md); }
-
-html.sgyr .sgyr-amv__group {
-  display: grid;
-  gap: 2px;
-  padding: var(--sgyr-space-1) 0;
-}
-
-html.sgyr .sgyr-amv__group + .sgyr-amv__group { border-top: 1px solid var(--sgyr-divider); }
-
-html.sgyr .sgyr-amv__row--danger .sgyr-amv__text { color: var(--sgyr-danger, #d64545); }
-
-html.sgyr .sgyr-amv__confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sgyr-space-2);
-  padding: 8px;
-  border-radius: var(--sgyr-radius-md);
-  background: var(--sgyr-surface-2, var(--sgyr-surface));
-}
-
-html.sgyr .sgyr-amv__confirm[hidden] { display: none; }
-html.sgyr .sgyr-amv__confirm > span { flex: 1 1 100%; font-weight: var(--sgyr-weight-medium); }
-
-html.sgyr .sgyr-button--danger {
-  border-color: transparent !important;
-  background: var(--sgyr-danger, #d64545) !important;
-  color: #fff !important;
-  text-decoration: none !important;
-}
-
-/* Reading Schoology's profile dropdown for its links: keep it invisible. */
-html.sgyr[data-sgyr-harvest] #header nav[aria-label="Header Navigation"] > ul:last-child {
-  visibility: hidden !important;
-}
-
-/* Header links moved into the menu (settings hideHeaderGrades / Resources) */
-html.sgyr[data-sgyr-hide-grades="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:last-child:has(> button[data-sgy-sitenav="nav-trigger"]),
-html.sgyr[data-sgyr-hide-resources="on"] #header nav[aria-label="Header Navigation"] > ul:first-child > li:has(> a[href="/resources"]) {
-  display: none !important;
-}
-
-/* ======================================================================
-   Polish: glass panel, spring open / close, smoother view slides
-   ====================================================================== */
-
-html.sgyr .sgyr-am__panel {
-  background: color-mix(in srgb, var(--sgyr-surface-raised) 82%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
-  border-color: color-mix(in srgb, var(--sgyr-border-strong) 70%, transparent);
-  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transform-origin: calc(100% - 30px) -10px;
-  animation: sgyr-am-open 300ms cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
-}
-
-/* Accent glow along the top edge */
-html.sgyr .sgyr-am__panel::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: -120px;
-  right: -60px;
-  left: -60px;
-  height: 260px;
-  background: radial-gradient(ellipse 55% 50% at 72% 50%, color-mix(in srgb, var(--sgyr-accent) 30%, transparent), transparent 100%);
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-html.sgyr .sgyr-am__track { position: relative; z-index: 1; }
-
-html.sgyr[data-sgyr-contrast="more"] .sgyr-am__panel {
-  background: var(--sgyr-surface-raised);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-html.sgyr[data-sgyr-contrast="more"] .sgyr-am__panel::before { display: none; }
-
-@keyframes sgyr-am-open {
-  from { opacity: 0; transform: translateY(-10px) scale(0.94); filter: blur(2px); }
-  60% { opacity: 1; filter: none; }
-}
-
-html.sgyr .sgyr-am__panel.is-closing {
-  animation: sgyr-am-close 170ms cubic-bezier(0.4, 0, 1, 1) both;
-  pointer-events: none;
-}
-
-@keyframes sgyr-am-close {
-  to { opacity: 0; transform: translateY(-6px) scale(0.96); }
-}
-
-/* Views slide with a soft spring; the one leaving fades and shrinks a bit */
-html.sgyr .sgyr-am__track {
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.sgyr .sgyr-am__view {
-  transition: opacity 260ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease;
-}
-
-html.sgyr .sgyr-am__panel[data-view="settings"] .sgyr-am__view--main,
-html.sgyr .sgyr-am__panel[data-view="main"] .sgyr-am__view--settings {
-  transform: scale(0.97);
-  filter: blur(1px);
-}
-
-html.sgyr .sgyr-am__panel {
-  transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Trigger: gentle press, chevron springs */
-html.sgyr .sgyr-am__trigger {
-  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1.3), background var(--sgyr-dur-fast) var(--sgyr-ease), border-color var(--sgyr-dur-fast) var(--sgyr-ease), box-shadow 200ms ease;
-}
-
-html.sgyr .sgyr-am__trigger:active { transform: scale(0.95); }
-
-html.sgyr .sgyr-am__trigger .sgyr-am__glyph:last-child {
-  transition: transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
-}
-
-/* Tiles and rows: lift on hover */
-html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__icon {
-  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
-}
-
-html.sgyr .sgyr-am__grid > .sgyr-am__item:hover .sgyr-am__icon { transform: translateY(-2px) scale(1.06); }
-html.sgyr .sgyr-am__grid > .sgyr-am__item:active .sgyr-am__icon { transform: scale(0.94); }
-
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__icon) {
-  animation: none !important;
-  transition: none !important;
-  transform: none !important;
-  filter: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.sgyr :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__icon) {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* ======================================================================
-   Avatar ring: accent, filling like a clock through the current period
-   ====================================================================== */
-
-html.sgyr .sgyr-am__ring {
-  --sgyr-ring: 0;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--sgyr-accent) 45%, transparent);
-}
-
-html.sgyr .sgyr-am__ring.is-live {
-  background: conic-gradient(var(--sgyr-accent) calc(var(--sgyr-ring) * 360deg), color-mix(in srgb, var(--sgyr-accent) 20%, transparent) 0);
-}
-
-html.sgyr .sgyr-am__ring > .sgyr-am__avatar {
-  width: 30px;
-  height: 30px;
-  box-shadow: 0 0 0 2px var(--sgyr-surface-3);
-}
-
-html.sgyr .sgyr-am__trigger { padding-left: 2px; }
-
-/* ======================================================================
-   Today strip
-   ====================================================================== */
-
-html.sgyr .sgyr-am__today {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sgyr-space-2);
-  box-sizing: border-box;
-  width: 100%;
-  margin: var(--sgyr-space-3) 0 0;
-  padding: 8px 12px 10px;
-  overflow: hidden;
-  border: 1px solid var(--sgyr-border);
-  border-radius: var(--sgyr-radius-md);
-  background: color-mix(in srgb, var(--sgyr-accent) 9%, var(--sgyr-surface-2, var(--sgyr-surface)));
-  color: var(--sgyr-text);
-  font: inherit;
-  font-size: var(--sgyr-text-sm);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease;
-}
-
-html.sgyr .sgyr-am__today:hover { border-color: var(--sgyr-accent); }
-
-html.sgyr .sgyr-am__today-main {
-  overflow: hidden;
-  font-weight: var(--sgyr-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.sgyr .sgyr-am__today-side {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--sgyr-text-muted);
-  font-size: var(--sgyr-text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.sgyr .sgyr-am__today-bar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  background: color-mix(in srgb, var(--sgyr-accent) 18%, transparent);
-}
-
-html.sgyr .sgyr-am__today-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--p, 0) * 100%);
-  border-radius: 0 3px 3px 0;
-  background: var(--sgyr-accent);
-  transition: width 600ms ease;
-}
-
-html.sgyr .sgyr-am__today + .sgyr-am__search { margin-top: var(--sgyr-space-2); }
-
-/* ======================================================================
-   Due and Grades views
-   ====================================================================== */
-
-html.sgyr .sgyr-amv__group-h {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 6px 8px 2px !important;
-  color: var(--sgyr-text-muted);
-  font-size: 11px !important;
-  font-weight: var(--sgyr-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-html.sgyr .sgyr-amv__group-n {
-  padding: 0 6px;
-  border-radius: var(--sgyr-radius-pill);
-  background: var(--sgyr-surface-3);
-  font-size: 10.5px;
-  letter-spacing: 0;
-}
-
-html.sgyr .sgyr-amv__due-group + .sgyr-amv__due-group { border-top: 0; }
-
-html.sgyr .sgyr-amv__due-dot {
-  width: 10px !important;
-  height: 10px !important;
-  margin: 6px 11px 0;
-  border-radius: 50%;
-  background: var(--sgyr-text-muted);
-}
-
-html.sgyr .sgyr-amv__due-dot[data-bucket="overdue"] { background: var(--sgyr-danger, #d64545); }
-html.sgyr .sgyr-amv__due-dot[data-bucket="today"] { background: #f5a524; }
-html.sgyr .sgyr-amv__due-dot[data-bucket="tomorrow"] { background: var(--sgyr-accent); }
-
-html.sgyr .sgyr-amv__grade-row { align-items: center; }
-
-html.sgyr .sgyr-amv__grade-row .sgyr-subject-chip {
-  --sgyr-chip-size: 30px;
-  border-radius: 9px;
-}
-
-html.sgyr .sgyr-amv__grade {
-  flex: 0 0 auto;
-  min-width: 56px;
-  padding: 3px 8px;
-  border-radius: var(--sgyr-radius-pill);
-  background: var(--sgyr-surface-3);
-  font-size: var(--sgyr-text-sm);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--sgyr-weight-semibold);
-  text-align: center;
-  transition: filter 200ms ease, opacity 200ms ease;
-}
-
-html.sgyr .sgyr-amv__grade.is-empty { background: transparent; color: var(--sgyr-text-muted); font-weight: 400; }
-
-html.sgyr .sgyr-amv__trend { font-size: 10px; }
-html.sgyr .sgyr-amv__trend.is-up { color: #2fb36b; }
-html.sgyr .sgyr-amv__trend.is-down { color: var(--sgyr-danger, #d64545); }
-
-/* Privacy: grades blurred until you hover / focus a row, or press Show */
-html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__grade:not(.is-empty),
-html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__trend {
-  filter: blur(6px);
-  opacity: 0.7;
-}
-
-html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible) :is(.sgyr-amv__grade, .sgyr-amv__trend) {
-  filter: none;
-  opacity: 1;
-}
-
-html.sgyr .sgyr-amv__reveal {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-}
-
-html.sgyr .sgyr-am__grid .sgyr-am__icon--green { --tone: 145; }
-
-/* Subject chips inside menu icon slots: flex, or the icon collapses to 0px */
-html.sgyr .sgyr-am__icon.sgyr-subject-chip {
-  display: inline-flex !important;
-}
-
-/* Grid items won't shrink below their text otherwise (long names overflow) */
-html.sgyr .sgyr-amv__list > li {
-  min-width: 0;
-}
-
-/* Name in the menu head: a button into Profile & account, with a nudge arrow */
-html.sgyr button.sgyr-am__head-text {
-  align-items: flex-start;
-  margin: -4px 0 -4px -6px;
-  padding: 4px 8px 4px 6px;
-  border: 0;
-  border-radius: var(--sgyr-radius-md);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 150ms ease;
-}
-
-html.sgyr button.sgyr-am__head-text:hover {
-  background: color-mix(in srgb, var(--sgyr-text) 6%, transparent);
-}
-
-html.sgyr .sgyr-am__name {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-html.sgyr .sgyr-am__name-arrow {
-  display: inline-grid;
-  place-items: center;
-  color: var(--sgyr-text-muted);
-  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.4), color 150ms ease;
-}
-
-html.sgyr button.sgyr-am__head-text:hover .sgyr-am__name-arrow,
-html.sgyr button.sgyr-am__head-text:focus-visible .sgyr-am__name-arrow {
-  color: var(--sgyr-text);
-  transform: translateX(3px);
-}
-
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__name-arrow { transition: none; transform: none !important; }
-
-/* Developer view: read health */
 html.sgyr .sgyr-devv__healthlist { gap: 4px; margin-bottom: 6px; }
 
 html.sgyr .sgyr-devv__health {
@@ -1507,3 +1548,24 @@ html.sgyr .sgyr-devv__dot {
 html.sgyr .sgyr-devv__health.is-ok .sgyr-devv__dot { background: var(--sgyr-success, #1a7f37); }
 html.sgyr .sgyr-devv__health.is-bad .sgyr-devv__dot { background: var(--sgyr-danger); }
 html.sgyr .sgyr-devv__health.is-bad { color: var(--sgyr-danger); }
+
+/* Reduced motion --------------------------------------------------------- */
+
+html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-am__trail, .sgyr-am__name-arrow, .sgyr-am__today-bar::after) {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-island__body {
+  transition: opacity 120ms linear !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sgyr :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-am__trail, .sgyr-am__name-arrow, .sgyr-am__today-bar::after) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

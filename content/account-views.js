@@ -193,10 +193,12 @@
 
   /* View helpers ------------------------------------------------------------- */
 
-  function head(title, onBack, extra) {
+  function head(title, onBack, extra, badgeEl) {
     return h('div', { class: 'sgyr-qs__head sgyr-amv__head' },
       h('button', { type: 'button', class: 'sgyr-icon-button sgyr-qs__back', 'aria-label': 'Back to menu', on: { click: onBack } }, icon('arrowLeft', { size: 18 })),
-      h('h2', { class: 'sgyr-qs__title' }, title),
+      badgeEl
+        ? h('div', { class: 'sgyr-amv__title-wrap' }, h('h2', { class: 'sgyr-qs__title' }, title), badgeEl)
+        : h('h2', { class: 'sgyr-qs__title' }, title),
       extra || null);
   }
 
@@ -249,13 +251,17 @@
   /* Notifications view ------------------------------------------------------- */
 
   function notificationsView({ onBack, openOriginal }) {
+    const badge = h('span', { class: 'sgyr-amv__count', hidden: true });
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
     const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Notifications' },
-      head('Notifications', onBack, h('a', { class: 'sgyr-amv__all', href: '/home/notifications' }, 'See all')),
+      head('Notifications', onBack, h('a', { class: 'sgyr-amv__all', href: '/home/notifications' }, 'See all'), badge),
       body,
       h('div', { class: 'sgyr-amv__foot' },
         h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => openOriginal('notifications') } }, 'Open in Schoology')));
     live(view, () => savedFeed('notifications'), notifications, (list) => {
+      const count = list.filter((n) => n.unread).length;
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = count === 0;
       if (!list.length) { body.replaceChildren(failed('You’re all caught up.')); return; }
       body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((n) => {
         const [ic, tone] = NOTE_ICON[n.type] || (/discussion/.test(n.type) ? NOTE_ICON.discussion : ['inbox', 'slate']);
@@ -286,14 +292,18 @@
   }
 
   function messagesView({ onBack, openOriginal }) {
+    const badge = h('span', { class: 'sgyr-amv__count', hidden: true });
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
     const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Messages' },
-      head('Messages', onBack, h('a', { class: 'sgyr-amv__all', href: '/messages' }, 'Inbox')),
+      head('Messages', onBack, h('a', { class: 'sgyr-amv__all', href: '/messages' }, 'Inbox'), badge),
       body,
       h('div', { class: 'sgyr-amv__foot' },
         h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => openOriginal('messages') } }, 'Open in Schoology'),
         h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/messages/new' }, icon('mail', { size: 14 }), 'New message')));
     live(view, () => savedFeed('messages'), messages, (list) => {
+      const count = list.filter((m) => m.unread).length;
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = count === 0;
       if (!list.length) { body.replaceChildren(failed('No messages yet.')); return; }
       body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((m) => h('li', null,
         h('a', { class: 'sgyr-amv__row' + (m.unread ? ' is-unread' : ''), href: m.url },
@@ -340,7 +350,8 @@
         if (cancel) cancel.focus();
       });
       rows.replaceChildren(
-        h('div', { class: 'sgyr-amv__group' },
+        h('section', { class: 'sgyr-amv__group' },
+          h('h3', { class: 'sgyr-amv__group-h' }, 'Account'),
           l.profile ? link('user', 'Your profile', l.profile) : null,
           l.school ? link('home', l.schoolName || 'School', l.school, 'School page') : null,
           link('sliders', 'Account settings', l.settings || '/settings/account', 'Password, email, notifications'),
@@ -557,7 +568,8 @@
 
   function gradesView({ onBack }) {
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(5));
-    const reveal = h('button', { type: 'button', class: 'sgyr-amv__all sgyr-amv__reveal', 'aria-pressed': 'false' }, 'Show');
+    const revealLabel = h('span', { class: 'sgyr-amv__reveal-label' }, 'Show');
+    const reveal = h('button', { type: 'button', class: 'sgyr-amv__pill-btn sgyr-amv__reveal', 'aria-pressed': 'false' }, icon('eye', { size: 13 }), revealLabel);
     const view = h('div', { class: 'sgyr-amv sgyr-amv--grades is-private', role: 'group', 'aria-label': 'Grades' },
       head('Grades', onBack, reveal),
       body,
@@ -567,7 +579,7 @@
     reveal.addEventListener('click', () => {
       const shown = view.classList.toggle('is-private') === false;
       reveal.setAttribute('aria-pressed', String(shown));
-      reveal.textContent = shown ? 'Hide' : 'Show';
+      revealLabel.textContent = shown ? 'Hide' : 'Show';
     });
     const meta = view.querySelector('.sgyr-amv__meta');
     const paint = (rows) => {
