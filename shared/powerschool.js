@@ -538,8 +538,12 @@
     };
     const dataRows = rawRows.filter((tr) => !isHeaderRow(tr) && rowCells(tr).length >= 2);
 
-    // Reject unrendered Angular templates ("{{assignment.name}}") so callers fall back cleanly.
+    // Reject unrendered Angular templates ("{{assignment.name}}") or empty Angular tables so callers fall back cleanly.
     if (dataRows.some((tr) => /\{\{[^}]+\}\}/.test(tr.textContent || ''))) return null;
+    if (dataRows.length === 0) {
+      if (table.querySelector('[ng-repeat], [data-ng-repeat]')) return null;
+      return /no assignments/i.test(table.textContent || '') ? { syncedAt: Date.now(), assignments: [] } : null;
+    }
 
     const headers = extractHeaders(table, dataRows);
     const col = (re) => headers.findIndex((h) => re.test(h));
@@ -631,8 +635,8 @@
       if (sc.is_incomplete || sc.isIncomplete) flags.push('incomplete');
       if (sc.is_absent || sc.isAbsent) flags.push('absent');
 
-      const pts = sc.score_points ?? sc.scorePoints;
-      const maxPts = sec.total_point_value ?? sec.totalPointValue;
+      const pts = sc.score_points ?? sc.scorePoints ?? sc.score_entry_points ?? sc.score;
+      const maxPts = sec.total_point_value ?? sec.totalPointValue ?? sec.score_entrypoints;
       let score = '';
       if (pts !== undefined && pts !== null && pts !== '') {
         score = maxPts !== undefined && maxPts !== null && maxPts !== '' ? pts + '/' + maxPts : String(pts);
@@ -661,7 +665,7 @@
 
   function enabled() {
     const s = SGYR.state && SGYR.state.settings;
-    return !s || s.powerschoolSync !== false;
+    return !!(s && s.powerschoolSync === true);
   }
 
   async function readStore(key) {
@@ -781,7 +785,7 @@
         let parsed = res.xte ? parseXteAssignments(res.xte) : null;
         if (!parsed && res.html) parsed = parseScoresHtml(res.html);
         if (!parsed) {
-          return { ok: false, reason: 'empty', cached };
+          return { ok: false, reason: res.xteReason || 'empty', cached };
         }
         await saveScores(safeUrl, parsed);
         return { ok: true, assignments: parsed.assignments, syncedAt: parsed.syncedAt };

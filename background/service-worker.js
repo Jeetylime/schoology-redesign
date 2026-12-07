@@ -89,33 +89,70 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
         let xte = null;
-        const secM = /(?:data-sectionid|section_id)\s*=\s*["']?(\d+)/i.exec(html);
-        const stuM = /(?:data-studentid|student_id)\s*=\s*["']?(\d+)/i.exec(html);
-        const hasStaticRows = /<table[^>]*id=["']scoreTable["'][\s\S]*?<tbody[^>]*>[\s\S]*?<tr(?![^>]*\{\{)[\s\S]*?<td/i.test(html);
-        if (secM && stuM && !hasStaticRows) {
-          try {
+        let xteReason = '';
+        const isAngular = /data-ng-repeat|ng-repeat|pss-student-assignment-scores|\{\{[^}]+\}\}/i.test(html);
+        const hasStaticRows = !isAngular && /<table[^>]*id=["']scoreTable["'][\s\S]*?<tbody[^>]*>[\s\S]*?<tr[\s\S]*?<td/i.test(html);
+        if (!hasStaticRows) {
+          const secM = /(?:data-section-?id|section_?id|sectiondcid)\s*[:=]\s*["']?(\d+)/i.exec(html);
+          const stuM = /(?:data-student-?id|student_?id|students?dcid)\s*[:=]\s*["']?(\d+)/i.exec(html)
+            || /(?:data-student-?frn|student_?frn)\s*[:=]\s*["']?001(\d+)/i.exec(html);
+          if (secM && stuM) {
             const toIso = (raw) => {
-              const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw || '');
-              return m ? m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0') : raw;
+              const s = String(raw || '').trim();
+              if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+              const m4 = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+              if (m4) return m4[3] + '-' + m4[1].padStart(2, '0') + '-' + m4[2].padStart(2, '0');
+              const m2 = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/.exec(s);
+              if (m2) return '20' + m2[3] + '-' + m2[1].padStart(2, '0') + '-' + m2[2].padStart(2, '0');
+              return s;
             };
-            const begM = /(?:data-begdate|beg_date)\s*=\s*["']([^"']+)/i.exec(html);
-            const endM = /(?:data-enddate|end_date)\s*=\s*["']([^"']+)/i.exec(html);
-            const body = {
-              section_ids: [Number(secM[1])],
-              student_ids: [Number(stuM[1])]
-            };
-            if (begM) body.start_date = toIso(begM[1]);
-            if (endM) body.end_date = toIso(endM[1]);
-            const xRes = await fetch('https://ps.wcasd.net/ws/xte/assignment/lookup', {
-              method: 'POST',
-              credentials: 'include',
-              headers: { 'Content-Type': 'application/json;charset=UTF-8', 'Accept': 'application/json' },
-              body: JSON.stringify(body)
-            });
-            if (xRes.ok) xte = await xRes.json();
-          } catch (err) { /* fall back to HTML parsing */ }
+            const begM = /(?:data-beg-?date|beg_?date|data-start-?date|start_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
+            const endM = /(?:data-end-?date|end_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
+            const scM = /(?:data-store-?code|store_?code)\s*[:=]\s*["']([^"']+)/i.exec(html);
+            const storeCode = (scM && scM[1] ? scM[1] : target.searchParams.get('fg') || '').trim();
+            const base = { section_ids: [Number(secM[1])], student_ids: [Number(stuM[1])] };
+            const withDates = Object.assign({}, base);
+            if (begM) withDates.start_date = toIso(begM[1]);
+            if (endM) withDates.end_date = toIso(endM[1]);
+            const hasDates = !!(withDates.start_date || withDates.end_date);
+            const payloads = [];
+            if (storeCode) payloads.push(Object.assign({}, withDates, { store_codes: [storeCode] }));
+            payloads.push(withDates);
+            if (hasDates) payloads.push(base);
+
+            const hasXteList = (d) => Array.isArray(d) || (d && (Array.isArray(d.assignments) || Array.isArray(d.data)));
+            for (const body of payloads) {
+              try {
+                const xRes = await fetch('https://ps.wcasd.net/ws/xte/assignment/lookup', {
+                  method: 'POST',
+                  credentials: 'include',
+                  headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                    'Accept': 'application/json, text/plain, */*',
+                    'X-Requested-With': 'XMLHttpRequest'
+                  },
+                  body: JSON.stringify(body)
+                });
+                if (!xRes.ok) {
+                  xteReason = 'xte-http-' + xRes.status;
+                  continue;
+                }
+                const json = await xRes.json();
+                if (hasXteList(json)) {
+                  xte = json;
+                  xteReason = '';
+                  break;
+                }
+                xteReason = 'xte-shape';
+              } catch (err) {
+                xteReason = 'xte-network';
+              }
+            }
+          } else {
+            xteReason = 'no-ids';
+          }
         }
-        sendResponse({ ok: true, html, url: res.url, xte });
+        sendResponse({ ok: true, html, url: res.url, xte, xteReason });
       } catch (err) {
         sendResponse({ ok: false, reason: 'network' });
       }

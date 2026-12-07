@@ -744,6 +744,13 @@ html.sgyr .sgyr-ps-empty-wrap {
   padding: 6px 16px 6px 0;
 }
 
+html.sgyr .sgyr-ps-empty-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 html.sgyr .sgyr-ps-afoot {
   display: flex;
   flex-wrap: wrap;

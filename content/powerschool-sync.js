@@ -41,8 +41,10 @@
     try {
       const res = await chrome.storage.local.get('sgyrSettings');
       const s = res && res.sgyrSettings;
-      if (s && s.powerschoolSync === false) return;
-    } catch (err) { /* default to enabled */ }
+      if (!s || s.powerschoolSync !== true) return;
+    } catch (err) {
+      return;
+    }
 
     if (await syncNow()) return;
 
@@ -50,9 +52,10 @@
     if (!target || typeof MutationObserver === 'undefined') return;
     observer = new MutationObserver(() => { syncNow().catch(() => {}); });
     observer.observe(target, { childList: true, subtree: true });
+    const timeoutMs = location.pathname.includes('scores.html') ? 12000 : 6000;
     stopTimer = setTimeout(() => {
       if (observer) { observer.disconnect(); observer = null; }
-    }, 6000);
+    }, timeoutMs);
   }
 
   init().catch(() => {});

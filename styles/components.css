@@ -1322,6 +1322,8 @@ html.sgyr .sgyr-tour__school-text span {
   font-size: var(--sgyr-text-xs);
 }
 
+html.sgyr .sgyr-tour__ps[hidden] { display: none; }
+
 html.sgyr .sgyr-tour__day {
   display: flex;
   align-items: center;

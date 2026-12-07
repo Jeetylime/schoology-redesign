@@ -83,6 +83,7 @@
     const store = SGYR.settingsStore;
     const cfg = scheduleConfig();
     const chosen = cfg.school || 'rustin';
+    const psEnabled = !!(SGYR.state.settings && SGYR.state.settings.powerschoolSync === true);
     const note = h('p', { class: 'sgyr-tour__note', 'aria-live': 'polite' }, chosen === 'other' ? OTHER_NOTE : '');
     const option = (id, label, sub) => h('label', { class: 'sgyr-tour__school' },
       h('input', { type: 'radio', name: 'sgyr-tour-school', value: id, checked: id === chosen ? true : null }),
@@ -91,12 +92,33 @@
       h('legend', { class: 'sgyr-visually-hidden' }, 'Your school'),
       Object.values(store.SCHOOLS).map((school) => option(school.id, school.name, school.district)),
       option('other', 'My school isn’t listed', 'Use your own bell times'));
+
+    const psInput = h('input', { type: 'checkbox', checked: psEnabled ? true : null });
+    const psWrap = h('label', { class: 'sgyr-tour__school sgyr-tour__ps', hidden: chosen === 'other' ? true : null },
+      psInput,
+      h('span', { class: 'sgyr-tour__school-text' },
+        h('strong', null, 'Sync grades from PowerSchool'),
+        h('span', null, 'Optional (WCASD) · Official grades & assignments from ps.wcasd.net')));
+    psInput.addEventListener('change', () => {
+      const on = psInput.checked;
+      store.save({ powerschoolSync: on }).catch(() => {});
+      if (on && SGYR.powerschool) SGYR.powerschool.requestSync().catch(() => {});
+    });
+
     list.addEventListener('change', (event) => {
       const id = event.target.value;
       const known = store.SCHOOLS[id];
       // A built-in school brings its own times (bells: [] = the school's
       // regular schedule); "not listed" keeps whatever is set now.
-      store.save({ schoolSchedule: known ? { school: id, cycle: known.cycle, bells: [] } : { school: 'other' } }).catch(() => {});
+      const patch = { schoolSchedule: known ? { school: id, cycle: known.cycle, bells: [] } : { school: 'other' } };
+      if (known) {
+        psWrap.hidden = false;
+      } else {
+        psWrap.hidden = true;
+        psInput.checked = false;
+        patch.powerschoolSync = false;
+      }
+      store.save(patch).catch(() => {});
       note.textContent = known ? '' : OTHER_NOTE;
     });
 
@@ -110,15 +132,15 @@
       pick.addEventListener('change', () => { S.setToday(Number(pick.value)).catch(() => {}); });
       day = h('div', { class: 'sgyr-tour__day' }, h('label', { for: 'sgyr-tour-day' }, 'Today is'), pick);
     }
-    return h('div', { class: 'sgyr-tour__picker' }, list, day, note);
+    return h('div', { class: 'sgyr-tour__picker' }, list, psWrap, day, note);
   }
 
-  /** Tab stops in the card: buttons, selects, and one radio per group. */
+  /** Tab stops in the card: buttons, selects, checkboxes, and one radio per group. */
   function focusables() {
     const radios = Array.from(card.querySelectorAll('input[type="radio"]'));
     const stop = radios.find((r) => r.checked) || radios[0];
-    return Array.from(card.querySelectorAll('button, select, input[type="radio"]'))
-      .filter((el) => el.type !== 'radio' || el === stop);
+    return Array.from(card.querySelectorAll('button, select, input[type="radio"], input[type="checkbox"]'))
+      .filter((el) => !el.closest('[hidden]') && (el.type !== 'radio' || el === stop));
   }
 
   const OTHER_NOTE = 'After the tour, click the Day badge in the header to enter your bell times and rotation.';

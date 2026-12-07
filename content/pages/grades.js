@@ -133,7 +133,7 @@
       listEl,
       h('div', { class: 'sgyr-ps-afoot' }, sgyToggle, psLink)));
 
-    async function loadForTerm(term) {
+    async function loadForTerm(term, fetchOpts) {
       localTerm = term;
       const entry = termEntry(match, term);
       if (entry && entry.url) {
@@ -168,7 +168,7 @@
         listEl.replaceChildren(h('p', { class: 'sgyr-ps-loading' }, 'Loading PowerSchool assignments…'));
       }
 
-      const res = await PS.fetchScores(entry.url);
+      const res = await PS.fetchScores(entry.url, fetchOpts);
       if (localTerm !== term || !panel.isConnected) return;
       if (res.ok) {
         renderAssignmentRows(listEl, res.assignments);
@@ -177,9 +177,15 @@
           h('p', { class: 'sgyr-ps-empty' }, res.reason === 'signed-out'
             ? 'Sign in on PowerSchool to load individual assignments.'
             : 'Couldn’t load PowerSchool assignments right now.'),
-          res.reason === 'signed-out'
-            ? h('a', { class: 'sgyr-button sgyr-button--ghost', href: entry.url, target: '_blank', rel: 'noopener' }, 'Sign in on PowerSchool', icon('external', { size: 13 }))
-            : null));
+          h('div', { class: 'sgyr-ps-empty-actions' },
+            h('button', {
+              type: 'button',
+              class: 'sgyr-button sgyr-button--ghost',
+              on: { click: () => loadForTerm(term, { force: true }) }
+            }, 'Retry'),
+            h('a', { class: 'sgyr-button sgyr-button--ghost', href: entry.url, target: '_blank', rel: 'noopener' },
+              res.reason === 'signed-out' ? 'Sign in on PowerSchool' : 'Open in PowerSchool',
+              icon('external', { size: 13 })))));
       }
     }
 
