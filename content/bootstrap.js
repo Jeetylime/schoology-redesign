@@ -155,7 +155,7 @@
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
     SGYR.safe('open from options', openFromOptions);
-    if (!SGYR.minimal()) SGYR.safe('today start', () => SGYR.today.start());
+    if (SGYR.todayEnabled()) SGYR.safe('today start', () => SGYR.today.start());
     startPageModules(page);
     if (pendingPalette) {
       pendingPalette = false;
@@ -233,6 +233,15 @@
       // Shortcut hints and Minimal-only modules need a clean session rebuild.
       restartSession();
       return;
+    }
+    const wasToday = SGYR.settingsStore.isTodayEnabled(prev);
+    const nowToday = SGYR.settingsStore.isTodayEnabled(next);
+    if (wasToday !== nowToday) {
+      if (nowToday) SGYR.safe('today start', () => SGYR.today.start());
+      else SGYR.safe('today stop', () => SGYR.today.stop());
+      if (SGYR.accountMenu && SGYR.accountMenu.invalidate) SGYR.safe('account menu today sync', () => SGYR.accountMenu.invalidate());
+    } else if (nowToday && prev && next.todayMode !== prev.todayMode) {
+      SGYR.safe('today mode', () => SGYR.today.onModeChange && SGYR.today.onModeChange(next, prev));
     }
     SGYR.safe('island settings', () => SGYR.island.onSettings(next, prev));
     for (const module of activeModules) {

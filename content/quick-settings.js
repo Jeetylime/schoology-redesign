@@ -78,6 +78,18 @@
     }
   }
 
+  function todayHintText(mode) {
+    switch (mode) {
+      case 'off':
+        return 'Completely disabled — no background timers, buttons, or shortcuts.';
+      case 'home':
+        return 'Opening Home shows Today, with a Classic Home button to switch back.';
+      case 'separate':
+      default:
+        return 'Open from the top bar, profile menu, or Alt+Shift+T.';
+    }
+  }
+
   /* Profile menu editor --------------------------------------------------- */
 
   const GROUPS = ['Menu', 'Pages', 'Quick actions', 'Courses'];
@@ -314,8 +326,16 @@
       h('button', { type: 'button', class: 'sgyr-icon-button sgyr-qs__back', 'aria-label': 'Back to menu', on: { click: onBack } }, icon('arrowLeft', { size: 18 })),
       h('h2', { id: 'sgyr-qs-title', class: 'sgyr-qs__title' }, 'Redesign settings'));
 
+    const curSettings = SGYR.state.settings || {};
     const perfHint = h('p', { class: 'sgyr-qs__hint sgyr-qs__perf-hint' },
-      perfHintText(SGYR.state.settings ? SGYR.state.settings.performance : 'auto'));
+      perfHintText(curSettings.performance));
+    const todayHint = h('p', { class: 'sgyr-qs__hint' },
+      todayHintText(curSettings.todayMode));
+    const todayExtras = h('div', { class: 'sgyr-qs__today-extras', hidden: curSettings.todayMode === 'off' },
+      h('div', { class: 'sgyr-qs__switches' },
+        toggle('sgyr-qs-today-btn', 'todayButton', 'Today button in the top bar'),
+        toggle('sgyr-qs-today-open', 'todayOnOpen', 'Open Today when Schoology opens', 'Once per browser session')),
+      h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-qs-today__open', on: { click: () => SGYR.today && SGYR.today.open() } }, 'Open Today'));
 
     const panels = {
       look: [
@@ -351,11 +371,9 @@
             toggle('sgyr-qs-hide-resources', 'hideHeaderResources', 'Hide Resources in the header', 'Resources moves into this menu')),
           minimal ? null : segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
         minimal ? null : card('Today',
-          segmented('sgyr-qs-today', 'todayMode', 'Show Today', [['separate', 'On its own'], ['home', 'Instead of Home']]),
-          h('div', { class: 'sgyr-qs__switches' },
-            toggle('sgyr-qs-today-btn', 'todayButton', 'Today button in the top bar'),
-            toggle('sgyr-qs-today-open', 'todayOnOpen', 'Open Today when Schoology opens', 'Once per browser session')),
-          h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-qs-today__open', on: { click: () => SGYR.today && SGYR.today.open() } }, 'Open Today'))
+          segmented('sgyr-qs-today', 'todayMode', 'Show Today', [['off', 'Off'], ['separate', 'On its own'], ['home', 'Instead of Home']]),
+          todayHint,
+          todayExtras)
       ].filter(Boolean),
       menu: [
         menuSection()
@@ -458,6 +476,10 @@
     binding = SGYR.settingsUI.bind(view, {
       onRender: (settings) => {
         perfHint.textContent = perfHintText(settings.performance);
+        todayHint.textContent = todayHintText(settings.todayMode);
+        const wasHidden = todayExtras.hidden;
+        todayExtras.hidden = settings.todayMode === 'off';
+        if (wasHidden !== todayExtras.hidden && typeof optionsObj.onResize === 'function') optionsObj.onResize();
       }
     });
     return view;

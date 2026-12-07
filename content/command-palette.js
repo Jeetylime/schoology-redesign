@@ -63,7 +63,7 @@
   function actionItems() {
     const s = settings();
     const scheme = SGYR.appearance.effectiveScheme(s);
-    const minimal = !!(SGYR.minimal && SGYR.minimal());
+    const todayOn = !!(SGYR.todayEnabled && SGYR.todayEnabled());
     const items = [
       {
         id: 'action-changelog',
@@ -74,7 +74,7 @@
         keywords: 'changelog whats new updates version release notes',
         run: () => SGYR.quickSettings && SGYR.quickSettings.openChangelog()
       },
-      minimal ? null : {
+      todayOn ? {
         id: 'action-today',
         group: 'Actions',
         title: 'Open Today',
@@ -83,7 +83,7 @@
         keywords: 'today dashboard widgets overview',
         shortcutId: 'today',
         run: () => SGYR.today && SGYR.today.open()
-      },
+      } : null,
       {
         id: 'action-theme',
         group: 'Actions',
@@ -484,13 +484,13 @@
     if (!dialog.open) open(true);
     mode = 'help';
     const s = settings();
-    const minimal = !!(SGYR.minimal && SGYR.minimal());
+    const todayOn = !!(SGYR.todayEnabled && SGYR.todayEnabled());
     const sc = SGYR.settingsStore.shortcuts;
     const rows = [];
     const keyCaps = (combo) => sc.comboKeys(combo).map((k) => h('kbd', { class: 'sgyr-kbd' }, k));
     if (s.shortcutsEnabled) {
       for (const action of SGYR.settingsStore.SHORTCUT_ACTIONS) {
-        if (minimal && action.id === 'today') continue;
+        if (action.id === 'today' && !todayOn) continue;
         const combo = s.shortcuts[action.id];
         rows.push(h('div', { class: 'sgyr-help__row' },
           h('dt', null, action.label),

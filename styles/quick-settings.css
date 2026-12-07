@@ -1274,3 +1274,11 @@ html.sgyr .sgyr-qs-backup__note {
 html.sgyr .sgyr-qs-backup__note:empty { display: none; }
 
 html.sgyr .sgyr-qs-backup__note.is-bad { color: var(--sgyr-danger, #c0392b); }
+
+html.sgyr .sgyr-qs__today-extras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-qs__today-extras[hidden] { display: none; }

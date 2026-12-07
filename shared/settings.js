@@ -60,9 +60,9 @@
     hideHeaderResources: { type: 'boolean', default: false },
     // Pop-outs beside the account menu (content/island.js).
     popouts: { type: 'enum', values: ['all', 'important', 'off'], default: 'all' },
-    // Today widget dashboard (content/today.js): its own view, or shown in
-    // place of Home; a top-bar button; open once when Schoology opens.
-    todayMode: { type: 'enum', values: ['separate', 'home'], default: 'separate' },
+    // Today widget dashboard (content/today.js): completely off, its own
+    // view, or shown in place of Home; top-bar button; open on start.
+    todayMode: { type: 'enum', values: ['off', 'separate', 'home'], default: 'separate' },
     // Performance profile: 'auto' picks 'lite' on low-powered devices (school
     // Chromebooks); 'lite' drops blur, shadows and decorative animation and
     // does less background work (see isLite / deviceIsLowEnd).
@@ -645,6 +645,11 @@
     return !!(settings && settings.performance === 'minimal');
   }
 
+  /** Today dashboard enabled (not Off, and not Minimal mode). */
+  function isTodayEnabled(settings) {
+    return !isMinimal(settings) && (!settings || settings.todayMode !== 'off');
+  }
+
   /* ------------------------------------------------------------------ */
   /* Backups                                                             */
   /* ------------------------------------------------------------------ */
@@ -729,6 +734,7 @@
     deviceIsLowEnd,
     isLite,
     isMinimal,
+    isTodayEnabled,
     exportBackup,
     importBackup,
     backupFileName,

@@ -18,12 +18,14 @@
   const messageEl = document.getElementById('shortcut-message');
   const statusLine = document.getElementById('status-line');
   const fontStatus = document.getElementById('font-status');
+  const todayOptions = document.getElementById('today-options');
 
   let recording = null; // { id, button, row }
 
   const ui = SGYR.settingsUI.bind(document.body, {
     onRender(settings) {
       SGYR.appearance.apply(settings);
+      if (todayOptions) todayOptions.hidden = settings.todayMode === 'off';
       statusLine.textContent = settings.enabled
         ? 'The redesign is on. Changes are saved automatically and apply instantly to open Schoology tabs.'
         : 'The redesign is off — Schoology currently looks original. Changes here are kept for when you turn it back on.';

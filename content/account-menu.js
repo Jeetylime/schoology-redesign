@@ -325,7 +325,7 @@
     schedule: { group: 'Quick actions', label: 'School schedule', opts: () => ({ icon: 'clock', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }) },
     courseEditor: { group: 'Quick actions', label: 'Customize courses', opts: () => ({ icon: 'book', tone: 'slate', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }) },
     exportIcs: { group: 'Quick actions', label: 'Export class schedule', opts: () => ({ icon: 'download', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year') }) },
-    today: { group: 'Menu', label: 'Today', opts: () => (SGYR.minimal() ? null : { icon: 'apps', tone: 'violet', run: () => SGYR.today && SGYR.today.open() }) },
+    today: { group: 'Menu', label: 'Today', opts: () => (SGYR.todayEnabled() ? { icon: 'apps', tone: 'violet', run: () => SGYR.today && SGYR.today.open() } : null) },
     changelog: { group: 'Quick actions', label: 'What’s new', opts: () => ({ icon: 'sparkle', tone: 'violet', run: () => SGYR.quickSettings && SGYR.quickSettings.openChangelog() }) },
     tour: { group: 'Quick actions', label: 'Take the tour', opts: () => ({ icon: 'sparkle', tone: 'slate', run: () => SGYR.tour && SGYR.tour.start(true) }) }
   };
@@ -411,7 +411,10 @@
 
   /** Everything that can be added: [{ key, label, group }] (courses included). */
   function catalog() {
-    const out = Object.entries(CATALOG).map(([key, e]) => ({ key, label: e.label, group: e.group }));
+    const todayOn = SGYR.todayEnabled();
+    const out = Object.entries(CATALOG)
+      .filter(([key]) => todayOn || key !== 'today')
+      .map(([key, e]) => ({ key, label: e.label, group: e.group }));
     const dir = SGYR.destinations && SGYR.destinations.snapshot();
     for (const c of dir ? dir.courses : []) {
       if (SGYR.courseNames.isHidden(c.id)) continue;
@@ -1003,5 +1006,15 @@
     settingsView = null;
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, editMenu, safeLinkUrl, refresh: renderTrigger, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  function invalidate() {
+    layoutDirty = true;
+    builtAt = 0;
+    if (isOpen() && currentView === 'main') {
+      layoutDirty = false;
+      buildPanel();
+      fitHeight();
+    }
+  }
+
+  SGYR.accountMenu = Object.freeze({ start, stop, open, close, editMenu, safeLinkUrl, refresh: renderTrigger, invalidate, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();

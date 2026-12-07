@@ -43,6 +43,8 @@
   let revealed = false;
   let returnFocus = null;
   let tick = 0;
+  let placeTimer = 0;
+  let openTimer = 0;
   let homeMode = false;
   let data = {};
   let dataAt = 0;
@@ -644,7 +646,7 @@
   }
 
   async function open(opts) {
-    if (root || !SGYR.state.active) return;
+    if (!SGYR.todayEnabled() || root || !SGYR.state.active) return;
     homeMode = !!(opts && opts.home);
     // Data stays for two minutes, so reopening is instant.
     if (Date.now() - dataAt > (SGYR.lite() ? 10 : 2) * 60 * 1000) { data = {}; dataAt = Date.now(); }
@@ -685,7 +687,7 @@
     // Time-based widgets refresh while open.
     clearInterval(tick);
     tick = setInterval(() => {
-      if (!root || editing || gallery) return;
+      if (document.hidden || !root || editing || gallery) return;
       for (const w of layout) {
         if (!WIDGETS[w.type] || !WIDGETS[w.type].live) continue;
         const tile = grid.querySelector('[data-id="' + w.id + '"] .sgyr-tw__body');
@@ -717,6 +719,7 @@
   }
 
   function toggle() {
+    if (!SGYR.todayEnabled()) return;
     if (root) { close(); return; }
     // In "instead of Home" mode on Home, the button brings Today back into the page.
     const s = SGYR.state.settings || {};
@@ -763,9 +766,10 @@
   }
 
   function start() {
+    if (!SGYR.todayEnabled()) return;
     placeButton();
     // The Day badge can arrive a little later.
-    setTimeout(placeButton, 800);
+    placeTimer = setTimeout(placeButton, 800);
     const s = SGYR.state.settings || {};
     const page = SGYR.state.page || {};
     let classic = false;
@@ -776,18 +780,62 @@
       try {
         if (!sessionStorage.getItem('sgyrTodayShown')) {
           sessionStorage.setItem('sgyrTodayShown', '1');
-          setTimeout(() => open(), 600);
+          openTimer = setTimeout(() => open(), 600);
         }
       } catch (err) { /* storage blocked */ }
     }
     unsubscribe = SGYR.settingsStore.onChange((next, prev) => {
+      if (!SGYR.todayEnabled()) return;
       if (next.todayButton !== prev.todayButton) { if (button) button.remove(); button = null; placeButton(); }
     });
   }
 
-  function stop() {
-    if (root) { root.remove(); root = null; }
+  function clearInline() {
+    if (!root) return;
     clearInterval(tick);
+    tick = 0;
+    root.remove();
+    root = null;
+    grid = null;
+    headEl = null;
+    gallery = null;
+    editing = false;
+    homeMode = false;
+    SGYR.appearance.setFlag('today', null);
+    if (button) button.setAttribute('aria-expanded', 'false');
+  }
+
+  function onModeChange(next, prev) {
+    if (!SGYR.todayEnabled()) { stop(); return; }
+    if (prev && prev.todayMode === 'home' && next.todayMode === 'separate' && root && homeMode) {
+      clearInline();
+    } else if (next.todayMode === 'home' && !root) {
+      const page = SGYR.state.page || {};
+      if (page.type === 'home' && page.sub === 'activity') {
+        try { sessionStorage.removeItem('sgyrTodayClassic'); } catch (err) { /* blocked */ }
+        open({ home: true });
+      }
+    }
+  }
+
+  function stop() {
+    clearTimeout(placeTimer);
+    placeTimer = 0;
+    clearTimeout(openTimer);
+    openTimer = 0;
+    clearInterval(tick);
+    tick = 0;
+    if (root) root.remove();
+    root = null;
+    grid = null;
+    headEl = null;
+    gallery = null;
+    editing = false;
+    homeMode = false;
+    returnFocus = null;
+    data = {};
+    dataAt = 0;
+    layout = [];
     if (button) button.remove();
     button = null;
     if (unsubscribe) unsubscribe();
@@ -795,5 +843,5 @@
     SGYR.appearance.setFlag('today', null);
   }
 
-  SGYR.today = Object.freeze({ start, stop, open, close, toggle, get isOpen() { return !!root; }, WIDGET_TYPES: Object.keys(WIDGETS) });
+  SGYR.today = Object.freeze({ start, stop, open, close, toggle, onModeChange, get isOpen() { return !!root; }, WIDGET_TYPES: Object.keys(WIDGETS) });
 })();

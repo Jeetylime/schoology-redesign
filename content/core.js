@@ -52,6 +52,11 @@
     return !!(SGYR.settingsStore && SGYR.settingsStore.isMinimal(SGYR.state.settings));
   };
 
+  /** Whether Today dashboard is enabled (not Off and not Minimal). */
+  SGYR.todayEnabled = function todayEnabled() {
+    return !!(SGYR.settingsStore && SGYR.settingsStore.isTodayEnabled(SGYR.state.settings));
+  };
+
   SGYR.safe = function safe(label, fn) {
     try {
       return fn();
