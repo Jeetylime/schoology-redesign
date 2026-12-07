@@ -371,6 +371,55 @@
   store.onChange((next) => renderSchool(next));
 
   /* ------------------------------------------------------------------ */
+  /* PowerSchool status                                                  */
+  /* ------------------------------------------------------------------ */
+
+  const psStatus = document.getElementById('ps-status');
+  const psSyncBtn = document.getElementById('ps-sync-now');
+  const psClearBtn = document.getElementById('ps-clear');
+  const PS = SGYR.powerschool;
+
+  async function renderPowerSchoolStatus() {
+    if (!psStatus || !PS) return;
+    const data = await PS.load();
+    if (data && data.courses && data.courses.length) {
+      const term = data.activeTerm ? data.activeTerm + ' · ' : '';
+      psStatus.textContent = 'Synced ' + term + data.courses.length + ' courses (' + PS.ageText(data.syncedAt) + ').';
+    } else {
+      psStatus.textContent = 'Not synced yet. Sign in to ps.wcasd.net or press Sync now.';
+    }
+  }
+
+  if (PS) {
+    renderPowerSchoolStatus();
+    PS.onChange(renderPowerSchoolStatus);
+    if (psSyncBtn) {
+      psSyncBtn.addEventListener('click', async () => {
+        psSyncBtn.disabled = true;
+        psSyncBtn.textContent = 'Syncing…';
+        const res = await PS.requestSync();
+        psSyncBtn.disabled = false;
+        psSyncBtn.textContent = 'Sync now';
+        if (res.ok) {
+          await renderPowerSchoolStatus();
+          ui.announce('PowerSchool grades synced.');
+        } else if (psStatus) {
+          psStatus.textContent = res.reason === 'signed-out'
+            ? 'Not signed in on ps.wcasd.net. Open PowerSchool to sign in, then try again.'
+            : 'Could not reach ps.wcasd.net right now.';
+        }
+      });
+    }
+    if (psClearBtn) {
+      psClearBtn.addEventListener('click', async () => {
+        await PS.clear();
+        await renderPowerSchoolStatus();
+        ui.announce('Saved PowerSchool grades cleared.');
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Font availability                                                   */
   /* ------------------------------------------------------------------ */
 

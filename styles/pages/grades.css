@@ -393,7 +393,10 @@ html.sgyr .gradebook-course tr.item-row[data-sgyr-filtered="true"] {
 
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-grade-pill,
 html.sgyr[data-sgyr-grades-blur="on"] .gradebook-course-grades td.grade-column,
-html.sgyr[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper {
+html.sgyr[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-val,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-diff,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-term-val {
   filter: blur(6px);
   user-select: none;
   transition: filter var(--sgyr-dur-fast) var(--sgyr-ease);
@@ -401,9 +404,179 @@ html.sgyr[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper {
 
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-grade-pill,
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .gradebook-course-grades td.grade-column,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper,
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-val,
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-diff,
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-term-val {
   filter: none;
   color: transparent !important;
   border-radius: 4px;
   background: var(--sgyr-surface-3) !important;
+}
+
+/* ===================================================================== */
+/* PowerSchool + Schoology dual-row comparison                           */
+/* ===================================================================== */
+
+html.sgyr .gradebook-course > div > a[data-sgyr-has-ps="on"] > .sgyr-grade-pill {
+  display: none !important;
+}
+
+html.sgyr .gradebook-course > div > a[data-sgyr-has-ps="on"]::after {
+  margin-left: auto;
+}
+
+html.sgyr .sgyr-ps-sync-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-ps-sync-group[hidden],
+html.sgyr .sgyr-ps-signin[hidden] {
+  display: none !important;
+}
+
+html.sgyr .sgyr-ps-sync-btn,
+html.sgyr .sgyr-ps-signin {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ps-compare {
+  display: grid;
+  border-top: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-ps-card {
+  display: grid;
+  margin: var(--sgyr-space-3) var(--sgyr-space-3) 0;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2);
+  overflow: hidden;
+}
+
+html.sgyr .sgyr-ps-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px var(--sgyr-space-4);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ps-row + .sgyr-ps-row {
+  border-top: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-ps-label {
+  flex: 0 0 auto;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-ps-row--ps .sgyr-ps-label {
+  color: var(--sgyr-accent-text, var(--sgyr-accent));
+}
+
+html.sgyr .sgyr-ps-term {
+  padding: 1px 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-size: 10.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.03em;
+}
+
+html.sgyr .sgyr-ps-val {
+  margin-left: auto;
+  color: var(--sgyr-text) !important;
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-ps-val.is-empty {
+  color: var(--sgyr-text-muted) !important;
+  font-weight: var(--sgyr-weight-regular, 400);
+}
+
+html.sgyr a.sgyr-ps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface);
+  text-decoration: none !important;
+}
+
+html.sgyr a.sgyr-ps-link:hover {
+  border-color: var(--sgyr-accent);
+  color: var(--sgyr-accent-text, var(--sgyr-accent)) !important;
+}
+
+html.sgyr .sgyr-ps-diff {
+  padding: 1px 6px;
+  border-radius: var(--sgyr-radius-pill);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-ps-diff.is-up {
+  background: color-mix(in srgb, #2fb36b 16%, transparent);
+  color: #1f8a4e;
+}
+
+html.sgyr .sgyr-ps-diff.is-down {
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
+  color: var(--sgyr-danger, #d64545);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-diff.is-up { color: #54d68c; }
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-diff.is-down { color: #ff7c7c; }
+
+html.sgyr .sgyr-ps-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px var(--sgyr-space-4);
+  border-top: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr .sgyr-ps-term-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  font-size: var(--sgyr-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-ps-term-chip.is-current {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-ps-term-code {
+  color: var(--sgyr-text-muted);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ps-term-val {
+  color: var(--sgyr-text);
+  font-weight: var(--sgyr-weight-medium);
 }

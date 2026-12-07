@@ -23,9 +23,40 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (!message || message.type !== 'sgyr:open-options') return false;
-  // Only accept the request from this extension's own content scripts/pages.
+  if (!message) return false;
+  // Only accept requests from this extension's own content scripts/pages.
   if (sender.id !== chrome.runtime.id) return false;
+
+  if (message.type === 'sgyr:ps-fetch') {
+    (async () => {
+      try {
+        const res = await fetch('https://ps.wcasd.net/guardian/home.html', {
+          credentials: 'include',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          sendResponse({ ok: false, reason: 'http-' + res.status });
+          return;
+        }
+        if (/\/public\/|login/i.test(res.url || '')) {
+          sendResponse({ ok: false, reason: 'signed-out' });
+          return;
+        }
+        const html = await res.text();
+        if (/name=["']pw["']|id=["']fieldAccount["']|id=["']LoginForm["']/i.test(html)) {
+          sendResponse({ ok: false, reason: 'signed-out' });
+          return;
+        }
+        sendResponse({ ok: true, html, url: res.url });
+      } catch (err) {
+        sendResponse({ ok: false, reason: 'network' });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type !== 'sgyr:open-options') return false;
   // A section of the options page (fixed list; the hash is never taken as-is).
   const SECTIONS = ['whats-new', 'backup', 'school'];
   if (SECTIONS.includes(message.section)) {

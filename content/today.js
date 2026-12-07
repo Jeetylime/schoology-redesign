@@ -120,12 +120,19 @@
     }),
     grades: () => get('grades', async () => {
       const AV = SGYR.accountViews;
-      const saved = AV.cachedGrades ? await AV.cachedGrades() : null;
-      if (saved && Array.isArray(saved.value) && saved.value.length) {
-        if (Date.now() - saved.at > (SGYR.lite() ? 30 : 5) * 60 * 1000) refreshGradesLater();
-        return AV.gradeDetails(saved.value);
-      }
-      return AV.gradeDetails();
+      const PS = SGYR.powerschool;
+      const [details, ps] = await Promise.all([
+        (async () => {
+          const saved = AV.cachedGrades ? await AV.cachedGrades() : null;
+          if (saved && Array.isArray(saved.value) && saved.value.length) {
+            if (Date.now() - saved.at > (SGYR.lite() ? 30 : 5) * 60 * 1000) refreshGradesLater();
+            return AV.gradeDetails(saved.value);
+          }
+          return AV.gradeDetails();
+        })(),
+        PS && PS.enabled() ? PS.load() : null
+      ]);
+      return Object.assign({}, details, { ps });
     }),
     events: () => get('events', async () => {
       const res = await fetch('/home/upcoming_ajax', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
@@ -147,8 +154,11 @@
 
   /** Read the Grade Report when the browser is idle, then repaint grade widgets. */
   function refreshGradesLater() {
-    const run = () => SGYR.accountViews.gradeReport().then((rows) => {
-      data.grades = SGYR.accountViews.gradeDetails(rows);
+    const run = () => Promise.all([
+      SGYR.accountViews.gradeReport().then((rows) => SGYR.accountViews.gradeDetails(rows)),
+      SGYR.powerschool && SGYR.powerschool.enabled() ? SGYR.powerschool.load() : null
+    ]).then(([details, ps]) => {
+      data.grades = Promise.resolve(Object.assign({}, details, { ps }));
       if (!grid) return;
       for (const w of layout) {
         const def = WIDGETS[w.type];
@@ -322,15 +332,38 @@
   function gradesWidget(size, g) {
     const rows = g.rows.filter((r) => r.value !== null);
     if (!g.rows.length) return [empty('No grades yet.')];
+    const PS = SGYR.powerschool;
+    const ps = PS && PS.enabled() && g.ps && Array.isArray(g.ps.courses) && g.ps.courses.length ? g.ps : null;
     if (size === 's') {
-      const avg = rows.length ? rows.reduce((n, r) => n + r.value, 0) / rows.length : null;
-      return [h('div', { class: 'sgyr-tw__big' }, secret(avg === null ? '—' : avg.toFixed(1)), h('span', { class: 'sgyr-tw__unit' }, '%')), muted('average of ' + rows.length + ' courses')];
+      const sgyAvg = rows.length ? rows.reduce((n, r) => n + r.value, 0) / rows.length : null;
+      const psVals = ps
+        ? g.rows.map((r) => PS.matchCourse({ id: r.id, title: r.rawTitle || r.name, section: r.section || '' }, ps))
+          .filter((m) => m && m.current && m.current.percent !== null)
+          .map((m) => m.current.percent)
+        : [];
+      if (psVals.length) {
+        const psAvg = psVals.reduce((a, b) => a + b, 0) / psVals.length;
+        return [
+          h('div', { class: 'sgyr-tw__big' }, secret(psAvg.toFixed(1)), h('span', { class: 'sgyr-tw__unit' }, '%')),
+          muted('PowerSchool · ' + (ps.activeTerm || (psVals.length + ' courses'))),
+          sgyAvg !== null ? h('p', { class: 'sgyr-tw__foot' }, 'Schoology: ', secret(sgyAvg.toFixed(1) + '%')) : null
+        ];
+      }
+      return [h('div', { class: 'sgyr-tw__big' }, secret(sgyAvg === null ? '—' : sgyAvg.toFixed(1)), h('span', { class: 'sgyr-tw__unit' }, '%')), muted('average of ' + rows.length + ' courses')];
     }
     // Courses with a grade first (Study Hall and the like have none).
     const ordered = rows.concat(g.rows.filter((r) => r.value === null));
-    const list = size === 'l' ? ordered : rows.slice(0, 4);
-    return [h('ul', { class: 'sgyr-tw__list is-tight' }, list.map((r) => rowLink(r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades', chip(r.subject), r.name, null,
-      h('span', { class: 'sgyr-tw__grade' }, r.delta ? h('span', { class: 'sgyr-tw__trend ' + (r.delta > 0 ? 'is-up' : 'is-down'), 'aria-label': r.delta > 0 ? 'up' : 'down' }, r.delta > 0 ? '▲' : '▼') : null, secret(r.grade)))))];
+    const list = size === 'l' ? ordered : ordered.slice(0, 4);
+    return [h('ul', { class: 'sgyr-tw__list is-tight' }, list.map((r) => {
+      const trendEl = r.delta ? h('span', { class: 'sgyr-tw__trend ' + (r.delta > 0 ? 'is-up' : 'is-down'), 'aria-label': r.delta > 0 ? 'up' : 'down' }, r.delta > 0 ? '▲' : '▼') : null;
+      const match = ps ? PS.matchCourse({ id: r.id, title: r.rawTitle || r.name, section: r.section || '' }, ps) : null;
+      const gradeNode = ps
+        ? h('span', { class: 'sgyr-tw__grade-stack' },
+            h('span', { class: 'sgyr-tw__grade-row' }, h('span', { class: 'sgyr-tw__grade-tag' }, 'SGY'), h('span', { class: 'sgyr-tw__grade' }, trendEl, secret(r.grade))),
+            h('span', { class: 'sgyr-tw__grade-row' }, h('span', { class: 'sgyr-tw__grade-tag is-ps' }, (match && match.current && match.current.term) || ps.activeTerm || 'PS'), h('span', { class: 'sgyr-tw__grade' }, secret(match && match.current ? match.current.display : '—'))))
+        : h('span', { class: 'sgyr-tw__grade' }, trendEl, secret(r.grade));
+      return rowLink(r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades', chip(r.subject), r.name, null, gradeNode);
+    }))];
   }
 
   function recentGradesWidget(size, g) {

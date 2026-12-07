@@ -407,6 +407,19 @@ html.sgyr .sgyr-tw__date {
 html.sgyr[data-sgyr-scheme="dark"] .sgyr-tw__date { color: hsl(var(--tone) 85% 74%); }
 
 html.sgyr .sgyr-tw__grade { display: inline-flex; align-items: center; gap: 6px; color: var(--sgyr-text); font-weight: var(--sgyr-weight-semibold); }
+html.sgyr .sgyr-tw__grade-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: 0 0 auto; }
+html.sgyr .sgyr-tw__grade-row { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+html.sgyr .sgyr-tw__grade-tag {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-muted);
+  font-size: 9.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+html.sgyr .sgyr-tw__grade-tag.is-ps { background: var(--sgyr-accent-soft); color: var(--sgyr-accent-soft-text); }
 html.sgyr .sgyr-tw__trend { font-size: 10px; }
 html.sgyr .sgyr-tw__trend.is-up { color: hsl(145 60% 45%); }
 html.sgyr .sgyr-tw__trend.is-down { color: hsl(350 75% 58%); }

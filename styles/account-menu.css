@@ -1294,6 +1294,46 @@ html.sgyr .sgyr-amv__grade {
 
 html.sgyr .sgyr-amv__grade.is-empty { background: transparent; color: var(--sgyr-text-muted); font-weight: 400; }
 
+html.sgyr .sgyr-amv__grade-pair {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+html.sgyr .sgyr-amv__grade-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+html.sgyr .sgyr-amv__grade-src {
+  color: var(--sgyr-text-muted);
+  font-size: 10px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+html.sgyr .sgyr-amv__grade-src.is-ps {
+  color: var(--sgyr-accent-text, var(--sgyr-accent));
+}
+
+html.sgyr .sgyr-amv__grade-pair .sgyr-amv__grade {
+  min-width: 60px;
+  padding: 2px 7px;
+  font-size: 12px;
+}
+
+html.sgyr .sgyr-amv__grade--ps:not(.is-empty) {
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+}
+
+html.sgyr .sgyr-amv__ps-btn {
+  margin-left: auto;
+}
+
 html.sgyr .sgyr-amv__trend { font-size: 10px; }
 html.sgyr .sgyr-amv__trend.is-up { color: #2fb36b; }
 html.sgyr .sgyr-amv__trend.is-down { color: var(--sgyr-danger, #d64545); }

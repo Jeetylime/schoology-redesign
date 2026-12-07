@@ -262,6 +262,46 @@
     return wrap;
   }
 
+  /** Compact PowerSchool (ps.wcasd.net) sync card inside More tab. */
+  function powerschoolSection() {
+    const PS = SGYR.powerschool;
+    const status = h('p', { class: 'sgyr-qs__hint', role: 'status', 'aria-live': 'polite' });
+    const syncBtn = h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost' }, 'Sync now');
+    const openLink = h('a', {
+      class: 'sgyr-button sgyr-button--ghost',
+      href: PS ? PS.HOME_URL : 'https://ps.wcasd.net/guardian/home.html',
+      target: '_blank',
+      rel: 'noopener'
+    }, 'Open PowerSchool', icon('external', { size: 13 }));
+
+    async function paintStatus() {
+      if (!PS) return;
+      const data = await PS.load();
+      status.textContent = data && data.courses && data.courses.length
+        ? 'Synced ' + (data.activeTerm ? data.activeTerm + ' · ' : '') + data.courses.length + ' courses (' + PS.ageText(data.syncedAt) + ').'
+        : 'Not synced yet. Sign in to ps.wcasd.net or press Sync now.';
+    }
+
+    if (PS) {
+      paintStatus();
+      syncBtn.addEventListener('click', async () => {
+        syncBtn.disabled = true;
+        syncBtn.textContent = 'Syncing…';
+        const res = await PS.requestSync();
+        syncBtn.disabled = false;
+        syncBtn.textContent = 'Sync now';
+        if (res.ok) await paintStatus();
+        else status.textContent = res.reason === 'signed-out' ? 'Not signed in on ps.wcasd.net.' : 'Could not reach ps.wcasd.net.';
+      });
+    }
+
+    return card('PowerSchool',
+      h('div', { class: 'sgyr-qs__switches' },
+        toggle('sgyr-qs-ps', 'powerschoolSync', 'Show PowerSchool grades', 'Official ps.wcasd.net scores alongside Schoology')),
+      status,
+      h('div', { class: 'sgyr-qs-backup' }, syncBtn, openLink));
+  }
+
   /** Save / restore your setup as a file (shared/settings.js exportBackup). */
   function backupSection() {
     const store = SGYR.settingsStore;
@@ -384,6 +424,7 @@
             toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
             toggle('sgyr-qs-focus', 'enhancedFocus', 'Stronger focus outline'),
             toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts'))),
+        powerschoolSection(),
         backupSection(),
         card('About',
           h('div', { class: 'sgyr-qs__row' },

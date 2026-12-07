@@ -3,14 +3,10 @@
  *
  * Grade values are never calculated or changed. On the Grade Report each
  * course's own "Course Grade" text is repeated on its collapsed row so it
- * can be seen without expanding. Other script work is
- * keyboard and screen-reader support for Schoology's expand/collapse rows:
- *  - Row toggles (span[role=button] in grading-period and category rows)
- *    already respond to Enter; Space (expected for role=button) is added.
- *  - Each toggle gets aria-expanded, kept in sync with Schoology's own
- *    `childrenCollapsed` row class.
- *  - The per-course toggle on the Grade Report gets aria-expanded from the
- *    visibility of that course's grade table.
+ * can be seen without expanding. When PowerSchool (ps.wcasd.net) sync data
+ * is present, both Schoology and PowerSchool grades are shown in two rows.
+ * Other script work is keyboard and screen-reader support for Schoology's
+ * expand/collapse rows.
  */
 (() => {
   'use strict';
@@ -20,8 +16,16 @@
 
   const UI_KEY = 'sgyrUi';
   const stops = [];
+  const reportStops = [];
+  const labelStops = [];
   const patched = new Set();
   const filteredEls = new Set();
+  let reportEntries = [];
+  let courseNodes = [];
+  let isReport = false;
+  let psData = null;
+  let psUnsub = null;
+  let refreshSyncControl = null;
 
   function setExpanded(el, value) {
     patchAttr(el, 'aria-expanded', value ? 'true' : 'false');
@@ -31,6 +35,41 @@
   function labelCourse(courseEl) {
     const link = courseEl.querySelector(':scope > .gradebook-course-title > a, :scope > div > a[role="button"]');
     if (link) labelStops.push(SGYR.courseNames.label(link));
+  }
+
+  function cleanGradeText(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    return /^course grade:?$/i.test(t) ? '' : t;
+  }
+
+  function numPercent(text) {
+    const m = /(\d{1,3}(?:\.\d{1,2})?)\s*%/.exec(String(text || '')) || /(\d{1,3}(?:\.\d{1,2})?)/.exec(String(text || ''));
+    if (!m) return null;
+    const n = Number(m[1]);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function diffBadge(sgyText, psEntry) {
+    if (!psEntry || psEntry.percent === null) return null;
+    const sgyNum = numPercent(sgyText);
+    if (sgyNum === null) return null;
+    const delta = Math.round((psEntry.percent - sgyNum) * 10) / 10;
+    if (Math.abs(delta) < 0.5) return null;
+    return h('span', {
+      class: 'sgyr-ps-diff ' + (delta > 0 ? 'is-up' : 'is-down'),
+      title: 'PowerSchool is ' + (delta > 0 ? '+' : '') + delta + '% compared to Schoology'
+    }, (delta > 0 ? '+' : '') + delta + '%');
+  }
+
+  function psScoreNode(match, fallbackLabel) {
+    if (!match || !match.current) {
+      return h('span', { class: 'sgyr-ps-val is-empty' }, fallbackLabel || '—');
+    }
+    const cur = match.current;
+    const tip = SGYR.powerschool ? SGYR.powerschool.summaryTitle(match) : '';
+    return cur.url
+      ? h('a', { class: 'sgyr-ps-val sgyr-ps-link', href: cur.url, target: '_blank', rel: 'noopener', title: tip }, cur.display, icon('external', { size: 12 }))
+      : h('span', { class: 'sgyr-ps-val', title: tip }, cur.display);
   }
 
   /** Grade Report rows: period order, hidden courses, icon, grade preview. */
@@ -50,22 +89,99 @@
     patchAttr(link, 'data-sgyr-subject', SGYR.courseNames.subjectForId(id, title));
     // Course grade on the collapsed row (Schoology's own text, e.g. "87.09%").
     const gradeCell = courseEl.querySelector('tr.course-row td.grade-column');
-    const grade = gradeCell ? gradeCell.textContent.replace(/\s+/g, ' ').trim() : '';
+    const grade = cleanGradeText(gradeCell ? gradeCell.textContent : '');
     if (grade && SGYR.island) SGYR.island.gradeSeen(id || title, SGYR.courseNames.simplify(title).name, grade);
     if (grade && !link.querySelector('.sgyr-grade-pill')) {
       link.append(owned(h('span', { class: 'sgyr-grade-pill' }, h('span', { class: 'sgyr-visually-hidden' }, 'Course grade: '), grade)));
     }
+    reportEntries.push({ courseEl, link, id, title, section, grade });
     reportStops.push(() => {
       item.style.removeProperty('order');
       if (item.getAttribute('style') === '') item.removeAttribute('style');
       restoreAttr(item, 'data-sgyr-hidden');
       restoreAttr(link, 'data-sgyr-subject');
+      restoreAttr(link, 'data-sgyr-has-ps');
     });
   }
 
-  const reportStops = [];
+  function clearPowerSchoolNodes() {
+    for (const el of document.querySelectorAll('.sgyr-ps-compare, .sgyr-ps-card')) el.remove();
+    for (const entry of reportEntries) restoreAttr(entry.link, 'data-sgyr-has-ps');
+  }
 
-  const labelStops = [];
+  function paintReportPowerSchool() {
+    const PS = SGYR.powerschool;
+    if (!PS || !PS.enabled() || !psData || !psData.courses || !psData.courses.length) return;
+    for (const entry of reportEntries) {
+      const { courseEl, link, id, title, section, grade } = entry;
+      const headWrap = link.parentElement;
+      if (!headWrap || !courseEl.isConnected) continue;
+      const match = PS.matchCourse({ id, title, section }, psData);
+      const term = (match && match.current && match.current.term) || psData.activeTerm;
+      const compare = owned(h('div', { class: 'sgyr-ps-compare' },
+        h('div', { class: 'sgyr-ps-row sgyr-ps-row--sgy' },
+          h('span', { class: 'sgyr-ps-label' }, 'Schoology'),
+          h('span', { class: 'sgyr-ps-val' + (grade ? '' : ' is-empty') }, grade || '—')),
+        h('div', { class: 'sgyr-ps-row sgyr-ps-row--ps' },
+          h('span', { class: 'sgyr-ps-label' }, 'PowerSchool'),
+          term ? h('span', { class: 'sgyr-ps-term' }, term) : null,
+          diffBadge(grade, match && match.current),
+          psScoreNode(match, match ? '—' : 'No match'))));
+      headWrap.after(compare);
+      patchAttr(link, 'data-sgyr-has-ps', 'on');
+    }
+  }
+
+  function paintCoursePowerSchool() {
+    const PS = SGYR.powerschool;
+    const courseEl = courseNodes[0];
+    if (!PS || !PS.enabled() || !psData || !psData.courses || !psData.courses.length || !courseEl) return;
+    const page = SGYR.state.page || {};
+    const id = page.id ? String(page.id) : '';
+    const dir = SGYR.destinations && SGYR.destinations.snapshot();
+    const dirCourse = id && dir && dir.courses ? dir.courses.find((c) => String(c.id) === id) : null;
+    const heading = courseEl.querySelector(':scope > .gradebook-course-title > a, :scope > .gradebook-course-title');
+    const rawHeading = heading ? (heading.getAttribute('aria-label') || heading.textContent || '').trim() : '';
+    const target = dirCourse || { id, title: rawHeading, section: '' };
+    const match = PS.matchCourse(target, psData);
+    if (!match) return;
+
+    const sumWrap = courseEl.querySelector('.summary-course .course-grade-wrapper span:last-child, tr.course-row td.grade-column');
+    const sgyGrade = cleanGradeText(sumWrap ? sumWrap.textContent : '');
+    const term = (match.current && match.current.term) || psData.activeTerm;
+    const termChips = (match.termOrder || []).map((t) => {
+      const e = match.terms[t];
+      return e ? h('span', { class: 'sgyr-ps-term-chip' + (t === term ? ' is-current' : '') },
+        h('span', { class: 'sgyr-ps-term-code' }, t),
+        h('span', { class: 'sgyr-ps-term-val' }, e.display)) : null;
+    }).filter(Boolean);
+
+    const card = owned(h('div', { class: 'sgyr-ps-card', role: 'region', 'aria-label': 'Course grade summary' },
+      h('div', { class: 'sgyr-ps-row sgyr-ps-row--sgy' },
+        h('span', { class: 'sgyr-ps-label' }, 'Schoology'),
+        h('span', { class: 'sgyr-ps-val' + (sgyGrade ? '' : ' is-empty') }, sgyGrade || '—')),
+      h('div', { class: 'sgyr-ps-row sgyr-ps-row--ps' },
+        h('span', { class: 'sgyr-ps-label' }, 'PowerSchool'),
+        term ? h('span', { class: 'sgyr-ps-term' }, term) : null,
+        diffBadge(sgyGrade, match.current),
+        psScoreNode(match, '—')),
+      termChips.length ? h('div', { class: 'sgyr-ps-terms' }, ...termChips) : null));
+
+    const summary = courseEl.querySelector('.summary-course');
+    const titleBar = courseEl.querySelector('.gradebook-course-title');
+    if (summary) summary.before(card);
+    else if (titleBar) titleBar.after(card);
+    else courseEl.prepend(card);
+  }
+
+  function paintPowerSchool() {
+    clearPowerSchoolNodes();
+    if (refreshSyncControl) refreshSyncControl();
+    const PS = SGYR.powerschool;
+    if (!PS || !PS.enabled() || !psData) return;
+    if (isReport) paintReportPowerSchool();
+    else paintCoursePowerSchool();
+  }
 
   function syncCourse(courseEl) {
     for (const row of courseEl.querySelectorAll(SGYR.sel.get('grades.expandableRow'))) {
@@ -173,9 +289,7 @@
       type: 'button',
       class: 'sgyr-button sgyr-button--ghost sgyr-grades-blur-btn',
       'aria-pressed': 'false',
-      on: { click: () => {
-        setBlur(!blurred, true);
-      } }
+      on: { click: () => setBlur(!blurred, true) }
     }, icon('eye', { size: 15 }), h('span', null, 'Hide grades'));
 
     function setBlur(next, persist) {
@@ -194,7 +308,58 @@
       if (ui && ui.gradesBlurred && blurBtn.isConnected) setBlur(true, false);
     }).catch(() => {});
 
-    const bar = owned(h('div', { class: 'sgyr-grades-bar' }, filterWrap, blurBtn));
+    const PS = SGYR.powerschool;
+    let psGroup = null;
+    if (PS) {
+      const syncLabel = h('span', null, 'Sync PowerSchool');
+      const syncBtn = h('button', {
+        type: 'button',
+        class: 'sgyr-button sgyr-button--ghost sgyr-ps-sync-btn'
+      }, icon('restore', { size: 14 }), syncLabel);
+      const signInLink = h('a', {
+        class: 'sgyr-button sgyr-button--ghost sgyr-ps-signin',
+        href: PS.HOME_URL,
+        target: '_blank',
+        rel: 'noopener',
+        hidden: true
+      }, 'Sign in to PowerSchool', icon('external', { size: 13 }));
+
+      refreshSyncControl = () => {
+        if (!psGroup) return;
+        psGroup.hidden = !PS.enabled();
+        signInLink.hidden = true;
+        if (psData && psData.syncedAt) {
+          const term = psData.activeTerm ? psData.activeTerm + ' · ' : '';
+          syncLabel.textContent = 'PowerSchool · ' + term + PS.ageText(psData.syncedAt);
+          syncBtn.title = 'Click to refresh grades from ps.wcasd.net';
+        } else {
+          syncLabel.textContent = 'Sync PowerSchool';
+          syncBtn.title = 'Fetch grades from ps.wcasd.net';
+        }
+      };
+
+      syncBtn.addEventListener('click', async () => {
+        syncBtn.disabled = true;
+        syncLabel.textContent = 'Syncing…';
+        signInLink.hidden = true;
+        const res = await PS.requestSync();
+        syncBtn.disabled = false;
+        if (res.ok) {
+          psData = res.data;
+          paintPowerSchool();
+        } else if (res.reason === 'signed-out') {
+          syncLabel.textContent = 'PowerSchool signed out';
+          signInLink.hidden = false;
+        } else {
+          syncLabel.textContent = 'Retry PowerSchool';
+        }
+      }, { signal: SGYR.session.signal });
+
+      psGroup = h('div', { class: 'sgyr-ps-sync-group', hidden: !PS.enabled() }, syncBtn, signInLink);
+      refreshSyncControl();
+    }
+
+    const bar = owned(h('div', { class: 'sgyr-grades-bar' }, filterWrap, psGroup, blurBtn));
     anchor.before(bar);
   }
 
@@ -204,16 +369,32 @@
       SGYR.sel.report('grades.gradebookCourse', SGYR.sel.get('grades.gradebookCourse'));
       return;
     }
-    const report = !!document.querySelector('ul.s-grades-course-list');
-    SGYR.safe('grades toolbar', () => setupGradesBar(courses, report));
-    if (report) {
-      const decorate = () => courses.forEach((c) => SGYR.safe('grades report row', () => decorateReportCourse(c)));
+    courseNodes = courses;
+    reportEntries = [];
+    isReport = !!document.querySelector('ul.s-grades-course-list');
+    SGYR.safe('grades toolbar', () => setupGradesBar(courses, isReport));
+    if (isReport) {
+      const decorate = () => {
+        reportEntries = [];
+        courses.forEach((c) => SGYR.safe('grades report row', () => decorateReportCourse(c)));
+        paintPowerSchool();
+      };
       if (SGYR.destinations.snapshot()) decorate();
       else SGYR.destinations.load().then(decorate, decorate);
     }
     for (const courseEl of courses) {
       SGYR.safe('grades label', () => labelCourse(courseEl));
       SGYR.safe('grades sync', () => syncCourse(courseEl));
+    }
+    if (SGYR.powerschool) {
+      psUnsub = SGYR.powerschool.onChange((next) => {
+        psData = next;
+        paintPowerSchool();
+      });
+      SGYR.powerschool.load().then((loaded) => {
+        psData = loaded;
+        paintPowerSchool();
+      }).catch(() => {});
     }
     // Single observer for all courses on the page instead of one per course.
     const watchRoot = document.querySelector('ul.s-grades-course-list') || (courses[0] && courses[0].parentElement);
@@ -229,8 +410,28 @@
     }
   }
 
+  function onSettings(next, prev) {
+    if (!prev || next.powerschoolSync !== prev.powerschoolSync) {
+      if (next.powerschoolSync === false) {
+        clearPowerSchoolNodes();
+        if (refreshSyncControl) refreshSyncControl();
+      } else if (SGYR.powerschool) {
+        SGYR.powerschool.load().then((loaded) => {
+          psData = loaded;
+          paintPowerSchool();
+        }).catch(() => {});
+      }
+    }
+  }
+
   function stop() {
     SGYR.appearance.setFlag('grades-blur', null);
+    if (psUnsub) { psUnsub(); psUnsub = null; }
+    clearPowerSchoolNodes();
+    refreshSyncControl = null;
+    reportEntries = [];
+    courseNodes = [];
+    psData = null;
     for (const el of Array.from(filteredEls)) restoreAttr(el, 'data-sgyr-filtered');
     filteredEls.clear();
     while (stops.length) stops.pop()();
@@ -244,6 +445,7 @@
     id: 'grades',
     match: (p) => (p.type === 'grades' && p.sub === 'report') || (p.type === 'course' && p.sub === 'grades'),
     start,
-    stop
+    stop,
+    onSettings
   });
 })();

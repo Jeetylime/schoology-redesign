@@ -470,7 +470,7 @@
       const cell = li.querySelector('tr.course-row td.grade-column');
       const grade = cell ? cell.textContent.replace(/\s+/g, ' ').trim() : '';
       const value = parseFloat(grade);
-      rows.push({ id, key: id || title, name: C.simplify(title).name, subject: C.subjectForId(id, title), grade: grade || '—', value: Number.isFinite(value) ? value : null, sort: shown.sort, items: gradeItems(li) });
+      rows.push({ id, key: id || title, rawTitle: title, section, name: C.simplify(title).name, subject: C.subjectForId(id, title), grade: grade || '—', value: Number.isFinite(value) ? value : null, sort: shown.sort, items: gradeItems(li) });
     }
     if (!rows.length && !doc.querySelector(SGYR.sel.get('grades.courseList'))) {
       SGYR.reads.note('grades', false, 0, 'No course list on the Grade Report');
@@ -570,11 +570,18 @@
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(5));
     const revealLabel = h('span', { class: 'sgyr-amv__reveal-label' }, 'Show');
     const reveal = h('button', { type: 'button', class: 'sgyr-amv__pill-btn sgyr-amv__reveal', 'aria-pressed': 'false' }, icon('eye', { size: 13 }), revealLabel);
+    const PS = SGYR.powerschool;
+    const psOn = !!(PS && PS.enabled());
+    const syncLabel = h('span', null, 'Sync PS');
+    const syncBtn = psOn ? h('button', { type: 'button', class: 'sgyr-amv__pill-btn sgyr-amv__ps-btn' }, syncLabel) : null;
+    const psSignIn = psOn ? h('a', { class: 'sgyr-amv__all', href: PS.HOME_URL, target: '_blank', rel: 'noopener', hidden: true }, 'Sign in to PS') : null;
     const view = h('div', { class: 'sgyr-amv sgyr-amv--grades is-private', role: 'group', 'aria-label': 'Grades' },
       head('Grades', onBack, reveal),
       body,
       h('div', { class: 'sgyr-amv__foot' },
         h('span', { class: 'sgyr-amv__meta' }, 'Hover a course to peek'),
+        syncBtn,
+        psSignIn,
         h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/grades/grades' }, 'Grade Report')));
     reveal.addEventListener('click', () => {
       const shown = view.classList.toggle('is-private') === false;
@@ -582,18 +589,76 @@
       revealLabel.textContent = shown ? 'Hide' : 'Show';
     });
     const meta = view.querySelector('.sgyr-amv__meta');
+    let lastRows = null;
+    let psData = null;
+
+    const updateSyncLabel = () => {
+      if (!syncBtn) return;
+      if (psSignIn) psSignIn.hidden = true;
+      if (psData && psData.syncedAt) {
+        syncLabel.textContent = 'Sync PS (' + (psData.activeTerm || PS.ageText(psData.syncedAt)) + ')';
+        syncBtn.title = 'PowerSchool synced ' + PS.ageText(psData.syncedAt) + ' — click to refresh';
+      } else {
+        syncLabel.textContent = 'Sync PowerSchool';
+        syncBtn.title = 'Fetch official grades from ps.wcasd.net';
+      }
+    };
+
     const paint = (rows) => {
+      lastRows = rows;
       if (!rows.length) { body.replaceChildren(failed('No grades yet.')); return; }
+      const hasPs = !!(psOn && psData && psData.courses && psData.courses.length);
       body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, rows.map((r) => {
         const up = r.delta > 0;
         const down = r.delta < 0;
+        const trendEl = up || down
+          ? h('span', { class: 'sgyr-amv__trend ' + (up ? 'is-up' : 'is-down'), title: (up ? 'Up ' : 'Down ') + Math.abs(r.delta) + ' since it last changed' }, up ? '▲' : '▼', h('span', { class: 'sgyr-visually-hidden' }, (up ? ' up ' : ' down ') + Math.abs(r.delta)))
+          : null;
+        const match = hasPs ? PS.matchCourse({ id: r.id, title: r.rawTitle || r.name, section: r.section || '' }, psData) : null;
         return h('li', null, h('a', { class: 'sgyr-amv__row sgyr-amv__grade-row', href: r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades' },
           h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-subject-chip', 'data-sgyr-subject': r.subject, 'aria-hidden': 'true' }),
           h('span', { class: 'sgyr-amv__lines' }, h('span', { class: 'sgyr-amv__text is-line' }, r.name)),
-          up || down ? h('span', { class: 'sgyr-amv__trend ' + (up ? 'is-up' : 'is-down'), title: (up ? 'Up ' : 'Down ') + Math.abs(r.delta) + ' since it last changed' }, up ? '▲' : '▼', h('span', { class: 'sgyr-visually-hidden' }, (up ? ' up ' : ' down ') + Math.abs(r.delta))) : null,
-          h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)));
+          hasPs
+            ? h('span', { class: 'sgyr-amv__grade-pair' },
+                h('span', { class: 'sgyr-amv__grade-line' },
+                  h('span', { class: 'sgyr-amv__grade-src' }, 'SGY'),
+                  trendEl,
+                  h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)),
+                h('span', { class: 'sgyr-amv__grade-line' },
+                  h('span', { class: 'sgyr-amv__grade-src is-ps' }, (match && match.current && match.current.term) || psData.activeTerm || 'PS'),
+                  h('span', { class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match && match.current ? '' : ' is-empty'), title: match ? PS.summaryTitle(match) : '' }, match && match.current ? match.current.display : '—')))
+            : [trendEl, h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)])));
       })));
     };
+
+    if (psOn) {
+      PS.load().then((d) => {
+        psData = d;
+        updateSyncLabel();
+        if (lastRows) paint(lastRows);
+      }).catch(() => {});
+      if (syncBtn) {
+        syncBtn.addEventListener('click', async () => {
+          syncBtn.disabled = true;
+          syncLabel.textContent = 'Syncing…';
+          if (psSignIn) psSignIn.hidden = true;
+          const res = await PS.requestSync();
+          syncBtn.disabled = false;
+          if (res.ok) {
+            psData = res.data;
+            updateSyncLabel();
+            if (lastRows) paint(lastRows);
+          } else if (res.reason === 'signed-out') {
+            syncLabel.textContent = 'Signed out';
+            if (psSignIn) psSignIn.hidden = false;
+          } else {
+            syncLabel.textContent = 'Retry PS';
+          }
+        });
+      }
+      updateSyncLabel();
+    }
+
     live(view, cachedGrades, gradeReport, paint,
       (err) => body.replaceChildren(failed(failText(err, 'Grade Report'))),
       (on) => { meta.textContent = on ? 'Updating…' : 'Hover a course to peek'; });

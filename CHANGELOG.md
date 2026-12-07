@@ -3,6 +3,49 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-07 — 1.0.64 · PowerSchool grade sync
+
+### Added
+- **Local PowerSchool (`ps.wcasd.net`) sync:** read-only content script on
+  `ps.wcasd.net` plus on-demand background sync (`Sync PowerSchool`) from
+  active signed-in sessions, stored strictly in local extension storage.
+- **Dual Schoology + PowerSchool grades** shown together across the Grade
+  Report, Course Grades page (with multi-term chips and percent difference
+  pill), Profile menu *Grades* view, and Today *Grades* widget — all
+  respecting privacy blur.
+- **PowerSchool controls** in Redesign settings (**More**) and the Options
+  page with live sync status, manual sync, quick link to `ps.wcasd.net`, and
+  a clear-cache action.
+
+## 2026-12-07 — 1.0.63 · Disable Today mode
+
+### Added
+- **Show Today → Off** (`todayMode: 'off'`) completely disables Today
+  instead of only hiding its button — stopping background timers, DOM
+  observers, top-bar buttons, shortcuts, and menu/palette entries live.
+
+## 2026-12-07 — 1.0.62 · Profile menu overhaul
+
+### Changed
+- **Profile menu layout:** wider `360px` panel, readable 2×2 bento Quick
+  access tiles with a header **Edit** button, compact list rows with trailing
+  indicators, structured Today status card, and keyboard navigation
+  (`ArrowUp`/`ArrowDown`/`Home`/`End` and `ContextMenu`/`Shift+F10`).
+- **Slide-in subviews & motion:** unread count pills in Notifications and
+  Messages headers, framed Profile hero card, Grades `Show`/`Hide` pill
+  toggle, and consolidated CSS with snappier blur-free transitions.
+
+## 2026-12-07 — 1.0.61 · Speed & responsiveness
+
+### Changed
+- **Universal rendering & startup speedups:** added `content-visibility: auto`
+  on feed/grade cards, tag-qualified CSS selectors across stylesheets,
+  batched `kv.prefetch` cache at startup, idle-deferred page scans, and
+  `window.navigation` URL tracking in place of 1 s polling.
+- **Interaction responsiveness:** rAF-throttled header/panel sizing, command
+  palette option pooling for zero-layout typing, 30 s nav-menu caching, CSS
+  `contain: layout style` on extension panels, and hidden-tab timer pauses.
+
 ## 2026-12-07 — 1.0.60 · Speed, keyboard & QOL
 
 ### Added

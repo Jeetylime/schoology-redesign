@@ -282,7 +282,7 @@
 
     const [settings] = await Promise.all([
       SGYR.settingsStore.load(),
-      SGYR.settingsStore.kv.prefetch(['sgyrDirectory', 'sgyrTiles', 'sgyrMenuList', 'sgyrProfileName', 'sgyrOrigin', 'sgyrUi', 'sgyrDoneItems', 'sgyrReads', 'sgyrDueCache', 'sgyrTour'])
+      SGYR.settingsStore.kv.prefetch(['sgyrDirectory', 'sgyrTiles', 'sgyrMenuList', 'sgyrProfileName', 'sgyrOrigin', 'sgyrUi', 'sgyrDoneItems', 'sgyrReads', 'sgyrDueCache', 'sgyrTour', 'sgyrPowerSchool'])
     ]);
     SGYR.state.settings = settings;
     unsubscribeSettings = SGYR.settingsStore.onChange(onSettingsChange);

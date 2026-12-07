@@ -55,6 +55,8 @@
     density: { type: 'enum', values: ['comfortable', 'standard', 'compact'], default: 'standard' },
     // Course, assignment and material pages use the whole window width.
     wideCourses: { type: 'boolean', default: true },
+    // Read-only local sync of official grades from ps.wcasd.net.
+    powerschoolSync: { type: 'boolean', default: true },
     // Hide header links that are also in the account menu.
     hideHeaderGrades: { type: 'boolean', default: false },
     hideHeaderResources: { type: 'boolean', default: false },

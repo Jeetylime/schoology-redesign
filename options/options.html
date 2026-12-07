@@ -29,6 +29,7 @@
         <li><a href="#reading">Reading</a></li>
         <li><a href="#layout">Layout</a></li>
         <li><a href="#today">Today</a></li>
+        <li><a href="#powerschool">PowerSchool</a></li>
         <li><a href="#school">School, courses and menu</a></li>
         <li><a href="#accessibility">Accessibility</a></li>
         <li><a href="#performance">Performance</a></li>
@@ -250,6 +251,21 @@
         </div>
       </section>
 
+      <section class="card" id="powerschool" aria-labelledby="ps-title">
+        <h2 id="ps-title">PowerSchool grade sync</h2>
+        <p class="hint">Reads your official term grades locally from <code>ps.wcasd.net</code> when you sign in (or click Sync) and displays Schoology + PowerSchool grades side by side. Everything stays on your device.</p>
+        <label class="switch-row" for="set-ps-sync">
+          <span class="switch-row__text"><span class="switch-row__title">Show PowerSchool grades alongside Schoology</span></span>
+          <input type="checkbox" role="switch" id="set-ps-sync" data-setting="powerschoolSync" data-label="PowerSchool grade sync">
+        </label>
+        <p class="hint" id="ps-status" role="status" aria-live="polite"></p>
+        <div class="action-buttons">
+          <button type="button" class="button" id="ps-sync-now">Sync now</button>
+          <a class="button button--ghost" href="https://ps.wcasd.net/guardian/home.html" target="_blank" rel="noopener">Open PowerSchool</a>
+          <button type="button" class="button button--ghost" id="ps-clear">Clear saved grades</button>
+        </div>
+      </section>
+
       <section class="card" id="school" aria-labelledby="school-title">
         <h2 id="school-title">School, courses and menu</h2>
         <div class="field">
@@ -438,6 +454,7 @@
   <p class="visually-hidden" role="status" data-status></p>
 
   <script src="../shared/settings.js"></script>
+  <script src="../shared/powerschool.js"></script>
   <script src="../shared/settings-ui.js"></script>
   <script src="../content/settings.js"></script>
   <script src="options.js"></script>
