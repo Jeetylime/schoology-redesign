@@ -1334,6 +1334,10 @@ html.sgyr .sgyr-amv__ps-btn {
   margin-left: auto;
 }
 
+html.sgyr .sgyr-amv__sgy-btn[hidden] {
+  display: none;
+}
+
 html.sgyr .sgyr-amv__trend { font-size: 10px; }
 html.sgyr .sgyr-amv__trend.is-up { color: #2fb36b; }
 html.sgyr .sgyr-amv__trend.is-down { color: var(--sgyr-danger, #d64545); }

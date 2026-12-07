@@ -19,6 +19,15 @@
 
   async function syncNow() {
     if (done) return true;
+    if (location.pathname.includes('scores.html')) {
+      const scores = PS.parseScoresDocument(document);
+      if (!scores) return false;
+      done = true;
+      if (observer) { observer.disconnect(); observer = null; }
+      clearTimeout(stopTimer);
+      await PS.saveScores(location.href, scores);
+      return true;
+    }
     const data = PS.parseDocument(document, location.href);
     if (!data || !data.courses || !data.courses.length) return false;
     done = true;

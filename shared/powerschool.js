@@ -14,6 +14,7 @@
   if (SGYR.powerschool) return;
 
   const STORAGE_KEY = 'sgyrPowerSchool';
+  const SCORES_KEY = 'sgyrPowerSchoolScores';
   const ORIGIN = 'https://ps.wcasd.net';
   const HOME_URL = ORIGIN + '/guardian/home.html';
   const SIGNIN_URL = ORIGIN + '/public/';
@@ -473,6 +474,189 @@
     return bestScore >= 55 ? best : null;
   }
 
+  /* Assignment scores parsing (scores.html & XTE lookup) ----------------- */
+
+  const FLAG_WORDS = [
+    ['missing', /\bmissing\b|ps-missing/i],
+    ['late', /\blate\b|ps-late/i],
+    ['collected', /\bcollected\b|ps-collected/i],
+    ['exempt', /\bexempt\b|ps-exempt/i],
+    ['incomplete', /\bincomplete\b|ps-incomplete/i],
+    ['absent', /\babsent\b|ps-absent/i]
+  ];
+
+  function scoreCacheKey(url) {
+    if (!url) return '';
+    try {
+      const u = new URL(url, HOME_URL);
+      const frn = u.searchParams.get('frn');
+      const fg = u.searchParams.get('fg');
+      if (frn || fg) return (frn || '') + '|' + (fg || '').toUpperCase();
+      return u.pathname + u.search;
+    } catch (err) {
+      return String(url);
+    }
+  }
+
+  function extractRowFlags(cell, text) {
+    const out = [];
+    const hay = [text || ''];
+    if (cell && cell.querySelectorAll) {
+      for (const el of cell.querySelectorAll('span, img, i, div')) {
+        if (el.getAttribute) {
+          hay.push(el.getAttribute('class') || '');
+          hay.push(el.getAttribute('title') || '');
+          hay.push(el.getAttribute('alt') || '');
+          hay.push(el.getAttribute('aria-label') || '');
+        }
+      }
+    }
+    const joined = hay.join(' ');
+    for (const [name, re] of FLAG_WORDS) {
+      if (re.test(joined)) out.push(name);
+    }
+    return out;
+  }
+
+  function parseScoresDocument(doc) {
+    if (!doc || !doc.querySelector) return null;
+    if (doc.querySelector('#fieldAccount, input[name="pw"], form#LoginForm')) return null;
+
+    const tables = Array.from(doc.querySelectorAll('table'));
+    const table = doc.querySelector('#scoreTable')
+      || tables.find((t) => /\bAssignment\b/i.test(t.textContent || '') && /\b(Score|Due Date|%)\b/i.test(t.textContent || ''))
+      || doc.querySelector('table.linkDescList.grid');
+    if (!table) return null;
+
+    const rawRows = Array.from(table.querySelectorAll('tbody > tr, tr'));
+    const isHeaderRow = (tr) => {
+      if (tr.querySelector('th') && !tr.querySelector('td')) return true;
+      const cls = (tr.getAttribute && tr.getAttribute('class')) || '';
+      if (/headerRow|\bth2\b/i.test(cls)) return true;
+      const texts = rowCells(tr).map((c) => cellText(c));
+      return texts.some((t) => /^due\s*date$/i.test(t)) && texts.some((t) => /^assignment$/i.test(t));
+    };
+    const dataRows = rawRows.filter((tr) => !isHeaderRow(tr) && rowCells(tr).length >= 2);
+
+    // Reject unrendered Angular templates ("{{assignment.name}}") so callers fall back cleanly.
+    if (dataRows.some((tr) => /\{\{[^}]+\}\}/.test(tr.textContent || ''))) return null;
+
+    const headers = extractHeaders(table, dataRows);
+    const col = (re) => headers.findIndex((h) => re.test(h));
+    const dateCol = col(/due\s*date|\bdate\b/i);
+    const catCol = col(/\bcat/i);
+    let titleCol = col(/\bassign/i);
+    const flagCol = col(/\bflag|\bcode|\bstatus/i);
+    const scoreCol = col(/^score\b|\bpts|\bpoints/i);
+    const pctCol = col(/^%|\bpercent/i);
+    const gradeCol = col(/\bgrd|\bgrade/i);
+    const commentCol = col(/\bcomment/i);
+
+    if (titleCol < 0) titleCol = catCol >= 0 ? catCol + 1 : (dateCol >= 0 ? dateCol + 1 : 0);
+
+    const assignments = [];
+    for (const tr of dataRows) {
+      const cells = rowCells(tr);
+      const titleCell = cells[titleCol];
+      if (!titleCell) continue;
+      const rawText = cellText(tr);
+      if (/^(no assignments|category summary|marking period|total)\b/i.test(cellText(cells[0]))) continue;
+      if (/no assignments found/i.test(rawText)) continue;
+
+      const title = cellText(titleCell.querySelector && titleCell.querySelector('a') ? titleCell.querySelector('a') : titleCell);
+      if (!title || /^assignment$/i.test(title)) continue;
+
+      const dueDate = dateCol >= 0 && cells[dateCol] ? cellText(cells[dateCol]) : '';
+      const category = catCol >= 0 && cells[catCol] ? cellText(cells[catCol]) : '';
+      const flagText = flagCol >= 0 && cells[flagCol] ? cellText(cells[flagCol]) : '';
+      const flags = extractRowFlags(flagCol >= 0 ? cells[flagCol] : titleCell, flagText);
+
+      let score = scoreCol >= 0 && cells[scoreCol] ? cellText(cells[scoreCol]).replace(/\[\s*i\s*\]/gi, '').trim() : '';
+      if (/^(not available|n\/a)$/i.test(score)) score = '';
+      let percent = pctCol >= 0 && cells[pctCol] ? cellText(cells[pctCol]).replace(/\[\s*i\s*\]/gi, '').trim() : '';
+      if (percent && /^\d+(?:\.\d+)?$/.test(percent)) percent += '%';
+      if (/^(--+|not available|n\/a)$/i.test(percent)) percent = '';
+      let letter = gradeCol >= 0 && cells[gradeCol] ? cellText(cells[gradeCol]).replace(/\[\s*i\s*\]/gi, '').trim() : '';
+      if (/^(--+|not available|n\/a)$/i.test(letter)) letter = '';
+      const comment = commentCol >= 0 && cells[commentCol] ? cellText(cells[commentCol]) : '';
+
+      assignments.push({ dueDate, category, title, flags, score, percent, letter, comment });
+    }
+
+    return { syncedAt: Date.now(), assignments };
+  }
+
+  function parseScoresHtml(html) {
+    if (typeof html !== 'string' || !html.trim()) return null;
+    if (/id=["']fieldAccount["']|name=["']pw["']|id=["']LoginForm["']|\/public\/home\.html/i.test(html)) {
+      return null;
+    }
+    if (typeof DOMParser === 'undefined') return null;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return parseScoresDocument(doc);
+  }
+
+  function parseXteAssignments(xteData) {
+    const list = Array.isArray(xteData)
+      ? xteData
+      : xteData && Array.isArray(xteData.assignments)
+        ? xteData.assignments
+        : xteData && Array.isArray(xteData.data)
+          ? xteData.data
+          : null;
+    if (!list) return null;
+
+    const fmtDate = (iso) => {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(d);
+    };
+
+    const parsed = list.map((item) => {
+      const sec = (Array.isArray(item._assignmentsections) && item._assignmentsections[0]) || item.assignmentsection || item;
+      const scores = (Array.isArray(sec._assignmentscores) && sec._assignmentscores) || (Array.isArray(item._assignmentscores) && item._assignmentscores) || [];
+      const sc = scores[0] || item.score || {};
+      const catAssoc = Array.isArray(sec._assignmentcategoryassociations) && sec._assignmentcategoryassociations[0];
+      const category = (catAssoc && catAssoc._teachercategory && catAssoc._teachercategory.name) || sec.category_name || item.category || '';
+      const title = cleanSpace(sec.name || sec.title || item.name || item.title || '');
+      const dueRaw = sec.due_date || sec.dueDate || item.due_date || '';
+      const dueMs = dueRaw ? new Date(dueRaw).getTime() : 0;
+
+      const flags = [];
+      if (sc.is_missing || sc.isMissing) flags.push('missing');
+      if (sc.is_late || sc.isLate) flags.push('late');
+      if (sc.is_collected || sc.isCollected) flags.push('collected');
+      if (sc.is_exempt || sc.isExempt) flags.push('exempt');
+      if (sc.is_incomplete || sc.isIncomplete) flags.push('incomplete');
+      if (sc.is_absent || sc.isAbsent) flags.push('absent');
+
+      const pts = sc.score_points ?? sc.scorePoints;
+      const maxPts = sec.total_point_value ?? sec.totalPointValue;
+      let score = '';
+      if (pts !== undefined && pts !== null && pts !== '') {
+        score = maxPts !== undefined && maxPts !== null && maxPts !== '' ? pts + '/' + maxPts : String(pts);
+      } else if (sc.score_letter_grade || sc.scoreLetterGrade) {
+        score = String(sc.score_letter_grade || sc.scoreLetterGrade);
+      } else if (maxPts !== undefined && maxPts !== null && maxPts !== '') {
+        score = '--/' + maxPts;
+      }
+
+      const pct = sc.score_percent ?? sc.scorePercent;
+      const percent = pct !== undefined && pct !== null && pct !== '' ? Math.round(Number(pct) * 10) / 10 + '%' : '';
+      const letter = cleanSpace(sc.score_letter_grade || sc.scoreLetterGrade || '');
+      const comment = cleanSpace(sc.comment_value || sc.comment || '');
+
+      return { _ms: Number.isFinite(dueMs) ? dueMs : 0, dueDate: fmtDate(dueRaw), category: cleanSpace(category), title, flags, score, percent, letter, comment };
+    }).filter((a) => a.title);
+
+    parsed.sort((a, b) => b._ms - a._ms);
+    return {
+      syncedAt: Date.now(),
+      assignments: parsed.map(({ _ms, ...rest }) => rest)
+    };
+  }
+
   /* Storage & sync helpers ------------------------------------------------ */
 
   function enabled() {
@@ -480,57 +664,133 @@
     return !s || s.powerschoolSync !== false;
   }
 
-  async function load() {
+  async function readStore(key) {
     if (SGYR.settingsStore && SGYR.settingsStore.kv) {
-      const v = await SGYR.settingsStore.kv.get(STORAGE_KEY, null).catch(() => null);
-      return v && Array.isArray(v.courses) ? v : null;
+      return SGYR.settingsStore.kv.get(key, null).catch(() => null);
     }
     try {
-      const res = await root.chrome.storage.local.get(STORAGE_KEY);
-      const v = res && res[STORAGE_KEY];
-      return v && Array.isArray(v.courses) ? v : null;
+      const res = await root.chrome.storage.local.get(key);
+      return res ? res[key] : null;
     } catch (err) {
       return null;
     }
   }
 
-  async function save(data) {
-    if (!data || !Array.isArray(data.courses)) return;
+  async function writeStore(key, value) {
     if (SGYR.settingsStore && SGYR.settingsStore.kv) {
-      await SGYR.settingsStore.kv.set(STORAGE_KEY, data);
+      await SGYR.settingsStore.kv.set(key, value);
       return;
     }
     try {
-      await root.chrome.storage.local.set({ [STORAGE_KEY]: data });
+      await root.chrome.storage.local.set({ [key]: value });
     } catch (err) { /* context gone */ }
   }
 
-  async function clear() {
-    if (SGYR.settingsStore && SGYR.settingsStore.kv) {
-      await SGYR.settingsStore.kv.set(STORAGE_KEY, null);
-      return;
-    }
-    try {
-      await root.chrome.storage.local.remove(STORAGE_KEY);
-    } catch (err) { /* context gone */ }
+  async function load() {
+    const v = await readStore(STORAGE_KEY);
+    return v && Array.isArray(v.courses) ? v : null;
   }
+
+  async function save(data) {
+    if (!data || !Array.isArray(data.courses)) return;
+    await writeStore(STORAGE_KEY, data);
+  }
+
+  async function clear() {
+    await writeStore(STORAGE_KEY, null);
+    await writeStore(SCORES_KEY, null);
+  }
+
+  async function loadScores(url) {
+    const k = scoreCacheKey(url);
+    if (!k) return null;
+    const all = await readStore(SCORES_KEY);
+    const entry = all && typeof all === 'object' ? all[k] : null;
+    return entry && Array.isArray(entry.assignments) ? entry : null;
+  }
+
+  async function saveScores(url, entry) {
+    const k = scoreCacheKey(url);
+    if (!k || !entry || !Array.isArray(entry.assignments)) return;
+    const existing = await readStore(SCORES_KEY);
+    const map = existing && typeof existing === 'object' ? Object.assign({}, existing) : {};
+    map[k] = { syncedAt: entry.syncedAt || Date.now(), assignments: entry.assignments };
+    const entries = Object.entries(map).sort((a, b) => (b[1].syncedAt || 0) - (a[1].syncedAt || 0)).slice(0, 30);
+    await writeStore(SCORES_KEY, Object.fromEntries(entries));
+  }
+
+  let syncInflight = null;
+  let lastFailAt = 0;
 
   async function requestSync() {
     if (!root.chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
       return { ok: false, reason: 'unavailable' };
     }
-    try {
-      const res = await chrome.runtime.sendMessage({ type: 'sgyr:ps-fetch' });
-      if (!res || !res.ok || !res.html) {
-        return { ok: false, reason: (res && res.reason) || 'error' };
+    if (syncInflight) return syncInflight;
+    syncInflight = (async () => {
+      try {
+        const res = await chrome.runtime.sendMessage({ type: 'sgyr:ps-fetch' });
+        if (!res || !res.ok || !res.html) {
+          lastFailAt = Date.now();
+          return { ok: false, reason: (res && res.reason) || 'error' };
+        }
+        const parsed = parseHtml(res.html, res.url || HOME_URL);
+        if (!parsed) {
+          lastFailAt = Date.now();
+          return { ok: false, reason: 'signed-out' };
+        }
+        await save(parsed);
+        return { ok: true, data: parsed };
+      } catch (err) {
+        lastFailAt = Date.now();
+        return { ok: false, reason: 'error' };
       }
-      const parsed = parseHtml(res.html, res.url || HOME_URL);
-      if (!parsed) return { ok: false, reason: 'signed-out' };
-      await save(parsed);
-      return { ok: true, data: parsed };
-    } catch (err) {
-      return { ok: false, reason: 'error' };
+    })().finally(() => { syncInflight = null; });
+    return syncInflight;
+  }
+
+  async function ensureFresh(maxAgeMs = 15 * 60 * 1000) {
+    if (!enabled()) return null;
+    const cached = await load();
+    if (cached && cached.syncedAt && Date.now() - cached.syncedAt < maxAgeMs) return cached;
+    if (Date.now() - lastFailAt < 2 * 60 * 1000) return cached;
+    const res = await requestSync();
+    return res && res.ok ? res.data : cached;
+  }
+
+  const scoresInflight = new Map();
+
+  async function fetchScores(url, opts) {
+    const safeUrl = safePsUrl(url, HOME_URL);
+    if (!safeUrl) return { ok: false, reason: 'bad-url', cached: null };
+    const key = scoreCacheKey(safeUrl);
+    const cached = await loadScores(safeUrl);
+    if (!(opts && opts.force) && cached && cached.syncedAt && Date.now() - cached.syncedAt < 5 * 60 * 1000) {
+      return { ok: true, assignments: cached.assignments, syncedAt: cached.syncedAt };
     }
+    if (!root.chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
+      return { ok: false, reason: 'unavailable', cached };
+    }
+    if (scoresInflight.has(key)) return scoresInflight.get(key);
+    const task = (async () => {
+      try {
+        const res = await chrome.runtime.sendMessage({ type: 'sgyr:ps-fetch-scores', url: safeUrl });
+        if (!res || !res.ok) {
+          return { ok: false, reason: (res && res.reason) || 'error', cached };
+        }
+        let parsed = res.xte ? parseXteAssignments(res.xte) : null;
+        if (!parsed && res.html) parsed = parseScoresHtml(res.html);
+        if (!parsed) {
+          return { ok: false, reason: 'empty', cached };
+        }
+        await saveScores(safeUrl, parsed);
+        return { ok: true, assignments: parsed.assignments, syncedAt: parsed.syncedAt };
+      } catch (err) {
+        return { ok: false, reason: 'error', cached };
+      }
+    })().finally(() => scoresInflight.delete(key));
+    scoresInflight.set(key, task);
+    return task;
   }
 
   function summaryTitle(psCourse) {
@@ -567,16 +827,25 @@
 
   SGYR.powerschool = Object.freeze({
     STORAGE_KEY,
+    SCORES_KEY,
     ORIGIN,
     HOME_URL,
     SIGNIN_URL,
     parseDocument,
     parseHtml,
+    parseScoresDocument,
+    parseScoresHtml,
+    parseXteAssignments,
+    scoreCacheKey,
     matchCourse,
     enabled,
     load,
     save,
     clear,
+    loadScores,
+    saveScores,
+    fetchScores,
+    ensureFresh,
     requestSync,
     summaryTitle,
     ageText,

@@ -130,7 +130,7 @@
           }
           return AV.gradeDetails();
         })(),
-        PS && PS.enabled() ? PS.load() : null
+        PS && PS.enabled() ? PS.ensureFresh() : null
       ]);
       return Object.assign({}, details, { ps });
     }),
@@ -156,7 +156,7 @@
   function refreshGradesLater() {
     const run = () => Promise.all([
       SGYR.accountViews.gradeReport().then((rows) => SGYR.accountViews.gradeDetails(rows)),
-      SGYR.powerschool && SGYR.powerschool.enabled() ? SGYR.powerschool.load() : null
+      SGYR.powerschool && SGYR.powerschool.enabled() ? SGYR.powerschool.ensureFresh() : null
     ]).then(([details, ps]) => {
       data.grades = Promise.resolve(Object.assign({}, details, { ps }));
       if (!grid) return;
@@ -345,8 +345,7 @@
         const psAvg = psVals.reduce((a, b) => a + b, 0) / psVals.length;
         return [
           h('div', { class: 'sgyr-tw__big' }, secret(psAvg.toFixed(1)), h('span', { class: 'sgyr-tw__unit' }, '%')),
-          muted('PowerSchool · ' + (ps.activeTerm || (psVals.length + ' courses'))),
-          sgyAvg !== null ? h('p', { class: 'sgyr-tw__foot' }, 'Schoology: ', secret(sgyAvg.toFixed(1) + '%')) : null
+          muted('PowerSchool · ' + (ps.activeTerm || (psVals.length + ' courses')))
         ];
       }
       return [h('div', { class: 'sgyr-tw__big' }, secret(sgyAvg === null ? '—' : sgyAvg.toFixed(1)), h('span', { class: 'sgyr-tw__unit' }, '%')), muted('average of ' + rows.length + ' courses')];
@@ -355,14 +354,14 @@
     const ordered = rows.concat(g.rows.filter((r) => r.value === null));
     const list = size === 'l' ? ordered : ordered.slice(0, 4);
     return [h('ul', { class: 'sgyr-tw__list is-tight' }, list.map((r) => {
-      const trendEl = r.delta ? h('span', { class: 'sgyr-tw__trend ' + (r.delta > 0 ? 'is-up' : 'is-down'), 'aria-label': r.delta > 0 ? 'up' : 'down' }, r.delta > 0 ? '▲' : '▼') : null;
       const match = ps ? PS.matchCourse({ id: r.id, title: r.rawTitle || r.name, section: r.section || '' }, ps) : null;
-      const gradeNode = ps
-        ? h('span', { class: 'sgyr-tw__grade-stack' },
-            h('span', { class: 'sgyr-tw__grade-row' }, h('span', { class: 'sgyr-tw__grade-tag' }, 'SGY'), h('span', { class: 'sgyr-tw__grade' }, trendEl, secret(r.grade))),
-            h('span', { class: 'sgyr-tw__grade-row' }, h('span', { class: 'sgyr-tw__grade-tag is-ps' }, (match && match.current && match.current.term) || ps.activeTerm || 'PS'), h('span', { class: 'sgyr-tw__grade' }, secret(match && match.current ? match.current.display : '—'))))
-        : h('span', { class: 'sgyr-tw__grade' }, trendEl, secret(r.grade));
-      return rowLink(r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades', chip(r.subject), r.name, null, gradeNode);
+      if (match) {
+        return rowLink(r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades', chip(r.subject), r.name, null,
+          h('span', { class: 'sgyr-tw__grade' }, secret(match.current ? match.current.display : '—')));
+      }
+      const trendEl = r.delta ? h('span', { class: 'sgyr-tw__trend ' + (r.delta > 0 ? 'is-up' : 'is-down'), 'aria-label': r.delta > 0 ? 'up' : 'down' }, r.delta > 0 ? '▲' : '▼') : null;
+      return rowLink(r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades', chip(r.subject), r.name, null,
+        h('span', { class: 'sgyr-tw__grade' }, trendEl, secret(r.grade)));
     }))];
   }
 

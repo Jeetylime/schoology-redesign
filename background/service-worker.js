@@ -56,6 +56,73 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === 'sgyr:ps-fetch-scores') {
+    (async () => {
+      let target;
+      try {
+        target = new URL(String(message.url || ''));
+      } catch (err) {
+        sendResponse({ ok: false, reason: 'bad-url' });
+        return;
+      }
+      if (target.origin !== 'https://ps.wcasd.net' || !target.pathname.startsWith('/guardian/')) {
+        sendResponse({ ok: false, reason: 'bad-url' });
+        return;
+      }
+      try {
+        const res = await fetch(target.href, {
+          credentials: 'include',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          sendResponse({ ok: false, reason: 'http-' + res.status });
+          return;
+        }
+        if (/\/public\/|login/i.test(res.url || '')) {
+          sendResponse({ ok: false, reason: 'signed-out' });
+          return;
+        }
+        const html = await res.text();
+        if (/name=["']pw["']|id=["']fieldAccount["']|id=["']LoginForm["']/i.test(html)) {
+          sendResponse({ ok: false, reason: 'signed-out' });
+          return;
+        }
+        let xte = null;
+        const secM = /(?:data-sectionid|section_id)\s*=\s*["']?(\d+)/i.exec(html);
+        const stuM = /(?:data-studentid|student_id)\s*=\s*["']?(\d+)/i.exec(html);
+        const hasStaticRows = /<table[^>]*id=["']scoreTable["'][\s\S]*?<tbody[^>]*>[\s\S]*?<tr(?![^>]*\{\{)[\s\S]*?<td/i.test(html);
+        if (secM && stuM && !hasStaticRows) {
+          try {
+            const toIso = (raw) => {
+              const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw || '');
+              return m ? m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0') : raw;
+            };
+            const begM = /(?:data-begdate|beg_date)\s*=\s*["']([^"']+)/i.exec(html);
+            const endM = /(?:data-enddate|end_date)\s*=\s*["']([^"']+)/i.exec(html);
+            const body = {
+              section_ids: [Number(secM[1])],
+              student_ids: [Number(stuM[1])]
+            };
+            if (begM) body.start_date = toIso(begM[1]);
+            if (endM) body.end_date = toIso(endM[1]);
+            const xRes = await fetch('https://ps.wcasd.net/ws/xte/assignment/lookup', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json;charset=UTF-8', 'Accept': 'application/json' },
+              body: JSON.stringify(body)
+            });
+            if (xRes.ok) xte = await xRes.json();
+          } catch (err) { /* fall back to HTML parsing */ }
+        }
+        sendResponse({ ok: true, html, url: res.url, xte });
+      } catch (err) {
+        sendResponse({ ok: false, reason: 'network' });
+      }
+    })();
+    return true;
+  }
+
   if (message.type !== 'sgyr:open-options') return false;
   // A section of the options page (fixed list; the hash is never taken as-is).
   const SECTIONS = ['whats-new', 'backup', 'school'];

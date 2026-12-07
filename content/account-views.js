@@ -570,16 +570,20 @@
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(5));
     const revealLabel = h('span', { class: 'sgyr-amv__reveal-label' }, 'Show');
     const reveal = h('button', { type: 'button', class: 'sgyr-amv__pill-btn sgyr-amv__reveal', 'aria-pressed': 'false' }, icon('eye', { size: 13 }), revealLabel);
+    const termBadge = h('span', { class: 'sgyr-amv__count', hidden: true });
     const PS = SGYR.powerschool;
     const psOn = !!(PS && PS.enabled());
+    let showSchoology = false;
     const syncLabel = h('span', null, 'Sync PS');
     const syncBtn = psOn ? h('button', { type: 'button', class: 'sgyr-amv__pill-btn sgyr-amv__ps-btn' }, syncLabel) : null;
+    const sgyToggle = psOn ? h('button', { type: 'button', class: 'sgyr-qs__link sgyr-amv__sgy-btn', hidden: true }, 'Show Schoology') : null;
     const psSignIn = psOn ? h('a', { class: 'sgyr-amv__all', href: PS.HOME_URL, target: '_blank', rel: 'noopener', hidden: true }, 'Sign in to PS') : null;
     const view = h('div', { class: 'sgyr-amv sgyr-amv--grades is-private', role: 'group', 'aria-label': 'Grades' },
-      head('Grades', onBack, reveal),
+      head('Grades', onBack, reveal, termBadge),
       body,
       h('div', { class: 'sgyr-amv__foot' },
         h('span', { class: 'sgyr-amv__meta' }, 'Hover a course to peek'),
+        sgyToggle,
         syncBtn,
         psSignIn,
         h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/grades/grades' }, 'Grade Report')));
@@ -596,11 +600,20 @@
       if (!syncBtn) return;
       if (psSignIn) psSignIn.hidden = true;
       if (psData && psData.syncedAt) {
-        syncLabel.textContent = 'Sync PS (' + (psData.activeTerm || PS.ageText(psData.syncedAt)) + ')';
+        syncLabel.textContent = 'Sync PS';
         syncBtn.title = 'PowerSchool synced ' + PS.ageText(psData.syncedAt) + ' — click to refresh';
+        if (psData.activeTerm) {
+          termBadge.textContent = psData.activeTerm;
+          termBadge.hidden = false;
+        } else {
+          termBadge.hidden = true;
+        }
+        if (sgyToggle) sgyToggle.hidden = false;
       } else {
         syncLabel.textContent = 'Sync PowerSchool';
         syncBtn.title = 'Fetch official grades from ps.wcasd.net';
+        termBadge.hidden = true;
+        if (sgyToggle) sgyToggle.hidden = true;
       }
     };
 
@@ -615,27 +628,52 @@
           ? h('span', { class: 'sgyr-amv__trend ' + (up ? 'is-up' : 'is-down'), title: (up ? 'Up ' : 'Down ') + Math.abs(r.delta) + ' since it last changed' }, up ? '▲' : '▼', h('span', { class: 'sgyr-visually-hidden' }, (up ? ' up ' : ' down ') + Math.abs(r.delta)))
           : null;
         const match = hasPs ? PS.matchCourse({ id: r.id, title: r.rawTitle || r.name, section: r.section || '' }, psData) : null;
+        let trailing;
+        if (hasPs && match && !showSchoology) {
+          trailing = h('span', {
+            class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match.current ? '' : ' is-empty'),
+            title: PS.summaryTitle(match)
+          }, match.current ? match.current.display : '—');
+        } else if (hasPs && showSchoology) {
+          trailing = h('span', { class: 'sgyr-amv__grade-pair' },
+            h('span', { class: 'sgyr-amv__grade-line' },
+              h('span', { class: 'sgyr-amv__grade-src is-ps' }, (match && match.current && match.current.term) || psData.activeTerm || 'PS'),
+              h('span', { class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match && match.current ? '' : ' is-empty'), title: match ? PS.summaryTitle(match) : '' }, match && match.current ? match.current.display : '—')),
+            h('span', { class: 'sgyr-amv__grade-line' },
+              h('span', { class: 'sgyr-amv__grade-src' }, 'SGY'),
+              trendEl,
+              h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)));
+        } else {
+          trailing = [trendEl, h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)];
+        }
         return h('li', null, h('a', { class: 'sgyr-amv__row sgyr-amv__grade-row', href: r.id ? '/course/' + r.id + '/student_grades' : '/grades/grades' },
           h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-subject-chip', 'data-sgyr-subject': r.subject, 'aria-hidden': 'true' }),
           h('span', { class: 'sgyr-amv__lines' }, h('span', { class: 'sgyr-amv__text is-line' }, r.name)),
-          hasPs
-            ? h('span', { class: 'sgyr-amv__grade-pair' },
-                h('span', { class: 'sgyr-amv__grade-line' },
-                  h('span', { class: 'sgyr-amv__grade-src' }, 'SGY'),
-                  trendEl,
-                  h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)),
-                h('span', { class: 'sgyr-amv__grade-line' },
-                  h('span', { class: 'sgyr-amv__grade-src is-ps' }, (match && match.current && match.current.term) || psData.activeTerm || 'PS'),
-                  h('span', { class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match && match.current ? '' : ' is-empty'), title: match ? PS.summaryTitle(match) : '' }, match && match.current ? match.current.display : '—')))
-            : [trendEl, h('span', { class: 'sgyr-amv__grade' + (r.value === null ? ' is-empty' : '') }, r.grade)]));
+          trailing));
       })));
     };
 
     if (psOn) {
+      if (sgyToggle) {
+        sgyToggle.addEventListener('click', () => {
+          showSchoology = !showSchoology;
+          sgyToggle.textContent = showSchoology ? 'Hide Schoology' : 'Show Schoology';
+          if (lastRows) paint(lastRows);
+        });
+      }
       PS.load().then((d) => {
-        psData = d;
-        updateSyncLabel();
-        if (lastRows) paint(lastRows);
+        if (d) {
+          psData = d;
+          updateSyncLabel();
+          if (lastRows) paint(lastRows);
+        }
+        return PS.ensureFresh();
+      }).then((fresh) => {
+        if (fresh && (!psData || fresh.syncedAt !== psData.syncedAt)) {
+          psData = fresh;
+          updateSyncLabel();
+          if (lastRows) paint(lastRows);
+        }
       }).catch(() => {});
       if (syncBtn) {
         syncBtn.addEventListener('click', async () => {
