@@ -3,6 +3,61 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-07 — 1.0.69 · PowerSchool XTE lookup & diagnostics
+
+### Fixed
+- **WCASD XTE assignment lookup:** matched `ps.wcasd.net`'s exact
+  `/ws/xte/assignment/lookup` POST payload (`section_ids`, `student_ids`,
+  `start_date`, `end_date`), read `begdate`/`enddate` from `scores.html`
+  query parameters, added hidden `<input>` ID extraction, and surfaced
+  specific failure reason codes in the Grade Report assignment panel.
+
+## 2026-12-07 — 1.0.68 · Opt-in PowerSchool setup & assignment loading
+
+### Changed
+- **Optional first-launch PowerSchool setup:** made `powerschoolSync` opt-in
+  by default (`false`) and added a **Sync grades from PowerSchool** toggle
+  in the welcome tour's school picker (hidden for non-WCASD schools).
+
+### Fixed
+- **PowerSchool assignment loading:** fixed Angular `scores.html` template
+  detection so background XTE assignment lookups run instead of skipping,
+  prevented caching unrendered empty tables, added `score_entry_points`
+  fallback, and added **Retry** + **Open in PowerSchool** actions on load
+  errors.
+
+## 2026-12-07 — 1.0.67 · Grades menu footer fix
+
+### Fixed
+- **Profile menu *Grades* footer:** stacked the footer into two clean rows
+  with non-wrapping buttons so *Show Schoology*, *Sync PS*, and
+  *Grade Report* stay aligned without clipping.
+
+## 2026-12-07 — 1.0.66 · PowerSchool-primary grades & assignments
+
+### Added
+- **Per-course PowerSchool assignment tables** on the Grade Report and
+  Course Grades pages with due dates, categories, scores, percentages,
+  letter grades, status flags, term switcher pills, and automatic 15-minute
+  background grade refresh (`ensureFresh`).
+
+### Changed
+- **PowerSchool primary by default:** when PowerSchool sync is enabled,
+  official PowerSchool grades are shown first across the Grade Report,
+  Course Grades page, Profile menu *Grades* view, and Today *Grades* widget,
+  with Schoology's unofficial gradebook tucked behind explicit
+  **Show Schoology gradebook (unofficial)** / **Show Schoology** toggles.
+
+## 2026-12-07 — 1.0.65 · Grades menu & PowerSchool matching fixes
+
+### Fixed
+- **Profile menu *Grades* view:** fixed a syntax error in
+  `content/account-views.js` that prevented the *Grades* subview from opening.
+- **PowerSchool parser & matcher:** hardened `#quickLookup` HTML parsing
+  (multi-row headers, `colspan`/`rowspan`, `<br>` line breaks, `ccid_` rows)
+  and course matching (period matching, abbreviation expansion, and looser
+  token overlap).
+
 ## 2026-12-07 — 1.0.64 · PowerSchool grade sync
 
 ### Added
