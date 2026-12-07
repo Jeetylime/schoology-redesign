@@ -101,17 +101,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             return '';
           };
           const secId = pickId([
-            /(?:data-section-?id|section_?id|sectiondcid)\s*[:=]\s*["']?(\d+)/i,
-            /<input[^>]+(?:name|id)=["'](?:section_?id|sectiondcid)["'][^>]+value=["'](\d+)["']/i,
-            /<input[^>]+value=["'](\d+)["'][^>]+(?:name|id)=["'](?:section_?id|sectiondcid)["']/i
+            /data-section-?id\s*=\s*["']?([1-9]\d{2,})/i,
+            /<input[^>]+(?:name|id)=["'](?:section_?id|sectiondcid)["'][^>]+value=["']([1-9]\d{2,})["']/i,
+            /<input[^>]+value=["']([1-9]\d{2,})["'][^>]+(?:name|id)=["'](?:section_?id|sectiondcid)["']/i,
+            /(?:section_?id|sectiondcid)\s*[:=]\s*["']?([1-9]\d{2,})/i
           ]);
           const stuId = pickId([
-            /(?:data-student-?id|student_?id|students?dcid)\s*[:=]\s*["']?(\d+)/i,
-            /<input[^>]+(?:name|id)=["'](?:student_?id|students?dcid)["'][^>]+value=["'](\d+)["']/i,
-            /<input[^>]+value=["'](\d+)["'][^>]+(?:name|id)=["'](?:student_?id|students?dcid)["']/i,
-            /(?:data-student-?frn|student_?frn)\s*[:=]\s*["']?001(\d+)/i,
-            /<input[^>]+(?:name|id)=["'](?:student_?frn)["'][^>]+value=["']001(\d+)["']/i,
-            /<input[^>]+value=["']001(\d+)["'][^>]+(?:name|id)=["'](?:student_?frn)["']/i
+            /data-student-?id\s*=\s*["']?([1-9]\d{2,})/i,
+            /data-student-?frn\s*=\s*["']?001([1-9]\d{2,})/i,
+            /<input[^>]+(?:name|id)=["'](?:student_?id|students?dcid)["'][^>]+value=["']([1-9]\d{2,})["']/i,
+            /<input[^>]+value=["']([1-9]\d{2,})["'][^>]+(?:name|id)=["'](?:student_?id|students?dcid)["']/i,
+            /<input[^>]+(?:name|id)=["'](?:student_?frn)["'][^>]+value=["']001([1-9]\d{2,})["']/i,
+            /<input[^>]+value=["']001([1-9]\d{2,})["'][^>]+(?:name|id)=["'](?:student_?frn)["']/i,
+            /(?:student_?id|students?dcid)\s*[:=]\s*["']?([1-9]\d{2,})/i,
+            /student_?frn\s*[:=]\s*["']?001([1-9]\d{2,})/i
           ]);
           if (secId && stuId) {
             const toIso = (raw) => {
@@ -123,6 +126,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               if (m2) return '20' + m2[3] + '-' + m2[1].padStart(2, '0') + '-' + m2[2].padStart(2, '0');
               return s;
             };
+            const toShortIso = (raw) => {
+              const s = String(raw || '').trim();
+              const mIso = /^(\d{4})-0?(\d{1,2})-0?(\d{1,2})$/.exec(s);
+              if (mIso) return mIso[1] + '-' + Number(mIso[2]) + '-' + Number(mIso[3]);
+              const m4 = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+              if (m4) return m4[3] + '-' + Number(m4[1]) + '-' + Number(m4[2]);
+              const m2 = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/.exec(s);
+              if (m2) return '20' + m2[3] + '-' + Number(m2[1]) + '-' + Number(m2[2]);
+              return s;
+            };
             const begHtml = /(?:data-beg-?date|beg_?date|data-start-?date|start_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
             const endHtml = /(?:data-end-?date|end_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
             const begRaw = target.searchParams.get('begdate') || (begHtml && begHtml[1]) || '';
@@ -131,8 +144,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             const withDates = Object.assign({}, base);
             if (begRaw) withDates.start_date = toIso(begRaw);
             if (endRaw) withDates.end_date = toIso(endRaw);
-            const hasDates = !!(withDates.start_date || withDates.end_date);
-            const payloads = hasDates ? [withDates, base] : [base];
+            const withShortDates = Object.assign({}, base);
+            if (begRaw) withShortDates.start_date = toShortIso(begRaw);
+            if (endRaw) withShortDates.end_date = toShortIso(endRaw);
+            const payloads = [];
+            if (withDates.start_date || withDates.end_date) {
+              payloads.push(withDates);
+              if (withShortDates.start_date !== withDates.start_date || withShortDates.end_date !== withDates.end_date) {
+                payloads.push(withShortDates);
+              }
+            }
+            payloads.push(base);
 
             const hasXteList = (d) => Array.isArray(d) || (d && (Array.isArray(d.assignments) || Array.isArray(d.data)));
             for (const body of payloads) {
@@ -147,7 +169,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                   body: JSON.stringify(body)
                 });
                 if (!xRes.ok) {
-                  xteReason = 'xte-http-' + xRes.status;
+                  let snippet = '';
+                  try {
+                    const txt = await xRes.text();
+                    snippet = txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+                  } catch (err) { /* ignore body read error */ }
+                  if (!xteReason) xteReason = 'xte-http-' + xRes.status + (snippet ? ': ' + snippet : '');
                   continue;
                 }
                 const json = await xRes.json();
@@ -156,9 +183,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                   xteReason = '';
                   break;
                 }
-                xteReason = 'xte-shape';
+                if (!xteReason) xteReason = 'xte-shape';
               } catch (err) {
-                xteReason = 'xte-network';
+                if (!xteReason) xteReason = 'xte-network';
               }
             }
           } else if (!secId && !stuId) {

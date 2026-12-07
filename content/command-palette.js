@@ -63,6 +63,7 @@
   function actionItems() {
     const s = settings();
     const scheme = SGYR.appearance.effectiveScheme(s);
+    const minimal = !!(SGYR.minimal && SGYR.minimal());
     const todayOn = !!(SGYR.todayEnabled && SGYR.todayEnabled());
     const items = [
       {
@@ -484,6 +485,7 @@
     if (!dialog.open) open(true);
     mode = 'help';
     const s = settings();
+    const minimal = !!(SGYR.minimal && SGYR.minimal());
     const todayOn = !!(SGYR.todayEnabled && SGYR.todayEnabled());
     const sc = SGYR.settingsStore.shortcuts;
     const rows = [];
