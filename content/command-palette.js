@@ -60,6 +60,7 @@
   function actionItems() {
     const s = settings();
     const scheme = SGYR.appearance.effectiveScheme(s);
+    const minimal = !!(SGYR.minimal && SGYR.minimal());
     const items = [
       {
         id: 'action-changelog',
@@ -70,7 +71,7 @@
         keywords: 'changelog whats new updates version release notes',
         run: () => SGYR.quickSettings && SGYR.quickSettings.openChangelog()
       },
-      {
+      minimal ? null : {
         id: 'action-today',
         group: 'Actions',
         title: 'Open Today',
@@ -134,7 +135,7 @@
         keywords: 'ics calendar export google apple outlook download classes schedule',
         run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year')
       },
-      {
+      minimal ? null : {
         id: 'action-tour',
         group: 'Actions',
         title: 'Take the tour',
@@ -174,7 +175,7 @@
         keywords: 'disable turn off original classic',
         run: () => SGYR.settingsStore.save({ enabled: false })
       }
-    ];
+    ].filter(Boolean);
     return items;
   }
 
@@ -469,11 +470,13 @@
     if (!dialog.open) open(true);
     mode = 'help';
     const s = settings();
+    const minimal = !!(SGYR.minimal && SGYR.minimal());
     const sc = SGYR.settingsStore.shortcuts;
     const rows = [];
     const keyCaps = (combo) => sc.comboKeys(combo).map((k) => h('kbd', { class: 'sgyr-kbd' }, k));
     if (s.shortcutsEnabled) {
       for (const action of SGYR.settingsStore.SHORTCUT_ACTIONS) {
+        if (minimal && action.id === 'today') continue;
         const combo = s.shortcuts[action.id];
         rows.push(h('div', { class: 'sgyr-help__row' },
           h('dt', null, action.label),
@@ -482,10 +485,17 @@
     }
     const paletteKeys = [
       ['Move between results', ['↑', '↓']],
+      ['Move without arrow keys', ['Ctrl', 'N / P']],
       ['Open the highlighted result', ['Enter']],
       ['Open in a new tab', ['Shift', 'Enter']],
       ['Close', ['Esc']]
     ];
+    const minimalRows = minimal ? [
+      ['Open command palette', ['/']],
+      ['Show keyboard shortcuts', ['?']],
+      ['Focus next / previous item', ['j', 'k']],
+      ...((SGYR.shortcuts && SGYR.shortcuts.MINIMAL_CHORDS) || []).map((c) => ['Go to ' + c.label, ['g', c.key]])
+    ] : [];
     helpView.replaceChildren(
       h('div', { class: 'sgyr-help__header' },
         h('h3', { id: 'sgyr-help-title', class: 'sgyr-help__title' }, 'Keyboard shortcuts'),
@@ -493,6 +503,9 @@
       s.shortcutsEnabled
         ? h('dl', { class: 'sgyr-help__list', 'aria-labelledby': 'sgyr-help-title' }, rows)
         : h('p', { class: 'sgyr-muted' }, 'Keyboard shortcuts are turned off. Turn them on in Schoology Redesign settings.'),
+      minimal && s.shortcutsEnabled ? h('h4', { class: 'sgyr-help__subtitle' }, 'Minimal keyboard navigation') : null,
+      minimal && s.shortcutsEnabled ? h('dl', { class: 'sgyr-help__list' }, minimalRows.map(([label, keys]) => h('div', { class: 'sgyr-help__row' },
+        h('dt', null, label), h('dd', null, keys.map((k) => h('kbd', { class: 'sgyr-kbd' }, k)))))) : null,
       h('h4', { class: 'sgyr-help__subtitle' }, 'In this palette'),
       h('dl', { class: 'sgyr-help__list' }, paletteKeys.map(([label, keys]) => h('div', { class: 'sgyr-help__row' },
         h('dt', null, label), h('dd', null, keys.map((k) => h('kbd', { class: 'sgyr-kbd' }, k)))))),
@@ -547,7 +560,7 @@
     }, icon('close', { size: 18 }));
 
     const hint = h('div', { id: 'sgyr-palette-hint', class: 'sgyr-palette__footer' },
-      h('span', null, h('kbd', { class: 'sgyr-kbd' }, '↑'), h('kbd', { class: 'sgyr-kbd' }, '↓'), ' move'),
+      h('span', null, h('kbd', { class: 'sgyr-kbd' }, '↑'), h('kbd', { class: 'sgyr-kbd' }, '↓'), ' / ', h('kbd', { class: 'sgyr-kbd' }, 'Ctrl'), h('kbd', { class: 'sgyr-kbd' }, 'N/P'), ' move'),
       h('span', null, h('kbd', { class: 'sgyr-kbd' }, 'Enter'), ' open'),
       h('span', null, h('kbd', { class: 'sgyr-kbd' }, 'Shift'), h('kbd', { class: 'sgyr-kbd' }, 'Enter'), ' new tab'),
       h('span', null, h('kbd', { class: 'sgyr-kbd' }, 'Esc'), ' close'));
@@ -613,6 +626,19 @@
       }
       return;
     }
+    if (event.ctrlKey && !event.metaKey && !event.altKey) {
+      const k = event.key.toLowerCase();
+      if (k === 'n') {
+        event.preventDefault();
+        move(1);
+        return;
+      }
+      if (k === 'p') {
+        event.preventDefault();
+        move(-1);
+        return;
+      }
+    }
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
@@ -642,8 +668,9 @@
 
   function open(modal) {
     if (!SGYR.state.active) return;
-    // The account menu's search view is the main search when it's on screen.
-    if (modal !== true && !(dialog && dialog.open) && SGYR.accountMenu && SGYR.accountMenu.canSearch()) {
+    // The account menu's search view is the main search when it's on screen
+    // (skipped in Minimal, which opens the centered keyboard-first palette).
+    if (modal !== true && !(SGYR.minimal && SGYR.minimal()) && !(dialog && dialog.open) && SGYR.accountMenu && SGYR.accountMenu.canSearch()) {
       SGYR.accountMenu.open('search');
       return;
     }

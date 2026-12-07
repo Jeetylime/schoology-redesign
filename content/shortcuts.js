@@ -15,6 +15,31 @@
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.shortcuts) return;
 
+  const { h, owned } = SGYR.dom;
+
+  const MINIMAL_CHORDS = Object.freeze([
+    { key: 'h', label: 'Home', url: '/home' },
+    { key: 'c', label: 'Courses', url: '/courses' },
+    { key: 'g', label: 'Grades', url: '/grades/grades' },
+    { key: 'l', label: 'Calendar', url: '/calendar' },
+    { key: 'm', label: 'Messages', url: '/messages' },
+    { key: 'r', label: 'Resources', url: '/resources' },
+    { key: 'u', label: 'Groups', url: '/groups' },
+    { key: 's', label: 'Settings', run: () => SGYR.quickSettings && SGYR.quickSettings.open() }
+  ]);
+
+  const LIST_SELECTORS = Object.freeze({
+    home: '.sgyr-task__title, .sgyr-course-links a[href]',
+    course: '#folder-contents-table a[href], #course-profile-materials .item-title a[href]',
+    material: '#folder-contents-table a[href], #course-profile-materials .item-title a[href]',
+    'course-list': 'ul.courses-listing a[href^="/course/"]',
+    grades: '.gradebook-course > div > a[role="button"]',
+    messages: 'form#privatemsg-list td.privatemsg-list-subject a[href]'
+  });
+
+  let chordTimer = 0;
+  let chordHud = null;
+
   function isEditable(target) {
     if (!target || !(target instanceof Element)) return false;
     if (target.isContentEditable) return true;
@@ -29,6 +54,109 @@
 
   function isRichEditor(target) {
     return !!(target && target instanceof Element && (target.isContentEditable || target.closest('[contenteditable="true"], .mce-content-body, .tox-edit-area')));
+  }
+
+  function isVisible(el) {
+    return !!(el && el.isConnected && el.getClientRects().length > 0);
+  }
+
+  function hasOpenOverlay() {
+    if (SGYR.palette && SGYR.palette.isOpen) return true;
+    if (document.querySelector('dialog[open]')) return true;
+    if (SGYR.accountMenu && SGYR.accountMenu.view()) return true;
+    if (document.documentElement.getAttribute('data-sgyr-nav-open') === 'true') return true;
+    if (isVisible(document.getElementById('sgyr-nm'))) return true;
+    const headerMenu = document.querySelector('#header [role="menu"], #header [role="dialog"]');
+    return isVisible(headerMenu);
+  }
+
+  function clearChord() {
+    clearTimeout(chordTimer);
+    chordTimer = 0;
+    if (chordHud) {
+      chordHud.remove();
+      chordHud = null;
+    }
+  }
+
+  function armChord() {
+    clearChord();
+    chordHud = owned(h('div', { class: 'sgyr-chord-hud', role: 'status', 'aria-live': 'polite' },
+      h('span', { class: 'sgyr-chord-hud__lead' }, h('kbd', { class: 'sgyr-kbd' }, 'g'), ' then'),
+      MINIMAL_CHORDS.map((c) => h('span', { class: 'sgyr-chord-hud__item' },
+        h('kbd', { class: 'sgyr-kbd' }, c.key), ' ', c.label))));
+    document.body.appendChild(chordHud);
+    chordTimer = setTimeout(clearChord, 900);
+  }
+
+  function moveFocusInList(delta) {
+    const pageType = SGYR.state.page && SGYR.state.page.type;
+    const selector = LIST_SELECTORS[pageType] || '#main-inner a[href]';
+    let items = Array.from(document.querySelectorAll(selector)).filter(isVisible);
+    if (!items.length && selector !== '#main-inner a[href]') {
+      items = Array.from(document.querySelectorAll('#main-inner a[href]')).filter(isVisible);
+    }
+    if (!items.length) return;
+    const current = document.activeElement;
+    const idx = items.indexOf(current);
+    const nextIdx = idx === -1
+      ? (delta > 0 ? 0 : items.length - 1)
+      : Math.max(0, Math.min(items.length - 1, idx + delta));
+    const target = items[nextIdx];
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest' });
+  }
+
+  function handleMinimalKey(event, target) {
+    if (!SGYR.minimal()) return false;
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      clearChord();
+      return false;
+    }
+    if (isEditable(target) || hasOpenOverlay()) {
+      clearChord();
+      return false;
+    }
+
+    if (chordTimer) {
+      const key = event.shiftKey ? '' : event.key.toLowerCase();
+      const match = MINIMAL_CHORDS.find((c) => c.key === key);
+      clearChord();
+      if (event.key === 'Escape' || !match) return event.key === 'Escape';
+      event.preventDefault();
+      if (match.url) location.assign(match.url);
+      else if (match.run) SGYR.safe('chord ' + match.key, match.run);
+      return true;
+    }
+
+    if (event.key === '/') {
+      event.preventDefault();
+      SGYR.palette.open(true);
+      return true;
+    }
+    if (event.key === '?') {
+      event.preventDefault();
+      SGYR.palette.openHelp();
+      return true;
+    }
+    if (event.shiftKey) return false;
+    const k = event.key.toLowerCase();
+    if (k === 'j') {
+      event.preventDefault();
+      moveFocusInList(1);
+      return true;
+    }
+    if (k === 'k') {
+      event.preventDefault();
+      moveFocusInList(-1);
+      return true;
+    }
+    if (k === 'g') {
+      event.preventDefault();
+      armChord();
+      return true;
+    }
+    return false;
   }
 
   async function toggleTheme() {
@@ -53,12 +181,15 @@
     const settings = SGYR.state.settings;
     if (!settings || !settings.shortcutsEnabled || !SGYR.state.active) return;
     if (event.defaultPrevented || event.isComposing || event.repeat) return;
-    const combo = SGYR.settingsStore.shortcuts.eventToCombo(event);
-    if (!combo) return;
-    const entry = Object.entries(settings.shortcuts).find(([, value]) => value === combo);
-    if (!entry) return;
-    const [actionId] = entry;
     const target = event.composedPath ? event.composedPath()[0] : event.target;
+    const combo = SGYR.settingsStore.shortcuts.eventToCombo(event);
+    const entry = combo ? Object.entries(settings.shortcuts).find(([, value]) => value === combo) : null;
+    if (!entry) {
+      handleMinimalKey(event, target);
+      return;
+    }
+    clearChord();
+    const [actionId] = entry;
     if (actionId === 'palette') {
       if (isRichEditor(target)) return;
     } else if (isEditable(target)) {
@@ -71,8 +202,11 @@
   }
 
   function start() {
+    clearChord();
     window.addEventListener('keydown', onKeydown, { capture: true, signal: SGYR.session.signal });
+    window.addEventListener('blur', clearChord, { signal: SGYR.session.signal });
+    SGYR.session.onCleanup(clearChord);
   }
 
-  SGYR.shortcuts = Object.freeze({ start, run, toggleTheme, isEditable });
+  SGYR.shortcuts = Object.freeze({ start, run, toggleTheme, isEditable, MINIMAL_CHORDS });
 })();

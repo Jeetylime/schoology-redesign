@@ -66,8 +66,8 @@
     // Performance profile: 'auto' picks 'lite' on low-powered devices (school
     // Chromebooks); 'lite' drops blur, shadows and decorative animation and
     // does less background work (see isLite / deviceIsLowEnd).
-    // 'lite' is shown as "Balanced"; 'minimal' is a plain, flat Schoology
-    // with whole features (Today, pop-outs, tour, materials index) off.
+    // 'lite' is shown as "Balanced"; 'minimal' is a compact, keyboard-first
+    // pro workspace (dense chrome, large workspace, centered palette, Today/pop-outs/tour off).
     performance: { type: 'enum', values: ['auto', 'full', 'lite', 'minimal'], default: 'auto' },
     todayButton: { type: 'boolean', default: true },
     todayOnOpen: { type: 'boolean', default: false },

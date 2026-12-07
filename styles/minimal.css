@@ -1,228 +1,505 @@
 /*
  * Schoology Redesign — Minimal profile (html[data-sgyr-perf="minimal"]).
  *
- * A plain "document" Schoology for simpler use and the weakest devices:
- * the system font, flat sections divided by thin rules, quiet small-caps
- * headings, text instead of tiles and icons, underlined links on hover,
- * and no shadows, blur, gradients or animation. Today, pop-outs, the tour,
- * the Now strip, the materials index and calendar labels are off
- * (scripts check SGYR.minimal()). It also gets performance.css (it counts
- * as lite).
+ * Pro-user-first, keyboard-centric compact workspace:
+ *  - Compact chrome (46px header, slimmer sidebars, tighter card padding) and
+ *    a wider workspace (1600px max width) so content gets the room.
+ *  - Crisp icons kept everywhere (logo mark, subject chips, menu tiles, task
+ *    icons), scaled proportionally to the compact density.
+ *  - Zero fancy animations, blur, or heavy shadows (performance.css also
+ *    applies because Minimal counts as lite).
+ *  - Crisp Raycast/Linear-style command palette and bottom-right chord HUD.
  *
  * Selectors end in a class, id or tag (see ARCHITECTURE: CSS performance).
  */
 
 /* Tokens ------------------------------------------------------------------- */
 html.sgyr[data-sgyr-perf="minimal"] {
-  --sgyr-font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --sgyr-radius-sm: 2px;
-  --sgyr-radius-md: 3px;
-  --sgyr-radius-lg: 4px;
-  --sgyr-radius-pill: 3px;
+  --sgyr-header-h: 46px;
+  --sgyr-layout-max: 1600px;
+  --sgyr-sidebar-w: 208px;
+  --sgyr-aside-w: 280px;
+  --sgyr-density: 0.72;
+  --sgyr-control-h: 32px;
+  --sgyr-radius-sm: 4px;
+  --sgyr-radius-md: 6px;
+  --sgyr-radius-lg: 8px;
+  --sgyr-radius-pill: 6px;
   --sgyr-shadow-sm: none;
-  --sgyr-shadow-md: none;
-  --sgyr-shadow-lg: none;
-  --sgyr-mini-rule: 1px solid var(--sgyr-border);
+  --sgyr-shadow-md: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --sgyr-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
-/* Headings: small caps labels, not big titles. */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-section-title, .sgyr-due-title, .sgyr-courses-title, .sgyr-side-title, .sgyr-due__group-title, .sgyr-nm__group, .sgyr-qs__section-title) {
-  margin: 0 0 6px !important;
-  color: var(--sgyr-text-muted) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-}
-
-/* Flat everywhere: no card boxes — sections are separated by a rule. */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-card, .sgyr-side-card, .sgyr-dash-due, .sgyr-courses-card, .sgyr-due, .sgyr-next) {
-  padding: 16px 0 !important;
-  border: 0 !important;
-  border-top: var(--sgyr-mini-rule) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
+/* Compact top bar (#header) ------------------------------------------------ */
+html.sgyr[data-sgyr-perf="minimal"] #header {
+  background: var(--sgyr-surface) !important;
+  border-bottom: 1px solid var(--sgyr-border) !important;
   box-shadow: none !important;
 }
 
-/* Panels that float above the page keep one border. */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__panel, .sgyr-nm, .sgyr-palette, dialog) {
-  border: 1px solid var(--sgyr-border-strong) !important;
-  border-radius: 4px !important;
-  background: var(--sgyr-surface) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] {
+  padding-inline: 16px;
 }
 
-/* No icon tiles or decorative images: text carries the meaning. */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-subject-chip, .sgyr-am__icon, .sgyr-palette__icon, .sgyr-am__head-avatar, .sgyr-nm__logo, .sgyr-task__icon, .sgyr-next__icon, .sgyr-due__empty-icon, .sgyr-dash-jump__keys) {
+html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"] {
+  min-height: 32px;
+  gap: 7px;
+  padding: 0 6px 0 2px;
+  border-radius: var(--sgyr-radius-md);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"]::before {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background-size: 14px, 100%;
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"]::after {
+  font-size: 14.5px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > :is(button, a:not([href="/home"])),
+html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > div > button {
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 5px;
+  font-size: 13.5px !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li:first-child {
+  margin-right: 6px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-today-btn {
   display: none !important;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-stat, .sgyr-badge, .sgyr-due__group-title, .sgyr-nav-link) svg { display: none !important; }
-
-/* Links: plain text, underline on hover. */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task__title, .sgyr-am__item, .sgyr-nm__row, .sgyr-palette__option, .sgyr-course-links a) {
-  text-decoration: none !important;
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-day-badge {
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 12px;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task__title, .sgyr-am__item, .sgyr-nm__row, .sgyr-course-links a):hover {
-  background: transparent !important;
-  text-decoration: underline !important;
-  text-underline-offset: 3px;
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__trigger {
+  gap: 5px;
+  padding: 2px 8px 2px 2px;
+  box-shadow: none;
 }
 
-/* Buttons: small, square, outlined. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-button {
-  min-height: 30px !important;
-  padding: 4px 12px !important;
-  border-radius: 3px !important;
-  box-shadow: none !important;
-  font-size: var(--sgyr-text-sm) !important;
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__trigger:hover,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__trigger[aria-expanded="true"] {
+  box-shadow: none;
 }
 
-/* Header: a plain bar; the logo is just the word. */
-html.sgyr[data-sgyr-perf="minimal"] #header {
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__ring {
+  background: none !important;
+  padding: 0 !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__avatar {
+  width: 24px;
+  height: 24px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__badge {
+  height: 19px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+/* Large workspace shell ---------------------------------------------------- */
+html.sgyr[data-sgyr-perf="minimal"] #container {
+  gap: 16px;
+  padding: 12px 20px 32px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #center {
+  gap: 16px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #center-inner {
+  padding: 12px 14px !important;
+  border-radius: var(--sgyr-radius-md);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] #right-column {
+  padding-left: 16px !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-card, .sgyr-side-card, .sgyr-dash-due, .sgyr-courses-card) {
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
   background: var(--sgyr-surface) !important;
-  border-bottom: 1px solid var(--sgyr-border-strong) !important;
   box-shadow: none !important;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"]::before { display: none !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-today-btn { display: none !important; }
-
-/* Home ---------------------------------------------------------------------- */
-/* One reading column: the side column folds under the main one. */
-html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #center {
-  flex-direction: column !important;
-  align-items: stretch !important;
-  max-width: 760px;
-  margin-inline: auto !important;
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: var(--sgyr-radius-md);
+  font-size: 13px;
+  box-shadow: none;
 }
 
-html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column {
-  flex: none !important;
-  width: auto !important;
-  padding: 0 !important;
-  border: 0 !important;
+/* Home dashboard ----------------------------------------------------------- */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-hero {
+  gap: 10px;
+  padding: 4px 0 10px !important;
+  margin-bottom: 10px;
 }
 
-/* Greeting: one line of text, no hero. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-hero { padding: 8px 0 12px !important; }
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-dash-hero__title, .sgyr-dash-title) { font-size: 22px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-actions { display: none !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-hero__title {
+  font-size: 19px !important;
+  letter-spacing: -0.01em;
+}
 
-/* Summary tiles become one line of counts: "Overdue 1  Due tomorrow 1 …". */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-jump {
+  min-width: 190px;
+}
+
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-stats {
-  display: flex !important;
+  display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px !important;
-  margin: 0 0 4px !important;
-  padding: 0 !important;
+  gap: 6px;
+  margin: 0 0 12px !important;
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat {
-  display: inline-flex !important;
-  flex-direction: row !important;
-  align-items: baseline !important;
-  gap: 6px !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  font-size: var(--sgyr-text-sm) !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  box-shadow: none;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__top { display: contents !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__label { order: 1; color: var(--sgyr-text-muted); }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__count { order: 2; font-size: var(--sgyr-text-sm) !important; font-weight: 700 !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat--danger .sgyr-stat__count { color: var(--sgyr-danger) !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat--empty { display: none !important; }
+html.sgyr[data-sgyr-perf="minimal"] a.sgyr-stat:hover {
+  border-color: var(--sgyr-border-strong);
+  box-shadow: none;
+}
 
-/* Up next: a single text line. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-next { display: flex !important; align-items: center; gap: 12px; padding: 10px 0 !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-next__title { font-size: var(--sgyr-text-md) !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__top {
+  gap: 5px;
+  font-size: 12.5px;
+}
 
-/* What's due: a plain list — title, course, when — divided by rules. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-task-list { gap: 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__count {
+  font-size: 13px;
+  font-weight: var(--sgyr-weight-bold);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat--empty {
+  display: none !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-due {
+  margin-bottom: 14px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-due__header {
+  padding: 12px 14px 6px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-due__body {
+  padding: 0 14px 12px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-next {
+  gap: 10px;
+  margin: 4px 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--sgyr-radius-md);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-next__icon {
+  width: 28px;
+  height: 28px;
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-next__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-next__title {
+  font-size: var(--sgyr-text-md);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-due__group + .sgyr-due__group {
+  margin-top: 12px;
+}
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-task {
-  min-height: 0 !important;
-  padding: 8px 0 !important;
-  border: 0 !important;
-  border-bottom: var(--sgyr-mini-rule) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
+  min-height: 36px;
+  gap: 4px 10px;
+  padding: 6px 10px;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__title { font-size: var(--sgyr-text-md) !important; font-weight: 500 !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__meta { font-size: var(--sgyr-text-sm) !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__icon {
+  width: 24px;
+  height: 24px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__title {
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__meta,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__when {
+  font-size: 12.5px;
+}
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-task .sgyr-badge {
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  font-weight: 600;
+  padding: 1px 6px;
+  font-size: 12px;
 }
 
-/* Your courses: a list of links, one per line. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-course-links a { padding: 4px 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column-inner > :is(#todo, #upcoming-events, .recently-completed-wrapper, .sgyr-side-card) {
+  margin-bottom: 12px !important;
+  padding: 12px !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  box-shadow: none;
+}
 
-/* Activity feed: words only. */
-html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed :is(img, iframe, video) { display: none !important; }
-html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed :is(.profile-picture, .immersive-reader-button, .attachments-images) { display: none !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-course-links a {
+  gap: 8px;
+  padding: 5px 8px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-course-links .sgyr-subject-chip {
+  --sgyr-chip-size: 20px;
+  border-radius: 4px;
+}
 
 html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed > li {
-  padding: 10px 0 !important;
-  border-bottom: var(--sgyr-mini-rule);
+  padding: 10px 12px !important;
 }
 
-/* Account menu ------------------------------------------------------------- */
-/* Tiles: two columns of text buttons with full names. */
+/* Command palette (Raycast/Linear-style dense modal) ----------------------- */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette {
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 64px));
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface);
+  box-shadow: var(--sgyr-shadow-lg);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__search {
+  min-height: 44px;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__input {
+  height: 42px;
+  font-size: 15px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__body {
+  padding: 6px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__group-label {
+  padding: 5px 8px 3px;
+  font-size: 11px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__option {
+  min-height: 34px;
+  gap: 10px;
+  padding: 4px 10px;
+  border-radius: 5px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__icon.sgyr-subject-chip {
+  --sgyr-chip-size: 24px;
+  border-radius: 4px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__title {
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__subtitle {
+  font-size: 12px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__footer {
+  gap: 6px 14px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+/* Account menu & header menus (compact with scaled icons) ---------------- */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__panel, .sgyr-nm) {
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: var(--sgyr-radius-lg) !important;
+  box-shadow: var(--sgyr-shadow-md) !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__panel::before {
+  display: none !important;
+}
+
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 4px !important;
-  padding: 8px 0 !important;
+  gap: 4px;
+  padding: 8px 0;
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item {
-  flex-direction: row !important;
-  justify-content: flex-start !important;
-  min-height: 0 !important;
-  padding: 7px 10px !important;
-  border: 1px solid var(--sgyr-border);
-  border-radius: 3px;
-  font-size: var(--sgyr-text-sm) !important;
-  text-align: left !important;
+  min-height: 54px;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 5px;
+  font-size: 11px;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item .sgyr-am__label {
-  flex-direction: row !important;
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon.sgyr-subject-chip {
+  --sgyr-chip-size: 26px;
+  border-radius: 6px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__list .sgyr-am__item,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row {
+  min-height: 32px;
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row .sgyr-subject-chip,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__logo {
+  --sgyr-chip-size: 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-qs__foot {
   flex-wrap: wrap;
-  gap: 0 6px;
+  align-items: center;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item :is(.sgyr-am__label, .sgyr-am__label-text) { overflow: visible !important; white-space: nowrap; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__list .sgyr-am__item { min-height: 0 !important; padding: 7px 8px !important; }
+/* Course, grades, and messages density ------------------------------------- */
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #content-left-top {
+  margin-bottom: 10px !important;
+}
 
-/* The avatar stays (it opens the menu); no class-progress ring. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__ring { background: none !important; padding: 0 !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-qs__foot { flex-wrap: wrap; align-items: center; }
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] {
+  height: 88px;
+  max-height: 88px;
+  border-radius: var(--sgyr-radius-md) !important;
+}
 
-/* Header menus and search: dense text rows. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row { min-height: 0 !important; padding: 6px 8px !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__when.is-now { background: transparent !important; color: var(--sgyr-accent-text, var(--sgyr-accent)) !important; padding: 0 !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__when.is-next { background: transparent !important; padding: 0 !important; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row.is-now { background: transparent !important; font-weight: 600; }
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__option { min-height: 0 !important; padding-block: 6px !important; }
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #content-left-top .profile-picture[data-sgyr-tile]::before {
+  width: 48px;
+  height: 48px;
+}
 
-/* Course pages ---------------------------------------------------------------- */
-html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] { display: none !important; }
-html.sgyr[data-sgyr-perf="minimal"] #folder-contents-table td { padding-block: 6px !important; }
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left :is(#left-nav, #menu-s-apps, .left-block-wrapper) {
+  margin-bottom: 10px !important;
+  padding: 6px !important;
+  border-radius: var(--sgyr-radius-md);
+}
 
-/* Grade Report: no subject tiles. */
-html.sgyr[data-sgyr-perf="minimal"] .gradebook-course > div > a[data-sgyr-subject] > span.arrow { display: none !important; }
+html.sgyr[data-sgyr-perf="minimal"] #left-nav .link-wrapper > a {
+  min-height: 32px;
+  padding: 0 8px !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
 
-/* Messages: no profile pictures, and no gap where they were. */
-html.sgyr[data-sgyr-perf="minimal"] table.privatemsg-list td.privatemsg-list-subject .picture { display: none !important; }
-html.sgyr[data-sgyr-perf="minimal"] table.privatemsg-list td.privatemsg-list-subject > div { margin-left: 0 !important; padding-left: 0 !important; }
-html.sgyr[data-sgyr-perf="minimal"] table.privatemsg-list td.privatemsg-list-subject :is(.subject-link, .message-preview, .message-info, span) { margin-left: 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] #folder-contents-table td,
+html.sgyr[data-sgyr-perf="minimal"] table.privatemsg-list td {
+  padding-block: 6px !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .gradebook-course {
+  margin-bottom: 8px !important;
+}
+
+/* Keyboard chord HUD (bottom-right pill on `g`) ---------------------------- */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-chord-hud {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: calc(100vw - 32px);
+  padding: 7px 12px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  box-shadow: var(--sgyr-shadow-md);
+  pointer-events: none;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-chord-hud__lead {
+  color: var(--sgyr-accent-soft-text);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-chord-hud__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-chord-hud .sgyr-kbd {
+  min-width: 18px;
+  padding: 1px 5px;
+  font-family: var(--sgyr-font-mono);
+  font-size: 11px;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr[data-sgyr-perf="minimal"] #container {
+    padding: 10px 12px 24px;
+  }
+
+  html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-jump {
+    min-width: 0;
+  }
+}

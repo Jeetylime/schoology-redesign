@@ -226,8 +226,9 @@
       SGYR.safe('schedule: calendar', () => SGYR.calendarPage && SGYR.calendarPage.refresh());
     }
     const shortcutsChanged = JSON.stringify(next.shortcuts) !== JSON.stringify(prev.shortcuts) || next.shortcutsEnabled !== prev.shortcutsEnabled;
-    if (shortcutsChanged) {
-      // Shortcut hints are rendered into several components; rebuild cleanly.
+    const minimalChanged = SGYR.settingsStore.isMinimal(next) !== SGYR.settingsStore.isMinimal(prev);
+    if (shortcutsChanged || minimalChanged) {
+      // Shortcut hints and Minimal-only modules need a clean session rebuild.
       restartSession();
       return;
     }

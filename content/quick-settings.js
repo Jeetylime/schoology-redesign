@@ -327,7 +327,7 @@
           toggle('sgyr-qs-focus', 'enhancedFocus', 'Stronger focus outline'),
           toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts')),
         segmented('sgyr-qs-perf', 'performance', 'Performance', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Balanced'], ['minimal', 'Minimal']]),
-        h('p', { class: 'sgyr-qs__hint' }, 'Balanced drops blur, shadows and animation for school Chromebooks. Minimal is a plain, flat Schoology with Today, pop-outs and the tour off — the fastest. ' +
+        h('p', { class: 'sgyr-qs__hint' }, 'Balanced drops blur, shadows and animation for school Chromebooks. Minimal gives you a compact UI and wider workspace with keyboard-first navigation (/, ?, j/k, g chords, centered ⌘K palette) and Today, pop-outs and the tour off. ' +
           (SGYR.settingsStore.deviceIsLowEnd() ? 'Auto uses Balanced on this device.' : 'Auto uses Full on this device.'))),
       backupSection(),
       h('p', { class: 'sgyr-visually-hidden', role: 'status', 'data-status': true }));
