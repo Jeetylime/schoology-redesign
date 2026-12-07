@@ -136,25 +136,46 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               if (m2) return '20' + m2[3] + '-' + Number(m2[1]) + '-' + Number(m2[2]);
               return s;
             };
-            const begHtml = /(?:data-beg-?date|beg_?date|data-start-?date|start_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
-            const endHtml = /(?:data-end-?date|end_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
-            const begRaw = target.searchParams.get('begdate') || (begHtml && begHtml[1]) || '';
-            const endRaw = target.searchParams.get('enddate') || (endHtml && endHtml[1]) || '';
-            const base = { section_ids: [Number(secId)], student_ids: [Number(stuId)] };
-            const withDates = Object.assign({}, base);
-            if (begRaw) withDates.start_date = toIso(begRaw);
-            if (endRaw) withDates.end_date = toIso(endRaw);
-            const withShortDates = Object.assign({}, base);
-            if (begRaw) withShortDates.start_date = toShortIso(begRaw);
-            if (endRaw) withShortDates.end_date = toShortIso(endRaw);
-            const payloads = [];
-            if (withDates.start_date || withDates.end_date) {
-              payloads.push(withDates);
-              if (withShortDates.start_date !== withDates.start_date || withShortDates.end_date !== withDates.end_date) {
-                payloads.push(withShortDates);
+            const DATE_VAL_RE = /^(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{1,2}-\d{1,2})$/;
+            const validDate = (v) => (v && DATE_VAL_RE.test(String(v).trim()) ? String(v).trim() : '');
+            const pickDate = (param, patterns) => {
+              const fromUrl = validDate(target.searchParams.get(param));
+              if (fromUrl) return fromUrl;
+              for (const re of patterns) {
+                const m = re.exec(html);
+                const d = m && validDate(m[1]);
+                if (d) return d;
               }
+              return '';
+            };
+            const begRaw = pickDate('begdate', [
+              /beginningDate\s*=\s*['"]([^'"]+)['"]/i,
+              /(?:data-beg-?date|beg_?date|data-start-?date|start_?date)\s*[:=]\s*["']([^"']+)/i
+            ]);
+            const endRaw = pickDate('enddate', [
+              /endingDate\s*=\s*['"]([^'"]+)['"]/i,
+              /(?:data-end-?date|end_?date)\s*[:=]\s*["']([^"']+)/i
+            ]);
+            const scM = /storecode\s*=\s*['"]([^'"]+)['"]/i.exec(html);
+            const storeCode = (target.searchParams.get('fg') || (scM && scM[1]) || '').trim();
+            const base = { section_ids: [Number(secId)], student_ids: [Number(stuId)] };
+            const payloads = [];
+            if (begRaw || endRaw) {
+              const withShortDates = Object.assign({}, base);
+              if (begRaw) withShortDates.start_date = toShortIso(begRaw);
+              if (endRaw) withShortDates.end_date = toShortIso(endRaw);
+              const withDates = Object.assign({}, base);
+              if (begRaw) withDates.start_date = toIso(begRaw);
+              if (endRaw) withDates.end_date = toIso(endRaw);
+              payloads.push(withShortDates);
+              if (withDates.start_date !== withShortDates.start_date || withDates.end_date !== withShortDates.end_date) {
+                payloads.push(withDates);
+              }
+              payloads.push(base);
+            } else {
+              if (storeCode) payloads.push(Object.assign({}, base, { store_codes: [storeCode] }));
+              payloads.push(base);
             }
-            payloads.push(base);
 
             const hasXteList = (d) => Array.isArray(d) || (d && (Array.isArray(d.assignments) || Array.isArray(d.data)));
             for (const body of payloads) {

@@ -3,6 +3,37 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-07 — 1.0.73 · PowerSchool date parsing fix
+
+### Fixed
+- **PowerSchool `scores.html` date extraction:** validated `begdate` and
+  `enddate` values from `scores.html` (URL parameters and `data-ng-init`
+  `beginningDate`/`endingDate`) so Angular attribute bindings like
+  `"beginningDate"` are never sent to `/ws/xte/assignment/lookup`, and
+  prioritized PowerSchool's `YYYY-M-D` date format.
+
+## 2026-12-07 — 1.0.72 · Grade drop warning pop-outs
+
+### Added
+- **Grade drop warning pop-outs:** shows a red pop-out whenever a course
+  grade drops by 4 or more points (tracking both Schoology grades and synced
+  PowerSchool grades).
+
+### Fixed
+- **Tomcat 400 error details:** stripped `<style>`, `<script>`, and `<title>`
+  blocks before extracting PowerSchool XTE HTTP 400 error messages.
+
+## 2026-12-07 — 1.0.71 · Command palette & menu search fix
+
+### Fixed
+- **Search & shortcuts (`⌘K` / Profile menu):** restored the missing
+  `minimal` flag in `content/command-palette.js` (`actionItems` and
+  `showHelp`) that caused `Cmd+K`, Profile menu search, and the keyboard
+  shortcuts help view to fail.
+- **PowerSchool XTE IDs & dates:** prioritized `data-sectionid` /
+  `data-studentid` attributes, ignored placeholder `0`/`1` defaults, and
+  added `YYYY-M-D` date fallback.
+
 ## 2026-12-07 — 1.0.69 · PowerSchool XTE lookup & diagnostics
 
 ### Fixed
