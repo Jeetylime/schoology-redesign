@@ -93,10 +93,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const isAngular = /data-ng-repeat|ng-repeat|pss-student-assignment-scores|\{\{[^}]+\}\}/i.test(html);
         const hasStaticRows = !isAngular && /<table[^>]*id=["']scoreTable["'][\s\S]*?<tbody[^>]*>[\s\S]*?<tr[\s\S]*?<td/i.test(html);
         if (!hasStaticRows) {
-          const secM = /(?:data-section-?id|section_?id|sectiondcid)\s*[:=]\s*["']?(\d+)/i.exec(html);
-          const stuM = /(?:data-student-?id|student_?id|students?dcid)\s*[:=]\s*["']?(\d+)/i.exec(html)
-            || /(?:data-student-?frn|student_?frn)\s*[:=]\s*["']?001(\d+)/i.exec(html);
-          if (secM && stuM) {
+          const pickId = (patterns) => {
+            for (const re of patterns) {
+              const m = re.exec(html);
+              if (m && m[1]) return m[1];
+            }
+            return '';
+          };
+          const secId = pickId([
+            /(?:data-section-?id|section_?id|sectiondcid)\s*[:=]\s*["']?(\d+)/i,
+            /<input[^>]+(?:name|id)=["'](?:section_?id|sectiondcid)["'][^>]+value=["'](\d+)["']/i,
+            /<input[^>]+value=["'](\d+)["'][^>]+(?:name|id)=["'](?:section_?id|sectiondcid)["']/i
+          ]);
+          const stuId = pickId([
+            /(?:data-student-?id|student_?id|students?dcid)\s*[:=]\s*["']?(\d+)/i,
+            /<input[^>]+(?:name|id)=["'](?:student_?id|students?dcid)["'][^>]+value=["'](\d+)["']/i,
+            /<input[^>]+value=["'](\d+)["'][^>]+(?:name|id)=["'](?:student_?id|students?dcid)["']/i,
+            /(?:data-student-?frn|student_?frn)\s*[:=]\s*["']?001(\d+)/i,
+            /<input[^>]+(?:name|id)=["'](?:student_?frn)["'][^>]+value=["']001(\d+)["']/i,
+            /<input[^>]+value=["']001(\d+)["'][^>]+(?:name|id)=["'](?:student_?frn)["']/i
+          ]);
+          if (secId && stuId) {
             const toIso = (raw) => {
               const s = String(raw || '').trim();
               if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
@@ -106,30 +123,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               if (m2) return '20' + m2[3] + '-' + m2[1].padStart(2, '0') + '-' + m2[2].padStart(2, '0');
               return s;
             };
-            const begM = /(?:data-beg-?date|beg_?date|data-start-?date|start_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
-            const endM = /(?:data-end-?date|end_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
-            const scM = /(?:data-store-?code|store_?code)\s*[:=]\s*["']([^"']+)/i.exec(html);
-            const storeCode = (scM && scM[1] ? scM[1] : target.searchParams.get('fg') || '').trim();
-            const base = { section_ids: [Number(secM[1])], student_ids: [Number(stuM[1])] };
+            const begHtml = /(?:data-beg-?date|beg_?date|data-start-?date|start_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
+            const endHtml = /(?:data-end-?date|end_?date)\s*[:=]\s*["']([^"']+)/i.exec(html);
+            const begRaw = target.searchParams.get('begdate') || (begHtml && begHtml[1]) || '';
+            const endRaw = target.searchParams.get('enddate') || (endHtml && endHtml[1]) || '';
+            const base = { section_ids: [Number(secId)], student_ids: [Number(stuId)] };
             const withDates = Object.assign({}, base);
-            if (begM) withDates.start_date = toIso(begM[1]);
-            if (endM) withDates.end_date = toIso(endM[1]);
+            if (begRaw) withDates.start_date = toIso(begRaw);
+            if (endRaw) withDates.end_date = toIso(endRaw);
             const hasDates = !!(withDates.start_date || withDates.end_date);
-            const payloads = [];
-            if (storeCode) payloads.push(Object.assign({}, withDates, { store_codes: [storeCode] }));
-            payloads.push(withDates);
-            if (hasDates) payloads.push(base);
+            const payloads = hasDates ? [withDates, base] : [base];
 
             const hasXteList = (d) => Array.isArray(d) || (d && (Array.isArray(d.assignments) || Array.isArray(d.data)));
             for (const body of payloads) {
               try {
-                const xRes = await fetch('https://ps.wcasd.net/ws/xte/assignment/lookup', {
+                const xRes = await fetch('https://ps.wcasd.net/ws/xte/assignment/lookup?_=' + Date.now(), {
                   method: 'POST',
                   credentials: 'include',
                   headers: {
                     'Content-Type': 'application/json;charset=UTF-8',
-                    'Accept': 'application/json, text/plain, */*',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'Accept': 'application/json, text/plain, */*'
                   },
                   body: JSON.stringify(body)
                 });
@@ -148,8 +161,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 xteReason = 'xte-network';
               }
             }
-          } else {
+          } else if (!secId && !stuId) {
             xteReason = 'no-ids';
+          } else {
+            xteReason = secId ? 'no-stu-id' : 'no-sec-id';
           }
         }
         sendResponse({ ok: true, html, url: res.url, xte, xteReason });

@@ -176,7 +176,7 @@
         listEl.replaceChildren(h('div', { class: 'sgyr-ps-empty-wrap' },
           h('p', { class: 'sgyr-ps-empty' }, res.reason === 'signed-out'
             ? 'Sign in on PowerSchool to load individual assignments.'
-            : 'Couldn’t load PowerSchool assignments right now.'),
+            : 'Couldn’t load PowerSchool assignments right now' + (res.reason ? ' (' + res.reason + ').' : '.')),
           h('div', { class: 'sgyr-ps-empty-actions' },
             h('button', {
               type: 'button',
