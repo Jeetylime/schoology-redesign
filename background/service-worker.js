@@ -13,7 +13,40 @@ importScripts('../shared/settings.js');
 
 const { settingsStore } = globalThis.SGYR;
 
+const PS_DNR_RULE_ID = 1001;
+let dnrReady = null;
+
+function ensurePsHeaderRule() {
+  if (!chrome.declarativeNetRequest || !chrome.declarativeNetRequest.updateSessionRules) {
+    return Promise.resolve();
+  }
+  if (dnrReady) return dnrReady;
+  dnrReady = chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: [PS_DNR_RULE_ID],
+    addRules: [
+      {
+        id: PS_DNR_RULE_ID,
+        priority: 1,
+        action: {
+          type: 'modifyHeaders',
+          requestHeaders: [
+            { header: 'Origin', operation: 'set', value: 'https://ps.wcasd.net' },
+            { header: 'Referer', operation: 'set', value: 'https://ps.wcasd.net/guardian/scores.html' }
+          ]
+        },
+        condition: {
+          urlFilter: '||ps.wcasd.net/ws/xte/',
+          excludedInitiatorDomains: ['ps.wcasd.net'],
+          resourceTypes: ['xmlhttprequest', 'other']
+        }
+      }
+    ]
+  }).catch(() => { dnrReady = null; });
+  return dnrReady;
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
+  ensurePsHeaderRule();
   try {
     const current = await settingsStore.load();
     await chrome.storage.local.set({ [settingsStore.STORAGE_KEY]: current });
@@ -21,6 +54,12 @@ chrome.runtime.onInstalled.addListener(async () => {
     console.error('[Schoology Redesign] Could not initialise settings', err);
   }
 });
+
+if (chrome.runtime.onStartup) {
+  chrome.runtime.onStartup.addListener(() => {
+    ensurePsHeaderRule();
+  });
+}
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message) return false;
@@ -178,6 +217,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             }
 
             const hasXteList = (d) => Array.isArray(d) || (d && (Array.isArray(d.assignments) || Array.isArray(d.data)));
+            await ensurePsHeaderRule();
             for (const body of payloads) {
               try {
                 const xRes = await fetch('https://ps.wcasd.net/ws/xte/assignment/lookup?_=' + Date.now(), {
