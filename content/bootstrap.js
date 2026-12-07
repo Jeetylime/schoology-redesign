@@ -215,12 +215,14 @@
     SGYR.appearance.apply(next);
     if (JSON.stringify(next.courseOverrides) !== JSON.stringify(prev.courseOverrides)) {
       SGYR.safe('course prefs: menus', () => SGYR.headerMenus.refresh());
+      SGYR.safe('course prefs: navMenus', () => SGYR.navMenus && SGYR.navMenus.invalidate());
       SGYR.safe('course prefs: editor', () => SGYR.courseEditor.refresh());
       SGYR.safe('course prefs: lists', () => SGYR.destinations.notify());
     }
     if (JSON.stringify(next.schoolSchedule) !== JSON.stringify(prev.schoolSchedule)) {
       SGYR.safe('schedule: badge', () => SGYR.scheduleUI.refresh());
       SGYR.safe('schedule: menus', () => SGYR.headerMenus.refresh());
+      SGYR.safe('schedule: navMenus', () => SGYR.navMenus && SGYR.navMenus.invalidate());
       SGYR.safe('schedule: lists', () => SGYR.destinations.notify());
       SGYR.safe('schedule: home', () => SGYR.homePage && SGYR.homePage.refreshNow && SGYR.homePage.refreshNow());
       SGYR.safe('schedule: calendar', () => SGYR.calendarPage && SGYR.calendarPage.refresh());
@@ -255,7 +257,7 @@
       if (unsubscribeSettings) unsubscribeSettings();
       standDown('extension disabled or reloaded');
     };
-    invalidationTimer = setInterval(check, 3000);
+    invalidationTimer = setInterval(() => { if (!document.hidden) check(); }, 3000);
     document.addEventListener('visibilitychange', check);
   }
 
@@ -269,7 +271,10 @@
       pendingTimer = setTimeout(() => html.classList.remove(SGYR.appearance.PENDING_CLASS), PENDING_TIMEOUT);
     });
 
-    const settings = await SGYR.settingsStore.load();
+    const [settings] = await Promise.all([
+      SGYR.settingsStore.load(),
+      SGYR.settingsStore.kv.prefetch(['sgyrDirectory', 'sgyrTiles', 'sgyrMenuList', 'sgyrProfileName', 'sgyrOrigin', 'sgyrUi', 'sgyrDoneItems', 'sgyrReads', 'sgyrDueCache', 'sgyrTour'])
+    ]);
     SGYR.state.settings = settings;
     unsubscribeSettings = SGYR.settingsStore.onChange(onSettingsChange);
     watchForOrphaning();

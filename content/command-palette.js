@@ -43,6 +43,8 @@
   let library = { materials: [], recent: [] }; // SGYR.library.items()
   let subjectMap = new Map();
   let embedded = null; // { field } while results show inside the account menu
+  let cachedPool = null;
+  let scrollRaf = 0;
 
   /* ------------------------------------------------------------------ */
   /* Items                                                               */
@@ -347,9 +349,10 @@
     const prefix = PREFIX_GROUPS[raw[0]] ? raw[0] : '';
     const query = (prefix ? raw.slice(1) : raw).trim().toLowerCase();
     const allowed = prefix ? PREFIX_GROUPS[prefix] : null;
-    const items = allItems(query || prefix);
+    const items = cachedPool || (cachedPool = allItems(true));
     const grouped = new Map(GROUP_ORDER.map((g) => [g, []]));
     for (const item of items) {
+      if (!query && !prefix && item.group === 'Materials') continue;
       if (allowed && !allowed.includes(item.group)) continue;
       const s = query ? score(item, query) : 1;
       if (s > 0) grouped.get(item.group).push({ item, s });
@@ -404,7 +407,7 @@
     } else {
       announce(options.length + (options.length === 1 ? ' result.' : ' results.'));
     }
-    setActive(options.length ? 0 : -1, { scroll: true });
+    setActive(options.length ? 0 : -1, { scrollTop: true });
   }
 
   function setActive(index, opts) {
@@ -417,7 +420,18 @@
     const el = options[index].el;
     el.setAttribute('aria-selected', 'true');
     input.setAttribute('aria-activedescendant', el.id);
-    if (opts && opts.scroll) scrollToOption(el);
+    if (opts && opts.scrollTop) {
+      cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      const box = listbox && listbox.parentElement;
+      if (box) box.scrollTop = 0;
+    } else if (opts && opts.scroll) {
+      cancelAnimationFrame(scrollRaf);
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (el.isConnected) scrollToOption(el);
+      });
+    }
   }
 
   /**
@@ -425,13 +439,8 @@
    * would also nudge the account menu's clipped panel around it.
    */
   function scrollToOption(el) {
-    let box = el.parentElement;
-    while (box && box !== document.body) {
-      const oy = getComputedStyle(box).overflowY;
-      if ((oy === 'auto' || oy === 'scroll') && box.scrollHeight > box.clientHeight) break;
-      box = box.parentElement;
-    }
-    if (!box || box === document.body) return;
+    const box = listbox && listbox.parentElement;
+    if (!box) return;
     const r = el.getBoundingClientRect();
     const b = box.getBoundingClientRect();
     // Leave room for the sticky group label above the first option.
@@ -614,11 +623,13 @@
     SGYR.destinations.load().then((dir) => {
       directory = dir;
       subjectMap = SGYR.courseNames.assignSubjects(dir.courses || []);
+      cachedPool = null;
       if (showing()) render();
     });
     SGYR.destinations.onUpdate((dir) => {
       directory = dir;
       subjectMap = SGYR.courseNames.assignSubjects(dir.courses || []);
+      cachedPool = null;
       if (showing()) render();
     });
   }
@@ -693,6 +704,7 @@
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (SGYR.navigation) SGYR.navigation.close();
     input.value = '';
+    cachedPool = null;
     mode = 'search';
     helpView.hidden = true;
     dialog.showModal();
@@ -711,12 +723,14 @@
     if (SGYR.library) {
       SGYR.library.items().then((lib) => {
         library = lib;
+        cachedPool = null;
         if (showing()) render();
       }).catch(() => {});
     }
     if (SGYR.homePage && SGYR.homePage.cachedDue && !(SGYR.homePage.dueSoon && SGYR.homePage.dueSoon().length)) {
       SGYR.homePage.cachedDue().then((list) => {
         cachedDue = list;
+        cachedPool = null;
         if (showing()) render();
       });
     }
@@ -732,6 +746,7 @@
     if (dialog.open) close();
     unembed();
     embedded = { field };
+    cachedPool = null;
     mode = 'search';
     helpView.hidden = true;
     input.value = '';
@@ -764,6 +779,9 @@
   }
 
   function close() {
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = 0;
+    cachedPool = null;
     if (embedded) {
       unembed();
       if (SGYR.accountMenu) SGYR.accountMenu.close(false);
@@ -791,6 +809,9 @@
   function stop() {
     if (dialog && dialog.open) dialog.close();
     clearTimeout(statusTimer);
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = 0;
+    cachedPool = null;
     dialog = null;
     input = null;
     listbox = null;

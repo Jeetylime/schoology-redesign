@@ -19,6 +19,7 @@
   const enhancedToggles = new WeakSet();
   let liveRegion = null;
   let announceTimer = 0;
+  let idleHandle = 0;
 
   function ensureViewport() {
     if (document.querySelector(SGYR.sel.get('global.viewportMeta'))) return;
@@ -102,10 +103,16 @@
     ensureViewport();
     ensureLiveRegion();
     const content = document.querySelector(SGYR.sel.get('global.mainContentWrapper'));
-    SGYR.safe('repair names', () => repairNames(content));
+    const idle = globalThis.requestIdleCallback || ((fn) => setTimeout(fn, 250));
+    idleHandle = idle(() => {
+      idleHandle = 0;
+      if (SGYR.state.active) SGYR.safe('repair names', () => repairNames(content));
+    }, { timeout: 1500 });
   }
 
   function stop() {
+    if (idleHandle) (globalThis.cancelIdleCallback || clearTimeout)(idleHandle);
+    idleHandle = 0;
     clearTimeout(announceTimer);
     liveRegion = null;
   }

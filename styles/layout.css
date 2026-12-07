@@ -148,7 +148,7 @@ html.sgyr #header a[href="/home"] {
   text-decoration: none !important;
 }
 
-html.sgyr #header a[href="/home"] > * {
+html.sgyr #header a[href="/home"] > :is(img, span, svg, div) {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -254,10 +254,10 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type button[
 }
 
 /* The section you're in (nav-menus.js tags the items). */
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="course-list"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #header [data-sgyr-nav="courses"],
-html.sgyr[data-sgyr-page="groups"] #header [data-sgyr-nav="groups"],
-html.sgyr[data-sgyr-page="resources"] #header [data-sgyr-nav="resources"],
-html.sgyr[data-sgyr-page="grades"] #header [data-sgyr-nav="grades"] {
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="course-list"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #header :is(button, a)[data-sgyr-nav="courses"],
+html.sgyr[data-sgyr-page="groups"] #header :is(button, a)[data-sgyr-nav="groups"],
+html.sgyr[data-sgyr-page="resources"] #header :is(button, a)[data-sgyr-nav="resources"],
+html.sgyr[data-sgyr-page="grades"] #header :is(button, a)[data-sgyr-nav="grades"] {
   --sgyr-nav-bg: var(--sgyr-surface-3);
   color: var(--sgyr-text) !important;
   font-weight: var(--sgyr-weight-semibold);
@@ -289,8 +289,8 @@ html.sgyr[data-sgyr-motion="reduce"] #header nav[aria-label="Header Navigation"]
    become a light "island" (light tokens + dark text) so nothing inside them
    inherits light-on-light text. The Courses and Groups menus are fully
    redesigned instead (styles/header-menus.css). */
-html.sgyr[data-sgyr-scheme="dark"] #header [role="menu"]:not([data-sgyr-menu]):not([data-sgyr-panel]),
-html.sgyr[data-sgyr-scheme="dark"] #header [role="dialog"] {
+html.sgyr[data-sgyr-scheme="dark"] #header div[role="menu"]:not([data-sgyr-menu]):not([data-sgyr-panel]),
+html.sgyr[data-sgyr-scheme="dark"] #header div[role="dialog"] {
   --sgyr-text: #16181d;
   --sgyr-text-2: #3b414b;
   --sgyr-text-muted: #5c6370;
@@ -903,7 +903,7 @@ html.sgyr[data-sgyr-course-width="full"]:is([data-sgyr-page="course"], [data-sgy
     width: auto !important;
   }
 
-  html.sgyr #center-top .realm-top-right > * {
+  html.sgyr #center-top .realm-top-right > :is(div, a, button, ul, span) {
     float: none !important;
     margin-left: 0 !important;
   }

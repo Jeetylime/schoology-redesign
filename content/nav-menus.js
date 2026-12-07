@@ -335,8 +335,9 @@
     openKind = kind;
     trigger = button;
     const kept = built[kind];
-    if (SGYR.lite() && kept && Date.now() - kept.at < 60000) {
-      // Lite: the same panel again, as it was (filter cleared).
+    const ttl = SGYR.lite() ? 60000 : 30000;
+    if (kept && Date.now() - kept.at < ttl) {
+      // Reuse the cached panel with any active filter cleared.
       panel = kept.el;
       panel.classList.remove('is-closing');
       const field = panel.querySelector('.sgyr-nm__filter-input');
@@ -428,13 +429,19 @@
     SGYR.settingsStore.kv.get(GROUPS_KEY, null).then((saved) => {
       if (saved && Array.isArray(saved.value) && !groupsCache) groupsCache = { at: 0, value: saved.value };
     }).catch(() => {});
+    SGYR.destinations.onUpdate(() => { delete built.courses; });
+  }
+
+  function invalidate() {
+    for (const key of Object.keys(built)) delete built[key];
   }
 
   function stop() {
     close(false, true);
+    invalidate();
     for (const el of marked) if (el.isConnected) restoreAttr(el, 'data-sgyr-nav');
     marked.clear();
   }
 
-  SGYR.navMenus = Object.freeze({ start, stop, close: () => close(false), get openKind() { return openKind; } });
+  SGYR.navMenus = Object.freeze({ start, stop, invalidate, close: () => close(false), get openKind() { return openKind; } });
 })();

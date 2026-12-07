@@ -22,6 +22,7 @@
 
   let observer = null;
   let header = null;
+  let frame = 0;
 
   function nameOf(link) {
     // Card title is the first text leaf; fall back to the aria-label.
@@ -156,13 +157,21 @@
     header = SGYR.sel.q('global.header', document, { optional: true });
     if (!header) return;
     tag();
-    // childList only: our own attribute writes never re-trigger it.
-    observer = new MutationObserver(tag);
+    // childList only: coalesce into rAF and bail out when no menu is open.
+    observer = new MutationObserver(() => {
+      if (frame || !header || !header.querySelector(SGYR.sel.get('global.headerMenus'))) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (header) SGYR.safe('header menus tag', tag);
+      });
+    });
     observer.observe(header, { childList: true, subtree: true });
     SGYR.session.onCleanup(stop);
   }
 
   function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
     if (observer) observer.disconnect();
     observer = null;
     if (header) {

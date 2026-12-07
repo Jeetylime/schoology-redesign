@@ -551,23 +551,66 @@
   }
 
   /** Small key/value helper for non-settings data (UI state, discovered courses). */
+  const kvCache = new Map();
+  const MISSING = Symbol('missing');
+  let kvWatching = false;
+
+  function ensureKvWatch() {
+    if (kvWatching) return;
+    const events = root.chrome && root.chrome.storage && root.chrome.storage.onChanged;
+    if (!events) return;
+    kvWatching = true;
+    try {
+      events.addListener((changes, areaName) => {
+        if (areaName !== 'local') return;
+        for (const [key, change] of Object.entries(changes)) {
+          if (key === STORAGE_KEY) continue;
+          if ('newValue' in change) kvCache.set(key, change.newValue);
+          else kvCache.set(key, MISSING);
+        }
+      });
+    } catch (err) { /* context gone */ }
+  }
+
   const kv = {
+    async prefetch(keys) {
+      const local = area();
+      if (!local || !Array.isArray(keys) || !keys.length) return;
+      ensureKvWatch();
+      try {
+        const result = await local.get(keys);
+        for (const key of keys) {
+          kvCache.set(key, result && key in result ? result[key] : MISSING);
+        }
+      } catch (err) { /* ignore */ }
+    },
     async get(key, fallback) {
+      ensureKvWatch();
+      if (kvCache.has(key)) {
+        const hit = kvCache.get(key);
+        return hit === MISSING ? fallback : hit;
+      }
       const local = area();
       if (!local) return fallback;
       try {
         const result = await local.get(key);
-        return result && key in result ? result[key] : fallback;
+        const found = !!(result && key in result);
+        kvCache.set(key, found ? result[key] : MISSING);
+        return found ? result[key] : fallback;
       } catch (err) {
         return fallback;
       }
     },
     async set(key, value) {
+      ensureKvWatch();
+      kvCache.set(key, value);
       const local = area();
       if (!local) return;
       try { await local.set({ [key]: value }); } catch (err) { /* ignore */ }
     },
     async remove(key) {
+      ensureKvWatch();
+      kvCache.set(key, MISSING);
       const local = area();
       if (!local) return;
       try { await local.remove(key); } catch (err) { /* ignore */ }
@@ -653,6 +696,7 @@
     if (local) {
       queue = queue.then(() => local.set(write)).catch(() => {});
       await queue;
+      for (const key of BACKUP_KEYS) if (key in write) kvCache.set(key, write[key]);
     }
     return { settings, tiles: write.sgyrTiles || null, list: write.sgyrMenuList || null };
   }

@@ -332,13 +332,17 @@
       || dir.courses.find((c) => c.title.toLowerCase() === key) || null;
   }
 
-  let subjectCache = { at: -1, map: new Map() };
+  let subjectCache = { dir: null, updatedAt: -1, count: -1, overrides: null, map: new Map() };
   /** The course's unique icon id (same everywhere), or its base subject. */
   function subjectForId(id, title) {
     const dir = SGYR.destinations && SGYR.destinations.snapshot();
     if (dir) {
-      const stamp = (dir.updatedAt || 0) + ':' + dir.courses.length + ':' + JSON.stringify((SGYR.state.settings || {}).courseOverrides || {});
-      if (subjectCache.at !== stamp) subjectCache = { at: stamp, map: assignSubjects(dir.courses) };
+      const overrides = (SGYR.state.settings && SGYR.state.settings.courseOverrides) || null;
+      const updatedAt = dir.updatedAt || 0;
+      const count = dir.courses.length;
+      if (subjectCache.dir !== dir || subjectCache.updatedAt !== updatedAt || subjectCache.count !== count || subjectCache.overrides !== overrides) {
+        subjectCache = { dir, updatedAt, count, overrides, map: assignSubjects(dir.courses) };
+      }
       const hit = subjectCache.map.get(String(id));
       if (hit) return hit;
     }

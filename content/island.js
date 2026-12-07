@@ -392,7 +392,7 @@
     // Let the page settle first.
     ready.then(() => setTimeout(run, 1200));
     ready.then(() => setTimeout(() => checkUpdated().catch(() => {}), 1600));
-    tick = setInterval(() => ready.then(run), (SGYR.lite() ? 60 : 30) * 1000);
+    tick = setInterval(() => { if (!document.hidden) ready.then(run); }, (SGYR.lite() ? 60 : 30) * 1000);
   }
 
   function stop() {

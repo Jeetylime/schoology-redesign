@@ -132,13 +132,14 @@
     const signal = SGYR.session.signal;
     window.addEventListener('popstate', check, { signal });
     window.addEventListener('hashchange', check, { signal });
-    if (window.navigation && typeof window.navigation.addEventListener === 'function') {
+    const hasNavApi = !!(window.navigation && typeof window.navigation.addEventListener === 'function');
+    if (hasNavApi) {
       window.navigation.addEventListener('navigatesuccess', check, { signal });
+    } else {
+      // Fallback poll when the Navigation API isn't available.
+      const interval = setInterval(check, 1000);
+      SGYR.session.onCleanup(() => clearInterval(interval));
     }
-    // pushState from page scripts is invisible to the isolated world; a cheap
-    // poll (string compare) covers it without wrapping page functions.
-    const interval = setInterval(check, 1000);
-    SGYR.session.onCleanup(() => clearInterval(interval));
   }
 
   function disconnectAll() {

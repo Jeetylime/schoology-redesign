@@ -22,8 +22,8 @@ html.sgyr .sgyr-visually-hidden {
   border: 0 !important;
 }
 
-html.sgyr [data-sgyr-owned][hidden],
-html.sgyr [data-sgyr-owned] [hidden] {
+html.sgyr :is(div, section, nav, ul, ol, li, p, span, button, a, input, dialog, aside, header, footer)[data-sgyr-owned][hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] :is(div, section, nav, ul, ol, li, p, span, button, a, input)[hidden] {
   display: none !important;
 }
 
@@ -101,19 +101,20 @@ html.sgyr #body #main-content-wrapper :is(.folder-expander, .delete-btn)::after 
 }
 
 /* Reduced motion --------------------------------------------------------- */
-html.sgyr[data-sgyr-motion="reduce"] *,
-html.sgyr[data-sgyr-motion="reduce"] *::before,
-html.sgyr[data-sgyr-motion="reduce"] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
-
 html.sgyr[data-sgyr-motion="reduce"] {
   --sgyr-dur-fast: 0ms;
   --sgyr-dur-base: 0ms;
   --sgyr-dur-slow: 0ms;
+  scroll-behavior: auto !important;
+}
+
+html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-tour__dot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring, .sgyr-qs__tab, .sgyr-task, .sgyr-task__check, .sgyr-stat, .sgyr-copy-link, .sgyr-qs-icons__btn, .sgyr-grade-pill, .sgyr-nav-toggle, .sgyr-nav-panel),
+html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-qs__switch input, .sgyr-ce__show input, #header nav button)::before,
+html.sgyr[data-sgyr-motion="reduce"] #header nav button::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -121,10 +122,10 @@ html.sgyr[data-sgyr-motion="reduce"] {
     --sgyr-dur-fast: 0ms;
     --sgyr-dur-base: 0ms;
     --sgyr-dur-slow: 0ms;
+    scroll-behavior: auto !important;
   }
 
-  html.sgyr [data-sgyr-owned],
-  html.sgyr [data-sgyr-owned] * {
+  html.sgyr :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-tour__dot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring, .sgyr-qs__tab, .sgyr-task, .sgyr-task__check, .sgyr-stat, .sgyr-copy-link, .sgyr-qs-icons__btn, .sgyr-grade-pill, .sgyr-nav-toggle, .sgyr-nav-panel) {
     animation: none !important;
     transition: none !important;
   }
@@ -151,7 +152,7 @@ html.sgyr[data-sgyr-motion="reduce"] {
     color: HighlightText !important;
   }
 
-  html.sgyr .sgyr-palette__option[aria-selected="true"] * {
+  html.sgyr .sgyr-palette__option[aria-selected="true"] :is(span, mark, kbd) {
     color: HighlightText !important;
   }
 

@@ -6,6 +6,7 @@
  */
 
 html.sgyr .sgyr-nm {
+  contain: layout style;
   position: absolute;
   z-index: 1150;
   display: flex;

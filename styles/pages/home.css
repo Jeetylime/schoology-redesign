@@ -32,9 +32,9 @@ html.sgyr[data-sgyr-page="home"] #right-column {
 
 /* The Assignments tab is a separate micro-frontend ("neon" design system)
    with hard-coded light colours (#333 text, white rows, #f4f5f7 panel).
-   Verified class names (mfe-sgy-assignments-*, neon-*); colours are mapped
-   onto the theme so it matches the rest of the page in light and dark. */
-html.sgyr #assignment-mfe-ui {
+   Verified class names (mfe-sgy-assignments-*, neon-*); scoped to the
+   assignments subpage so these substring selectors never run elsewhere. */
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"] #assignment-mfe-ui {
   padding: var(--sgyr-space-4) !important;
   border: 1px solid var(--sgyr-border) !important;
   border-radius: var(--sgyr-radius-lg) !important;
@@ -42,60 +42,72 @@ html.sgyr #assignment-mfe-ui {
   color: var(--sgyr-text) !important;
 }
 
-html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui {
   color-scheme: dark;
 }
 
-html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, section, header, ul, li, fieldset, button) {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, section, header, ul, li, fieldset, button) {
   background-color: transparent !important;
   border-color: var(--sgyr-divider) !important;
 }
 
-html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, p, span, h1, h2, h3, h4, label, li, time) {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, p, span, h1, h2, h3, h4, label, li, time) {
   color: var(--sgyr-text) !important;
 }
 
 /* Secondary lines: course, category, "Due", dates, status. */
-html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is([class*="course-name"], [class*="course-separator"], [class*="category-name"], [class*="due-text"], [class*="due-date"], [class*="-date"], [class*="status-"]) {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(span, div)[class*="course-name"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(span, div)[class*="course-separator"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(span, div)[class*="category-name"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(span, div)[class*="due-text"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(span, div, time)[class*="due-date"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(span, div, time)[class*="-date"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(span, div)[class*="status-"] {
   color: var(--sgyr-text-muted) !important;
 }
 
 /* Rows */
-html.sgyr #assignment-mfe-ui [class*="grid-row-container"] {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"] #assignment-mfe-ui div[class*="grid-row-container"] {
   border: 1px solid var(--sgyr-border) !important;
   border-radius: var(--sgyr-radius-md) !important;
   background-color: var(--sgyr-surface) !important;
 }
 
-html.sgyr #assignment-mfe-ui [class*="change-color-on-hover"]:hover {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"] #assignment-mfe-ui :is(div, button, li)[class*="change-color-on-hover"]:hover {
   background-color: var(--sgyr-surface-3) !important;
 }
 
 /* Course picker */
-html.sgyr #assignment-mfe-ui .neon-select-field-button {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"] #assignment-mfe-ui button.neon-select-field-button {
   border: 1px solid var(--sgyr-control-border) !important;
   border-radius: var(--sgyr-radius-md) !important;
   background-color: var(--sgyr-surface-2) !important;
   color: var(--sgyr-text) !important;
 }
 
-html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is([role="listbox"], [role="menu"], [class*="dropdown"], [class*="popover"]) {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, ul)[role="listbox"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, ul)[role="menu"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, ul)[class*="dropdown"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, ul)[class*="popover"] {
   background-color: var(--sgyr-surface-raised) !important;
   border-color: var(--sgyr-border) !important;
 }
 
 /* Upcoming / Recent / Missing tabs */
-html.sgyr #assignment-mfe-ui [class*="tabs-tab-text"] {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"] #assignment-mfe-ui :is(span, div)[class*="tabs-tab-text"] {
   color: var(--sgyr-text-2) !important;
 }
 
-html.sgyr #assignment-mfe-ui input:checked + [class*="tabs-tab"] [class*="tabs-tab-text"],
-html.sgyr #assignment-mfe-ui [aria-selected="true"] [class*="tabs-tab-text"] {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"] #assignment-mfe-ui input:checked + div[class*="tabs-tab"] span[class*="tabs-tab-text"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"] #assignment-mfe-ui button[aria-selected="true"] span[class*="tabs-tab-text"] {
   color: var(--sgyr-accent) !important;
 }
 
 /* Loading placeholders */
-html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui :is([class*="skeleton"], [class*="Skeleton"], [class*="shimmer"], [class*="placeholder"]) {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, span)[class*="skeleton"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, span)[class*="Skeleton"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, span)[class*="shimmer"],
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, span)[class*="placeholder"] {
   background-color: var(--sgyr-surface-3) !important;
 }
 
@@ -247,6 +259,7 @@ html.sgyr .sgyr-stat--info :is(.sgyr-stat__top, .sgyr-stat__count) {
 /* ===================================================================== */
 
 html.sgyr .sgyr-due {
+  contain: layout style;
   margin: 0 0 var(--sgyr-gap);
   overflow: hidden;
 }
@@ -874,7 +887,7 @@ html.sgyr #smart-box .smart-box {
   border: 0 !important;
 }
 
-html.sgyr[data-sgyr-scheme="dark"] #assignment-mfe-ui * {
+html.sgyr[data-sgyr-page="home"][data-sgyr-subpage="assignments"][data-sgyr-scheme="dark"] #assignment-mfe-ui :is(div, section, header, ul, li, fieldset, button, table, tr, th, td, input, hr) {
   border-color: var(--sgyr-divider) !important;
 }
 

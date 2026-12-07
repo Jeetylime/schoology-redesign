@@ -42,6 +42,7 @@
   let directory = { courses: [] };
   let showOriginalTodo = false;
   let renderedAt = 0;
+  let lastDueSig = '';
   const stops = [];
 
   async function loadDoneItems() {
@@ -354,7 +355,10 @@
     hero.after(nowStrip);
     renderNow();
     clearInterval(nowTimer);
-    nowTimer = setInterval(renderNow, (SGYR.lite() ? 60 : 30) * 1000);
+    nowTimer = setInterval(() => { if (!document.hidden) renderNow(); }, (SGYR.lite() ? 60 : 30) * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) renderNow();
+    }, { signal: SGYR.session.signal });
   }
 
   function renderHero() {
@@ -602,8 +606,12 @@
   const DUE_CACHE_KEY = 'sgyrDueCache';
 
   function refreshItems(todo) {
-    items = parseTodo(todo);
-    SGYR.reads.note('todo', true, items.length);
+    const nextItems = parseTodo(todo);
+    const sig = nextItems.map((i) => i.url + '|' + i.bucket + '|' + i.schoologyDue).join('\n');
+    SGYR.reads.note('todo', true, nextItems.length);
+    if (sig === lastDueSig) return;
+    lastDueSig = sig;
+    items = nextItems;
     renderDueSection();
     // Saved so the command palette can search assignments on every page.
     const cache = items.map((item) => ({
@@ -685,6 +693,7 @@
     dueSection = null;
     coursesCard = null;
     items = [];
+    lastDueSig = '';
     SGYR.appearance.setFlag('home-todo', null);
     const hidden = SGYR.sel.q('home.hiddenFeedHeading', document, { optional: true });
     if (hidden) {

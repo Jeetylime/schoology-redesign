@@ -36,6 +36,10 @@
     return 'Day ' + day + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
   }
 
+  let badgeRaf = 0;
+  let lastLeft = '';
+  let lastTop = '';
+
   function placeBadge() {
     if (!badgeWrap) return;
     const nav = document.querySelector('#header nav[aria-label="Header Navigation"] > ul');
@@ -43,8 +47,18 @@
     const rect = nav.getBoundingClientRect();
     const header = document.getElementById('header');
     const top = header ? header.getBoundingClientRect().top + window.scrollY : 0;
-    badgeWrap.style.left = Math.round(rect.right + 12) + 'px';
-    badgeWrap.style.top = Math.round(top + (header ? header.offsetHeight : 64) / 2) + 'px';
+    const nextLeft = Math.round(rect.right + 12) + 'px';
+    const nextTop = Math.round(top + (header ? header.offsetHeight : 64) / 2) + 'px';
+    if (nextLeft !== lastLeft) { badgeWrap.style.left = nextLeft; lastLeft = nextLeft; }
+    if (nextTop !== lastTop) { badgeWrap.style.top = nextTop; lastTop = nextTop; }
+  }
+
+  function schedulePlace() {
+    if (badgeRaf) return;
+    badgeRaf = requestAnimationFrame(() => {
+      badgeRaf = 0;
+      placeBadge();
+    });
   }
 
   function renderBadge() {
@@ -69,14 +83,23 @@
     header.before(badgeWrap);
     renderBadge();
     placeBadge();
-    resizeObserver = new ResizeObserver(placeBadge);
+    resizeObserver = new ResizeObserver(schedulePlace);
     resizeObserver.observe(header);
     const navList = document.querySelector('#header nav[aria-label="Header Navigation"] > ul');
     if (navList) resizeObserver.observe(navList);
-    window.addEventListener('resize', placeBadge, { signal: SGYR.session.signal });
+    window.addEventListener('resize', schedulePlace, { signal: SGYR.session.signal });
     // The date can change while a tab stays open.
-    const timer = setInterval(renderBadge, 60 * 1000);
-    SGYR.session.onCleanup(() => clearInterval(timer));
+    const timer = setInterval(() => { if (!document.hidden) renderBadge(); }, 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) renderBadge();
+    }, { signal: SGYR.session.signal });
+    SGYR.session.onCleanup(() => {
+      clearInterval(timer);
+      cancelAnimationFrame(badgeRaf);
+      badgeRaf = 0;
+      lastLeft = '';
+      lastTop = '';
+    });
   }
 
   /* Dialog ------------------------------------------------------------ */

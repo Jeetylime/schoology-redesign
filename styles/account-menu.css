@@ -164,6 +164,7 @@ html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge-label {
 /* Panel ------------------------------------------------------------------ */
 
 html.sgyr .sgyr-am__panel {
+  contain: layout style;
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
@@ -929,8 +930,8 @@ html.sgyr .sgyr-am__pick.is-on { border-color: var(--sgyr-accent); background: v
 html.sgyr .sgyr-am__pick-reset { width: 100%; margin-top: 6px; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-xs); }
 
 /* Opening: rows rise in one after another */
-html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) > *,
-html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) .sgyr-am__grid > * {
+html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) > :is(.sgyr-am__head, .sgyr-am__today, .sgyr-am__search, .sgyr-am__grid, .sgyr-am__list),
+html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) .sgyr-am__grid > .sgyr-am__item {
   animation: sgyr-am-rise 280ms var(--sgyr-ease) both;
   animation-delay: calc(var(--i, 0) * 30ms);
 }
@@ -943,8 +944,8 @@ html.sgyr .sgyr-am__panel:not([hidden]) .sgyr-am__view--main:not(.is-settled) .s
   from { opacity: 0; transform: translateY(6px); }
 }
 
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__view--main > *,
-html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__grid > * {
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__view--main > :is(.sgyr-am__head, .sgyr-am__today, .sgyr-am__search, .sgyr-am__grid, .sgyr-am__list),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__grid > .sgyr-am__item {
   animation: none !important;
 }
 

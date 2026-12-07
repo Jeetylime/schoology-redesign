@@ -57,7 +57,9 @@
   }
 
   function isVisible(el) {
-    return !!(el && el.isConnected && el.getClientRects().length > 0);
+    if (!el || !el.isConnected || el.hidden) return false;
+    if (el.offsetParent !== null) return true;
+    return el.getClientRects().length > 0;
   }
 
   function hasOpenOverlay() {

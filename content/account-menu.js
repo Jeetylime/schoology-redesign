@@ -229,6 +229,10 @@
     trigger.title = said ? said.charAt(0).toUpperCase() + said.slice(1) : '';
   }
 
+  let placeRaf = 0;
+  let lastTop = '';
+  let lastRight = '';
+
   function place() {
     if (!wrap) return;
     const header = document.getElementById('header');
@@ -236,8 +240,18 @@
     if (!header || !nav) return;
     // Against the window's right edge (the header content is centred on
     // wide screens, which left the button mid-screen).
-    wrap.style.top = Math.round(header.getBoundingClientRect().top + window.scrollY + header.offsetHeight / 2) + 'px';
-    wrap.style.right = (window.innerWidth < 768 ? 12 : 20) + 'px';
+    const nextTop = Math.round(header.getBoundingClientRect().top + window.scrollY + header.offsetHeight / 2) + 'px';
+    const nextRight = (window.innerWidth < 768 ? 12 : 20) + 'px';
+    if (nextTop !== lastTop) { wrap.style.top = nextTop; lastTop = nextTop; }
+    if (nextRight !== lastRight) { wrap.style.right = nextRight; lastRight = nextRight; }
+  }
+
+  function schedulePlace() {
+    if (placeRaf) return;
+    placeRaf = requestAnimationFrame(() => {
+      placeRaf = 0;
+      place();
+    });
   }
 
   /* Panel ------------------------------------------------------------------ */
@@ -689,17 +703,30 @@
   }
 
   let currentView = 'main';
+  let fitRaf = 0;
+  let lastMax = '';
+  let lastHeight = '';
 
   /** Fit the panel to the visible view (animated by CSS). */
   function fitHeight() {
     const active = currentView === 'main' ? mainView : settingsView;
-    if (!active) return;
+    if (!active || !panel) return;
     const max = Math.max(160, window.innerHeight - panel.getBoundingClientRect().top - 16);
+    const maxVal = max + 'px';
     // The main view scrolls inside this when the window is short.
-    panel.style.setProperty('--sgyr-am-max', max + 'px');
+    if (maxVal !== lastMax) { panel.style.setProperty('--sgyr-am-max', maxVal); lastMax = maxVal; }
     const want = currentView === 'search' ? 520 : active.scrollHeight;
     if (currentView === 'main') closePicker();
-    panel.style.height = Math.min(want, max) + 'px';
+    const heightVal = Math.min(want, max) + 'px';
+    if (heightVal !== lastHeight) { panel.style.height = heightVal; lastHeight = heightVal; }
+  }
+
+  function scheduleFit() {
+    if (fitRaf) return;
+    fitRaf = requestAnimationFrame(() => {
+      fitRaf = 0;
+      if (isOpen()) fitHeight();
+    });
   }
 
   /** Open Redesign settings directly on the Profile menu tab. */
@@ -789,7 +816,7 @@
   let heightObserver = null;
   function watchHeight() {
     if (heightObserver) heightObserver.disconnect();
-    heightObserver = new MutationObserver(() => { if (isOpen()) fitHeight(); });
+    heightObserver = new MutationObserver(() => { if (isOpen()) scheduleFit(); });
     heightObserver.observe(settingsView, { childList: true, subtree: true });
   }
 
@@ -830,7 +857,7 @@
     // Keep the Today strip current while the menu stays open.
     clearInterval(todayTimer);
     todayTimer = setInterval(() => {
-      if (!isOpen() || currentView !== 'main') return;
+      if (document.hidden || !isOpen() || currentView !== 'main') return;
       const old = mainView.querySelector('.sgyr-am__today');
       const fresh = todayStrip();
       if (old && fresh) old.replaceWith(fresh);
@@ -842,6 +869,10 @@
     if (currentView === 'search' && SGYR.palette) SGYR.palette.unembed();
     closePicker();
     if (heightObserver) heightObserver.disconnect();
+    cancelAnimationFrame(fitRaf);
+    fitRaf = 0;
+    lastMax = '';
+    lastHeight = '';
     clearInterval(todayTimer);
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) trigger.focus();
@@ -900,13 +931,13 @@
     document.addEventListener('pointerdown', (event) => {
       if (isOpen() && !wrap.contains(event.target)) close(false);
     }, { capture: true, signal });
-    window.addEventListener('resize', place, { signal });
+    window.addEventListener('resize', schedulePlace, { signal });
     window.addEventListener('resize', () => { if (isOpen()) fitHeight(); }, { signal });
-    resizeObserver = new ResizeObserver(place);
+    resizeObserver = new ResizeObserver(schedulePlace);
     resizeObserver.observe(header);
     // Unread counts and the avatar come from Schoology's header, which can
     // render or update after us.
-    timer = setInterval(renderTrigger, SGYR.lite() ? 30000 : 15000);
+    timer = setInterval(() => { if (!document.hidden) renderTrigger(); }, SGYR.lite() ? 30000 : 15000);
     SGYR.observer.waitFor('#header nav[aria-label="Header Navigation"] > ul:last-child img', { timeout: 8000 }).then(() => { renderTrigger(); place(); });
   }
 
@@ -915,6 +946,14 @@
     clearInterval(timer);
     clearInterval(todayTimer);
     clearTimeout(closingTimer);
+    cancelAnimationFrame(placeRaf);
+    placeRaf = 0;
+    cancelAnimationFrame(fitRaf);
+    fitRaf = 0;
+    lastTop = '';
+    lastRight = '';
+    lastMax = '';
+    lastHeight = '';
     if (SGYR.devTools) SGYR.devTools.stop();
     if (resizeObserver) resizeObserver.disconnect();
     resizeObserver = null;

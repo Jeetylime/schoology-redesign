@@ -80,7 +80,7 @@
     // The course heading is a link-button: Enter works natively, Space would
     // scroll the page instead.
     if (courseToggle) SGYR.a11y.makeKeyboardButton(courseToggle, { enter: false, space: true });
-    if (courseToggle && table) setExpanded(courseToggle, table.getClientRects().length > 0);
+    if (courseToggle && table) setExpanded(courseToggle, !table.hidden && table.style.display !== 'none' && table.offsetParent !== null);
   }
 
   function setFiltered(el, hide) {
@@ -213,10 +213,19 @@
     }
     for (const courseEl of courses) {
       SGYR.safe('grades label', () => labelCourse(courseEl));
-
       SGYR.safe('grades sync', () => syncCourse(courseEl));
-      // Schoology toggles row classes and inline display; we only watch those.
-      stops.push(SGYR.observer.watch(courseEl, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true }, () => syncCourse(courseEl), { debounce: 60 }));
+    }
+    // Single observer for all courses on the page instead of one per course.
+    const watchRoot = document.querySelector('ul.s-grades-course-list') || (courses[0] && courses[0].parentElement);
+    if (watchRoot) {
+      stops.push(SGYR.observer.watch(watchRoot, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true }, (records) => {
+        const affected = new Set();
+        for (const r of records) {
+          const c = r.target instanceof Element ? r.target.closest('.gradebook-course') : null;
+          if (c) affected.add(c);
+        }
+        for (const c of affected) SGYR.safe('grades sync', () => syncCourse(c));
+      }, { debounce: 60 }));
     }
   }
 

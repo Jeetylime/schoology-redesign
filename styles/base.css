@@ -197,17 +197,19 @@ html.sgyr #main-content-wrapper form .form-item > label:not(.option) ~ * {
    Schoology text is kept but hidden (font-size 0); the simpler name and the
    period/Honors note are drawn from data attributes. The full official name
    stays available in the title tooltip and to assistive tech. */
-/* Doubled attribute + #body: must out-rank component font-size rules. */
-html.sgyr #body [data-sgyr-label][data-sgyr-label] {
+/* Doubled attribute + #body: must out-rank component font-size rules.
+   Tag-qualified to the 5 elements that receive data-sgyr-label so the
+   browser skips the ~7,000 SVG/table/list nodes in O(1). */
+html.sgyr #body :is(a, span, h1, dd, div)[data-sgyr-label][data-sgyr-label] {
   font-size: 0 !important;
 }
 
-html.sgyr [data-sgyr-label]::before {
+html.sgyr :is(a, span, h1, dd, div)[data-sgyr-label]::before {
   content: attr(data-sgyr-name);
   font-size: var(--sgyr-label-size, var(--sgyr-text-md));
 }
 
-html.sgyr [data-sgyr-label][data-sgyr-meta]::after {
+html.sgyr :is(a, span, h1, dd, div)[data-sgyr-label][data-sgyr-meta]::after {
   content: attr(data-sgyr-meta);
   margin-left: 0.6em;
   color: var(--sgyr-text-muted);
@@ -271,18 +273,24 @@ html.sgyr #menu-s-apps:not([data-sgyr-collapsed]) > #menu-s-apps-list {
 
 /* Relabelled course names inside running text (activity feed, To-Do panel,
    profile): same size as the text around them, no period line. */
-html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) [data-sgyr-label] {
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) :is(a, span, dd, div)[data-sgyr-label] {
   --sgyr-label-size: var(--sgyr-text-sm);
 }
 
-html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) [data-sgyr-label]::after {
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) :is(a, span, dd, div)[data-sgyr-label]::after {
   display: none;
 }
 
-html.sgyr #assignment-mfe-ui [data-sgyr-label] {
+html.sgyr #assignment-mfe-ui span[data-sgyr-label] {
   --sgyr-label-size: var(--sgyr-text-xs);
 }
 
-html.sgyr #assignment-mfe-ui [data-sgyr-label]::after {
+html.sgyr #assignment-mfe-ui span[data-sgyr-label]::after {
   display: none;
+}
+
+/* Long lists: skip layout and paint for off-screen rows for everyone. */
+html.sgyr :is(ul.s-edge-feed > li, #folder-contents-table > tbody > tr, .gradebook-course, form#privatemsg-list tbody tr, ul.courses-listing > li) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
 }

@@ -259,7 +259,16 @@
       if (label) label.textContent = folderTitle ? ('Top · ' + (folderTitle.length > 22 ? folderTitle.slice(0, 21) + '…' : folderTitle)) : 'Top';
     };
 
-    window.addEventListener('scroll', updateScrollBtn, { passive: true, signal: SGYR.session.signal });
+    let scrollRaf = 0;
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        updateScrollBtn();
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true, signal: SGYR.session.signal });
+    stops.push(() => { cancelAnimationFrame(scrollRaf); scrollRaf = 0; });
     updateScrollBtn();
 
     return () => {

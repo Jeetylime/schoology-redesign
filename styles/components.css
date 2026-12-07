@@ -228,6 +228,7 @@ html.sgyr .sgyr-disclosure[aria-expanded="true"] .sgyr-icon {
 /* ===================================================================== */
 
 html.sgyr .sgyr-palette {
+  contain: layout style;
   box-sizing: border-box;
   width: min(640px, calc(100vw - 32px));
   max-width: none;
@@ -895,20 +896,20 @@ html.sgyr #right-column :is(h2, h3) {
    left of the content box; give the content card a gutter so it stays inside.
    The library panel is sized by Schoology's script and can end below the
    card's natural bottom, so the card gets extra bottom padding. */
-html.sgyr #content-wrapper:has(> #resources-left-menu-wrapper) {
+html.sgyr[data-sgyr-page="resources"] #content-wrapper:has(> #resources-left-menu-wrapper) {
   padding-left: 80px !important;
 }
 
-html.sgyr #resources-left-menu-wrapper {
+html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper {
   margin-left: -80px !important;
 }
 
-html.sgyr #resources-left-menu-wrapper :is(a, .item-wrapper-no-link) {
+html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper :is(a, .item-wrapper-no-link) {
   font-size: 12px !important;
   text-align: center;
 }
 
-html.sgyr #center-inner:has(#library-wrapper) {
+html.sgyr[data-sgyr-page="resources"] #center-inner:has(#library-wrapper) {
   padding-bottom: 48px !important;
 }
 
@@ -967,8 +968,8 @@ html.sgyr[data-sgyr-scheme="dark"] #library-wrapper :is(.item-subtitle, .item-in
 }
 
 /* Search / Personal / Group / Apps icons are dark sprites. */
-html.sgyr[data-sgyr-scheme="dark"] #resources-left-menu-wrapper img,
-html.sgyr[data-sgyr-scheme="dark"] #resources-left-menu-wrapper [class*="icon"] {
+html.sgyr[data-sgyr-page="resources"][data-sgyr-scheme="dark"] #resources-left-menu-wrapper img,
+html.sgyr[data-sgyr-page="resources"][data-sgyr-scheme="dark"] #resources-left-menu-wrapper :is(span, i, svg)[class*="icon"] {
   filter: invert(0.85) hue-rotate(180deg);
 }
 

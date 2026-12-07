@@ -26,9 +26,13 @@
     return Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
   }
 
+  const TARGET_SELECTOR = 'a[href^="/course/"]:not([data-sgyr-label]):not([data-sgyr-owned] *), [class*="realm-title"]:not([data-sgyr-label]), span.readonly-title.event-subtitle:not([data-sgyr-label]), span.mfe-sgy-assignments-assignment-course-name:not([data-sgyr-label])';
+
   /** A link (or realm label) whose text is a known course's official name. */
   function relabelLinks(root) {
-    const targets = root.querySelectorAll('a[href^="/course/"]:not([data-sgyr-label]):not([data-sgyr-owned] *), [class*="realm-title"]:not([data-sgyr-label]), span.readonly-title.event-subtitle:not([data-sgyr-label]), span.mfe-sgy-assignments-assignment-course-name:not([data-sgyr-label])');
+    if (!root || !root.querySelectorAll) return;
+    const targets = Array.from(root.querySelectorAll(TARGET_SELECTOR));
+    if (root.matches && root.matches(TARGET_SELECTOR)) targets.unshift(root);
     for (const el of targets) {
       if (el.closest('#header, [data-sgyr-owned], #center-top, .gradebook-course, ul.courses-listing, .sgy-card')) continue;
       const text = ownText(el);
@@ -108,13 +112,22 @@
   }
 
   function run(page) {
-    const body = document.getElementById('body') || document.body;
-    SGYR.safe('names: links', () => relabelLinks(body));
-    SGYR.safe('names: dashboard', () => decorateDashboard(body));
+    const scope = document.getElementById('main-content-wrapper') || document.getElementById('body') || document.body;
+    SGYR.safe('names: links', () => relabelLinks(scope));
+    SGYR.safe('names: dashboard', () => decorateDashboard(scope));
     SGYR.safe('names: tab title', () => retitle(page));
-    stops.push(SGYR.observer.watch(body, { childList: true, subtree: true }, () => {
-      SGYR.safe('names: links', () => relabelLinks(body));
-      SGYR.safe('names: dashboard', () => decorateDashboard(body));
+    stops.push(SGYR.observer.watch(scope, { childList: true, subtree: true }, (records) => {
+      const added = new Set();
+      for (const r of records) {
+        for (const n of r.addedNodes) {
+          if (n.nodeType === 1 && !SGYR.dom.isOwned(n)) added.add(n);
+        }
+      }
+      for (const node of added) {
+        if (!node.isConnected) continue;
+        SGYR.safe('names: links', () => relabelLinks(node));
+        SGYR.safe('names: dashboard', () => decorateDashboard(node));
+      }
     }, { debounce: 250 }));
   }
 

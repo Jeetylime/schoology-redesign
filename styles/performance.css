@@ -43,8 +43,8 @@ html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(.sgyr-am__
   transition: none !important;
 }
 
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view--main > *,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__grid > * {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view--main > :is(.sgyr-am__head, .sgyr-am__today, .sgyr-am__search, .sgyr-am__grid, .sgyr-am__list),
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__grid > .sgyr-am__item {
   animation: none !important;
 }
 
@@ -65,11 +65,3 @@ html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today:no
 
 /* Account menu: no blurred/scaled view behind the one showing. */
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view { filter: none !important; transform: none !important; }
-
-/* Long lists: the browser skips laying out and painting rows until they're
-   near the screen (content-visibility), with a size estimate so the
-   scrollbar stays steady. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) :is(ul.s-edge-feed > li, #folder-contents-table tr, .gradebook-course, form#privatemsg-list tbody tr, ul.courses-listing > li) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 120px;
-}

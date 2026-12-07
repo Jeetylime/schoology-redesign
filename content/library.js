@@ -120,7 +120,9 @@
     const id = courseIdOf(page);
     const inFolder = /[?&]f=\d+/.test(location.search);
     const run = () => saveItems(id, parseMaterials(document, inFolder ? folderNameOf(document) : ''), !inFolder);
-    run();
+    const idle = globalThis.requestIdleCallback || ((fn) => setTimeout(fn, 400));
+    const initial = idle(() => { if (SGYR.state.active) run(); }, { timeout: 2000 });
+    stops.push(() => (globalThis.cancelIdleCallback || clearTimeout)(initial));
     // Folders expanded in place add rows later.
     stops.push(SGYR.observer.watch(table, { childList: true, subtree: true }, run, { debounce: 800 }));
   }
@@ -149,10 +151,14 @@
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  const idleWait = () => new Promise((r) => (globalThis.requestIdleCallback ? requestIdleCallback(r, { timeout: 3000 }) : setTimeout(r, 50)));
+
   async function fetchDoc(url) {
     const response = await fetch(url, { credentials: 'same-origin', redirect: 'follow' });
     if (!response.ok || new URL(response.url).origin !== location.origin) return null;
-    return new DOMParser().parseFromString(await response.text(), 'text/html');
+    const html = await response.text();
+    await idleWait();
+    return new DOMParser().parseFromString(html, 'text/html');
   }
 
   async function crawl() {
