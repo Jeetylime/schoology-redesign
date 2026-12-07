@@ -578,15 +578,22 @@
     const syncBtn = psOn ? h('button', { type: 'button', class: 'sgyr-amv__pill-btn sgyr-amv__ps-btn' }, syncLabel) : null;
     const sgyToggle = psOn ? h('button', { type: 'button', class: 'sgyr-qs__link sgyr-amv__sgy-btn', hidden: true }, 'Show Schoology') : null;
     const psSignIn = psOn ? h('a', { class: 'sgyr-amv__all', href: PS.HOME_URL, target: '_blank', rel: 'noopener', hidden: true }, 'Sign in to PS') : null;
+    const reportLink = h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/grades/grades' }, 'Grade Report');
+    const foot = psOn
+      ? h('div', { class: 'sgyr-amv__foot sgyr-amv__foot--stacked' },
+          h('div', { class: 'sgyr-amv__foot-row' },
+            h('span', { class: 'sgyr-amv__meta' }, 'Hover a course to peek'),
+            sgyToggle),
+          h('div', { class: 'sgyr-amv__foot-row' },
+            h('div', { class: 'sgyr-amv__foot-actions' }, syncBtn, psSignIn),
+            reportLink))
+      : h('div', { class: 'sgyr-amv__foot' },
+          h('span', { class: 'sgyr-amv__meta' }, 'Hover a course to peek'),
+          reportLink);
     const view = h('div', { class: 'sgyr-amv sgyr-amv--grades is-private', role: 'group', 'aria-label': 'Grades' },
       head('Grades', onBack, reveal, termBadge),
       body,
-      h('div', { class: 'sgyr-amv__foot' },
-        h('span', { class: 'sgyr-amv__meta' }, 'Hover a course to peek'),
-        sgyToggle,
-        syncBtn,
-        psSignIn,
-        h('a', { class: 'sgyr-button sgyr-button--primary sgyr-amv__new', href: '/grades/grades' }, 'Grade Report')));
+      foot);
     reveal.addEventListener('click', () => {
       const shown = view.classList.toggle('is-private') === false;
       reveal.setAttribute('aria-pressed', String(shown));

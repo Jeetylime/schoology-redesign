@@ -1000,6 +1000,7 @@ html.sgyr .sgyr-amv__all {
   color: var(--sgyr-accent-text, var(--sgyr-accent)) !important;
   font-size: var(--sgyr-text-sm);
   font-weight: var(--sgyr-weight-medium);
+  white-space: nowrap;
   text-decoration: none !important;
 }
 
@@ -1009,6 +1010,7 @@ html.sgyr .sgyr-amv__all:hover {
 
 html.sgyr .sgyr-amv__pill-btn {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 5px;
   padding: 4px 9px;
@@ -1019,6 +1021,7 @@ html.sgyr .sgyr-amv__pill-btn {
   font: inherit;
   font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-medium);
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
@@ -1150,7 +1153,13 @@ html.sgyr .sgyr-amv__foot {
   border-top: 1px solid var(--sgyr-divider);
 }
 
-html.sgyr .sgyr-amv__new { display: inline-flex; align-items: center; gap: 6px; }
+html.sgyr .sgyr-amv__new {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
 
 html.sgyr .sgyr-amv__empty {
   display: grid;
@@ -1330,8 +1339,30 @@ html.sgyr .sgyr-amv__grade--ps:not(.is-empty) {
   color: var(--sgyr-accent-soft-text);
 }
 
-html.sgyr .sgyr-amv__ps-btn {
-  margin-left: auto;
+html.sgyr .sgyr-amv__foot--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-amv__foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__sgy-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 html.sgyr .sgyr-amv__sgy-btn[hidden] {
