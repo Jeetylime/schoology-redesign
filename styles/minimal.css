@@ -1,106 +1,228 @@
 /*
  * Schoology Redesign — Minimal profile (html[data-sgyr-perf="minimal"]).
  *
- * A plain, quick Schoology for simpler use and the weakest devices: the
- * system font, flat bordered boxes, one accent, no icon tiles, shadows,
- * blur, gradients or animation. Today, pop-outs, the tour, the materials
- * index and calendar labels are off (scripts check SGYR.minimal()).
- * Also gets everything in performance.css (it counts as lite).
+ * A plain "document" Schoology for simpler use and the weakest devices:
+ * the system font, flat sections divided by thin rules, quiet small-caps
+ * headings, text instead of tiles and icons, underlined links on hover,
+ * and no shadows, blur, gradients or animation. Today, pop-outs, the tour,
+ * the Now strip, the materials index and calendar labels are off
+ * (scripts check SGYR.minimal()). It also gets performance.css (it counts
+ * as lite).
+ *
+ * Selectors end in a class, id or tag (see ARCHITECTURE: CSS performance).
  */
 
+/* Tokens ------------------------------------------------------------------- */
 html.sgyr[data-sgyr-perf="minimal"] {
   --sgyr-font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --sgyr-radius-sm: 3px;
-  --sgyr-radius-md: 4px;
-  --sgyr-radius-lg: 6px;
-  --sgyr-radius-pill: 6px;
+  --sgyr-radius-sm: 2px;
+  --sgyr-radius-md: 3px;
+  --sgyr-radius-lg: 4px;
+  --sgyr-radius-pill: 3px;
   --sgyr-shadow-sm: none;
   --sgyr-shadow-md: none;
   --sgyr-shadow-lg: none;
-  --sgyr-accent-soft: transparent;
+  --sgyr-mini-rule: 1px solid var(--sgyr-border);
 }
 
-/* Flat: one border, no shadow, no gradient, square-ish corners. */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-card, .sgyr-stat, .sgyr-now, .sgyr-am__panel, .sgyr-nm, .sgyr-palette, .sgyr-task, .sgyr-dash-due, .sgyr-sched, .sgyr-ce, dialog) {
-  border: 1px solid var(--sgyr-border-strong) !important;
-  border-radius: var(--sgyr-radius-lg) !important;
-  background: var(--sgyr-surface) !important;
+/* Headings: small caps labels, not big titles. */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-section-title, .sgyr-due-title, .sgyr-courses-title, .sgyr-side-title, .sgyr-due__group-title, .sgyr-nm__group, .sgyr-qs__section-title) {
+  margin: 0 0 6px !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+/* Flat everywhere: no card boxes — sections are separated by a rule. */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-card, .sgyr-side-card, .sgyr-dash-due, .sgyr-courses-card, .sgyr-due, .sgyr-next) {
+  padding: 16px 0 !important;
+  border: 0 !important;
+  border-top: var(--sgyr-mini-rule) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
-  background-image: none !important;
 }
 
-/* No icon tiles: text carries the meaning. */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-subject-chip, .sgyr-am__icon, .sgyr-palette__icon, .sgyr-am__head-avatar, .sgyr-nm__logo) {
+/* Panels that float above the page keep one border. */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__panel, .sgyr-nm, .sgyr-palette, dialog) {
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: 4px !important;
+  background: var(--sgyr-surface) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* No icon tiles or decorative images: text carries the meaning. */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-subject-chip, .sgyr-am__icon, .sgyr-palette__icon, .sgyr-am__head-avatar, .sgyr-nm__logo, .sgyr-task__icon, .sgyr-next__icon, .sgyr-due__empty-icon, .sgyr-dash-jump__keys) {
   display: none !important;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item {
-  min-height: 40px;
-  padding: 8px 4px;
-  border: 1px solid var(--sgyr-border);
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-stat, .sgyr-badge, .sgyr-due__group-title, .sgyr-nav-link) svg { display: none !important; }
+
+/* Links: plain text, underline on hover. */
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task__title, .sgyr-am__item, .sgyr-nm__row, .sgyr-palette__option, .sgyr-course-links a) {
+  text-decoration: none !important;
 }
 
-/* Links look like links. */
-html.sgyr[data-sgyr-perf="minimal"] #main-content-wrapper a:not(.sgyr-button),
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__item, .sgyr-nm__row, .sgyr-palette__option) {
-  text-decoration: none;
-}
-
-html.sgyr[data-sgyr-perf="minimal"] #main-content-wrapper a:not(.sgyr-button):hover,
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__item, .sgyr-nm__row):hover {
-  text-decoration: underline !important;
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task__title, .sgyr-am__item, .sgyr-nm__row, .sgyr-course-links a):hover {
   background: transparent !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
 }
 
-/* Header: a plain bar. */
+/* Buttons: small, square, outlined. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-button {
+  min-height: 30px !important;
+  padding: 4px 12px !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+/* Header: a plain bar; the logo is just the word. */
 html.sgyr[data-sgyr-perf="minimal"] #header {
   background: var(--sgyr-surface) !important;
-  border-bottom: 1px solid var(--sgyr-border-strong);
-}
-
-html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"]::before { display: none; }
-
-/* Buttons: outlined text, no fills or pills. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-button {
-  border-radius: var(--sgyr-radius-md) !important;
+  border-bottom: 1px solid var(--sgyr-border-strong) !important;
   box-shadow: none !important;
 }
 
-/* No Today button (Today is off). */
+html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"]::before { display: none !important; }
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-today-btn { display: none !important; }
 
-/* Keep the avatar (it's the menu button), without the class-progress ring. */
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__ring { background: none !important; padding: 0 !important; }
-
-/* One reading column ------------------------------------------------------ */
-/* Home and other two-column pages: the side column folds under the main
-   one, in a single comfortable width. */
-html.sgyr[data-sgyr-perf="minimal"] #center {
+/* Home ---------------------------------------------------------------------- */
+/* One reading column: the side column folds under the main one. */
+html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #center {
   flex-direction: column !important;
   align-items: stretch !important;
-  max-width: 780px;
+  max-width: 760px;
   margin-inline: auto !important;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] #right-column {
+html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column {
   flex: none !important;
   width: auto !important;
-  padding: 16px 0 0 !important;
-  border-left: 0 !important;
-  border-top: 1px solid var(--sgyr-border-strong) !important;
+  padding: 0 !important;
+  border: 0 !important;
 }
 
-/* Text first: a touch larger, plainer, denser rows. */
-html.sgyr[data-sgyr-perf="minimal"] #main-content-wrapper { font-size: 1.05em; }
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task, .sgyr-am__item, .sgyr-nm__row) { min-height: 0 !important; padding-block: 6px !important; }
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-task__icon, .sgyr-stat svg, .sgyr-badge svg) { display: none !important; }
+/* Greeting: one line of text, no hero. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-hero { padding: 8px 0 12px !important; }
+html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-dash-hero__title, .sgyr-dash-title) { font-size: 22px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-actions { display: none !important; }
 
-/* Activity feed: words only — no images, avatars or reader buttons. */
-html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed :is(img, .profile-picture, .immersive-reader-button, [class*="immersive-reader"], .attachments-images, iframe, video) {
-  display: none !important;
+/* Summary tiles become one line of counts: "Overdue 1  Due tomorrow 1 …". */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-stats {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 4px 18px !important;
+  margin: 0 0 4px !important;
+  padding: 0 !important;
 }
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: var(--sgyr-text-sm) !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__top { display: contents !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__label { order: 1; color: var(--sgyr-text-muted); }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__count { order: 2; font-size: var(--sgyr-text-sm) !important; font-weight: 700 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat--danger .sgyr-stat__count { color: var(--sgyr-danger) !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat--empty { display: none !important; }
+
+/* Up next: a single text line. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-next { display: flex !important; align-items: center; gap: 12px; padding: 10px 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-next__title { font-size: var(--sgyr-text-md) !important; }
+
+/* What's due: a plain list — title, course, when — divided by rules. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task-list { gap: 0 !important; }
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task {
+  min-height: 0 !important;
+  padding: 8px 0 !important;
+  border: 0 !important;
+  border-bottom: var(--sgyr-mini-rule) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__title { font-size: var(--sgyr-text-md) !important; font-weight: 500 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__meta { font-size: var(--sgyr-text-sm) !important; }
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-task .sgyr-badge {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-weight: 600;
+}
+
+/* Your courses: a list of links, one per line. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-course-links a { padding: 4px 0 !important; }
+
+/* Activity feed: words only. */
+html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed :is(img, iframe, video) { display: none !important; }
+html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed :is(.profile-picture, .immersive-reader-button, .attachments-images) { display: none !important; }
 
 html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed > li {
-  padding-block: 10px !important;
-  border-bottom: 1px solid var(--sgyr-border);
+  padding: 10px 0 !important;
+  border-bottom: var(--sgyr-mini-rule);
 }
+
+/* Account menu ------------------------------------------------------------- */
+/* Tiles: two columns of text buttons with full names. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 8px 0 !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  min-height: 0 !important;
+  padding: 7px 10px !important;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 3px;
+  font-size: var(--sgyr-text-sm) !important;
+  text-align: left !important;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item .sgyr-am__label {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item :is(.sgyr-am__label, .sgyr-am__label-text) { overflow: visible !important; white-space: nowrap; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__list .sgyr-am__item { min-height: 0 !important; padding: 7px 8px !important; }
+
+/* The avatar stays (it opens the menu); no class-progress ring. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__ring { background: none !important; padding: 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-qs__foot { flex-wrap: wrap; align-items: center; }
+
+/* Header menus and search: dense text rows. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row { min-height: 0 !important; padding: 6px 8px !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__when.is-now { background: transparent !important; color: var(--sgyr-accent-text, var(--sgyr-accent)) !important; padding: 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__when.is-next { background: transparent !important; padding: 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row.is-now { background: transparent !important; font-weight: 600; }
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__option { min-height: 0 !important; padding-block: 6px !important; }
+
+/* Course pages ---------------------------------------------------------------- */
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #content-left-top .profile-picture[data-sgyr-tile] { display: none !important; }
+html.sgyr[data-sgyr-perf="minimal"] #folder-contents-table td { padding-block: 6px !important; }
+
+/* Grade Report: no subject tiles. */
+html.sgyr[data-sgyr-perf="minimal"] .gradebook-course > div > a[data-sgyr-subject] > span.arrow { display: none !important; }
+
+/* Messages: no profile pictures, and no gap where they were. */
+html.sgyr[data-sgyr-perf="minimal"] table.privatemsg-list td.privatemsg-list-subject .picture { display: none !important; }
+html.sgyr[data-sgyr-perf="minimal"] table.privatemsg-list td.privatemsg-list-subject > div { margin-left: 0 !important; padding-left: 0 !important; }
+html.sgyr[data-sgyr-perf="minimal"] table.privatemsg-list td.privatemsg-list-subject :is(.subject-link, .message-preview, .message-info, span) { margin-left: 0 !important; }

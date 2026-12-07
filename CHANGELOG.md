@@ -3,6 +3,28 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-07 — 1.0.57 · Minimal, redone
+
+### Changed
+- **Minimal is now a plain "document" Schoology**, not just Full with
+  pieces hidden: system font, flat sections separated by thin rules, quiet
+  small-caps headings, text rows instead of cards and tiles, square
+  outlined buttons, links that underline on hover.
+  - Home: one reading column; the greeting is one line; the summary tiles
+    become a single line of counts ("Overdue 1  Due tomorrow 1"); Up next
+    and What's due are plain text rows; Your courses is a list of links;
+    the activity feed is words only.
+  - Menus: two columns of text buttons with full names; dense text rows
+    in Courses / Groups / search; no icons.
+  - Course pages, Grade Report and Messages: no icon tiles or profile
+    pictures (and no gap where they were in Messages).
+
+### Fixed
+- Minimal no longer squeezes course and other pages into a narrow column
+  (the one-column layout is Home only); profile-menu tiles are readable
+  two-column text buttons instead of tiny clipped boxes; the settings
+  footer wraps cleanly.
+
 ## 2026-12-05 — 1.0.55
 
 ### Added
