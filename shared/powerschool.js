@@ -610,46 +610,67 @@
           : null;
     if (!list) return null;
 
+    const parseDue = (iso) => {
+      if (!iso) return null;
+      const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(iso).trim());
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? null : d;
+    };
+
     const fmtDate = (iso) => {
       if (!iso) return '';
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return String(iso);
+      const d = parseDue(iso);
+      if (!d) return String(iso);
       return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(d);
     };
+
+    const fmtNum = (n) => (typeof n === 'number'
+      ? String(Math.round(n * 100) / 100)
+      : String(n).replace(/\.0+$/, ''));
 
     const parsed = list.map((item) => {
       const sec = (Array.isArray(item._assignmentsections) && item._assignmentsections[0]) || item.assignmentsection || item;
       const scores = (Array.isArray(sec._assignmentscores) && sec._assignmentscores) || (Array.isArray(item._assignmentscores) && item._assignmentscores) || [];
       const sc = scores[0] || item.score || {};
-      const catAssoc = Array.isArray(sec._assignmentcategoryassociations) && sec._assignmentcategoryassociations[0];
-      const category = (catAssoc && catAssoc._teachercategory && catAssoc._teachercategory.name) || sec.category_name || item.category || '';
+      const catList = Array.isArray(sec._assignmentcategoryassociations) ? sec._assignmentcategoryassociations : [];
+      const catAssoc = catList.find((c) => c && (c.isprimary || c.isPrimary)) || catList[0];
+      const category = (catAssoc && catAssoc._teachercategory && catAssoc._teachercategory.name) || sec.category_name || sec.categoryName || item.category || '';
       const title = cleanSpace(sec.name || sec.title || item.name || item.title || '');
-      const dueRaw = sec.due_date || sec.dueDate || item.due_date || '';
-      const dueMs = dueRaw ? new Date(dueRaw).getTime() : 0;
+      const dueRaw = sec.duedate || sec.due_date || sec.dueDate || item.duedate || item.due_date || '';
+      const dueObj = parseDue(dueRaw);
+      const dueMs = dueObj ? dueObj.getTime() : 0;
 
       const flags = [];
-      if (sc.is_missing || sc.isMissing) flags.push('missing');
-      if (sc.is_late || sc.isLate) flags.push('late');
-      if (sc.is_collected || sc.isCollected) flags.push('collected');
-      if (sc.is_exempt || sc.isExempt) flags.push('exempt');
-      if (sc.is_incomplete || sc.isIncomplete) flags.push('incomplete');
-      if (sc.is_absent || sc.isAbsent) flags.push('absent');
+      if (sc.ismissing || sc.is_missing || sc.isMissing) flags.push('missing');
+      if (sc.islate || sc.is_late || sc.isLate) flags.push('late');
+      if (sc.iscollected || sc.is_collected || sc.isCollected) flags.push('collected');
+      if (sc.isexempt || sc.is_exempt || sc.isExempt) flags.push('exempt');
+      if (sc.isincomplete || sc.is_incomplete || sc.isIncomplete) flags.push('incomplete');
+      if (sc.isabsent || sc.is_absent || sc.isAbsent) flags.push('absent');
 
-      const pts = sc.score_points ?? sc.scorePoints ?? sc.score_entry_points ?? sc.score;
-      const maxPts = sec.total_point_value ?? sec.totalPointValue ?? sec.score_entrypoints;
+      const rawEntered = sc.actualscoreentered !== undefined && sc.actualscoreentered !== null && sc.actualscoreentered !== '' ? sc.actualscoreentered : undefined;
+      const pts = sc.scorepoints ?? sc.score_points ?? sc.scorePoints ?? sc.score_entry_points ?? sc.score ?? rawEntered;
+      const maxPts = sec.totalpointvalue ?? sec.total_point_value ?? sec.totalPointValue ?? sec.scoreentrypoints ?? sec.score_entrypoints;
+      const letter = cleanSpace(sc.scorelettergrade ?? sc.score_letter_grade ?? sc.scoreLetterGrade ?? '');
       let score = '';
       if (pts !== undefined && pts !== null && pts !== '') {
-        score = maxPts !== undefined && maxPts !== null && maxPts !== '' ? pts + '/' + maxPts : String(pts);
-      } else if (sc.score_letter_grade || sc.scoreLetterGrade) {
-        score = String(sc.score_letter_grade || sc.scoreLetterGrade);
+        score = maxPts !== undefined && maxPts !== null && maxPts !== '' ? fmtNum(pts) + '/' + fmtNum(maxPts) : fmtNum(pts);
+      } else if (letter) {
+        score = letter;
       } else if (maxPts !== undefined && maxPts !== null && maxPts !== '') {
-        score = '--/' + maxPts;
+        score = '--/' + fmtNum(maxPts);
       }
 
-      const pct = sc.score_percent ?? sc.scorePercent;
+      const pct = sc.scorepercent ?? sc.score_percent ?? sc.scorePercent;
       const percent = pct !== undefined && pct !== null && pct !== '' ? Math.round(Number(pct) * 10) / 10 + '%' : '';
-      const letter = cleanSpace(sc.score_letter_grade || sc.scoreLetterGrade || '');
-      const comment = cleanSpace(sc.comment_value || sc.comment || '');
+      const comment = cleanSpace(
+        sc.commentvalue
+        || sc.comment_value
+        || sc.comment
+        || (sc._assignmentscorecomment && (sc._assignmentscorecomment.commentvalue || sc._assignmentscorecomment.comment_value))
+        || ''
+      );
 
       return { _ms: Number.isFinite(dueMs) ? dueMs : 0, dueDate: fmtDate(dueRaw), category: cleanSpace(category), title, flags, score, percent, letter, comment };
     }).filter((a) => a.title);
@@ -705,12 +726,14 @@
     await writeStore(SCORES_KEY, null);
   }
 
+  const SCORES_VERSION = 2;
+
   async function loadScores(url) {
     const k = scoreCacheKey(url);
     if (!k) return null;
     const all = await readStore(SCORES_KEY);
     const entry = all && typeof all === 'object' ? all[k] : null;
-    return entry && Array.isArray(entry.assignments) ? entry : null;
+    return entry && entry.v === SCORES_VERSION && Array.isArray(entry.assignments) ? entry : null;
   }
 
   async function saveScores(url, entry) {
@@ -718,7 +741,7 @@
     if (!k || !entry || !Array.isArray(entry.assignments)) return;
     const existing = await readStore(SCORES_KEY);
     const map = existing && typeof existing === 'object' ? Object.assign({}, existing) : {};
-    map[k] = { syncedAt: entry.syncedAt || Date.now(), assignments: entry.assignments };
+    map[k] = { v: SCORES_VERSION, syncedAt: entry.syncedAt || Date.now(), assignments: entry.assignments };
     const entries = Object.entries(map).sort((a, b) => (b[1].syncedAt || 0) - (a[1].syncedAt || 0)).slice(0, 30);
     await writeStore(SCORES_KEY, Object.fromEntries(entries));
   }

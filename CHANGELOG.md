@@ -3,6 +3,26 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-07 — 1.0.75 · PowerSchool assignment grades
+
+### Fixed
+- **Assignment grades showing dashes:** the PowerSchool assignment parser
+  now reads PowerSchool's lowercase field names (`scorepoints`,
+  `totalpointvalue`, `scorepercent`, `scorelettergrade`, `duedate`, `islate`
+  and friends), so scores, percentages, letter grades, flags and categories
+  fill in.
+- **Due dates one day early:** `YYYY-MM-DD` due dates are read in local time.
+- **Stale cached assignment lists** saved before this fix are discarded and
+  fetched again automatically.
+
+## 2026-12-07 — 1.0.74 · PowerSchool assignment loading for every course
+
+### Fixed
+- **`xte-http-400` on most courses:** background assignment requests now send
+  PowerSchool's own `Origin` and `Referer` (via
+  `declarativeNetRequestWithHostAccess`, no new permission prompt), so every
+  course's assignment list loads, not just ones opened in PowerSchool.
+
 ## 2026-12-07 — 1.0.73 · PowerSchool date parsing fix
 
 ### Fixed
