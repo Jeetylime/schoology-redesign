@@ -965,3 +965,91 @@ html.sgyr li.mygroups-list-item p.info {
 html.sgyr li.mygroups-list-item p.info a {
   color: var(--sgyr-text-2) !important;
 }
+
+/* ===================================================================== */
+/* Course header meta, materials toolbar, open folders & scroll-to-top   */
+/* ===================================================================== */
+
+html.sgyr .sgyr-title-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 0 0;
+}
+
+html.sgyr .sgyr-course-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr .sgyr-course-next[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-course-next.is-live {
+  border-color: var(--sgyr-accent-soft-strong);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-materials-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-materials-toggle {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-materials-toggle[hidden] {
+  display: none;
+}
+
+html.sgyr #folder-contents-table > tbody > tr[data-sgyr-filtered="true"] {
+  display: none !important;
+}
+
+html.sgyr #folder-contents-table > tbody > tr.material-row-folder[data-sgyr-open="true"] > td.folder-contents-cell {
+  border-left: 3px solid var(--sgyr-accent) !important;
+  background: color-mix(in srgb, var(--sgyr-accent-soft) 38%, transparent) !important;
+}
+
+html.sgyr .sgyr-scroll-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 850;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sgyr-border-strong) !important;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-raised);
+  color: var(--sgyr-text);
+  box-shadow: var(--sgyr-shadow-md);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-scroll-top[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-scroll-top .sgyr-icon {
+  transform: rotate(90deg);
+}

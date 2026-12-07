@@ -20,6 +20,7 @@
 
   const stops = [];
   let originalTitle = null;
+  let earlyObserver = null;
 
   function ownText(el) {
     return Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
@@ -80,9 +81,30 @@
     if (title.includes(full)) next = title.replace(full, simple);
     else if (title.startsWith(course.title)) next = simple + title.slice(course.title.length);
     if (next !== title) {
-      originalTitle = title;
+      if (originalTitle === null) originalTitle = title;
       document.title = next;
     }
+  }
+
+  /** Simplify browser tab title at document_start before DOMContentLoaded. */
+  function earlyTitle(page) {
+    if (!page || page.type !== 'course' || !page.id) return;
+    if (!SGYR.destinations || !SGYR.destinations.course(page.id)) return;
+    if (document.title) {
+      retitle(page);
+      return;
+    }
+    const target = document.head || document.documentElement;
+    if (!target || earlyObserver) return;
+    earlyObserver = new MutationObserver(() => {
+      if (!document.title) return;
+      retitle(page);
+      if (earlyObserver) { earlyObserver.disconnect(); earlyObserver = null; }
+    });
+    earlyObserver.observe(target, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      if (earlyObserver) { earlyObserver.disconnect(); earlyObserver = null; }
+    }, { once: true });
   }
 
   function run(page) {
@@ -102,6 +124,10 @@
   }
 
   function stop() {
+    if (earlyObserver) {
+      earlyObserver.disconnect();
+      earlyObserver = null;
+    }
     while (stops.length) {
       const fn = stops.pop();
       SGYR.safe('names stop', fn);
@@ -111,6 +137,8 @@
       originalTitle = null;
     }
   }
+
+  SGYR.names = Object.freeze({ earlyTitle });
 
   (SGYR.pages = SGYR.pages || []).push({
     id: 'names',

@@ -606,6 +606,7 @@
 
   function buildPanel() {
     builtAt = Date.now();
+    layoutDirty = false;
     const { name, avatar } = profileInfo();
     const now = new Date();
     const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
@@ -792,13 +793,33 @@
     heightObserver.observe(settingsView, { childList: true, subtree: true });
   }
 
+  function ensurePanel() {
+    if (panel || !wrap) return;
+    mainView = h('div', { class: 'sgyr-am__view sgyr-am__view--main' });
+    settingsView = h('div', { class: 'sgyr-am__view sgyr-am__view--settings' });
+    panel = h('div', { id: 'sgyr-am-panel', class: 'sgyr-am__panel', hidden: true, 'data-view': 'main' },
+      h('div', { class: 'sgyr-am__track' }, mainView, settingsView));
+    wrap.append(panel);
+    // The calendar tile shows the last known next event until a fresh read.
+    if (SGYR.accountViews) {
+      SGYR.accountViews.savedFeed('nextEvent').then((e) => {
+        if (e && !nextEvent) {
+          nextEvent = e.value;
+          if (isOpen() && currentView === 'main') buildPanel();
+        }
+      }).catch(() => {});
+    }
+  }
+
   function open(view, initial) {
+    if (!wrap) return;
+    ensurePanel();
     if (!panel) return;
     if (SGYR.navMenus) SGYR.navMenus.close();
     clearTimeout(closingTimer);
     panel.classList.remove('is-closing');
-    // Lite: reopening within a minute shows the menu as it was built.
-    if (!(SGYR.lite() && builtAt && Date.now() - builtAt < 60000 && !layoutDirty)) buildPanel();
+    const ttl = SGYR.lite() ? 60000 : 30000;
+    if (!(builtAt && Date.now() - builtAt < ttl && !layoutDirty)) buildPanel();
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-instant');
@@ -850,11 +871,7 @@
       'aria-controls': 'sgyr-am-panel',
       on: { click: () => (isOpen() ? close(true) : open()) }
     });
-    mainView = h('div', { class: 'sgyr-am__view sgyr-am__view--main' });
-    settingsView = h('div', { class: 'sgyr-am__view sgyr-am__view--settings' });
-    panel = h('div', { id: 'sgyr-am-panel', class: 'sgyr-am__panel', hidden: true, 'data-view': 'main' },
-      h('div', { class: 'sgyr-am__track' }, mainView, settingsView));
-    wrap = owned(h('div', { id: 'sgyr-am', class: 'sgyr-am' }, trigger, panel));
+    wrap = owned(h('div', { id: 'sgyr-am', class: 'sgyr-am' }, trigger));
     header.before(wrap);
     SGYR.appearance.setFlag('fold', 'on');
     renderTrigger();
@@ -863,8 +880,6 @@
     SGYR.settingsStore.kv.get('sgyrProfileName', '').then((n) => {
       if (n && !savedName) { savedName = n; renderTrigger(); }
     }).catch(() => {});
-    // The calendar tile shows the last known next event until a fresh read.
-    if (SGYR.accountViews) SGYR.accountViews.savedFeed('nextEvent').then((e) => { if (e && !nextEvent) nextEvent = e.value; }).catch(() => {});
     try { chrome.storage.onChanged.addListener(onStorage); } catch (err) { /* context gone */ }
 
     const signal = SGYR.session.signal;
@@ -877,7 +892,7 @@
       }
       if (event.key === 'Escape' && isOpen()) {
         event.stopPropagation();
-        if (mainView.querySelector('.sgyr-am__picker')) closePicker();
+        if (mainView && mainView.querySelector('.sgyr-am__picker')) closePicker();
         else if (currentView !== 'main') showView('main');
         else close(true);
       }

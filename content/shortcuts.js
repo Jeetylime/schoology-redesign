@@ -79,12 +79,55 @@
     }
   }
 
+  function courseForPeriod(periodKey) {
+    const dir = SGYR.destinations && SGYR.destinations.snapshot();
+    if (!dir || !dir.courses) return null;
+    if (SGYR.schedule) {
+      const day = SGYR.schedule.dayOf(new Date());
+      if (day) {
+        const classes = SGYR.schedule.classesOn(day);
+        if (classes && classes.has(periodKey)) return classes.get(periodKey);
+      }
+    }
+    const visible = dir.courses.filter((c) => !SGYR.courseNames.isHidden(c.id));
+    for (const c of visible) {
+      const meetings = SGYR.courseNames.meetings(c.section, c.id);
+      if (meetings && meetings.some((m) => String(m.period) === periodKey)) return c;
+    }
+    for (const c of visible) {
+      const shown = SGYR.courseNames.display(c.title, c.section, c.id);
+      if (shown.meta && shown.meta.includes('Period ' + periodKey)) return c;
+    }
+    return null;
+  }
+
+  function findAdjacentMaterialLink(dir) {
+    const nav = document.querySelector('#center-top .course-material-navigator');
+    if (!nav) return null;
+    const links = Array.from(nav.querySelectorAll('a[href]')).filter(isVisible);
+    if (!links.length) return null;
+    const isPrev = dir < 0;
+    const match = links.find((a) => {
+      const cls = a.className || '';
+      const rel = (a.getAttribute('rel') || '').toLowerCase();
+      const label = [a.textContent, a.getAttribute('aria-label'), a.getAttribute('title')].filter(Boolean).join(' ').toLowerCase();
+      return isPrev
+        ? (rel === 'prev' || /\bprev\b/i.test(cls) || /prev/i.test(label))
+        : (rel === 'next' || /\bnext\b/i.test(cls) || /next/i.test(label));
+    });
+    if (match) return match;
+    if (links.length >= 2) return isPrev ? links[0] : links[links.length - 1];
+    return null;
+  }
+
   function armChord() {
     clearChord();
     chordHud = owned(h('div', { class: 'sgyr-chord-hud', role: 'status', 'aria-live': 'polite' },
       h('span', { class: 'sgyr-chord-hud__lead' }, h('kbd', { class: 'sgyr-kbd' }, 'g'), ' then'),
       MINIMAL_CHORDS.map((c) => h('span', { class: 'sgyr-chord-hud__item' },
-        h('kbd', { class: 'sgyr-kbd' }, c.key), ' ', c.label))));
+        h('kbd', { class: 'sgyr-kbd' }, c.key), ' ', c.label)),
+      h('span', { class: 'sgyr-chord-hud__item' },
+        h('kbd', { class: 'sgyr-kbd' }, '1–8'), ' Periods')));
     document.body.appendChild(chordHud);
     chordTimer = setTimeout(clearChord, 900);
   }
@@ -120,8 +163,15 @@
 
     if (chordTimer) {
       const key = event.shiftKey ? '' : event.key.toLowerCase();
-      const match = MINIMAL_CHORDS.find((c) => c.key === key);
       clearChord();
+      if (/^[1-8]$/.test(key)) {
+        event.preventDefault();
+        const course = courseForPeriod(key);
+        if (course && course.url) location.assign(course.url);
+        else SGYR.a11y.announce('No Period ' + key + ' course found.');
+        return true;
+      }
+      const match = MINIMAL_CHORDS.find((c) => c.key === key);
       if (event.key === 'Escape' || !match) return event.key === 'Escape';
       event.preventDefault();
       if (match.url) location.assign(match.url);
@@ -140,7 +190,26 @@
       return true;
     }
     if (event.shiftKey) return false;
+    if (event.key === '[' || event.key === ']') {
+      const link = findAdjacentMaterialLink(event.key === '[' ? -1 : 1);
+      if (link) {
+        event.preventDefault();
+        link.click();
+        return true;
+      }
+      return false;
+    }
     const k = event.key.toLowerCase();
+    if (k === 'f') {
+      const filterInput = Array.from(document.querySelectorAll('.sgyr-filter-input')).find(isVisible);
+      if (filterInput) {
+        event.preventDefault();
+        filterInput.focus();
+        filterInput.select();
+        return true;
+      }
+      return false;
+    }
     if (k === 'j') {
       event.preventDefault();
       moveFocusInList(1);

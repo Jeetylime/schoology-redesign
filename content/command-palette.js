@@ -23,6 +23,7 @@
   // Materials only show for a typed search (there can be hundreds).
   const GROUP_LIMIT = { Recent: 5, 'Due soon': 5, 'Go to': 12, Courses: 40, Materials: 0, Groups: 12, Actions: 8 };
   const GROUP_LIMIT_QUERY = { Recent: 4, 'Due soon': 5, 'Go to': 6, Courses: 8, Materials: 8, Groups: 5, Actions: 5 };
+  const PREFIX_GROUPS = { '>': ['Actions'], '@': ['Courses', 'Groups'], '!': ['Due soon'] };
   const KIND_ICON = { folder: 'folder', link: 'link', discussion: 'discussion' };
   const KIND_LABEL = { folder: 'Folder', link: 'Link', discussion: 'Discussion', assignment: 'Assignment', test: 'Test or quiz', page: 'Page', file: 'File' };
 
@@ -342,17 +343,20 @@
 
   function render() {
     if (!listbox) return;
-    const query = input.value.trim().toLowerCase();
-    const items = allItems(query);
+    const raw = input.value.trim();
+    const prefix = PREFIX_GROUPS[raw[0]] ? raw[0] : '';
+    const query = (prefix ? raw.slice(1) : raw).trim().toLowerCase();
+    const allowed = prefix ? PREFIX_GROUPS[prefix] : null;
+    const items = allItems(query || prefix);
     const grouped = new Map(GROUP_ORDER.map((g) => [g, []]));
     for (const item of items) {
+      if (allowed && !allowed.includes(item.group)) continue;
       const s = query ? score(item, query) : 1;
       if (s > 0) grouped.get(item.group).push({ item, s });
     }
-    if (query) {
+    if (query && !prefix) {
       // Always offer Schoology's own material search for the typed text,
       // last, so Enter picks a real match when there is one.
-      const raw = input.value.trim();
       grouped.get('Actions').push({
         s: -1,
         item: {
@@ -379,7 +383,8 @@
       const labelId = 'sgyr-palette-group-' + group.toLowerCase().replace(/\s+/g, '-');
       const groupEl = h('div', { role: 'group', 'aria-labelledby': labelId, class: 'sgyr-palette__group' },
         h('div', { id: labelId, class: 'sgyr-palette__group-label' }, group));
-      for (const { item } of entries.slice(0, limits[group])) {
+      const cap = prefix ? 25 : limits[group];
+      for (const { item } of entries.slice(0, cap)) {
         const el = optionEl(item, options.length, query);
         options.push({ item, el });
         groupEl.append(el);
@@ -486,6 +491,7 @@
     const paletteKeys = [
       ['Move between results', ['↑', '↓']],
       ['Move without arrow keys', ['Ctrl', 'N / P']],
+      ['Filter by actions / courses / due', ['>', '@', '!']],
       ['Open the highlighted result', ['Enter']],
       ['Open in a new tab', ['Shift', 'Enter']],
       ['Close', ['Esc']]
@@ -494,6 +500,9 @@
       ['Open command palette', ['/']],
       ['Show keyboard shortcuts', ['?']],
       ['Focus next / previous item', ['j', 'k']],
+      ['Focus page filter', ['f']],
+      ['Previous / next item (materials)', ['[', ']']],
+      ['Go to Period 1–8', ['g', '1–8']],
       ...((SGYR.shortcuts && SGYR.shortcuts.MINIMAL_CHORDS) || []).map((c) => ['Go to ' + c.label, ['g', c.key]])
     ] : [];
     helpView.replaceChildren(
@@ -545,7 +554,7 @@
       autocomplete: 'off',
       autocapitalize: 'off',
       spellcheck: 'false',
-      placeholder: 'Search courses, pages and actions…'
+      placeholder: 'Search courses, pages, actions… (> @ ! to filter)'
     });
     listbox = h('div', { id: 'sgyr-palette-list', role: 'listbox', 'aria-label': 'Results', class: 'sgyr-palette__list' });
     emptyState = h('p', { class: 'sgyr-palette__empty', hidden: true });

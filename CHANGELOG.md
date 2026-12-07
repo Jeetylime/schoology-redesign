@@ -3,6 +3,47 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-07 — 1.0.60 · Speed, keyboard & QOL
+
+### Added
+- **Faster navigation & startup:** hover/focus `<link rel="prefetch">` hints
+  on Schoology links, lazy-built and cached account menu panel, instant
+  course tab-title simplification at `document_start`, and remembering the
+  last open Redesign settings tab.
+- **Keyboard & palette power features:** `>`, `@`, and `!` prefix filters
+  in the command palette (Actions, Courses/Groups, Due soon); Minimal
+  `g 1`–`g 8` period course switcher; `f` to focus page filter bars; and
+  `[` / `]` for Previous / Next course materials.
+- **Course & assignment tools:** live `"Due in X h Y min"` countdown on
+  assignment pages, `"Next class"` schedule line under course titles,
+  one-click **Copy link** button on course/assignment/material headers,
+  **Expand all / Collapse all** folders and a live filter bar on Materials,
+  open-folder highlights, and a floating **Top** button with the active
+  folder name on long pages.
+- **Grade Report & Home:** live course/assignment filter bar and a
+  **Hide grades** privacy blur toggle on the Grade Report, plus local
+  **Mark as done** checkoffs on Home's *What's due* list (stored on-device
+  with a collapsible *Checked off locally* section).
+
+## 2026-12-07 — 1.0.59 · Cleaner profile menu settings
+
+### Changed
+- **Redesign settings in the profile menu** is now organized into four
+  focused tabs (**Look**, **Layout**, **Menu**, **More**) with grouped
+  cards, a dynamic 1-line mode description, direct opening onto the
+  **Menu** tab from *Edit profile menu…*, and a cleaner two-button footer.
+
+## 2026-12-07 — 1.0.58 · Minimal, keyboard-first
+
+### Changed
+- **Minimal mode reworked** into a compact, keyboard-first pro workspace:
+  46 px top bar, wider 1600 px layout, slimmer sidebars, crisp icons kept
+  and scaled cleanly, and no blur or fancy animations.
+- Added Minimal single-key and chord navigation (`/`, `?`, `j`/`k` list
+  focus, `g` go-to chords with a bottom-right HUD), `Ctrl+N` / `Ctrl+P` in
+  the centered command palette, live-page recent/materials indexing without
+  background crawling, and clean live switching.
+
 ## 2026-12-07 — 1.0.57 · Minimal, redone
 
 ### Changed

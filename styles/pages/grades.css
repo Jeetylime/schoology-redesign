@@ -360,3 +360,50 @@ html.sgyr .gradebook-course > div > a[role="button"][aria-expanded="true"]::afte
     background: CanvasText;
   }
 }
+
+/* ===================================================================== */
+/* Grade Report toolbar, filtering & privacy blur                        */
+/* ===================================================================== */
+
+html.sgyr .sgyr-grades-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: var(--sgyr-space-3) 0 0;
+  clear: both;
+}
+
+html.sgyr .sgyr-grades-blur-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-grades-blur-btn.is-active {
+  border-color: var(--sgyr-accent) !important;
+  background: var(--sgyr-accent-soft) !important;
+  color: var(--sgyr-accent-soft-text) !important;
+}
+
+html.sgyr ul.s-grades-course-list > li.s-grades-course-item[data-sgyr-filtered="true"],
+html.sgyr .gradebook-course tr.item-row[data-sgyr-filtered="true"] {
+  display: none !important;
+}
+
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-grade-pill,
+html.sgyr[data-sgyr-grades-blur="on"] .gradebook-course-grades td.grade-column,
+html.sgyr[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper {
+  filter: blur(6px);
+  user-select: none;
+  transition: filter var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-grade-pill,
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .gradebook-course-grades td.grade-column,
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper {
+  filter: none;
+  color: transparent !important;
+  border-radius: 4px;
+  background: var(--sgyr-surface-3) !important;
+}

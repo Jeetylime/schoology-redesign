@@ -285,8 +285,11 @@
       clearTimeout(pendingTimer);
     });
     // Course list ready before page modules start (course names, icons and
-    // the icon tile then render without a visible swap).
-    SGYR.destinations.load().catch(() => {});
+    // the icon tile then render without a visible swap). Also simplify course
+    // tab titles immediately without waiting for DOMContentLoaded.
+    SGYR.destinations.load().then(() => {
+      if (SGYR.names) SGYR.names.earlyTitle(page);
+    }, () => {});
     // Cmd/Ctrl+K pressed while the page is still loading used to reach
     // Schoology's own search; hold it and open the palette once started.
     window.addEventListener('keydown', (event) => {

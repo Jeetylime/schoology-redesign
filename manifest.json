@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Schoology Redesign",
   "short_name": "Schoology Redesign",
-  "version": "1.0.59",
-  "version_name": "1.0.59 · 2026-12-07",
+  "version": "1.0.60",
+  "version_name": "1.0.60 · 2026-12-07",
   "description": "A modern, accessible, responsive student interface for Schoology. Everything runs on your device — no tracking; it only talks to Schoology.",
   "minimum_chrome_version": "114",
   "permissions": [

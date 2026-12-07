@@ -167,8 +167,70 @@
     return true;
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Hover / focus link prefetching                                   */
+  /* ---------------------------------------------------------------- */
+
+  const PREFETCH_PREFIXES = ['/course/', '/assignment/', '/page/', '/discussion/', '/event/', '/link/', '/document/', '/grades', '/calendar', '/messages', '/home', '/courses', '/groups'];
+  const MAX_PREFETCHES = 12;
+
+  function startPrefetch() {
+    if (navigator.connection && navigator.connection.saveData) return;
+    const prefetched = new Set();
+    let timer = 0;
+    let activeLink = null;
+
+    const clear = () => {
+      clearTimeout(timer);
+      timer = 0;
+      activeLink = null;
+    };
+
+    const candidatePath = (target) => {
+      const link = target instanceof Element && target.closest('a[href]');
+      if (!link) return '';
+      const raw = link.getAttribute('href') || '';
+      if (!raw || raw.startsWith('#')) return '';
+      const path = SGYR.dom.localPath(link.href);
+      if (!path) return '';
+      const pathname = path.split(/[?#]/)[0];
+      if (pathname === location.pathname && !path.includes('?')) return '';
+      if (!PREFETCH_PREFIXES.some((p) => pathname.startsWith(p))) return '';
+      if (SGYR.page && (SGYR.page.isEvaluationUrl(pathname) || SGYR.page.isAuthUrl(pathname))) return '';
+      return path;
+    };
+
+    const schedule = (event) => {
+      const link = event.target instanceof Element && event.target.closest('a[href]');
+      if (!link || link === activeLink) return;
+      const path = candidatePath(link);
+      if (!path || prefetched.has(path) || prefetched.size >= MAX_PREFETCHES) return;
+      clear();
+      activeLink = link;
+      timer = setTimeout(() => {
+        timer = 0;
+        if (!activeLink || !activeLink.isConnected || prefetched.has(path) || prefetched.size >= MAX_PREFETCHES) return;
+        prefetched.add(path);
+        const el = owned(h('link', { rel: 'prefetch', href: path, as: 'document' }));
+        (document.head || document.documentElement).append(el);
+      }, 90);
+    };
+
+    const cancel = (event) => {
+      if (activeLink && event.target instanceof Element && event.target.closest('a[href]') === activeLink) clear();
+    };
+
+    const signal = SGYR.session.signal;
+    document.addEventListener('pointerenter', schedule, { capture: true, signal });
+    document.addEventListener('pointerleave', cancel, { capture: true, signal });
+    document.addEventListener('focusin', schedule, { signal });
+    document.addEventListener('focusout', cancel, { signal });
+    SGYR.session.onCleanup(clear);
+  }
+
   function start() {
     interceptSearch();
+    startPrefetch();
     const header = SGYR.sel.q('global.header');
     if (!header || !header.parentNode) return;
     const nav = build();

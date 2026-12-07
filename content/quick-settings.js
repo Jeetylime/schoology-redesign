@@ -29,7 +29,10 @@
     { id: 'more', label: 'More' }
   ];
 
+  const UI_KEY = 'sgyrUi';
+
   let binding = null;
+  let lastTab = null;
 
   function segmented(name, setting, label, options) {
     return h('fieldset', { class: 'sgyr-qs__group' },
@@ -303,7 +306,9 @@
     if (binding) binding.unsubscribe();
     const optionsObj = opts || {};
     const minimal = !!(SGYR.minimal && SGYR.minimal());
-    let activeTab = TABS.some((t) => t.id === optionsObj.tab) ? optionsObj.tab : 'look';
+    const explicitTab = TABS.some((t) => t.id === optionsObj.tab) ? optionsObj.tab : null;
+    let activeTab = explicitTab || lastTab || 'look';
+    let userPicked = false;
 
     const head = h('div', { class: 'sgyr-qs__head' },
       h('button', { type: 'button', class: 'sgyr-icon-button sgyr-qs__back', 'aria-label': 'Back to menu', on: { click: onBack } }, icon('arrowLeft', { size: 18 })),
@@ -386,9 +391,10 @@
       }),
       h('p', { class: 'sgyr-visually-hidden', role: 'status', 'data-status': true }));
 
-    function selectTab(id, focusTab) {
+    function selectTab(id, focusTab, persist = true) {
       if (!panelEls[id]) return;
       activeTab = id;
+      lastTab = id;
       for (const t of TABS) {
         const on = t.id === id;
         tabEls[t.id].setAttribute('aria-selected', String(on));
@@ -398,6 +404,19 @@
       body.scrollTop = 0;
       if (focusTab) tabEls[id].focus({ preventScroll: true });
       if (typeof optionsObj.onResize === 'function') optionsObj.onResize();
+      if (persist) {
+        SGYR.settingsStore.kv.get(UI_KEY, {}).then((ui) => SGYR.settingsStore.kv.set(UI_KEY, Object.assign({}, ui, { qsTab: id }))).catch(() => {});
+      }
+    }
+
+    if (!explicitTab) {
+      SGYR.settingsStore.kv.get(UI_KEY, {}).then((ui) => {
+        if (userPicked || !ui || !ui.qsTab || !TABS.some((t) => t.id === ui.qsTab)) return;
+        lastTab = ui.qsTab;
+        if (ui.qsTab !== activeTab && tabEls[ui.qsTab] && tabEls[ui.qsTab].isConnected) {
+          selectTab(ui.qsTab, false, false);
+        }
+      }).catch(() => {});
     }
 
     const tabBar = h('div', { class: 'sgyr-qs__tabs', role: 'tablist', 'aria-label': 'Settings sections' },
@@ -411,7 +430,7 @@
           'aria-selected': String(on),
           'aria-controls': 'sgyr-qs-panel-' + t.id,
           tabindex: on ? '0' : '-1',
-          on: { click: () => selectTab(t.id, false) }
+          on: { click: () => { userPicked = true; selectTab(t.id, false); } }
         }, t.label);
         tabEls[t.id] = btn;
         return btn;
@@ -427,6 +446,7 @@
       else if (event.key === 'End') next = TABS.length - 1;
       if (next < 0) return;
       event.preventDefault();
+      userPicked = true;
       selectTab(TABS[next].id, true);
     });
 

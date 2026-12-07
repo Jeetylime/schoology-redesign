@@ -20,6 +20,7 @@
   const UI_KEY = 'sgyrUi';
   let appsToggle = null;
   let appsRoot = null;
+  let nextTimer = 0;
   const stops = [];
 
   function setAppsExpanded(expanded, persist) {
@@ -127,11 +128,247 @@
     }
   }
 
+  function isFolderOpen(row, expander) {
+    const exp = expander || row.querySelector('.folder-expander[role="button"]');
+    if (exp && (exp.getAttribute('aria-expanded') === 'true' || exp.classList.contains('expanded') || exp.classList.contains('active'))) return true;
+    if (row.classList.contains('expanded')) return true;
+    return !!row.querySelector(':scope > td > table, :scope > td > .folder-contents');
+  }
+
+  function syncOpenFolders(table) {
+    for (const row of table.querySelectorAll('tr.material-row-folder')) {
+      patchAttr(row, 'data-sgyr-open', isFolderOpen(row) ? 'true' : null);
+      stops.push(() => restoreAttr(row, 'data-sgyr-open'));
+    }
+  }
+
+  function setupMaterialsTools(table) {
+    if (!table || !table.parentNode || document.querySelector('.sgyr-materials-bar')) return;
+
+    const input = h('input', {
+      type: 'search',
+      class: 'sgyr-filter-input',
+      placeholder: 'Filter materials…',
+      'aria-label': 'Filter course materials',
+      autocomplete: 'off',
+      spellcheck: 'false'
+    });
+    const countEl = h('span', { class: 'sgyr-filter-count', hidden: true });
+    const clearBtn = h('button', {
+      type: 'button',
+      class: 'sgyr-filter-clear',
+      'aria-label': 'Clear filter',
+      hidden: true,
+      on: { click: () => { input.value = ''; applyFilter(); input.focus(); } }
+    }, icon('close', { size: 14 }));
+
+    const filterWrap = h('label', { class: 'sgyr-filter-wrap' },
+      icon('search', { size: 15 }),
+      input,
+      countEl,
+      clearBtn);
+
+    function applyFilter() {
+      const q = input.value.trim().toLowerCase();
+      clearBtn.hidden = !q;
+      const rows = Array.from(table.querySelectorAll(':scope > tbody > tr'));
+      if (!q) {
+        countEl.hidden = true;
+        for (const r of rows) restoreAttr(r, 'data-sgyr-filtered');
+        return;
+      }
+      let shown = 0;
+      for (const r of rows) {
+        const match = SGYR.dom.text(r).toLowerCase().includes(q);
+        patchAttr(r, 'data-sgyr-filtered', match ? null : 'true');
+        stops.push(() => restoreAttr(r, 'data-sgyr-filtered'));
+        if (match) shown += 1;
+      }
+      countEl.textContent = shown + ' of ' + rows.length;
+      countEl.hidden = false;
+    }
+
+    input.addEventListener('input', applyFilter, { signal: SGYR.session.signal });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && input.value) {
+        event.stopPropagation();
+        input.value = '';
+        applyFilter();
+      }
+    }, { signal: SGYR.session.signal });
+
+    const expanders = () => Array.from(table.querySelectorAll(':scope > tbody > tr.material-row-folder > td > .folder-expander[role="button"], .folder-expander[role="button"]'));
+    const hasCollapsed = () => expanders().some((exp) => !isFolderOpen(exp.closest('tr') || exp, exp));
+
+    const toggleAllBtn = h('button', {
+      type: 'button',
+      class: 'sgyr-button sgyr-button--ghost sgyr-materials-toggle',
+      on: { click: () => {
+        const openAll = hasCollapsed();
+        for (const exp of expanders()) {
+          const row = exp.closest('tr') || exp;
+          if (openAll !== isFolderOpen(row, exp)) exp.click();
+        }
+        setTimeout(() => { syncToggleLabel(); syncOpenFolders(table); }, 120);
+      } }
+    });
+
+    function syncToggleLabel() {
+      const list = expanders();
+      toggleAllBtn.hidden = list.length === 0;
+      if (!list.length) return;
+      toggleAllBtn.replaceChildren(icon('folder', { size: 15 }), hasCollapsed() ? 'Expand all' : 'Collapse all');
+    }
+
+    syncToggleLabel();
+    const bar = owned(h('div', { class: 'sgyr-materials-bar' }, filterWrap, toggleAllBtn));
+    table.before(bar);
+
+    table.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('.folder-expander')) {
+        setTimeout(() => { syncToggleLabel(); syncOpenFolders(table); }, 80);
+      }
+    }, { signal: SGYR.session.signal });
+
+    // Scroll-to-top button + active open-folder indicator for long pages.
+    const scrollBtn = owned(h('button', {
+      type: 'button',
+      class: 'sgyr-button sgyr-scroll-top',
+      hidden: true,
+      'aria-label': 'Scroll to top',
+      on: { click: () => {
+        const reduce = (SGYR.lite && SGYR.lite()) || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-sgyr-motion') === 'reduce';
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      } }
+    }, icon('arrowLeft', { size: 14 }), h('span', null, 'Top')));
+    document.body.append(scrollBtn);
+
+    const updateScrollBtn = () => {
+      const show = window.scrollY > window.innerHeight * 1.25;
+      scrollBtn.hidden = !show;
+      if (!show) return;
+      let folderTitle = '';
+      for (const row of table.querySelectorAll('tr.material-row-folder[data-sgyr-open="true"]')) {
+        const r = row.getBoundingClientRect();
+        if (r.top < 120 && r.bottom > 40) {
+          const link = row.querySelector('.item-title a, .materials-folder > div > a');
+          if (link) folderTitle = SGYR.dom.text(link);
+        }
+      }
+      const label = scrollBtn.querySelector('span');
+      if (label) label.textContent = folderTitle ? ('Top · ' + (folderTitle.length > 22 ? folderTitle.slice(0, 21) + '…' : folderTitle)) : 'Top';
+    };
+
+    window.addEventListener('scroll', updateScrollBtn, { passive: true, signal: SGYR.session.signal });
+    updateScrollBtn();
+
+    return () => {
+      syncToggleLabel();
+      if (input.value.trim()) applyFilter();
+    };
+  }
+
   function watchMaterials() {
     const table = document.getElementById('folder-contents-table');
     if (!table) return;
     markEmptyDescriptions(table);
-    stops.push(SGYR.observer.watch(table, { childList: true, subtree: true }, () => markEmptyDescriptions(table), { debounce: 100 }));
+    syncOpenFolders(table);
+    const refreshTools = setupMaterialsTools(table);
+    stops.push(SGYR.observer.watch(table, { childList: true, subtree: true }, () => {
+      markEmptyDescriptions(table);
+      syncOpenFolders(table);
+      if (refreshTools) refreshTools();
+    }, { debounce: 100 }));
+  }
+
+  function nextClassInfo(courseId) {
+    const S = SGYR.schedule;
+    if (!S || !courseId) return null;
+    const now = new Date();
+    const idStr = String(courseId);
+    const st = S.status(now);
+    if (st.state === 'class' && st.now && st.now.course && String(st.now.course.id) === idStr) {
+      const left = Math.max(0, S.minutesUntil(st.now.end, now));
+      return { text: 'In class now · ' + left + ' min left', live: true };
+    }
+    if (st.slots) {
+      const later = st.slots.find((slot) => slot.state === 'future' && slot.course && String(slot.course.id) === idStr);
+      if (later) {
+        const mins = Math.max(1, S.minutesUntil(later.start, now));
+        return {
+          text: 'Next class: ' + later.label + ' · ' + (mins < 60 ? 'in ' + mins + ' min' : 'Today at ' + S.timeLabel(later.start)),
+          live: false
+        };
+      }
+    }
+    const base = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    for (let i = 1; i <= 14; i += 1) {
+      const d = new Date(base.getTime() + i * 24 * 60 * 60 * 1000);
+      const day = S.dayOf(d);
+      if (!day) continue;
+      const classes = S.classesOn(day);
+      for (const [periodId, course] of classes.entries()) {
+        if (String(course.id) !== idStr) continue;
+        const bell = S.bellsFor(d).find((b) => String(b.id) === String(periodId));
+        const dayName = i === 1 ? 'Tomorrow' : new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(d) + ' (Day ' + day + ')';
+        return {
+          text: 'Next class: ' + S.PERIOD_LABEL(periodId) + ' · ' + dayName + (bell ? ' at ' + S.timeLabel(bell.start) : ''),
+          live: false
+        };
+      }
+    }
+    return null;
+  }
+
+  function enhanceHeaderMeta(page) {
+    const top = document.getElementById('center-top');
+    const heading = top && top.querySelector('h1');
+    if (!heading || top.querySelector('.sgyr-title-meta')) return;
+
+    const cleanUrl = location.origin + location.pathname;
+    let copyReset = 0;
+    const copyLabel = h('span', null, 'Copy link');
+    const copyBtn = h('button', {
+      type: 'button',
+      class: 'sgyr-copy-link',
+      'aria-label': 'Copy clean link to this page',
+      title: cleanUrl,
+      on: { click: () => {
+        navigator.clipboard.writeText(cleanUrl).then(() => {
+          copyBtn.classList.add('is-copied');
+          copyBtn.replaceChildren(icon('check', { size: 13 }), h('span', null, 'Copied'));
+          if (SGYR.a11y) SGYR.a11y.announce('Link copied.');
+          clearTimeout(copyReset);
+          copyReset = setTimeout(() => {
+            if (!copyBtn.isConnected) return;
+            copyBtn.classList.remove('is-copied');
+            copyBtn.replaceChildren(icon('link', { size: 13 }), copyLabel);
+          }, 1600);
+        }).catch(() => {});
+      } }
+    }, icon('link', { size: 13 }), copyLabel);
+    stops.push(() => clearTimeout(copyReset));
+
+    const nextEl = page.type === 'course' ? h('p', { class: 'sgyr-course-next', hidden: true }) : null;
+    const renderNext = () => {
+      if (!nextEl) return;
+      const info = nextClassInfo(page.id);
+      nextEl.hidden = !info;
+      if (!info) return;
+      nextEl.classList.toggle('is-live', info.live);
+      nextEl.replaceChildren(icon('clock', { size: 13 }), h('span', null, info.text));
+    };
+
+    const meta = owned(h('div', { class: 'sgyr-title-meta' }, nextEl, copyBtn));
+    heading.after(meta);
+
+    if (nextEl) {
+      renderNext();
+      clearInterval(nextTimer);
+      nextTimer = setInterval(renderNext, 60 * 1000);
+      stops.push(() => { clearInterval(nextTimer); nextTimer = 0; });
+    }
+    return renderNext;
   }
 
   /**
@@ -235,10 +472,13 @@
     if (page.type === 'course' || page.type === 'assignment' || page.type === 'material') {
       SGYR.safe('course apps', () => enhanceApps());
       SGYR.safe('folder descriptions', () => watchMaterials());
+      let refreshNext = null;
+      SGYR.safe('course header meta', () => { refreshNext = enhanceHeaderMeta(page); });
       const relabel = () => {
         SGYR.safe('course titles', () => labelTitles(page));
         SGYR.safe('grading periods', () => labelGradingPeriods());
         SGYR.safe('subject tile', () => subjectTile(page));
+        if (refreshNext) SGYR.safe('course next class', refreshNext);
         // Releases the elements CSS holds back to avoid a visible swap.
         SGYR.appearance.setFlag('labels', 'done');
       };
@@ -248,6 +488,8 @@
   }
 
   function stop() {
+    clearInterval(nextTimer);
+    nextTimer = 0;
     SGYR.appearance.setFlag('labels', null);
     while (stops.length) stops.pop()();
     if (appsToggle) appsToggle.remove();

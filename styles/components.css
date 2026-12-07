@@ -1391,3 +1391,107 @@ html.sgyr .sgyr-tour__skip:hover { color: var(--sgyr-text); }
 html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-tour, .sgyr-tour__spot, .sgyr-tour__card, .sgyr-tour__dot) {
   transition: none !important;
 }
+
+/* ===================================================================== */
+/* Inline page filters & copy-link control                               */
+/* ===================================================================== */
+
+html.sgyr .sgyr-filter-wrap {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-filter-wrap:focus-within {
+  border-color: var(--sgyr-accent);
+  box-shadow: 0 0 0 2px var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-filter-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--sgyr-text) !important;
+  font: inherit;
+  font-size: var(--sgyr-text-sm) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html.sgyr .sgyr-filter-input::placeholder {
+  color: var(--sgyr-text-muted);
+  opacity: 1;
+}
+
+html.sgyr .sgyr-filter-count {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-filter-count[hidden],
+html.sgyr .sgyr-filter-clear[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-filter-clear {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sgyr-radius-sm);
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-filter-clear:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-copy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 9px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+  transition: border-color var(--sgyr-dur-fast) var(--sgyr-ease), color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-copy-link:hover {
+  border-color: var(--sgyr-border-strong);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-copy-link.is-copied {
+  border-color: var(--sgyr-success-border);
+  background: var(--sgyr-success-soft);
+  color: var(--sgyr-success);
+}

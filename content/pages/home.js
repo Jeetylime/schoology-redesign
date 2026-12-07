@@ -24,6 +24,7 @@
   const T = SGYR.time;
 
   const UI_KEY = 'sgyrUi';
+  const DONE_KEY = 'sgyrDoneItems';
   const BUCKETS = [
     { id: 'overdue', label: 'Overdue', tile: 'Overdue', icon: 'alert', tone: 'danger' },
     { id: 'today', label: 'Due today', tile: 'Due today', icon: 'clock', tone: 'warning' },
@@ -37,10 +38,40 @@
   let dueSection = null;
   let coursesCard = null;
   let items = [];
+  let doneItems = {};
   let directory = { courses: [] };
   let showOriginalTodo = false;
   let renderedAt = 0;
   const stops = [];
+
+  async function loadDoneItems() {
+    const saved = await SGYR.settingsStore.kv.get(DONE_KEY, {}).catch(() => ({}));
+    const cutoff = Date.now() - 30 * T.DAY;
+    const clean = {};
+    let pruned = false;
+    for (const [url, ts] of Object.entries(saved && typeof saved === 'object' ? saved : {})) {
+      if (typeof ts === 'number' && ts >= cutoff) clean[url] = ts;
+      else pruned = true;
+    }
+    doneItems = clean;
+    if (pruned) SGYR.settingsStore.kv.set(DONE_KEY, clean).catch(() => {});
+  }
+
+  function toggleDone(url) {
+    if (!url) return;
+    const next = Object.assign({}, doneItems);
+    if (next[url]) delete next[url];
+    else next[url] = Date.now();
+    doneItems = next;
+    SGYR.settingsStore.kv.set(DONE_KEY, next).catch(() => {});
+    renderDueSection();
+  }
+
+  function clearAllDone() {
+    doneItems = {};
+    SGYR.settingsStore.kv.set(DONE_KEY, {}).catch(() => {});
+    renderDueSection();
+  }
 
   /* ------------------------------------------------------------------ */
   /* Parsing                                                             */
@@ -392,13 +423,26 @@
     return h('span', { class: 'sgyr-task__course', title: item.course }, label);
   }
 
-  function renderTask(item, now) {
+  function renderTask(item, now, isDone) {
     const dueText = dueLine(item);
     const time = item.due
       ? h('time', { datetime: item.due.toISOString(), class: 'sgyr-task__when' }, dueText)
       : h('span', { class: 'sgyr-task__when' }, dueText);
     if (item.schoologyDue) time.setAttribute('title', 'Schoology: ' + item.schoologyDue);
-    return h('li', { class: 'sgyr-task', dataset: { state: item.bucket } },
+    const check = h('button', {
+      type: 'button',
+      class: 'sgyr-task__check',
+      'aria-pressed': String(!!isDone),
+      'aria-label': (isDone ? 'Restore ' : 'Mark ') + item.title + (isDone ? ' to active To-Do' : ' as done locally'),
+      title: isDone ? 'Restore to To-Do' : 'Mark as done locally',
+      on: { click: (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleDone(item.url);
+      } }
+    }, icon('check', { size: 13 }));
+    return h('li', { class: 'sgyr-task' + (isDone ? ' is-done' : ''), dataset: { state: item.bucket } },
+      check,
       h('span', { class: 'sgyr-task__icon' }, icon(item.kind.icon, { size: 18 })),
       h('div', { class: 'sgyr-task__body' },
         h('a', { class: 'sgyr-task__title', href: item.url }, item.title),
@@ -422,11 +466,13 @@
 
   function renderDue() {
     const now = new Date();
+    const activeItems = items.filter((item) => !doneItems[item.url]);
+    const doneList = items.filter((item) => !!doneItems[item.url]);
     const groups = new Map(BUCKETS.map((b) => [b.id, []]));
-    for (const item of items) groups.get(item.bucket).push(item);
+    for (const item of activeItems) groups.get(item.bucket).push(item);
 
-    const total = items.length;
-    const next = items.find((item) => item.bucket !== 'overdue') || null;
+    const total = activeItems.length;
+    const next = activeItems.find((item) => item.bucket !== 'overdue') || null;
 
     const header = h('div', { class: 'sgyr-due__header' },
       h('div', null,
@@ -438,8 +484,8 @@
     if (!total) {
       body.push(h('div', { class: 'sgyr-due__empty' },
         h('span', { class: 'sgyr-due__empty-icon' }, icon('checkCircle', { size: 28 })),
-        h('p', { class: 'sgyr-due__empty-title' }, 'You’re all caught up'),
-        h('p', { class: 'sgyr-muted' }, 'Nothing is in your Schoology To-Do list right now.')));
+        h('p', { class: 'sgyr-due__empty-title' }, doneList.length ? 'All caught up locally' : 'You’re all caught up'),
+        h('p', { class: 'sgyr-muted' }, doneList.length ? 'Everything in your Schoology To-Do list is checked off.' : 'Nothing is in your Schoology To-Do list right now.')));
     } else {
       body.push(renderNext(next, now));
       for (const bucket of BUCKETS) {
@@ -452,8 +498,17 @@
             h('span', null, bucket.label),
             ' ',
             h('span', { class: 'sgyr-due__count' }, String(list.length), SGYR.dom.visuallyHidden(list.length === 1 ? ' item' : ' items'))),
-          h('ul', { class: 'sgyr-task-list' }, list.map((item) => renderTask(item, now)))));
+          h('ul', { class: 'sgyr-task-list' }, list.map((item) => renderTask(item, now, false)))));
       }
+    }
+
+    if (doneList.length) {
+      body.push(h('details', { class: 'sgyr-due__done' },
+        h('summary', { class: 'sgyr-due__done-summary' }, 'Checked off locally (' + doneList.length + ')'),
+        h('div', { class: 'sgyr-due__done-head' },
+          h('span', { class: 'sgyr-muted' }, 'Stored on this device only — Schoology isn’t changed.'),
+          h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: clearAllDone } }, 'Clear all')),
+        h('ul', { class: 'sgyr-task-list' }, doneList.map((item) => renderTask(item, now, true)))));
     }
 
     const toggle = h('button', {
@@ -573,7 +628,10 @@
       }
       return;
     }
-    const ui = await SGYR.settingsStore.kv.get(UI_KEY, {});
+    const [ui] = await Promise.all([
+      SGYR.settingsStore.kv.get(UI_KEY, {}),
+      loadDoneItems()
+    ]);
     showOriginalTodo = !!(ui && ui.homeShowOriginalTodo);
     dueSection = owned(h('div', { id: 'sgyr-due', class: 'sgyr-dash-due' }));
     (nowStrip && nowStrip.isConnected ? nowStrip : hero).after(dueSection);
@@ -647,6 +705,7 @@
     if (!items.length) return [];
     const now = new Date();
     return items
+      .filter((item) => !doneItems[item.url])
       .slice()
       .sort((a, b) => RANK[a.bucket] - RANK[b.bucket])
       .slice(0, limit || 5)
@@ -655,10 +714,14 @@
 
   /** The To-Do list saved on the last home visit (for pages other than home). */
   async function cachedDue() {
-    const cache = await SGYR.settingsStore.kv.get(DUE_CACHE_KEY, null);
+    const [cache] = await Promise.all([
+      SGYR.settingsStore.kv.get(DUE_CACHE_KEY, null),
+      loadDoneItems()
+    ]);
     if (!cache || !Array.isArray(cache.items) || Date.now() - cache.savedAt > 7 * 24 * 3600 * 1000) return [];
     const now = new Date();
     return cache.items
+      .filter((raw) => !doneItems[raw.url])
       .map((raw) => {
         const item = Object.assign({}, raw, { due: raw.due ? new Date(raw.due) : null });
         item.bucket = bucketOf(item, now);
