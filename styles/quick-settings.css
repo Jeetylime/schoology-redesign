@@ -835,11 +835,87 @@ html.sgyr .sgyr-qs__head .sgyr-qs__title {
   font-weight: var(--sgyr-weight-semibold);
 }
 
+html.sgyr .sgyr-qs__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-qs__tab {
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--sgyr-radius-sm);
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease), color var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-qs__tab:hover {
+  color: var(--sgyr-text);
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-qs__tab[aria-selected="true"] {
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font-weight: var(--sgyr-weight-semibold);
+  box-shadow: var(--sgyr-shadow-sm), 0 0 0 1px var(--sgyr-border-strong);
+}
+
+html.sgyr .sgyr-qs__tab:focus-visible {
+  outline: var(--sgyr-focus-width) solid var(--sgyr-focus-color);
+  outline-offset: 1px;
+}
+
 html.sgyr .sgyr-qs__body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 var(--sgyr-space-4);
+  padding: 10px 12px 12px;
+}
+
+html.sgyr .sgyr-qs__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.sgyr .sgyr-qs__panel[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-qs__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-qs__card > .sgyr-qs__section-title + .sgyr-qs__switches > .sgyr-qs__switch:first-child {
+  border-top: 0;
+}
+
+html.sgyr .sgyr-qs__perf-hint {
+  margin: 0 !important;
+}
+
+html.sgyr .sgyr-qs__about-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  border: 1px solid var(--sgyr-border-strong) !important;
 }
 
 html.sgyr .sgyr-qs__section {

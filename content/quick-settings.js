@@ -3,14 +3,9 @@
  *
  * The settings live inside the account menu panel (content/account-menu.js):
  * choosing Settings slides the menu over to this view, in the same panel,
- * and Back slides it home. This module only builds the view's content;
- * controls are bound by shared/settings-ui.js, so every change saves at
- * once and applies live (the same store as the popup and options page).
- *
- * Sections: Appearance (theme, accent, background), Reading (text size,
- * font, line spacing, reading width), Layout (density, full-width course
- * pages) and Accessibility (reduce motion, stronger focus, shortcuts).
- * Rarer options (shortcut keys, letter spacing…) stay on the options page.
+ * and Back slides it home. Organized into four focused tabs (Look, Layout,
+ * Menu, More) with grouped cards; controls are bound by shared/settings-ui.js
+ * so every change saves at once and applies live.
  *
  * SGYR.quickSettings.open() keeps working for the palette and shortcuts:
  * it opens the account menu straight into this view.
@@ -26,6 +21,13 @@
   // Swatch colours are each accent's light-theme colour (styles/color-themes.css).
   const ACCENTS = [['indigo', 'Indigo', '#3451d1'], ['blue', 'Blue', '#1767e8'], ['sky', 'Sky', '#0e7caf'], ['teal', 'Teal', '#29e0ce'], ['green', 'Green', '#39d078'], ['lime', 'Lime', '#93da2f'], ['amber', 'Amber', '#f5a314'], ['orange', 'Orange', '#c0540c'], ['red', 'Red', '#df2026'], ['rose', 'Rose', '#df2059'], ['pink', 'Pink', '#d62997'], ['purple', 'Purple', '#9530cf'], ['violet', 'Violet', '#5d29d6'], ['slate', 'Slate', '#5f7695']];
   const SURFACES = [['default', 'Default'], ['neutral', 'Neutral gray'], ['warm', 'Warm'], ['slate', 'Slate blue'], ['midnight', 'Midnight'], ['black', 'True black']];
+
+  const TABS = [
+    { id: 'look', label: 'Look' },
+    { id: 'layout', label: 'Layout' },
+    { id: 'menu', label: 'Menu' },
+    { id: 'more', label: 'More' }
+  ];
 
   let binding = null;
 
@@ -53,8 +55,24 @@
       h('input', { type: 'checkbox', role: 'switch', id, 'data-setting': setting, 'data-label': label }));
   }
 
-  function section(title, ...children) {
-    return h('section', { class: 'sgyr-qs__section' }, h('h3', { class: 'sgyr-qs__section-title' }, title), ...children);
+  function card(title, ...children) {
+    return h('section', { class: 'sgyr-qs__card' }, h('h3', { class: 'sgyr-qs__section-title' }, title), ...children);
+  }
+
+  function perfHintText(mode) {
+    switch (mode) {
+      case 'full':
+        return 'Full visual effects, Today dashboard, and pop-outs.';
+      case 'lite':
+        return 'No blur, shadows, or animation — built for school Chromebooks.';
+      case 'minimal':
+        return 'Compact keyboard-first workspace (/, ?, j/k, g chords); Today & pop-outs off.';
+      case 'auto':
+      default:
+        return SGYR.settingsStore.deviceIsLowEnd()
+          ? 'Auto uses Balanced on this device.'
+          : 'Auto uses Full on this device.';
+    }
   }
 
   /* Profile menu editor --------------------------------------------------- */
@@ -108,10 +126,10 @@
     return grid;
   }
 
-  /** Section: four tile pickers and an editable list (account-menu.js). */
+  /** Card: four tile pickers and an editable list (account-menu.js). */
   function menuSection() {
     const AM = SGYR.accountMenu;
-    const wrap = h('section', { class: 'sgyr-qs__section sgyr-qs-menu', id: 'sgyr-qs-menu' }, h('h3', { class: 'sgyr-qs__section-title' }, 'Profile menu'));
+    const wrap = h('section', { class: 'sgyr-qs__card sgyr-qs-menu', id: 'sgyr-qs-menu' }, h('h3', { class: 'sgyr-qs__section-title' }, 'Profile menu'));
     if (!AM || !AM.layout) return wrap;
     const body = h('div', { class: 'sgyr-qs-menu__body' });
     wrap.append(body);
@@ -208,9 +226,9 @@
       } } }, 'Add link');
 
       body.replaceChildren(
-        h('p', { class: 'sgyr-qs__label' }, 'Tiles'),
+        h('p', { class: 'sgyr-qs__label' }, 'Pinned tiles'),
         tilePickers,
-        h('p', { class: 'sgyr-qs__label' }, 'List'),
+        h('p', { class: 'sgyr-qs__label' }, 'Menu list'),
         rows,
         add,
         h('details', { class: 'sgyr-qs-menu__link' },
@@ -272,73 +290,156 @@
       confirm.querySelector('button').focus();
     });
 
-    return section('Backup',
-      h('p', { class: 'sgyr-qs__hint' }, 'Settings, course names, school schedule, profile menu and custom links in one small file. No grades or messages.'),
+    return card('Backup',
+      h('p', { class: 'sgyr-qs__hint' }, 'Save or restore settings, schedule, and menu layout.'),
       h('div', { class: 'sgyr-qs-backup' },
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => save().catch(() => say('Couldn’t save a backup.', true)) } }, icon('download', { size: 14 }), 'Save backup'),
         restore),
       confirm, file, note);
   }
 
-  /** The settings view: { head, body, foot } elements, bound to the store. */
-  function render(onBack) {
+  /** The settings view: { head, tabs, body, foot } elements, bound to the store. */
+  function render(onBack, opts) {
     if (binding) binding.unsubscribe();
+    const optionsObj = opts || {};
+    const minimal = !!(SGYR.minimal && SGYR.minimal());
+    let activeTab = TABS.some((t) => t.id === optionsObj.tab) ? optionsObj.tab : 'look';
+
     const head = h('div', { class: 'sgyr-qs__head' },
       h('button', { type: 'button', class: 'sgyr-icon-button sgyr-qs__back', 'aria-label': 'Back to menu', on: { click: onBack } }, icon('arrowLeft', { size: 18 })),
       h('h2', { id: 'sgyr-qs-title', class: 'sgyr-qs__title' }, 'Redesign settings'));
 
+    const perfHint = h('p', { class: 'sgyr-qs__hint sgyr-qs__perf-hint' },
+      perfHintText(SGYR.state.settings ? SGYR.state.settings.performance : 'auto'));
+
+    const panels = {
+      look: [
+        card('Theme & colour',
+          segmented('sgyr-qs-theme', 'theme', 'Theme', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['contrast', 'Contrast']]),
+          h('fieldset', { class: 'sgyr-qs__group' },
+            h('legend', { class: 'sgyr-qs__label' }, 'Accent'),
+            h('div', { class: 'sgyr-qs__accents' },
+              ACCENTS.map(([value, label, color]) => h('label', { class: 'sgyr-qs__accent', title: label },
+                h('input', { type: 'radio', name: 'sgyr-qs-accent', 'data-setting': 'accentColor', value, 'aria-label': label, 'data-label': 'Accent colour' }),
+                h('span', { class: 'sgyr-qs__accent-dot', style: '--swatch: ' + color, 'aria-hidden': 'true' }))))),
+          select('sgyr-qs-surface', 'surfaceStyle', 'Background', SURFACES)),
+        card('Reading',
+          h('div', { class: 'sgyr-qs__row' },
+            h('span', { id: 'sgyr-qs-size', class: 'sgyr-qs__label' }, 'Text size'),
+            h('div', { class: 'sgyr-qs__stepper', 'data-stepper': 'textScale', role: 'group', 'aria-labelledby': 'sgyr-qs-size' },
+              h('button', { type: 'button', 'data-step': '-1', 'aria-label': 'Smaller text' }, '−'),
+              h('output', { 'data-stepper-value': true, 'aria-live': 'polite' }, '100%'),
+              h('button', { type: 'button', 'data-step': '1', 'aria-label': 'Larger text' }, '+'))),
+          select('sgyr-qs-font', 'font', 'Font', [['standard', 'Standard'], ['readable', 'Readable'], ['dyslexic', 'Dyslexia-friendly']]),
+          segmented('sgyr-qs-lh', 'lineHeight', 'Line spacing', [['standard', 'Normal'], ['relaxed', 'Relaxed'], ['loose', 'Loose']]),
+          select('sgyr-qs-width', 'readingWidth', 'Text width', [['narrow', 'Narrow'], ['standard', 'Standard'], ['wide', 'Wide'], ['full', 'Full']]))
+      ],
+      layout: [
+        card('Mode',
+          segmented('sgyr-qs-perf', 'performance', 'Performance', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Balanced'], ['minimal', 'Minimal']]),
+          perfHint),
+        card('Workspace',
+          segmented('sgyr-qs-density', 'density', 'Density', [['comfortable', 'Roomy'], ['standard', 'Standard'], ['compact', 'Compact']]),
+          h('div', { class: 'sgyr-qs__switches' },
+            toggle('sgyr-qs-wide', 'wideCourses', 'Full-width course pages', 'Course and assignment pages fill the window'),
+            toggle('sgyr-qs-hide-grades', 'hideHeaderGrades', 'Hide Grades in the header', 'Grades moves into this menu'),
+            toggle('sgyr-qs-hide-resources', 'hideHeaderResources', 'Hide Resources in the header', 'Resources moves into this menu')),
+          minimal ? null : segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
+        minimal ? null : card('Today',
+          segmented('sgyr-qs-today', 'todayMode', 'Show Today', [['separate', 'On its own'], ['home', 'Instead of Home']]),
+          h('div', { class: 'sgyr-qs__switches' },
+            toggle('sgyr-qs-today-btn', 'todayButton', 'Today button in the top bar'),
+            toggle('sgyr-qs-today-open', 'todayOnOpen', 'Open Today when Schoology opens', 'Once per browser session')),
+          h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-qs-today__open', on: { click: () => SGYR.today && SGYR.today.open() } }, 'Open Today'))
+      ].filter(Boolean),
+      menu: [
+        menuSection()
+      ],
+      more: [
+        card('Accessibility',
+          h('div', { class: 'sgyr-qs__switches' },
+            toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
+            toggle('sgyr-qs-focus', 'enhancedFocus', 'Stronger focus outline'),
+            toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts'))),
+        backupSection(),
+        card('About',
+          h('div', { class: 'sgyr-qs__row' },
+            h('span', { class: 'sgyr-qs__label' }, 'Release notes'),
+            h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-qs__about-btn', on: { click: openChangelog } }, 'What’s new', icon('arrowRight', { size: 14 }))))
+      ]
+    };
+
+    const panelEls = {};
+    const tabEls = {};
+
     const body = h('div', { class: 'sgyr-qs__body' },
-      section('Appearance',
-        segmented('sgyr-qs-theme', 'theme', 'Theme', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['contrast', 'Contrast']]),
-        h('fieldset', { class: 'sgyr-qs__group' },
-          h('legend', { class: 'sgyr-qs__label' }, 'Accent'),
-          h('div', { class: 'sgyr-qs__accents' },
-            ACCENTS.map(([value, label, color]) => h('label', { class: 'sgyr-qs__accent', title: label },
-              h('input', { type: 'radio', name: 'sgyr-qs-accent', 'data-setting': 'accentColor', value, 'aria-label': label, 'data-label': 'Accent colour' }),
-              h('span', { class: 'sgyr-qs__accent-dot', style: '--swatch: ' + color, 'aria-hidden': 'true' }))))),
-        select('sgyr-qs-surface', 'surfaceStyle', 'Background', SURFACES)),
-      section('Reading',
-        h('div', { class: 'sgyr-qs__row' },
-          h('span', { id: 'sgyr-qs-size', class: 'sgyr-qs__label' }, 'Text size'),
-          h('div', { class: 'sgyr-qs__stepper', 'data-stepper': 'textScale', role: 'group', 'aria-labelledby': 'sgyr-qs-size' },
-            h('button', { type: 'button', 'data-step': '-1', 'aria-label': 'Smaller text' }, '−'),
-            h('output', { 'data-stepper-value': true, 'aria-live': 'polite' }, '100%'),
-            h('button', { type: 'button', 'data-step': '1', 'aria-label': 'Larger text' }, '+'))),
-        select('sgyr-qs-font', 'font', 'Font', [['standard', 'Standard'], ['readable', 'Readable'], ['dyslexic', 'Dyslexia-friendly']]),
-        segmented('sgyr-qs-lh', 'lineHeight', 'Line spacing', [['standard', 'Normal'], ['relaxed', 'Relaxed'], ['loose', 'Loose']]),
-        select('sgyr-qs-width', 'readingWidth', 'Text width', [['narrow', 'Narrow'], ['standard', 'Standard'], ['wide', 'Wide'], ['full', 'Full']])),
-      section('Layout',
-        segmented('sgyr-qs-density', 'density', 'Density', [['comfortable', 'Roomy'], ['standard', 'Standard'], ['compact', 'Compact']]),
-        h('div', { class: 'sgyr-qs__switches' },
-          toggle('sgyr-qs-wide', 'wideCourses', 'Full-width course pages', 'Course and assignment pages fill the window'),
-          toggle('sgyr-qs-hide-grades', 'hideHeaderGrades', 'Hide Grades in the header', 'Grades moves into this menu'),
-          toggle('sgyr-qs-hide-resources', 'hideHeaderResources', 'Hide Resources in the header', 'Resources moves into this menu')),
-        segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
-      section('Today',
-        segmented('sgyr-qs-today', 'todayMode', 'Show Today', [['separate', 'On its own'], ['home', 'Instead of Home']]),
-        h('div', { class: 'sgyr-qs__switches' },
-          toggle('sgyr-qs-today-btn', 'todayButton', 'Today button in the top bar'),
-          toggle('sgyr-qs-today-open', 'todayOnOpen', 'Open Today when Schoology opens', 'Once per browser session')),
-        h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-qs-today__open', on: { click: () => SGYR.today && SGYR.today.open() } }, 'Open Today')),
-      menuSection(),
-      section('Accessibility',
-        h('div', { class: 'sgyr-qs__switches' },
-          toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
-          toggle('sgyr-qs-focus', 'enhancedFocus', 'Stronger focus outline'),
-          toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts')),
-        segmented('sgyr-qs-perf', 'performance', 'Performance', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Balanced'], ['minimal', 'Minimal']]),
-        h('p', { class: 'sgyr-qs__hint' }, 'Balanced drops blur, shadows and animation for school Chromebooks. Minimal gives you a compact UI and wider workspace with keyboard-first navigation (/, ?, j/k, g chords, centered ⌘K palette) and Today, pop-outs and the tour off. ' +
-          (SGYR.settingsStore.deviceIsLowEnd() ? 'Auto uses Balanced on this device.' : 'Auto uses Full on this device.'))),
-      backupSection(),
+      TABS.map((t) => {
+        const el = h('div', {
+          id: 'sgyr-qs-panel-' + t.id,
+          class: 'sgyr-qs__panel',
+          role: 'tabpanel',
+          'aria-labelledby': 'sgyr-qs-tab-' + t.id,
+          hidden: t.id !== activeTab
+        }, panels[t.id]);
+        panelEls[t.id] = el;
+        return el;
+      }),
       h('p', { class: 'sgyr-visually-hidden', role: 'status', 'data-status': true }));
+
+    function selectTab(id, focusTab) {
+      if (!panelEls[id]) return;
+      activeTab = id;
+      for (const t of TABS) {
+        const on = t.id === id;
+        tabEls[t.id].setAttribute('aria-selected', String(on));
+        tabEls[t.id].tabIndex = on ? 0 : -1;
+        panelEls[t.id].hidden = !on;
+      }
+      body.scrollTop = 0;
+      if (focusTab) tabEls[id].focus({ preventScroll: true });
+      if (typeof optionsObj.onResize === 'function') optionsObj.onResize();
+    }
+
+    const tabBar = h('div', { class: 'sgyr-qs__tabs', role: 'tablist', 'aria-label': 'Settings sections' },
+      TABS.map((t) => {
+        const on = t.id === activeTab;
+        const btn = h('button', {
+          type: 'button',
+          id: 'sgyr-qs-tab-' + t.id,
+          class: 'sgyr-qs__tab',
+          role: 'tab',
+          'aria-selected': String(on),
+          'aria-controls': 'sgyr-qs-panel-' + t.id,
+          tabindex: on ? '0' : '-1',
+          on: { click: () => selectTab(t.id, false) }
+        }, t.label);
+        tabEls[t.id] = btn;
+        return btn;
+      }));
+
+    tabBar.addEventListener('keydown', (event) => {
+      const idx = TABS.findIndex((t) => t.id === activeTab);
+      if (idx < 0) return;
+      let next = -1;
+      if (event.key === 'ArrowRight') next = (idx + 1) % TABS.length;
+      else if (event.key === 'ArrowLeft') next = (idx - 1 + TABS.length) % TABS.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = TABS.length - 1;
+      if (next < 0) return;
+      event.preventDefault();
+      selectTab(TABS[next].id, true);
+    });
 
     const foot = h('div', { class: 'sgyr-qs__foot' },
       h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: () => SGYR.settingsStore.save({ enabled: false }) } }, 'Turn off redesign'),
-      h('button', { type: 'button', class: 'sgyr-qs__link', on: { click: openChangelog } }, 'What’s new'),
       h('button', { type: 'button', class: 'sgyr-button sgyr-button--primary sgyr-qs__all', on: { click: openOptions } }, 'All settings', icon('arrowRight', { size: 14 })));
 
-    const view = h('div', { class: 'sgyr-qs', role: 'group', 'aria-labelledby': 'sgyr-qs-title' }, head, body, foot);
-    binding = SGYR.settingsUI.bind(view);
+    const view = h('div', { class: 'sgyr-qs', role: 'group', 'aria-labelledby': 'sgyr-qs-title' }, head, tabBar, body, foot);
+    binding = SGYR.settingsUI.bind(view, {
+      onRender: (settings) => {
+        perfHint.textContent = perfHintText(settings.performance);
+      }
+    });
     return view;
   }
 
@@ -352,8 +453,8 @@
     try { chrome.runtime.sendMessage({ type: 'sgyr:open-options' }); } catch (err) { SGYR.log.debug('open options failed', err); }
   }
 
-  function open() {
-    if (SGYR.accountMenu) SGYR.accountMenu.open('settings');
+  function open(tab) {
+    if (SGYR.accountMenu) SGYR.accountMenu.open('settings', tab);
   }
 
   function close() {

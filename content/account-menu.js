@@ -701,16 +701,10 @@
     panel.style.height = Math.min(want, max) + 'px';
   }
 
-  /** Open Redesign settings scrolled to the Profile menu editor. */
+  /** Open Redesign settings directly on the Profile menu tab. */
   function editMenu() {
-    if (!isOpen()) open('settings');
-    else showView('settings');
-    setTimeout(() => {
-      // Scroll the settings list only (scrollIntoView would also move the panel).
-      const section = settingsView && settingsView.querySelector('#sgyr-qs-menu');
-      const list = section && section.closest('.sgyr-qs__body');
-      if (list) list.scrollTo({ top: list.scrollTop + section.getBoundingClientRect().top - list.getBoundingClientRect().top - 8, behavior: 'smooth' });
-    }, 450);
+    if (!isOpen()) open('settings', 'menu');
+    else showView('settings', 'menu');
   }
 
   /** The search view: a text field that filters results right below it. */
@@ -749,8 +743,8 @@
     if (currentView !== 'search' && SGYR.palette) SGYR.palette.unembed();
     let focusTarget = null;
     if (currentView === 'settings') {
-      settingsView.replaceChildren(SGYR.quickSettings.render(() => showView('main')));
-      focusTarget = settingsView.querySelector('input:checked, input, button');
+      settingsView.replaceChildren(SGYR.quickSettings.render(() => showView('main'), { tab: initial, onResize: fitHeight }));
+      focusTarget = settingsView.querySelector('.sgyr-qs__tab[aria-selected="true"], input:checked, input, button');
     } else if (currentView === 'dev' && SGYR.devTools) {
       settingsView.replaceChildren(SGYR.devTools.render(() => showView('main')));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
@@ -798,7 +792,7 @@
     heightObserver.observe(settingsView, { childList: true, subtree: true });
   }
 
-  function open(view) {
+  function open(view, initial) {
     if (!panel) return;
     if (SGYR.navMenus) SGYR.navMenus.close();
     clearTimeout(closingTimer);
@@ -809,7 +803,7 @@
     trigger.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-instant');
     mainView.classList.remove('is-settled');
-    showView(view);
+    showView(view, initial);
     requestAnimationFrame(() => panel.classList.remove('is-instant'));
     refreshExtras();
     // Keep the Today strip current while the menu stays open.
