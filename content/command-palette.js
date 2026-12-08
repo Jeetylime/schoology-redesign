@@ -2,8 +2,11 @@
  * Schoology Redesign — command palette (Ctrl+K / Cmd+K).
  *
  * Accessibility
- *  - Native <dialog> opened with showModal(): the rest of the page is inert,
- *    Escape closes it, and focus returns to where it was.
+ *  - A <dialog> opened with show() and marked aria-modal, over a backdrop of
+ *    its own: Tab stays inside it, Escape and the backdrop close it, and
+ *    focus returns to where it was. (showModal() made the whole page inert,
+ *    which restyles every element on open and again on close: ~100 ms each
+ *    on Home.)
  *  - The search field is a combobox controlling a listbox; the highlighted
  *    option is exposed through aria-activedescendant and aria-selected.
  *  - Result counts and the empty state are announced politely.
@@ -28,6 +31,7 @@
   const KIND_LABEL = { folder: 'Folder', link: 'Link', discussion: 'Discussion', assignment: 'Assignment', test: 'Test or quiz', page: 'Page', file: 'File' };
 
   let dialog = null;
+  let backdrop = null;
   let input = null;
   let listbox = null;
   let emptyState = null;
@@ -44,6 +48,8 @@
   let subjectMap = new Map();
   let embedded = null; // { field } while results show inside the account menu
   let cachedPool = null;
+  let poolAt = 0; // when cachedPool was built
+  let renderedFor = null; // { pool, raw, box } of the list on screen
   let scrollRaf = 0;
 
   /* ------------------------------------------------------------------ */
@@ -275,38 +281,47 @@
   /* Matching                                                            */
   /* ------------------------------------------------------------------ */
 
-  /** "pc" → Pre-Calculus, "cs" → Computer Science: word initials only. */
-  function initialsMatch(q, title) {
-    const initials = title.split(/[\s\-–:·()/&]+/).filter(Boolean).map((w) => w[0]).join('');
-    return initials.startsWith(q);
+  const WORD_SPLIT = /[\s\-–:·()/&,]+/;
+
+  /** Lower-cased search fields, computed once per item (not per keystroke). */
+  function prep(item) {
+    if (item._t !== undefined) return item;
+    const title = item.title.toLowerCase();
+    item._t = title;
+    item._hay = [title, item.subtitle || '', item.keywords || '', item.group].join(' ').toLowerCase();
+    item._names = [title, ...(item.aliases || []).map((a) => a.toLowerCase())].map((name) => ({
+      name,
+      words: name.split(/[\s\-–:·()/]+/),
+      initials: name.split(/[\s\-–:·()/&]+/).filter(Boolean).map((w) => w[0]).join('')
+    }));
+    item._words = [item.subtitle || '', item.keywords || ''].join(' ').toLowerCase().split(WORD_SPLIT);
+    return item;
   }
 
-  function score(item, query) {
-    const title = item.title.toLowerCase();
-    const hay = [title, item.subtitle || '', item.keywords || '', item.group].join(' ').toLowerCase();
-    const tokens = query.split(/\s+/).filter(Boolean);
+  function score(item, query, tokens) {
+    prep(item);
+    const title = item._t;
     if (tokens.length > 1) {
       if (title.startsWith(query) || title.includes(' ' + query)) return 95;
-      if (!tokens.every((t) => hay.includes(t))) return 0;
+      if (!tokens.every((t) => item._hay.includes(t))) return 0;
       return 60 + (title.startsWith(tokens[0]) ? 10 : 0);
     }
     const q = tokens[0];
     // Courses also match their official name ("AP Computer Science A").
-    const names = [title, ...(item.aliases || []).map((a) => a.toLowerCase())];
-    const nameScore = (name) => {
-      if (name === q) return 100;
-      if (name.startsWith(q)) return 90;
-      if (name.split(/[\s\-–:·()/]+/).some((word) => word.startsWith(q))) return 80;
-      if (name.includes(q)) return 70;
-      if (q.length >= 2 && initialsMatch(q, name)) return 60;
-      return 0;
-    };
-    const best = Math.max(...names.map(nameScore));
+    let best = 0;
+    for (const n of item._names) {
+      let v = 0;
+      if (n.name === q) v = 100;
+      else if (n.name.startsWith(q)) v = 90;
+      else if (n.words.some((word) => word.startsWith(q))) v = 80;
+      else if (n.name.includes(q)) v = 70;
+      else if (q.length >= 2 && n.initials.startsWith(q)) v = 60;
+      if (v > best) best = v;
+    }
     if (best) return best;
     // Other fields (official name, course, keywords): whole-word starts only,
     // so "chem" no longer matches "theme" or "Lunch Semester".
-    const words = [item.subtitle || '', item.keywords || ''].join(' ').toLowerCase().split(/[\s\-–:·()/&,]+/);
-    if (words.some((word) => word.startsWith(q))) return 50;
+    if (item._words.some((word) => word.startsWith(q))) return 50;
     return 0;
   }
 
@@ -360,12 +375,22 @@
     const prefix = PREFIX_GROUPS[raw[0]] ? raw[0] : '';
     const query = (prefix ? raw.slice(1) : raw).trim().toLowerCase();
     const allowed = prefix ? PREFIX_GROUPS[prefix] : null;
-    const items = cachedPool || (cachedPool = allItems(true));
+    if (!cachedPool) {
+      cachedPool = allItems(true);
+      poolAt = Date.now();
+    }
+    const items = cachedPool;
+    // Same text, same pool, list already drawn (reopening): keep the DOM.
+    if (renderedFor && renderedFor.pool === items && renderedFor.raw === raw && renderedFor.box === listbox.parentNode && options.length) {
+      setActive(0, { scrollTop: true });
+      return;
+    }
     const grouped = new Map(GROUP_ORDER.map((g) => [g, []]));
+    const tokens = query.split(/\s+/).filter(Boolean);
     for (const item of items) {
       if (!query && !prefix && item.group === 'Materials') continue;
       if (allowed && !allowed.includes(item.group)) continue;
-      const s = query ? score(item, query) : 1;
+      const s = query ? score(item, query, tokens) : 1;
       if (s > 0) grouped.get(item.group).push({ item, s });
     }
     if (query && !prefix) {
@@ -419,6 +444,7 @@
       announce(options.length + (options.length === 1 ? ' result.' : ' results.'));
     }
     setActive(options.length ? 0 : -1, { scrollTop: true });
+    renderedFor = { pool: items, raw, box: listbox.parentNode };
   }
 
   function setActive(index, opts) {
@@ -597,11 +623,12 @@
       h('span', null, h('kbd', { class: 'sgyr-kbd' }, 'Shift'), h('kbd', { class: 'sgyr-kbd' }, 'Enter'), ' new tab'),
       h('span', null, h('kbd', { class: 'sgyr-kbd' }, 'Esc'), ' close'));
 
-    dialog = owned(h('dialog', { id: 'sgyr-palette', class: 'sgyr-palette', 'aria-labelledby': 'sgyr-palette-title' },
+    backdrop = owned(h('div', { class: 'sgyr-palette-backdrop', hidden: true, 'aria-hidden': 'true', on: { click: () => close() } }));
+    dialog = owned(h('dialog', { id: 'sgyr-palette', class: 'sgyr-palette', 'aria-modal': 'true', 'aria-labelledby': 'sgyr-palette-title' },
       h('h2', { id: 'sgyr-palette-title', class: 'sgyr-visually-hidden' }, 'Search and go to'),
       h('div', { class: 'sgyr-palette__search' },
         icon('search', { size: 20, className: 'sgyr-palette__search-icon' }),
-        input,
+        SGYR.dom.fieldForm(input),
         closeButton),
       h('div', { class: 'sgyr-palette__body' }, listbox, emptyState, helpView),
       hint,
@@ -625,6 +652,29 @@
       event.preventDefault();
       close();
     }, { signal });
+    // Not a modal dialog (see top): Escape and Tab are handled here.
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = Array.from(dialog.querySelectorAll('input, button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => el.getClientRects().length);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }, { signal });
+    // Focus that leaves the dialog (a click elsewhere is caught by the
+    // backdrop) comes straight back.
+    dialog.addEventListener('focusout', (event) => {
+      if (!dialog.open || embedded) return;
+      const next = event.relatedTarget;
+      if (next && !dialog.contains(next)) requestAnimationFrame(() => { if (dialog && dialog.open && !embedded) input.focus({ preventScroll: true }); });
+    }, { signal });
     // Clicking the backdrop (the dialog element itself, outside its box) closes.
     dialog.addEventListener('click', (event) => {
       if (event.target !== dialog) return;
@@ -633,7 +683,7 @@
       if (!inside) close();
     }, { signal });
 
-    document.body.appendChild(dialog);
+    document.body.append(backdrop, dialog);
     SGYR.destinations.load().then((dir) => {
       directory = dir;
       subjectMap = SGYR.courseNames.assignSubjects(dir.courses || []);
@@ -718,10 +768,13 @@
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (SGYR.navigation) SGYR.navigation.close();
     input.value = '';
-    cachedPool = null;
+    // Results built within the last minute are reused (fresh data clears
+    // the pool as it arrives); older ones are rebuilt for the live To-Do.
+    if (Date.now() - poolAt > 60000) cachedPool = null;
     mode = 'search';
     helpView.hidden = true;
-    dialog.showModal();
+    backdrop.hidden = false;
+    dialog.show();
     render();
     input.focus();
     loadExtras();
@@ -732,22 +785,45 @@
     return mode === 'search' && !!(embedded || (dialog && dialog.open));
   }
 
-  function loadExtras() {
-    SGYR.destinations.ensureFresh();
+  let warmed = null;
+
+  /** Read the saved materials, recent pages and To-Do copy into memory (idle, or on open). */
+  function warm() {
+    // Minimal opens this palette for every search: build it ahead of time.
+    if (SGYR.state.active && SGYR.minimal && SGYR.minimal() && (!dialog || !dialog.isConnected)) build();
+    if (warmed) return warmed;
+    const tasks = [];
     if (SGYR.library) {
-      SGYR.library.items().then((lib) => {
+      tasks.push(SGYR.library.items().then((lib) => {
         library = lib;
         cachedPool = null;
-        if (showing()) render();
-      }).catch(() => {});
+      }).catch(() => {}));
     }
-    if (SGYR.homePage && SGYR.homePage.cachedDue && !(SGYR.homePage.dueSoon && SGYR.homePage.dueSoon().length)) {
-      SGYR.homePage.cachedDue().then((list) => {
+    if (SGYR.homePage && SGYR.homePage.cachedDue) {
+      tasks.push(SGYR.homePage.cachedDue().then((list) => {
         cachedDue = list;
         cachedPool = null;
-        if (showing()) render();
+      }).catch(() => {}));
+    }
+    warmed = Promise.all(tasks).finally(() => { setTimeout(() => { warmed = null; }, 30000); });
+    // Minimal: draw the empty-query list too, so the first open only shows it.
+    if (SGYR.minimal && SGYR.minimal() && dialog && !showing()) {
+      warmed.then(() => {
+        if (!dialog || showing() || !input) return;
+        input.value = '';
+        SGYR.safe('palette prerender', render);
       });
     }
+    return warmed;
+  }
+
+  function loadExtras() {
+    SGYR.destinations.ensureFresh();
+    const before = cachedPool;
+    warm().then(() => {
+      // Repaint only when the warm-up changed the list (first open on a page).
+      if (cachedPool !== before && showing()) render();
+    });
   }
 
   /**
@@ -795,7 +871,6 @@
   function close() {
     cancelAnimationFrame(scrollRaf);
     scrollRaf = 0;
-    cachedPool = null;
     if (embedded) {
       unembed();
       if (SGYR.accountMenu) SGYR.accountMenu.close(false);
@@ -803,6 +878,7 @@
     }
     if (!dialog || !dialog.open) return;
     dialog.close();
+    if (backdrop) backdrop.hidden = true;
     clearTimeout(statusTimer);
     const target = returnFocus;
     returnFocus = null;
@@ -822,6 +898,8 @@
 
   function stop() {
     if (dialog && dialog.open) dialog.close();
+    if (backdrop) backdrop.hidden = true;
+    backdrop = null;
     clearTimeout(statusTimer);
     cancelAnimationFrame(scrollRaf);
     scrollRaf = 0;
@@ -836,7 +914,9 @@
     activeIndex = -1;
     returnFocus = null;
     embedded = null;
+    renderedFor = null;
+    poolAt = 0;
   }
 
-  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, stop, embed, unembed, get isOpen() { return !!(dialog && dialog.open); } });
+  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, stop, embed, unembed, warm, get isOpen() { return !!(dialog && dialog.open); } });
 })();

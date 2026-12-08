@@ -113,6 +113,23 @@
       }
     }, { capture: true, signal: SGYR.session.signal });
 
+    // Pointing at a course starts its PowerSchool assignments loading (into
+    // the still-hidden panel), so the click opens a finished list.
+    const preload = () => {
+      if (!courseEl.hasAttribute('data-sgyr-ps-course')) return;
+      const panel = courseEl.querySelector(':scope > .sgyr-ps-assignments');
+      if (panel && panel._loadPs && !panel.dataset.loaded) {
+        panel.dataset.loaded = '1';
+        panel._loadPs();
+      }
+    };
+    // A short dwell, so sweeping the pointer down the list doesn't read every course.
+    let dwell = 0;
+    link.addEventListener('pointerenter', () => { clearTimeout(dwell); dwell = setTimeout(preload, 120); }, { signal: SGYR.session.signal });
+    link.addEventListener('pointerleave', () => clearTimeout(dwell), { signal: SGYR.session.signal });
+    link.addEventListener('focus', preload, { signal: SGYR.session.signal });
+    reportStops.push(() => clearTimeout(dwell));
+
     reportEntries.push({ courseEl, link, id, title, section, grade });
     reportStops.push(() => {
       item.style.removeProperty('order');
@@ -246,6 +263,27 @@
     else paintCoursePowerSchool();
   }
 
+  const expandedChecks = new Map();
+  let expandedRaf = 0;
+  let expandedTimer = 0;
+
+  function queueExpandedCheck(toggle, table) {
+    expandedChecks.set(toggle, table);
+    if (expandedRaf || expandedTimer) return;
+    expandedRaf = requestAnimationFrame(() => {
+      expandedRaf = 0;
+      expandedTimer = setTimeout(() => {
+        expandedTimer = 0;
+        const batch = Array.from(expandedChecks);
+        expandedChecks.clear();
+        for (const [t, tb] of batch) {
+          if (!t.isConnected || !tb.isConnected) continue;
+          setExpanded(t, !tb.hidden && tb.style.display !== 'none' && tb.offsetParent !== null);
+        }
+      }, 0);
+    });
+  }
+
   function syncCourse(courseEl) {
     for (const row of courseEl.querySelectorAll(SGYR.sel.get('grades.expandableRow'))) {
       const toggle = row.querySelector(SGYR.sel.get('grades.rowToggle'));
@@ -261,7 +299,9 @@
       if (courseEl.hasAttribute('data-sgyr-ps-course')) {
         setExpanded(courseToggle, courseEl.classList.contains('is-ps-open'));
       } else if (table) {
-        setExpanded(courseToggle, !table.hidden && table.style.display !== 'none' && table.offsetParent !== null);
+        // offsetParent needs a full layout: read it after the frame has
+        // painted (layout is clean then) instead of mid start-up (~110 ms).
+        queueExpandedCheck(courseToggle, table);
       }
     }
   }
@@ -289,7 +329,7 @@
 
     const filterWrap = h('label', { class: 'sgyr-filter-wrap' },
       icon('search', { size: 15 }),
-      input,
+      SGYR.dom.fieldForm(input),
       countEl,
       clearBtn);
 
@@ -536,6 +576,11 @@
   }
 
   function stop() {
+    cancelAnimationFrame(expandedRaf);
+    clearTimeout(expandedTimer);
+    expandedRaf = 0;
+    expandedTimer = 0;
+    expandedChecks.clear();
     SGYR.appearance.setFlag('grades-blur', null);
     if (psUnsub) { psUnsub(); psUnsub = null; }
     clearPowerSchoolNodes();

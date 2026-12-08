@@ -21,6 +21,7 @@
   let badgeWrap = null;
   let badge = null;
   let dialog = null;
+  let modal = null;
   let body = null;
   let status = null;
   let returnFocus = null;
@@ -82,7 +83,9 @@
     if (!header) return;
     header.before(badgeWrap);
     renderBadge();
-    placeBadge();
+    // Placed in the next frame, before it paints: measuring now would force
+    // a layout of the whole page in the middle of start-up.
+    schedulePlace();
     resizeObserver = new ResizeObserver(schedulePlace);
     resizeObserver.observe(header);
     const navList = document.querySelector('#header nav[aria-label="Header Navigation"] > ul');
@@ -406,8 +409,8 @@
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--primary', on: { click: () => close() } }, 'Done')),
       status));
     dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); }, { signal: SGYR.session.signal });
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); }, { signal: SGYR.session.signal });
     document.body.appendChild(dialog);
+    modal = SGYR.dom.lightModal(dialog, close);
   }
 
   function open() {
@@ -418,14 +421,14 @@
     if (SGYR.palette) SGYR.palette.close();
     if (SGYR.quickSettings) SGYR.quickSettings.close();
     render();
-    dialog.showModal();
+    modal.show();
     const first = dialog.querySelector('select:not([disabled]), input');
     if (first) first.focus();
   }
 
   function close() {
     if (!dialog || !dialog.open) return;
-    dialog.close();
+    modal.hide();
     const target = returnFocus;
     returnFocus = null;
     if (target && target.isConnected) target.focus({ preventScroll: true });
@@ -442,7 +445,8 @@
   }
 
   function stop() {
-    if (dialog && dialog.open) dialog.close();
+    if (dialog && dialog.open) modal.hide();
+    modal = null;
     if (resizeObserver) resizeObserver.disconnect();
     resizeObserver = null;
     dialog = null;

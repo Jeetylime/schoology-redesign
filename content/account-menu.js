@@ -270,6 +270,7 @@
     const attrs = { class: 'sgyr-am__item', 'aria-label': opts.label + (opts.sub ? ', ' + opts.sub : '') + (opts.count ? ', ' + opts.count + ' unread' : '') };
     if (opts.title) attrs.title = opts.title;
     if (opts.tile) attrs['data-tile'] = opts.tile;
+    else if (opts.key) attrs['data-key'] = opts.key;
     return opts.href
       ? h('a', Object.assign(attrs, { href: opts.href }, opts.newTab ? { target: '_blank', rel: 'noopener' } : {}), content)
       : h('button', Object.assign(attrs, { type: 'button', on: { click: () => { if (!opts.keepOpen) close(false); opts.run(); } } }), content);
@@ -580,7 +581,7 @@
     field.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || (event.key === 'ArrowDown' && field.value)) { event.preventDefault(); showView('search', field.value); }
     });
-    return h('label', { class: 'sgyr-am__search' }, glyph('search', 16), field, hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, hint) : null);
+    return h('label', { class: 'sgyr-am__search' }, glyph('search', 16), SGYR.dom.fieldForm(field), hint ? h('kbd', { class: 'sgyr-am__hint', 'aria-hidden': 'true' }, hint) : null);
   }
 
   /** Grades / Resources hidden from the header: rows in the list (unless pinned). */
@@ -675,13 +676,13 @@
         ...list.map((key) => {
           const opts = entryOpts(key);
           // List rows share one calm style; courses keep their subject icon.
-          return opts ? item(Object.assign({}, opts, { compact: true, tone: 'slate', sub: '', count: opts.count || 0, chevron: !!(opts.keepOpen && key !== 'theme') })) : null;
+          return opts ? item(Object.assign({}, opts, { key, compact: true, tone: 'slate', sub: '', count: opts.count || 0, chevron: !!(opts.keepOpen && key !== 'theme') })) : null;
         }).filter(Boolean))
     ].filter(Boolean));
   }
 
-  /** Data the main view shows that comes from the network or storage. */
-  function refreshExtras() {
+  /** Load what the tiles show from the network or storage; resolves true if it changed. */
+  function loadExtras() {
     const tasks = [];
     const before = JSON.stringify([dueInfo, nextEvent]);
     if (SGYR.accountViews && tiles.includes('due')) {
@@ -690,14 +691,19 @@
     if (SGYR.accountViews && tiles.includes('calendar')) {
       tasks.push(SGYR.accountViews.nextEvent().then((ev) => { nextEvent = ev; }));
     }
+    return Promise.all(tasks).then(() => JSON.stringify([dueInfo, nextEvent]) !== before);
+  }
+
+  /** Data the main view shows that comes from the network or storage. */
+  function refreshExtras() {
     // Grade Report is a slow page: start reading it as soon as Grades is reachable.
     if (SGYR.accountViews && (tiles.includes('grades') || list.includes('grades') || (SGYR.state.settings || {}).hideHeaderGrades)) {
       // Not in the lite profile: the Grade Report is a heavy page to parse.
       if (!SGYR.lite()) SGYR.accountViews.prefetchGrades();
     }
-    Promise.all(tasks).then(() => {
+    loadExtras().then((changed) => {
       // Rebuild only when the loaded data changed what the tiles show.
-      if (JSON.stringify([dueInfo, nextEvent]) === before) return;
+      if (!changed) return;
       if (!isOpen() || currentView !== 'main' || mainView.querySelector('.sgyr-am__picker')) return;
       const input = mainView.querySelector('.sgyr-am__search-input');
       if (input && input.value) return;
@@ -767,7 +773,7 @@
     const view = h('div', { class: 'sgyr-am-search', role: 'search' },
       h('div', { class: 'sgyr-qs__head sgyr-am-search__head' },
         h('button', { type: 'button', class: 'sgyr-icon-button sgyr-qs__back', 'aria-label': 'Back to menu', on: { click: () => showView('main') } }, icon('arrowLeft', { size: 18 })),
-        h('label', { class: 'sgyr-am-search__box' }, icon('search', { size: 16 }), field)),
+        h('label', { class: 'sgyr-am-search__box' }, icon('search', { size: 16 }), SGYR.dom.fieldForm(field))),
       results);
     if (SGYR.palette) SGYR.palette.embed(results, field);
     if (initial) {
@@ -780,7 +786,7 @@
   /** Slide between the menu and a second view (settings or search). */
   const DETAIL_VIEWS = ['settings', 'search', 'dev', 'notifications', 'messages', 'profile', 'due', 'grades', 'notes'];
 
-  function showView(name, initial) {
+  function showView(name, initial, deferFocus) {
     currentView = DETAIL_VIEWS.includes(name) ? name : 'main';
     closePicker();
     const back = () => showView('main');
@@ -838,7 +844,20 @@
     fitHeight();
     // Feeds load after the view is shown: refit when the content changes.
     if (currentView !== 'main' && currentView !== 'search') watchHeight();
-    if (focusTarget) focusTarget.focus({ preventScroll: true });
+    if (!focusTarget) return;
+    if (deferFocus && currentView === 'main' && focusTarget.tagName === 'INPUT') {
+      // The first focus of a text field after a page loads costs the browser
+      // ~30–50 ms (it sets up text input). Paint the menu first and focus the
+      // field right after; nobody types within that frame.
+      requestAnimationFrame(() => setTimeout(() => {
+        if (!isOpen() || currentView !== 'main' || mainView.contains(document.activeElement)) return;
+        // Looked up again: fresh data may have rebuilt the view meanwhile.
+        const field = mainView.querySelector('.sgyr-am__search-input');
+        if (field) field.focus({ preventScroll: true });
+      }, 0));
+      return;
+    }
+    focusTarget.focus({ preventScroll: true });
   }
 
   let heightObserver = null;
@@ -871,10 +890,48 @@
     });
   }
 
+  // Pointing at a tile or row starts reading what its view shows.
+  const WARM_KINDS = { notifications: 'notifications', messages: 'messages', grades: 'grades', profile: 'profile' };
+  const warmKind = {};
+
+  function bindWarm(view) {
+    const onIntent = (event) => {
+      const el = event.target instanceof Element ? event.target.closest('[data-tile], [data-key], .sgyr-am__head-text') : null;
+      if (!el || !SGYR.accountViews) return;
+      const kind = el.classList.contains('sgyr-am__head-text') ? 'profile' : WARM_KINDS[el.dataset.tile || el.dataset.key];
+      if (!kind) return;
+      if (!warmKind[kind]) warmKind[kind] = SGYR.throttleWarm(() => SGYR.accountViews.prefetch(kind), 20000);
+      warmKind[kind]();
+    };
+    view.addEventListener('pointerover', onIntent);
+    view.addEventListener('focusin', onIntent);
+  }
+
+  /**
+   * Hover / focus on the trigger: build the menu and start the light reads
+   * (unread lists, next event) so the click shows a finished panel.
+   */
+  const warmMenu = SGYR.throttleWarm(() => {
+    if (!wrap || isOpen()) return;
+    ensurePanel();
+    if (!panel) return;
+    const ttl = SGYR.lite() ? 60000 : 30000;
+    if (!(builtAt && Date.now() - builtAt < ttl && !layoutDirty)) buildPanel();
+    const AV = SGYR.accountViews;
+    if (!AV) return;
+    const shown = tiles.concat(list);
+    if (shown.includes('notifications')) AV.prefetch('notifications');
+    if (shown.includes('messages')) AV.prefetch('messages');
+    // Tile data (next event, what's due): rebuilt now, hidden, so the click
+    // shows the finished menu instead of drawing it twice.
+    loadExtras().then((changed) => { if (changed && !isOpen()) buildPanel(); }).catch(() => {});
+  }, 20000);
+
   function ensurePanel() {
     if (panel || !wrap) return;
     mainView = h('div', { class: 'sgyr-am__view sgyr-am__view--main' });
     bindMainKeys(mainView);
+    bindWarm(mainView);
     settingsView = h('div', { class: 'sgyr-am__view sgyr-am__view--settings' });
     panel = h('div', { id: 'sgyr-am-panel', class: 'sgyr-am__panel', hidden: true, 'data-view': 'main' },
       h('div', { class: 'sgyr-am__track' }, mainView, settingsView));
@@ -903,7 +960,7 @@
     trigger.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-instant');
     mainView.classList.remove('is-settled');
-    showView(view, initial);
+    showView(view, initial, true);
     requestAnimationFrame(() => panel.classList.remove('is-instant'));
     refreshExtras();
     // Keep the Today strip current while the menu stays open.
@@ -947,18 +1004,42 @@
   function start() {
     const header = document.getElementById('header');
     if (!header || !rightList()) return;
+    // A mouse opens the menu on press (~100 ms sooner than on release); the
+    // click that follows is swallowed. Keyboard and touch use the click.
+    let pressedAt = 0;
     trigger = h('button', {
       type: 'button',
       class: 'sgyr-am__trigger',
       'aria-expanded': 'false',
       'aria-controls': 'sgyr-am-panel',
-      on: { click: () => (isOpen() ? close(true) : open()) }
+      on: {
+        pointerdown: (event) => {
+          if (event.pointerType !== 'mouse' || event.button !== 0) return;
+          pressedAt = Date.now();
+          if (isOpen()) close(true);
+          else open();
+        },
+        // Keep focus where open() put it (the search field), not on the trigger.
+        mousedown: (event) => { if (pressedAt && Date.now() - pressedAt < 1000) event.preventDefault(); },
+        click: (event) => {
+          if (pressedAt && Date.now() - pressedAt < 1500 && event.detail > 0) { pressedAt = 0; return; }
+          pressedAt = 0;
+          if (isOpen()) close(true);
+          else open();
+        },
+        pointerenter: warmMenu,
+        focus: warmMenu
+      }
     });
     wrap = owned(h('div', { id: 'sgyr-am', class: 'sgyr-am' }, trigger));
     header.before(wrap);
     SGYR.appearance.setFlag('fold', 'on');
     renderTrigger();
-    place();
+    // Reading the header's position here would force a layout of the whole
+    // newly-styled page in the middle of start-up (~300 ms on Home), and the
+    // page lays out again a moment later anyway. The next frame reads it
+    // once, before that frame paints.
+    schedulePlace();
     loadTiles();
     SGYR.settingsStore.kv.get('sgyrProfileName', '').then((n) => {
       if (n && !savedName) { savedName = n; renderTrigger(); }

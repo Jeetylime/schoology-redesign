@@ -226,7 +226,8 @@ html.sgyr .sgyr-amv__row.is-skeleton { cursor: default; }
 html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lead { width: 32px; height: 32px; border-radius: 50%; background: var(--sgyr-surface-3); }
 html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span { display: block; height: 10px; margin: 4px 0; border-radius: 4px; background: var(--sgyr-surface-3); }
 html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span:last-child { width: 50%; }
-html.sgyr .sgyr-amv__row.is-skeleton :is(.sgyr-amv__lead, .sgyr-amv__lines > span) { animation: sgyr-amv-pulse 1.2s ease-in-out infinite; }
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lead:not(sgyr-s),
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span { animation: sgyr-amv-pulse 1.2s ease-in-out infinite; }
 @keyframes sgyr-amv-pulse { 50% { opacity: 0.5; } }
 
 /* Profile subview */
@@ -429,7 +430,8 @@ html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__trend {
   opacity: 0.7;
 }
 
-html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible) :is(.sgyr-amv__grade, .sgyr-amv__trend) {
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible) .sgyr-amv__grade,
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible) .sgyr-amv__trend {
   filter: none;
   opacity: 1;
 }

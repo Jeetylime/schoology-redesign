@@ -100,19 +100,28 @@
     return new Promise((resolve) => {
       const observeRoot = scope === document ? document.documentElement : scope;
       let done = false;
+      let check = 0;
       const finish = (value) => {
         if (done) return;
         done = true;
         mo.disconnect();
         clearTimeout(timer);
+        clearTimeout(check);
         resolve(value);
       };
+      // While a page loads it mutates hundreds of times; search the document
+      // at most every 32 ms instead of after every batch. (A timer, not
+      // requestAnimationFrame: background tabs don't paint.)
       const mo = new MutationObserver(() => {
-        const found = scope.querySelector(selector);
-        if (found) finish(found);
+        if (check) return;
+        check = setTimeout(() => {
+          check = 0;
+          const found = scope.querySelector(selector);
+          if (found) finish(found);
+        }, 32);
       });
       mo.observe(observeRoot, { childList: true, subtree: true });
-      const timer = setTimeout(() => finish(null), timeout);
+      const timer = setTimeout(() => finish(scope.querySelector(selector)), timeout);
       SGYR.session.signal.addEventListener('abort', () => finish(null), { once: true });
     });
   }

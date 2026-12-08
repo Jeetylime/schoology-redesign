@@ -22,8 +22,32 @@ html.sgyr .sgyr-visually-hidden {
   border: 0 !important;
 }
 
-html.sgyr :is(div, section, nav, ul, ol, li, p, span, button, a, input, dialog, aside, header, footer)[data-sgyr-owned][hidden],
-html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] :is(div, section, nav, ul, ol, li, p, span, button, a, input)[hidden] {
+html.sgyr div[data-sgyr-owned][hidden],
+html.sgyr section[data-sgyr-owned][hidden],
+html.sgyr nav[data-sgyr-owned][hidden],
+html.sgyr ul[data-sgyr-owned][hidden],
+html.sgyr ol[data-sgyr-owned][hidden],
+html.sgyr li[data-sgyr-owned][hidden],
+html.sgyr p[data-sgyr-owned][hidden],
+html.sgyr span[data-sgyr-owned][hidden],
+html.sgyr button[data-sgyr-owned][hidden],
+html.sgyr a[data-sgyr-owned][hidden],
+html.sgyr input[data-sgyr-owned][hidden],
+html.sgyr dialog[data-sgyr-owned][hidden],
+html.sgyr aside[data-sgyr-owned][hidden],
+html.sgyr header[data-sgyr-owned][hidden],
+html.sgyr footer[data-sgyr-owned][hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] div[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] section[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] nav[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] ul[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] ol[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] li[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] p[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] span[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] button[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] a[hidden],
+html.sgyr :is(div, section, nav, dialog, aside, header, footer)[data-sgyr-owned] input[hidden] {
   display: none !important;
 }
 
@@ -35,7 +59,9 @@ html.sgyr :focus-visible {
 }
 
 /* Elements that are focused programmatically and not keyboard targets. */
-html.sgyr :is(#main, #main-inner, [tabindex="-1"]):focus:not(:focus-visible) {
+html.sgyr #main:focus:not(:focus-visible),
+html.sgyr #main-inner:focus:not(:focus-visible),
+html.sgyr [tabindex="-1"]:not(#sgyr-s):focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -90,11 +116,13 @@ html.sgyr #body #main-content-wrapper .navbtn {
 /* Sprite-based icon controls keep their drawn size (enlarging them would
    reveal neighbouring sprite glyphs); an invisible pseudo-element extends
    the clickable area to at least 24 × 24 px instead. */
-html.sgyr #body #main-content-wrapper :is(.folder-expander, .delete-btn) {
+html.sgyr #body #main-content-wrapper .folder-expander,
+html.sgyr #body #main-content-wrapper .delete-btn {
   position: relative;
 }
 
-html.sgyr #body #main-content-wrapper :is(.folder-expander, .delete-btn)::after {
+html.sgyr #body #main-content-wrapper .folder-expander::after,
+html.sgyr #body #main-content-wrapper .delete-btn::after {
   content: "";
   position: absolute;
   inset: -6px;
@@ -108,8 +136,40 @@ html.sgyr[data-sgyr-motion="reduce"] {
   scroll-behavior: auto !important;
 }
 
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-tour__dot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring, .sgyr-qs__tab, .sgyr-task, .sgyr-task__check, .sgyr-stat, .sgyr-copy-link, .sgyr-qs-icons__btn, .sgyr-grade-pill, .sgyr-nav-toggle, .sgyr-nav-panel),
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-qs__switch input, .sgyr-ce__show input, #header nav button)::before,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__panel,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__view,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__track,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__trigger,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge-label,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__icon,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-nm,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-island,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-island__body,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-today,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tw,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tw__ring-fill,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-today__gallery,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour__card,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour__spot,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour__dot,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-palette,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-now__fill,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-ring,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__ring,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-qs__tab,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-task,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-task__check,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-stat,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-copy-link,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-qs-icons__btn,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-grade-pill,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-nav-toggle,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-nav-panel,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-qs__switch input:not(#sgyr-s):not(sgyr-s)::before,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-ce__show input:not(#sgyr-s):not(sgyr-s)::before,
+html.sgyr[data-sgyr-motion="reduce"] #header nav button::before,
 html.sgyr[data-sgyr-motion="reduce"] #header nav button::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
@@ -125,7 +185,37 @@ html.sgyr[data-sgyr-motion="reduce"] #header nav button::after {
     scroll-behavior: auto !important;
   }
 
-  html.sgyr :is(.sgyr-am__panel, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-nm, .sgyr-island, .sgyr-island__body, .sgyr-today, .sgyr-tw, .sgyr-tw__ring-fill, .sgyr-today__gallery, .sgyr-tour, .sgyr-tour__card, .sgyr-tour__spot, .sgyr-tour__dot, .sgyr-palette, .sgyr-now__fill, .sgyr-ring, .sgyr-am__ring, .sgyr-qs__tab, .sgyr-task, .sgyr-task__check, .sgyr-stat, .sgyr-copy-link, .sgyr-qs-icons__btn, .sgyr-grade-pill, .sgyr-nav-toggle, .sgyr-nav-panel) {
+  html.sgyr .sgyr-am__panel,
+  html.sgyr .sgyr-am__view,
+  html.sgyr .sgyr-am__track,
+  html.sgyr .sgyr-am__trigger,
+  html.sgyr .sgyr-am__badge,
+  html.sgyr .sgyr-am__badge-label,
+  html.sgyr .sgyr-am__icon,
+  html.sgyr .sgyr-nm,
+  html.sgyr .sgyr-island,
+  html.sgyr .sgyr-island__body,
+  html.sgyr .sgyr-today,
+  html.sgyr .sgyr-tw,
+  html.sgyr .sgyr-tw__ring-fill,
+  html.sgyr .sgyr-today__gallery,
+  html.sgyr .sgyr-tour,
+  html.sgyr .sgyr-tour__card,
+  html.sgyr .sgyr-tour__spot,
+  html.sgyr .sgyr-tour__dot,
+  html.sgyr .sgyr-palette,
+  html.sgyr .sgyr-now__fill,
+  html.sgyr .sgyr-ring,
+  html.sgyr .sgyr-am__ring,
+  html.sgyr .sgyr-qs__tab,
+  html.sgyr .sgyr-task,
+  html.sgyr .sgyr-task__check,
+  html.sgyr .sgyr-stat,
+  html.sgyr .sgyr-copy-link,
+  html.sgyr .sgyr-qs-icons__btn,
+  html.sgyr .sgyr-grade-pill,
+  html.sgyr .sgyr-nav-toggle,
+  html.sgyr .sgyr-nav-panel {
     animation: none !important;
     transition: none !important;
   }
@@ -138,7 +228,16 @@ html.sgyr[data-sgyr-motion="reduce"] #header nav button::after {
     box-shadow: none !important;
   }
 
-  html.sgyr :is(.sgyr-card, .sgyr-badge, .sgyr-button, .sgyr-kbd, .sgyr-palette, .sgyr-nav-panel, .sgyr-nav-toggle, .sgyr-task, .sgyr-stat, #center-inner) {
+  html.sgyr .sgyr-card:not(#sgyr-s),
+  html.sgyr .sgyr-badge:not(#sgyr-s),
+  html.sgyr .sgyr-button:not(#sgyr-s),
+  html.sgyr .sgyr-kbd:not(#sgyr-s),
+  html.sgyr .sgyr-palette:not(#sgyr-s),
+  html.sgyr .sgyr-nav-panel:not(#sgyr-s),
+  html.sgyr .sgyr-nav-toggle:not(#sgyr-s),
+  html.sgyr .sgyr-task:not(#sgyr-s),
+  html.sgyr .sgyr-stat:not(#sgyr-s),
+  html.sgyr #center-inner {
     border: 1px solid CanvasText !important;
     forced-color-adjust: auto;
   }
@@ -152,7 +251,9 @@ html.sgyr[data-sgyr-motion="reduce"] #header nav button::after {
     color: HighlightText !important;
   }
 
-  html.sgyr .sgyr-palette__option[aria-selected="true"] :is(span, mark, kbd) {
+  html.sgyr .sgyr-palette__option[aria-selected="true"] span,
+  html.sgyr .sgyr-palette__option[aria-selected="true"] mark,
+  html.sgyr .sgyr-palette__option[aria-selected="true"] kbd {
     color: HighlightText !important;
   }
 
@@ -167,7 +268,9 @@ html.sgyr[data-sgyr-motion="reduce"] #header nav button::after {
 
 /* Print: drop extension chrome --------------------------------------------- */
 @media print {
-  html.sgyr :is(#sgyr-nav, .sgyr-palette, .sgyr-dash-actions) {
+  html.sgyr #sgyr-nav,
+  html.sgyr .sgyr-palette:not(#sgyr-s),
+  html.sgyr .sgyr-dash-actions:not(#sgyr-s) {
     display: none !important;
   }
 }

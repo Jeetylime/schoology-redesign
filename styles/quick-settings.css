@@ -269,6 +269,26 @@ html.sgyr .sgyr-qs__wide {
   justify-content: center;
 }
 
+/* Dialogs opened with SGYR.dom.lightModal() (show(), not showModal()):
+   fixed and centred over a backdrop of their own instead of the top layer. */
+html.sgyr .sgyr-light-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481000;
+  background: var(--sgyr-overlay, rgba(15, 18, 25, 0.45));
+}
+
+html.sgyr .sgyr-light-backdrop[hidden] {
+  display: none;
+}
+
+html.sgyr dialog.sgyr-light-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481001;
+  height: fit-content;
+}
+
 /* Customize courses dialog (extension-owned: dialog#sgyr-ce). */
 html.sgyr .sgyr-ce {
   box-sizing: border-box;

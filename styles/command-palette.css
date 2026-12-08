@@ -6,7 +6,23 @@
 /* 2. Command palette                                                     */
 /* ===================================================================== */
 
+/* Opened with show(), not showModal() (see command-palette.js): fixed in
+   place over a backdrop of its own instead of the top layer. */
+html.sgyr .sgyr-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481000;
+  background: var(--sgyr-overlay, rgba(15, 18, 25, 0.45));
+}
+
+html.sgyr .sgyr-palette-backdrop[hidden] {
+  display: none;
+}
+
 html.sgyr .sgyr-palette {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2147481001;
   contain: layout style;
   box-sizing: border-box;
   width: min(640px, calc(100vw - 32px));

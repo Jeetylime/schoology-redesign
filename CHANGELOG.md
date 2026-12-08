@@ -3,6 +3,137 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.87 · Performance audit: snappier everywhere
+
+### How this was measured
+- Every page module, menu, view and dialog was timed on the live, signed-in site in Brave on a Mac. The test build was loaded into real Schoology pages (Home, a course's materials, Grades, Calendar, Messages, an assignment and My Courses).
+- Each step was timed from the click or keypress until layout was done, under the Full, Lite and Minimal profiles, in all 7 design themes, light and dark.
+- Home is a heavy page: about 9,500 elements, mostly Schoology's activity feed. Times below are from Home unless another page is named.
+- Wherever a change could alter how things look, the computed styles of every element were compared before and after.
+
+### At a glance (before → after)
+- Full-page restyle: Home 205 → 90 ms, Grades 331 → 118 ms, Calendar 372 → 180 ms, course page 310 → 94 ms, Messages 317 → 78 ms. Plain Schoology without the redesign takes about 80 ms on Home.
+- Start-up of the page module: course page 160–260 → 3 ms, Calendar 130 → 4 ms, Grades 125 → 5 ms. On Home, one forced layout of about 300 ms is gone.
+- Account menu, first open after a page loads: ~70 → ~20 ms. Every later open: ~8–15 ms.
+- Search palette: open 112 → 19 ms, close 124 → 2 ms. In Minimal, the first open went from 90 to 49 ms.
+- Customize courses and School schedule: about 95 ms → about 5 ms to close, and 10–55 ms to open.
+- First click into a search, filter or notes box: 30–55 → about 6 ms.
+- Profile & account: up to 2.4 s of "loading" → shown in the first frame.
+- Notifications, Messages, Due and Grades in the menu, and Today's widgets: drawn from the saved copy in the first frame, with no placeholder.
+- Scrolling stays at 60 fps (90th-percentile frame about 17 ms) in every design theme.
+
+### Styles: every restyle costs half as much
+- **The problem:** 216 selectors ended in an `:is(…)` list, for example `… [data-sgyr-design="glass"] :is(.sgyr-due, .sgyr-card, #header, …)`. Chrome files each rule under its last class, id or tag so it only checks the elements that could match. A rule that ends in an `:is()` list can't be filed that way, so Chrome checked all of them against every element on every style change. That held even for design themes that weren't switched on.
+- **Why it matters all the time:** Schoology adds or removes a class on `<body>` (`neon-mouse-navigation`) every time you switch between the mouse and the Tab key. That restyles the whole page, so the cost wasn't limited to page load.
+- **The fix:** `prefix :is(A, B, C)` is now written as `prefix A, prefix B, prefix C`. Specificity is unchanged: an `:is()` takes the specificity of its most specific item, so less specific items are padded with selectors that never match (`:not(#sgyr-s)`, `:not(.sgyr-s)`, `:not(sgyr-s)`).
+- **Files rewritten (19):**
+  - `design-themes.css` (41 rules, the biggest cost on its own: about 70 ms per restyle), `base.css`, `layout.css`, `schoology-components.css`, `accessibility.css`
+  - `account-menu.css`, `account-menu-views.css`, `header-menus.css`, `minimal.css`, `performance.css`, `schedule-ui.css`, `themes.css`, `today.css`
+  - `pages/home.css`, `pages/courses.css`, `pages/grades.css`, `pages/assignments.css`, `pages/calendar.css`, `pages/messages.css`
+- **How it was checked:** computed styles, pseudo-elements included, were identical on 9,000–16,000 elements per page. That held on Home, a course page, Grades, Calendar, Messages, My Courses and an assignment page; in all 7 design themes, light and dark; and in Lite and Minimal.
+- **New tool:** `dev/expand-is-selectors.py` makes this rewrite and keeps specificity. Run it on any stylesheet that gains new `:is(…)` lists at the end of a selector.
+
+### Start-up: no more forced layouts
+- **Account menu** (`account-menu.js`): it read the header's position while starting up, which forced the whole newly styled page to lay out early (~300 ms on Home) and then lay out again. It now measures in the next frame, before that frame paints. CSS gives it a starting position (`top: calc(var(--sgyr-header-h) / 2)`, `right: 20px`) until then.
+- **Day badge** (`schedule-ui.js`): same fix. Its position is read in the next frame instead of during start-up.
+- **Grades** (`pages/grades.js`): working out whether each course is expanded read `offsetParent`, which forced a full layout (~110 ms). Those checks are now batched and run once, after the first paint, when layout is already up to date. They are cancelled if you leave the page.
+- **Course page** (`pages/courses.js`):
+  - The split reader's `<iframe>` was created empty. An empty frame fires `load` the moment it's inserted, and the handler then read the page's styles, forcing a full style pass (~150 ms). It also un-hid the empty frame. That handler now ignores a frame with no address.
+  - The frame itself is now created the first time you open something in split view. Inserting an iframe costs about 15 ms, which most visits to a course never need.
+  - The "Top" button's first check read `scrollY` / `innerHeight`, which forces a layout. It now happens in the next frame.
+- **Calendar** (`pages/calendar.js`): finding the visible view read `offsetParent` (a full layout, ~100 ms). It now uses the inline `display: none` FullCalendar puts on hidden views, falling back to `offsetParent` only when that doesn't settle it. The Day labels are no longer cleared and redrawn when FullCalendar re-renders the same month and every label is still in place. Changing the schedule, or moving to another month, still relabels.
+
+### Opening things: menus, palette, dialogs
+- **Open on press:** the account menu, the Courses / Groups / Grades menus and the Today button open when the mouse button goes down, not when it comes back up (about 100 ms sooner). The click that follows is swallowed instead of closing them again. Keyboard and touch work as before. Closing the account menu that way returns focus to its button.
+- **Account menu search box:** focusing a text box for the first time costs the browser 30–50 ms. The menu now paints first and focuses the search box right after that frame. If fresh data has redrawn the menu in the meantime, it finds the new search box.
+- **Account menu tiles:** hovering the menu button also loads what the tiles show (next event, what's due) and redraws the hidden menu then. The click shows a finished menu instead of drawing it twice.
+- **Dialogs without `showModal()`:** the search palette, Customize courses and School schedule used `showModal()`. That makes every other element on the page inert, which restyles the whole page on open and again on close (~95 ms each way on Home). They now use a non-modal dialog with:
+  - a backdrop element of their own (clicking it closes the dialog);
+  - `aria-modal="true"`;
+  - Tab and Shift+Tab kept inside the dialog;
+  - Escape to close;
+  - focus returned to where it was.
+  - The shared helper is `SGYR.dom.lightModal()` in `core.js`.
+- **Search palette:**
+  - Results built within the last minute are reused when it reopens, and if the same list is already drawn it isn't redrawn.
+  - In Minimal, where the palette is the main search, it is built and its empty list drawn while the page is idle.
+  - Each result's lower-case text and word starts are prepared once, not on every keystroke. Scoring is unchanged: 90 test queries gave identical scores.
+- **Text boxes inside a form:** the first focus of a text box that isn't in a `<form>` makes Chromium's autofill scan every such box on the page (~50 ms on Home, paid again for each new box). Inside a form it reads just that form (~8 ms).
+  - Wrapped in a form: the account menu search, the search view, the palette, the Courses / Groups filter, the course materials filter, the Grades filter, the Quick Notes text area, pinned banner and notes search, and the Customize courses list.
+  - The form uses `display: contents` (it takes no part in layout) and never submits. The helper is `SGYR.dom.fieldForm()`.
+
+### Saved data shows right away
+- **Profile & account:** it used to open Schoology's profile dropdown out of sight on every page to read its links, which took up to 2.4 s each time. The links are now saved (`sgyrProfileLinks`) and drawn at once. The dropdown is read again only when there is no saved copy or it is a day old. The sign-out link carries a per-session token, so it is never saved; it is read when you press Sign out, and focus stays on Cancel.
+- **Today:** the Notifications, Messages and Calendar widgets draw the account menu's saved copies at once, then update in place only if the fresh read differs. Before, each open showed placeholders until the network answered.
+- **Home → What's due:** the list saved on your last visit is drawn at once, and Schoology's live To-Do list replaces it when it loads.
+  - Schoology's To-Do panel starts as an empty placeholder (`#todo.hidden`). Until it fills, the saved list stays rather than flashing "You're all caught up". A 3-second fallback still shows "all caught up" if the panel really is empty.
+  - Schoology fills the panel in two or three bursts within about 200 ms. Those now produce one redraw (150 ms debounce).
+  - The saved list now also stores each item's kind (assignment, discussion, quiz) and section, so it looks the same as the live one.
+- **Read into memory while idle:** after the page has loaded and gone quiet, these saved copies are read into memory in one storage call:
+  - notifications, messages and next event
+  - grades, grade trends, recent grades and PowerSchool trends
+  - PowerSchool assignment lists
+  - groups, recent pages and course materials
+  - Today's layout, your first name, Quick Notes, pop-out memory and profile links
+  - The first open of anything then draws from memory, not storage.
+
+### Data loads before you click
+- **Account menu button:** pointing at it or focusing it builds the menu and starts reading notifications, messages and the next event. This runs at most once every 20 seconds.
+- **Rows inside the menu:** pointing at Notifications, Messages, Grades or your name starts that view's data.
+- **Courses, Groups and Grades in the top bar:** pointing at one builds its menu ahead of the click and reads its list. Groups now draws from its saved list even while built ahead of time.
+- **Today button:** pointing at it reads Today's layout and starts every widget's data. In Lite, the heavy Grade Report still waits for the click.
+- **Grade Report courses:** resting the pointer on a course for 120 ms starts loading its PowerSchool assignments into the hidden panel, so the click opens a finished list. Sweeping the pointer down the list doesn't load every course.
+
+### Network and storage
+- **Skip unchanged writes:** saving data now skips the write when the value is the same as the last one this tab wrote. Every storage write is copied to every open Schoology tab, so repeated writes of large caches (grades, PowerSchool lists, feeds) cost every tab.
+  - The tab's own write coming back is recognised, so it doesn't count as a change.
+  - A change from another tab is noticed, and the next write goes through.
+  - Notifications, messages and events are re-saved only when their content changes, not on every read.
+- **No duplicate reads:**
+  - Two first reads of the same stored item at once share one storage call.
+  - The idle read-ahead never overwrites a newer value already in memory.
+  - Account-menu requests are shared: a hover warm-up and opening the view never fetch the same thing twice.
+  - The Calendar tile, its pop-out and Today's Calendar widget share one request for upcoming events.
+- **PowerSchool lists:** an assignment list is no longer rebuilt when the fresh read matches the saved copy (they're usually identical). This also stops your filter, sort and what-if edits from resetting a moment after the list appears.
+
+### Less background work
+- **Waiting for Schoology elements:** while Schoology builds a page, the redesign used to search the whole document after every batch of changes. It now searches at most every 32 ms. That's a timer, so pages opened in background tabs work too.
+- **Grades page:** it no longer re-syncs every course when the redesign's own panels (PowerSchool list, Insights, what-if) change their classes or styles.
+- **Idle-only warm-ups:** warm-ups run only when the page is idle, at most once per interval, and stop when you leave the page. The background course-material crawl was checked: no long tasks while it ran.
+
+### Brave
+- **Auto chose Lite by mistake:** Brave reports made-up hardware details to resist fingerprinting. On an 8-core, 8 GB Mac it reports 4 cores and 4 GB, so Auto treated every Brave user as a low-end device and switched on Lite.
+- **What Lite turned off:** the Grade Report read-ahead and the background material crawl, among other things.
+- **The fix:** in Brave, Auto now goes only by ChromeOS and Data Saver, which Brave reports truthfully. The options page says "Brave hides its hardware details" instead of showing the made-up numbers.
+
+### Fixed
+- Quick Notes showed the word "null" under Checklist when the list was empty. The browser's own `replaceChildren` turns `null` into text.
+- Home → What's due could flash "You're all caught up" for a moment before Schoology's To-Do list loaded.
+- The split reader made its empty frame visible as soon as a course page loaded.
+- Profile & account waited up to 2.4 s on every page before showing its links.
+- Every Brave user was switched to Lite (see above).
+- The "What's new" changelog in settings now shows nested bullet points instead of running them into the line above.
+
+### For developers
+- **New in `core.js`:**
+  - `SGYR.idle(fn, timeout)`: run a function when the page is idle; returns a function that cancels it.
+  - `SGYR.throttleWarm(fn, gap)`: run a function at most once per gap, for hover and focus warm-ups.
+  - `SGYR.dom.lightModal(dialog, onClose)`: a non-modal dialog that behaves like a modal one.
+  - `SGYR.dom.fieldForm(field)`: wrap a text field in its own form for autofill.
+- **New elsewhere:**
+  - `SGYR.settingsStore.kv.has(key)`.
+  - `SGYR.accountViews.prefetch(kind)` and `upcoming()`.
+  - `SGYR.palette.warm()`.
+  - `dev/expand-is-selectors.py`.
+- **Rule for new code:** don't read layout (`getBoundingClientRect`, `offset*`, `scroll*`, `innerHeight`, `getComputedStyle(...).x`) during a module's `start()`. Read it in a `requestAnimationFrame`, or after the first paint.
+- **Live testing:** the live tests ran the content scripts in the page's own JavaScript, not in the extension's separate isolated environment.
+  - Schoology replaces the page's `MutationObserver` with a wrapper (it looks like part of a monitoring script), and in some states that wrapper stops delivering changes.
+  - A test setup like that must restore the browser's own observer (`window.WebKitMutationObserver`). The installed extension isn't affected, because content scripts always get the browser's own observer.
+
+### Known limits
+- The rest of the page-load cost is Schoology's own style and layout work (about 80–150 ms on a big page) plus the browser's one-time setup the first time a text field is focused. The redesign can't remove either.
+- PowerSchool sync wasn't exercised live, because it goes through the extension's background worker, which the test setup doesn't run.
+
 ## 2026-12-08 — 1.0.86 · Security hardening & file split
 
 ### Security

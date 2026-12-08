@@ -45,7 +45,9 @@ html.sgyr #sidebar-left #content-left-top .profile-picture {
   padding: 0 !important;
 }
 
-html.sgyr #sidebar-left :is(#left-nav, #menu-s-apps, .left-block-wrapper) {
+html.sgyr #sidebar-left #left-nav,
+html.sgyr #sidebar-left #menu-s-apps,
+html.sgyr #sidebar-left .left-block-wrapper:not(#sgyr-s) {
   box-sizing: border-box;
   margin: 0 0 var(--sgyr-space-4) !important;
   padding: var(--sgyr-space-2) !important;
@@ -55,7 +57,11 @@ html.sgyr #sidebar-left :is(#left-nav, #menu-s-apps, .left-block-wrapper) {
   box-shadow: var(--sgyr-shadow-sm);
 }
 
-html.sgyr #sidebar-left :is(#content-left, #content-left-top, #left-nav, .left-block-wrapper, #menu-s-apps) {
+html.sgyr #sidebar-left #content-left,
+html.sgyr #sidebar-left #content-left-top,
+html.sgyr #sidebar-left #left-nav,
+html.sgyr #sidebar-left .left-block-wrapper:not(#sgyr-s),
+html.sgyr #sidebar-left #menu-s-apps {
   width: auto !important;
 }
 
@@ -65,7 +71,8 @@ html.sgyr #sidebar-left #content-left {
   background: transparent !important;
 }
 
-html.sgyr #left-nav :is(ul.menu, #menu-s-main) {
+html.sgyr #left-nav ul.menu:not(#sgyr-s),
+html.sgyr #left-nav #menu-s-main {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -264,7 +271,9 @@ html.sgyr #sidebar-left .left-block-wrapper h3 {
   text-transform: uppercase !important;
 }
 
-html.sgyr #sidebar-left .left-block-wrapper :is(dt, dd, p) {
+html.sgyr #sidebar-left .left-block-wrapper dt,
+html.sgyr #sidebar-left .left-block-wrapper dd,
+html.sgyr #sidebar-left .left-block-wrapper p {
   color: var(--sgyr-text-2) !important;
   font-size: var(--sgyr-text-sm) !important;
 }
@@ -310,11 +319,18 @@ html.sgyr #course-profile-materials .materials-filter-wrapper {
   background: transparent !important;
 }
 
-html.sgyr #course-profile-materials .materials-filter-wrapper :is(div, ul, li, a, button, span) {
+html.sgyr #course-profile-materials .materials-filter-wrapper div,
+html.sgyr #course-profile-materials .materials-filter-wrapper ul,
+html.sgyr #course-profile-materials .materials-filter-wrapper li,
+html.sgyr #course-profile-materials .materials-filter-wrapper a,
+html.sgyr #course-profile-materials .materials-filter-wrapper button,
+html.sgyr #course-profile-materials .materials-filter-wrapper span {
   border-color: transparent !important;
 }
 
-html.sgyr #course-profile-materials .materials-filter-wrapper :is(a, span, div) {
+html.sgyr #course-profile-materials .materials-filter-wrapper a,
+html.sgyr #course-profile-materials .materials-filter-wrapper span,
+html.sgyr #course-profile-materials .materials-filter-wrapper div {
   color: var(--sgyr-text-2) !important;
   font-size: var(--sgyr-text-sm) !important;
 }
@@ -381,7 +397,10 @@ html.sgyr #folder-contents-table .item-body a {
   font-weight: var(--sgyr-weight-medium);
 }
 
-html.sgyr #folder-contents-table :is(.item-subtitle, .item-due, .due-date, .folder-description) {
+html.sgyr #folder-contents-table .item-subtitle,
+html.sgyr #folder-contents-table .item-due,
+html.sgyr #folder-contents-table .due-date,
+html.sgyr #folder-contents-table .folder-description {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-sm) !important;
 }
@@ -466,7 +485,8 @@ html.sgyr ul.courses-listing .course-info > span:first-child {
   line-height: var(--sgyr-lh-snug);
 }
 
-html.sgyr ul.courses-listing :is(.course-code, .dep-code) {
+html.sgyr ul.courses-listing .course-code,
+html.sgyr ul.courses-listing .dep-code {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-xs) !important;
 }
@@ -524,7 +544,8 @@ html.sgyr .course-dashboard .sgy-card-context {
   color: var(--sgyr-text) !important;
 }
 
-html.sgyr .course-dashboard .sgy-card-context :is(div, span) {
+html.sgyr .course-dashboard .sgy-card-context div,
+html.sgyr .course-dashboard .sgy-card-context span {
   color: var(--sgyr-text) !important;
   font-size: var(--sgyr-text-md) !important;
   font-weight: var(--sgyr-weight-semibold);
@@ -805,7 +826,8 @@ html.sgyr ul.courses-listing .course-info > .sgyr-subject-chip {
   grid-row: 1 / span 2;
 }
 
-html.sgyr ul.courses-listing :is(.course-code, .dep-code) {
+html.sgyr ul.courses-listing .course-code,
+html.sgyr ul.courses-listing .dep-code {
   display: none !important;
 }
 
@@ -840,7 +862,8 @@ html.sgyr[data-sgyr-scheme="dark"] .course-dashboard section.sgy-card[data-sgyr-
   background: hsl(var(--sgyr-subject-hue, 222) 34% 18%) !important;
 }
 
-html.sgyr .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens > :is(object, img) {
+html.sgyr .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens > object,
+html.sgyr .course-dashboard section.sgy-card[data-sgyr-subject] .sgy-card-lens > img {
   display: none !important;
 }
 
@@ -880,8 +903,12 @@ html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-labe
   font-size: 0 !important;
 }
 
-html.sgyr .course-dashboard .course-dashboard__card-context-title :is(span, div, a)[data-sgyr-label] > :is(span, div, a),
-html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label] > :is(span, div, a) {
+html.sgyr .course-dashboard .course-dashboard__card-context-title :is(span, div, a)[data-sgyr-label] > span,
+html.sgyr .course-dashboard .course-dashboard__card-context-title :is(span, div, a)[data-sgyr-label] > div,
+html.sgyr .course-dashboard .course-dashboard__card-context-title :is(span, div, a)[data-sgyr-label] > a,
+html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label] > span,
+html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label] > div,
+html.sgyr .course-dashboard .course-dashboard__card-context-title[data-sgyr-label] > a {
   display: none !important;
 }
 

@@ -18,7 +18,8 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li {
   padding: 0 !important;
 }
 
-html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > button,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > a,
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
   position: absolute !important;
   width: 1px !important;
@@ -66,7 +67,8 @@ html.sgyr #header ul[data-sgyr-panel] {
   }
 }
 
-html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > button,
+html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > a,
 html.sgyr:not([data-sgyr-fold]) #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
   animation: sgyr-unfold 0s 2.5s forwards;
 }
@@ -91,6 +93,9 @@ html.sgyr[data-sgyr-hide-resources="on"] #header nav[aria-label="Header Navigati
 
 html.sgyr .sgyr-am {
   position: absolute;
+  /* Until account-menu.js measures the header (first frame). */
+  top: calc(var(--sgyr-header-h) / 2);
+  right: 20px;
   z-index: 1100;
   transform: translateY(-50%);
 }
@@ -961,7 +966,16 @@ html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__track {
   transition: none !important;
 }
 
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-am__trail, .sgyr-am__name-arrow, .sgyr-am__today-bar::after) {
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__panel:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__panel.is-closing,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__view:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__trigger:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__badge-label:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__icon:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__trail:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__name-arrow:not(.sgyr-s),
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-am__today-bar:not(.sgyr-s)::after {
   animation: none !important;
   transition: none !important;
   transform: none !important;
@@ -974,7 +988,17 @@ html.sgyr[data-sgyr-motion="reduce"] .sgyr-island__body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.sgyr :is(.sgyr-am__panel, .sgyr-am__panel.is-closing, .sgyr-am__view, .sgyr-am__track, .sgyr-am__trigger, .sgyr-am__badge, .sgyr-am__badge-label, .sgyr-am__icon, .sgyr-am__trail, .sgyr-am__name-arrow, .sgyr-am__today-bar::after) {
+  html.sgyr .sgyr-am__panel:not(.sgyr-s),
+  html.sgyr .sgyr-am__panel.is-closing,
+  html.sgyr .sgyr-am__view:not(.sgyr-s),
+  html.sgyr .sgyr-am__track:not(.sgyr-s),
+  html.sgyr .sgyr-am__trigger:not(.sgyr-s),
+  html.sgyr .sgyr-am__badge:not(.sgyr-s),
+  html.sgyr .sgyr-am__badge-label:not(.sgyr-s),
+  html.sgyr .sgyr-am__icon:not(.sgyr-s),
+  html.sgyr .sgyr-am__trail:not(.sgyr-s),
+  html.sgyr .sgyr-am__name-arrow:not(.sgyr-s),
+  html.sgyr .sgyr-am__today-bar:not(.sgyr-s)::after {
     animation: none !important;
     transition: none !important;
   }

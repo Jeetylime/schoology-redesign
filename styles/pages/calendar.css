@@ -36,7 +36,9 @@ html.sgyr #fcalendar .fc-header-center {
   letter-spacing: var(--sgyr-heading-tracking);
 }
 
-html.sgyr #fcalendar .fc-header-center :is(span, a, h2) {
+html.sgyr #fcalendar .fc-header-center span,
+html.sgyr #fcalendar .fc-header-center a,
+html.sgyr #fcalendar .fc-header-center h2 {
   font-size: inherit !important;
 }
 
@@ -117,11 +119,15 @@ html.sgyr #fcalendar .fc-content {
   background: var(--sgyr-surface);
 }
 
-html.sgyr #fcalendar :is(table.fc-border-separate, .fc-agenda-days, .fc-agenda-slots, .fc-agenda-allday) {
+html.sgyr #fcalendar table.fc-border-separate,
+html.sgyr #fcalendar .fc-agenda-days:not(sgyr-s),
+html.sgyr #fcalendar .fc-agenda-slots:not(sgyr-s),
+html.sgyr #fcalendar .fc-agenda-allday:not(sgyr-s) {
   border-color: var(--sgyr-border) !important;
 }
 
-html.sgyr #fcalendar :is(.fc-widget-header, .fc-widget-content) {
+html.sgyr #fcalendar .fc-widget-header,
+html.sgyr #fcalendar .fc-widget-content {
   border-color: var(--sgyr-divider) !important;
 }
 
@@ -276,7 +282,10 @@ html.sgyr #fcalendar .fc-event .fc-event-inner {
   border-radius: inherit;
 }
 
-html.sgyr #fcalendar .fc-event :is(.fc-event-title, .fc-event-time, a, span) {
+html.sgyr #fcalendar .fc-event .fc-event-title,
+html.sgyr #fcalendar .fc-event .fc-event-time,
+html.sgyr #fcalendar .fc-event a:not(.sgyr-s),
+html.sgyr #fcalendar .fc-event span:not(.sgyr-s) {
   color: var(--sgyr-ev-fg) !important;
   font-size: var(--sgyr-text-xs) !important;
 }
@@ -407,7 +416,8 @@ html.sgyr .fcalendar-filter-menu-wrapper .realm-title {
   font-weight: var(--sgyr-weight-semibold);
 }
 
-html.sgyr .fcalendar-filter-menu-wrapper :is(.realm-subtitle, .realm-subtitle *) {
+html.sgyr .fcalendar-filter-menu-wrapper .realm-subtitle,
+html.sgyr .fcalendar-filter-menu-wrapper .realm-subtitle * {
   color: var(--sgyr-text-muted) !important;
   font-size: 12px !important;
 }

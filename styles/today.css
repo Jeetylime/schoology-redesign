@@ -135,7 +135,9 @@ html.sgyr .sgyr-tw--xl { grid-column: span 4; grid-row: span 1; }
 
 @media (max-width: 460px) {
   html.sgyr .sgyr-today__grid { grid-auto-rows: 158px; }
-  html.sgyr :is(.sgyr-tw--m, .sgyr-tw--l, .sgyr-tw--xl) { grid-column: span 2; }
+  html.sgyr .sgyr-tw--m,
+  html.sgyr .sgyr-tw--l,
+  html.sgyr .sgyr-tw--xl { grid-column: span 2; }
 }
 
 /* Widget card ------------------------------------------------------------ */
@@ -273,7 +275,9 @@ html.sgyr .sgyr-tw__title {
 
 html.sgyr .sgyr-tw--s .sgyr-tw__title { font-size: 16px; }
 
-html.sgyr :is(.sgyr-tw__muted, .sgyr-tw__foot, .sgyr-tw__empty) {
+html.sgyr .sgyr-tw__muted,
+html.sgyr .sgyr-tw__foot,
+html.sgyr .sgyr-tw__empty {
   flex: 0 0 auto;
   margin: 0 !important;
   color: var(--sgyr-text-muted);
@@ -371,7 +375,8 @@ html.sgyr .sgyr-tw__list.is-tight .sgyr-tw__row { padding-block: 4px; }
 
 html.sgyr .sgyr-tw__row-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
 
-html.sgyr :is(.sgyr-tw__row-main, .sgyr-tw__row-sub) {
+html.sgyr .sgyr-tw__row-main,
+html.sgyr .sgyr-tw__row-sub {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -515,7 +520,8 @@ html.sgyr .sgyr-tw__day-list li::before { content: ""; display: inline-block; wi
 html.sgyr .sgyr-tw__day-list li.is-test::before { background: hsl(350 75% 55%); }
 html.sgyr .sgyr-tw__day-list a { color: var(--sgyr-text) !important; text-decoration: none !important; }
 html.sgyr .sgyr-tw__day-list a:hover { text-decoration: underline !important; }
-html.sgyr :is(.sgyr-tw__day-none, .sgyr-tw__day-more) { margin: 0 !important; color: var(--sgyr-text-muted); font-size: 12px; }
+html.sgyr .sgyr-tw__day-none,
+html.sgyr .sgyr-tw__day-more { margin: 0 !important; color: var(--sgyr-text-muted); font-size: 12px; }
 
 /* Icon tiles (Today's classes, Quick links). */
 html.sgyr .sgyr-tw__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -539,7 +545,8 @@ html.sgyr .sgyr-tw__tile:hover { background: color-mix(in srgb, var(--sgyr-text)
 html.sgyr .sgyr-tw__tile .sgyr-tw__chip { --sgyr-chip-size: 40px; border-radius: 12px; }
 html.sgyr .sgyr-tw__tile.is-past { opacity: 0.55; }
 html.sgyr .sgyr-tw__tile.is-now .sgyr-tw__tile-sub { color: hsl(var(--tone) 80% 58%); font-weight: var(--sgyr-weight-semibold); }
-html.sgyr :is(.sgyr-tw__tile-name, .sgyr-tw__tile-sub) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.sgyr .sgyr-tw__tile-name,
+html.sgyr .sgyr-tw__tile-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.sgyr .sgyr-tw__tile-name { font-size: 12px; font-weight: var(--sgyr-weight-medium); }
 html.sgyr .sgyr-tw__tile-sub { color: var(--sgyr-text-muted); font-size: 11px; }
 
@@ -701,13 +708,21 @@ html.sgyr .sgyr-today-btn {
 html.sgyr .sgyr-today-btn:hover { border-color: var(--sgyr-border-strong); color: var(--sgyr-text); }
 
 /* Motion off: no entrance, wiggle or sheet animation. */
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-today, .sgyr-tw, .sgyr-today__gallery, .sgyr-tw__skeleton, .sgyr-tw__ring-fill) {
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-today,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tw,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-today__gallery,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tw__skeleton,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tw__ring-fill {
   animation: none !important;
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.sgyr :is(.sgyr-today, .sgyr-tw, .sgyr-today__gallery, .sgyr-tw__skeleton, .sgyr-tw__ring-fill) {
+  html.sgyr .sgyr-today,
+  html.sgyr .sgyr-tw,
+  html.sgyr .sgyr-today__gallery,
+  html.sgyr .sgyr-tw__skeleton,
+  html.sgyr .sgyr-tw__ring-fill {
     animation: none !important;
     transition: none !important;
   }

@@ -11,8 +11,10 @@
 
 /* Buttons --------------------------------------------------------------- */
 html.sgyr #body :is(#main-content-wrapper, #sidebar-left) .link-btn:not(.view-info),
-html.sgyr #body :is(#main-content-wrapper, #sidebar-left) :is(input, button).form-submit,
-html.sgyr .popups-box :is(input, button).form-submit {
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) input.form-submit,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) button.form-submit,
+html.sgyr .popups-box input.form-submit,
+html.sgyr .popups-box button.form-submit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -36,31 +38,41 @@ html.sgyr .popups-box :is(input, button).form-submit {
 }
 
 html.sgyr #body :is(#main-content-wrapper, #sidebar-left) .link-btn:not(.view-info):hover,
-html.sgyr #body :is(#main-content-wrapper, #sidebar-left) :is(input, button).form-submit:hover {
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) input.form-submit:hover,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) button.form-submit:hover {
   background: var(--sgyr-surface-2) !important;
   border-color: var(--sgyr-control-border) !important;
 }
 
 /* Primary actions: submitting work and posting. */
-html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"], input.form-submit[value="Send"]),
-html.sgyr .popups-box :is(input.form-submit[value="Submit"], input.form-submit[value="Post"]) {
+html.sgyr #body #main-content-wrapper a.dropbox-submit:not(.sgyr-s),
+html.sgyr #body #main-content-wrapper input.form-submit[value="Post"],
+html.sgyr #body #main-content-wrapper input.form-submit[value="Submit"],
+html.sgyr #body #main-content-wrapper input.form-submit[value="Send"],
+html.sgyr .popups-box input.form-submit[value="Submit"],
+html.sgyr .popups-box input.form-submit[value="Post"] {
   background: var(--sgyr-accent) !important;
   border-color: var(--sgyr-accent) !important;
   color: var(--sgyr-text-on-accent) !important;
 }
 
-html.sgyr #body #main-content-wrapper :is(a.dropbox-submit, input.form-submit[value="Post"], input.form-submit[value="Submit"], input.form-submit[value="Send"]):hover {
+html.sgyr #body #main-content-wrapper a.dropbox-submit:not(.sgyr-s):hover,
+html.sgyr #body #main-content-wrapper input.form-submit[value="Post"]:hover,
+html.sgyr #body #main-content-wrapper input.form-submit[value="Submit"]:hover,
+html.sgyr #body #main-content-wrapper input.form-submit[value="Send"]:hover {
   background: var(--sgyr-accent-hover) !important;
   border-color: var(--sgyr-accent-hover) !important;
 }
 
-html.sgyr #body #main-content-wrapper :is(input.form-submit, button.form-submit)[disabled] {
+html.sgyr #body #main-content-wrapper input.form-submit[disabled],
+html.sgyr #body #main-content-wrapper button.form-submit[disabled] {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
 /* Tabs ------------------------------------------------------------------ */
-html.sgyr #body :is(ol.sgy-tabbed-navigation, ul.tabs.primary) {
+html.sgyr #body ol.sgy-tabbed-navigation:not(.sgyr-s),
+html.sgyr #body ul.tabs.primary {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
@@ -171,7 +183,8 @@ html.sgyr #body ul.s-edge-feed .edge-item {
   background: transparent !important;
 }
 
-html.sgyr #body ul.s-edge-feed :is(.profile-picture img, .edge-left img) {
+html.sgyr #body ul.s-edge-feed .profile-picture img,
+html.sgyr #body ul.s-edge-feed .edge-left img {
   border-radius: 50%;
 }
 
@@ -181,12 +194,14 @@ html.sgyr #body ul.s-edge-feed .edge-sentence {
   line-height: var(--sgyr-lh-snug);
 }
 
-html.sgyr #body ul.s-edge-feed .edge-sentence :is(.long-username a, a) {
+html.sgyr #body ul.s-edge-feed .edge-sentence .long-username a,
+html.sgyr #body ul.s-edge-feed .edge-sentence a:not(.sgyr-s) {
   font-weight: var(--sgyr-weight-semibold);
   text-decoration: none;
 }
 
-html.sgyr #body ul.s-edge-feed :is(.update-body, .edge-main) {
+html.sgyr #body ul.s-edge-feed .update-body,
+html.sgyr #body ul.s-edge-feed .edge-main {
   color: var(--sgyr-text);
   font-size: var(--sgyr-text-md) !important;
   line-height: var(--sgyr-lh-body);
@@ -204,7 +219,9 @@ html.sgyr #body ul.s-edge-feed .edge-footer {
   font-size: var(--sgyr-text-sm) !important;
 }
 
-html.sgyr #body ul.s-edge-feed .edge-footer :is(a, span, button) {
+html.sgyr #body ul.s-edge-feed .edge-footer a,
+html.sgyr #body ul.s-edge-feed .edge-footer span,
+html.sgyr #body ul.s-edge-feed .edge-footer button {
   font-size: var(--sgyr-text-sm) !important;
 }
 
@@ -214,7 +231,9 @@ html.sgyr #body ul.s-edge-feed .edge-footer a {
   min-height: var(--sgyr-target-min);
 }
 
-html.sgyr #body ul.s-edge-feed :is(.show-more-link, .show-more, a.show-more-link) {
+html.sgyr #body ul.s-edge-feed .show-more-link:not(sgyr-s),
+html.sgyr #body ul.s-edge-feed .show-more:not(sgyr-s),
+html.sgyr #body ul.s-edge-feed a.show-more-link {
   display: inline-flex;
   align-items: center;
   min-height: var(--sgyr-target-min);
@@ -305,7 +324,8 @@ html.sgyr .popups-box .popups-title {
   color: var(--sgyr-text) !important;
 }
 
-html.sgyr .popups-box .popups-title :is(h2, .title) {
+html.sgyr .popups-box .popups-title h2:not(.sgyr-s),
+html.sgyr .popups-box .popups-title .title {
   margin: 0 !important;
   color: var(--sgyr-text) !important;
   font-size: var(--sgyr-text-lg) !important;
@@ -396,14 +416,16 @@ html.sgyr #body ul.tabs.secondary a {
   text-decoration: none !important;
 }
 
-html.sgyr #body ul.tabs.secondary :is(li.active a, a.active) {
+html.sgyr #body ul.tabs.secondary li.active a,
+html.sgyr #body ul.tabs.secondary a.active:not(sgyr-s) {
   background: var(--sgyr-surface) !important;
   color: var(--sgyr-text) !important;
   box-shadow: var(--sgyr-shadow-sm), 0 0 0 1px var(--sgyr-border-strong) !important;
 }
 
 /* Right-column section headings: keep Schoology's rule, in theme colours. */
-html.sgyr #right-column :is(h2, h3) {
+html.sgyr #right-column h2,
+html.sgyr #right-column h3 {
   color: var(--sgyr-text) !important;
   border-color: var(--sgyr-divider) !important;
 }
@@ -421,7 +443,8 @@ html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper {
   margin-left: -80px !important;
 }
 
-html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper :is(a, .item-wrapper-no-link) {
+html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper a:not(.sgyr-s),
+html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper .item-wrapper-no-link {
   font-size: 12px !important;
   text-align: center;
 }
@@ -452,13 +475,29 @@ html.sgyr #resources-left-menu-wrapper {
   color: var(--sgyr-text) !important;
 }
 
-html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) :is(div, ul, li, table, thead, tbody, tr, th, td, span, p) {
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) div,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) ul,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) li,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) table,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) thead,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) tbody,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) tr,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) th,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) td,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) span,
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) p {
   background-color: transparent !important;
   border-color: var(--sgyr-divider) !important;
   color: inherit;
 }
 
-html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) :is(h2, h3, h4, th, td, label, .collection-title) {
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) h2:not(.sgyr-s),
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) h3:not(.sgyr-s),
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) h4:not(.sgyr-s),
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) th:not(.sgyr-s),
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) td:not(.sgyr-s),
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) label:not(.sgyr-s),
+html.sgyr[data-sgyr-scheme="dark"] :is(#library-wrapper, #resources-left-menu-wrapper) .collection-title {
   color: var(--sgyr-text) !important;
 }
 
@@ -472,7 +511,9 @@ html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) a.collection-title
   background-color: var(--sgyr-surface-3) !important;
 }
 
-html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) :is(.link-btn, #add-collection-btn, button) {
+html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) .link-btn:not(#sgyr-s),
+html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) #add-collection-btn,
+html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) button:not(#sgyr-s) {
   border: 1px solid var(--sgyr-border) !important;
   border-radius: var(--sgyr-radius-sm) !important;
   background-color: var(--sgyr-surface-2) !important;
@@ -480,13 +521,19 @@ html.sgyr :is(#library-wrapper, #resources-left-menu-wrapper) :is(.link-btn, #ad
 }
 
 /* "Added by You · date" lines */
-html.sgyr[data-sgyr-scheme="dark"] #library-wrapper :is(.item-subtitle, .item-info, small, .gray, [class*="meta"]) {
+html.sgyr[data-sgyr-scheme="dark"] #library-wrapper .item-subtitle,
+html.sgyr[data-sgyr-scheme="dark"] #library-wrapper .item-info,
+html.sgyr[data-sgyr-scheme="dark"] #library-wrapper small:not(.sgyr-s),
+html.sgyr[data-sgyr-scheme="dark"] #library-wrapper .gray,
+html.sgyr[data-sgyr-scheme="dark"] #library-wrapper [class*="meta"] {
   color: var(--sgyr-text-muted) !important;
 }
 
 /* Search / Personal / Group / Apps icons are dark sprites. */
 html.sgyr[data-sgyr-page="resources"][data-sgyr-scheme="dark"] #resources-left-menu-wrapper img,
-html.sgyr[data-sgyr-page="resources"][data-sgyr-scheme="dark"] #resources-left-menu-wrapper :is(span, i, svg)[class*="icon"] {
+html.sgyr[data-sgyr-page="resources"][data-sgyr-scheme="dark"] #resources-left-menu-wrapper span[class*="icon"],
+html.sgyr[data-sgyr-page="resources"][data-sgyr-scheme="dark"] #resources-left-menu-wrapper i[class*="icon"],
+html.sgyr[data-sgyr-page="resources"][data-sgyr-scheme="dark"] #resources-left-menu-wrapper svg[class*="icon"] {
   filter: invert(0.85) hue-rotate(180deg);
 }
 
@@ -613,7 +660,9 @@ html.sgyr .sgyr-palette__icon.sgyr-subject-chip {
 
 /* Schoology's small raster calendar pictures (Upcoming lists, the course
    "Upcoming · 📅" link, feed "Post: Event") → a themed calendar icon. */
-html.sgyr #body :is(.mini-event-icon.event-icon, .inline-icon.event-icon, span.event-icon[class*="day-"]) {
+html.sgyr #body .mini-event-icon.event-icon:not(sgyr-s),
+html.sgyr #body .inline-icon.event-icon:not(sgyr-s),
+html.sgyr #body span.event-icon[class*="day-"] {
   display: inline-block !important;
   width: 16px !important;
   height: 16px !important;
@@ -625,7 +674,9 @@ html.sgyr #body :is(.mini-event-icon.event-icon, .inline-icon.event-icon, span.e
 }
 
 @media (forced-colors: active) {
-  html.sgyr #body :is(.mini-event-icon.event-icon, .inline-icon.event-icon, span.event-icon[class*="day-"]) {
+  html.sgyr #body .mini-event-icon.event-icon:not(sgyr-s),
+  html.sgyr #body .inline-icon.event-icon:not(sgyr-s),
+  html.sgyr #body span.event-icon[class*="day-"] {
     background: CanvasText !important;
   }
 }
@@ -908,7 +959,10 @@ html.sgyr .sgyr-tour__skip {
 
 html.sgyr .sgyr-tour__skip:hover { color: var(--sgyr-text); }
 
-html.sgyr[data-sgyr-motion="reduce"] :is(.sgyr-tour, .sgyr-tour__spot, .sgyr-tour__card, .sgyr-tour__dot) {
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour__spot,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour__card,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-tour__dot {
   transition: none !important;
 }
 

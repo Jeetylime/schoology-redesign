@@ -28,6 +28,7 @@
   // themselves onto SGYR.pages.
   const PAGE_MODULES = (SGYR.pages = SGYR.pages || []);
   const PENDING_TIMEOUT = 400;
+  const WARM_KEYS = ['sgyrFeedCache', 'sgyrGradeCache', 'sgyrGradeTrend', 'sgyrGradeItems', 'sgyrGradeRecent', 'sgyrPsTrends', 'sgyrPowerSchoolScores', 'sgyrGroups', 'sgyrRecent', 'sgyrMaterials', 'sgyrToday', 'sgyrTodayV', 'sgyrFirstName', 'sgyrNotes', 'sgyrIsland', 'sgyrProfileLinks'];
 
   let running = false;
   let activeModules = [];
@@ -165,6 +166,14 @@
     }
     SGYR.observer.onUrlChange(onUrlChange);
     SGYR.appearance.setFlag('ready', 'true');
+    // Saved copies the menus, Today and search paint from: read them into
+    // memory while idle so the first open shows data, not a placeholder.
+    SGYR.session.onCleanup(SGYR.idle(() => {
+      if (!running) return;
+      SGYR.settingsStore.kv.prefetch(WARM_KEYS).then(() => {
+        if (running && SGYR.palette && SGYR.palette.warm) SGYR.palette.warm();
+      });
+    }, 2500));
 
     // A test player could be injected after load: re-check once everything settled.
     window.addEventListener('load', () => {

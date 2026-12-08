@@ -605,11 +605,27 @@
 
   const DUE_CACHE_KEY = 'sgyrDueCache';
 
-  function refreshItems(todo) {
+  let pendingTimer = 0;
+
+  function refreshItems(todo, force) {
     const nextItems = parseTodo(todo);
+    // Schoology's To-Do panel starts as an empty placeholder (#todo.hidden)
+    // and is filled a moment later. Until then keep what's on screen (the
+    // saved list, or nothing) rather than flash "all caught up"; a panel
+    // that really is empty gets painted by the fallback below.
+    if (!force && !nextItems.length && todo.classList.contains('hidden')) {
+      if (!pendingTimer) {
+        pendingTimer = setTimeout(() => { pendingTimer = 0; if (todo.isConnected && dueSection) refreshItems(todo, true); }, 3000);
+        stops.push(() => { clearTimeout(pendingTimer); pendingTimer = 0; });
+      }
+      return;
+    }
+    clearTimeout(pendingTimer);
+    pendingTimer = 0;
     const sig = nextItems.map((i) => i.url + '|' + i.bucket + '|' + i.schoologyDue).join('\n');
     SGYR.reads.note('todo', true, nextItems.length);
-    if (sig === lastDueSig) return;
+    // (An empty first read still paints once: "You’re all caught up".)
+    if (sig === lastDueSig && dueSection && dueSection.firstChild) return;
     lastDueSig = sig;
     items = nextItems;
     renderDueSection();
@@ -620,13 +636,52 @@
       course: item.course,
       due: item.due ? item.due.toISOString() : null,
       section: item.section,
-      schoologyDue: item.schoologyDue
+      schoologyDue: item.schoologyDue,
+      realmSection: item.realmSection,
+      kind: item.kind
     }));
     SGYR.settingsStore.kv.set(DUE_CACHE_KEY, { savedAt: Date.now(), items: cache }).catch(() => {});
     if (SGYR.island) SGYR.island.dueSeen(cache);
   }
 
+  /** The To-Do list saved on the last Home visit, as parsed items (for an instant first paint). */
+  async function savedItems() {
+    const cache = await SGYR.settingsStore.kv.get(DUE_CACHE_KEY, null).catch(() => null);
+    if (!cache || !Array.isArray(cache.items) || Date.now() - cache.savedAt > 3 * T.DAY) return [];
+    const now = new Date();
+    return cache.items.map((raw) => {
+      const item = Object.assign({}, raw, {
+        due: raw.due ? new Date(raw.due) : null,
+        realmSection: raw.realmSection || '',
+        kind: raw.kind && raw.kind.icon ? raw.kind : { label: 'Assignment', icon: 'fileText' }
+      });
+      item.bucket = bucketOf(item, now);
+      return item;
+    }).filter((item) => item.bucket === 'overdue' || !item.due || item.due.getTime() > now.getTime());
+  }
+
+  function ensureDueSection() {
+    if (dueSection) return;
+    dueSection = owned(h('div', { id: 'sgyr-due', class: 'sgyr-dash-due' }));
+    (nowStrip && nowStrip.isConnected ? nowStrip : hero).after(dueSection);
+    SGYR.appearance.setFlag('home-todo', showOriginalTodo ? 'shown' : 'replaced');
+  }
+
   async function startDue() {
+    const [ui, saved] = await Promise.all([
+      SGYR.settingsStore.kv.get(UI_KEY, {}),
+      savedItems(),
+      loadDoneItems()
+    ]);
+    showOriginalTodo = !!(ui && ui.homeShowOriginalTodo);
+    // Schoology fills its To-Do panel a moment after the page loads: show
+    // the list saved last visit now, and swap in the live one when it lands.
+    if (saved.length && hero && hero.isConnected) {
+      ensureDueSection();
+      items = saved;
+      renderDueSection();
+      lastDueSig = null; // the live list always repaints, even when it matches
+    }
     const todo = await SGYR.observer.waitFor(SGYR.sel.get('home.todo'), { timeout: 8000 });
     if (!todo || !hero || !hero.isConnected) {
       if (!todo) {
@@ -636,16 +691,10 @@
       }
       return;
     }
-    const [ui] = await Promise.all([
-      SGYR.settingsStore.kv.get(UI_KEY, {}),
-      loadDoneItems()
-    ]);
-    showOriginalTodo = !!(ui && ui.homeShowOriginalTodo);
-    dueSection = owned(h('div', { id: 'sgyr-due', class: 'sgyr-dash-due' }));
-    (nowStrip && nowStrip.isConnected ? nowStrip : hero).after(dueSection);
+    ensureDueSection();
     refreshItems(todo);
-    SGYR.appearance.setFlag('home-todo', showOriginalTodo ? 'shown' : 'replaced');
-    stops.push(SGYR.observer.watch(todo, { childList: true, subtree: true, characterData: true }, () => refreshItems(todo), { debounce: 200 }));
+    // Schoology fills the panel in two or three bursts within ~200 ms: one repaint.
+    stops.push(SGYR.observer.watch(todo, { childList: true, subtree: true, characterData: true }, () => refreshItems(todo), { debounce: 150 }));
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - renderedAt > 5 * 60 * 1000) refreshItems(todo);
     }, { signal: SGYR.session.signal });

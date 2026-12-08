@@ -67,7 +67,8 @@ html.sgyr .gradebook-course-grades > table {
 /* Schoology lays each cell out with an inner .td-content-wrapper that owns
    the padding and separator line (and absolutely positions the sprite
    expander). Cell box models are left alone; only type and colour change. */
-html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) {
+html.sgyr .gradebook-course-grades tr.report-row > th,
+html.sgyr .gradebook-course-grades tr.report-row > td {
   background: transparent !important;
   color: var(--sgyr-text) !important;
   font-size: var(--sgyr-text-md) !important;
@@ -77,24 +78,29 @@ html.sgyr .gradebook-course-grades .td-content-wrapper {
   border-color: var(--sgyr-divider) !important;
 }
 
-html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) :is(span, a) {
+html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) span,
+html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) a {
   font-size: inherit;
 }
 
-html.sgyr .gradebook-course-grades tr.report-row:hover > :is(th, td) {
+html.sgyr .gradebook-course-grades tr.report-row:hover > th,
+html.sgyr .gradebook-course-grades tr.report-row:hover > td {
   background: var(--sgyr-surface-2) !important;
 }
 
-html.sgyr .gradebook-course-grades tr.period-row > :is(th, td) {
+html.sgyr .gradebook-course-grades tr.period-row > th,
+html.sgyr .gradebook-course-grades tr.period-row > td {
   background: var(--sgyr-surface-2) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
 }
 
-html.sgyr .gradebook-course-grades tr.category-row > :is(th, td) {
+html.sgyr .gradebook-course-grades tr.category-row > th,
+html.sgyr .gradebook-course-grades tr.category-row > td {
   font-weight: var(--sgyr-weight-semibold) !important;
 }
 
-html.sgyr .gradebook-course-grades tr.course-row > :is(th, td) {
+html.sgyr .gradebook-course-grades tr.course-row > th,
+html.sgyr .gradebook-course-grades tr.course-row > td {
   font-size: var(--sgyr-text-lg) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
 }
@@ -130,7 +136,8 @@ html.sgyr .gradebook-course-grades td.comment-column {
 }
 
 /* Grade text keeps Schoology's own colouring but meets contrast in dark. */
-html.sgyr[data-sgyr-scheme="dark"] .gradebook-course-grades td.grade-column :is(span, div),
+html.sgyr[data-sgyr-scheme="dark"] .gradebook-course-grades td.grade-column span,
+html.sgyr[data-sgyr-scheme="dark"] .gradebook-course-grades td.grade-column div,
 html.sgyr[data-sgyr-scheme="dark"] .gradebook-course .summary-course .course-grade-wrapper span span {
   filter: brightness(1.35);
 }
@@ -166,7 +173,9 @@ html.sgyr .gradebook-course-grades th.title-column span.title {
   color: var(--sgyr-text) !important;
 }
 
-html.sgyr .gradebook-course-grades :is(span.percentage-contrib, span.no-grade, span.max-grade) {
+html.sgyr .gradebook-course-grades span.percentage-contrib,
+html.sgyr .gradebook-course-grades span.no-grade,
+html.sgyr .gradebook-course-grades span.max-grade {
   color: var(--sgyr-text-muted) !important;
 }
 
@@ -196,7 +205,9 @@ html.sgyr .gradebook-course-grades th.title-column {
   width: 100% !important;
 }
 
-html.sgyr .gradebook-course-grades :is(td.grade-column, td.comment-column, td.accommodation-received-column) {
+html.sgyr .gradebook-course-grades td.grade-column,
+html.sgyr .gradebook-course-grades td.comment-column,
+html.sgyr .gradebook-course-grades td.accommodation-received-column {
   width: 1% !important;
 }
 
@@ -209,7 +220,8 @@ html.sgyr .gradebook-course-grades td.grade-column .td-content-wrapper {
   padding-right: var(--sgyr-space-3) !important;
 }
 
-html.sgyr .gradebook-course-grades tr.report-row > :is(th, td) {
+html.sgyr .gradebook-course-grades tr.report-row > th,
+html.sgyr .gradebook-course-grades tr.report-row > td {
   border-bottom: 1px solid var(--sgyr-divider) !important;
 }
 
@@ -220,7 +232,8 @@ html.sgyr .gradebook-course-grades .td-content-wrapper {
 
 /* Submission (drop-item.png) and rubric (sprite) images → line icons. The
    <img> stays for its alt text; a masked ::before draws the icon. */
-html.sgyr .gradebook-course-grades :is(img.dropbox-icon-inline-image, img.grading-rubric-image) {
+html.sgyr .gradebook-course-grades img.dropbox-icon-inline-image,
+html.sgyr .gradebook-course-grades img.grading-rubric-image {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -230,7 +243,8 @@ html.sgyr .gradebook-course-grades :is(img.dropbox-icon-inline-image, img.gradin
   opacity: 0 !important;
 }
 
-html.sgyr .gradebook-course-grades :is(.has-dropbox-icon, .grading-rubric-launch-icon) {
+html.sgyr .gradebook-course-grades .has-dropbox-icon,
+html.sgyr .gradebook-course-grades .grading-rubric-launch-icon {
   display: inline-flex !important;
   align-items: center;
   gap: 4px;
@@ -268,7 +282,8 @@ html.sgyr .gradebook-course-grades .grading-rubric-launch-icon .rubric-fake-grad
 }
 
 @media (forced-colors: active) {
-  html.sgyr .gradebook-course-grades :is(.has-dropbox-icon, .grading-rubric-launch-icon)::before {
+  html.sgyr .gradebook-course-grades .has-dropbox-icon::before,
+  html.sgyr .gradebook-course-grades .grading-rubric-launch-icon::before {
     background: CanvasText;
   }
 }

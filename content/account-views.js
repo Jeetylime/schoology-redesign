@@ -21,14 +21,22 @@
   const TTL = 60 * 1000;
   const cache = new Map();
 
+  const inflight = new Map();
+
+  /** Same-origin JSON, kept for TTL; a hover warm-up and the view share one request. */
   async function getJson(url) {
     const hit = cache.get(url);
     if (hit && Date.now() - hit.at < TTL) return hit.value;
-    const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error(url + ' ' + response.status);
-    const value = await response.json();
-    cache.set(url, { at: Date.now(), value });
-    return value;
+    if (inflight.has(url)) return inflight.get(url);
+    const task = (async () => {
+      const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(url + ' ' + response.status);
+      const value = await response.json();
+      cache.set(url, { at: Date.now(), value });
+      return value;
+    })().finally(() => inflight.delete(url));
+    inflight.set(url, task);
+    return task;
   }
 
   /* Saved copies ------------------------------------------------------------ */
@@ -50,6 +58,9 @@
 
   function keepFeed(name, value) {
     savedFeeds().then((all) => {
+      // Unchanged since the last read: no write (each write reaches every open tab).
+      const prev = all[name];
+      if (prev && JSON.stringify(prev.value) === JSON.stringify(value)) return;
       all[name] = { at: Date.now(), value };
       SGYR.settingsStore.kv.set(FEED_KEY, all).catch(() => {});
     });
@@ -116,32 +127,48 @@
     return list;
   }
 
+  /**
+   * Upcoming events from Home's list: [{ title, date, url }] (date as
+   * Schoology shows it, without the weekday). One request serves the
+   * Calendar tile, its pop-out and Today's Calendar widget.
+   */
+  async function upcoming() {
+    const json = await getJson('/home/upcoming_ajax');
+    if (!json || typeof json.html !== 'string') {
+      SGYR.reads.note('upcoming', false, 0, 'No html in the response');
+      throw SGYR.changedError('Upcoming events');
+    }
+    const hit = cache.get('upcoming-list');
+    if (hit && hit.json === json) return hit.value;
+    const doc = new DOMParser().parseFromString(json.html, 'text/html');
+    const out = [];
+    let date = '';
+    for (const el of doc.querySelectorAll('.date-header, .upcoming-event')) {
+      if (el.classList.contains('date-header')) { date = el.textContent.trim().replace(/^[A-Za-z]+,\s*/, ''); continue; }
+      const a = el.querySelector('.event-title a');
+      out.push({ title: (el.querySelector('.event-title') || el).textContent.replace(/\s+/g, ' ').trim(), date, url: a ? a.getAttribute('href') : '/calendar' });
+    }
+    SGYR.reads.note('upcoming', true, out.length);
+    const value = out.slice(0, 10);
+    cache.set('upcoming-list', { json, value });
+    keepFeed('upcoming', value);
+    return value;
+  }
+
   /** The first upcoming event: { title, date (short), url } or null. */
   async function nextEvent() {
     const hit = cache.get('next-event');
     if (hit && Date.now() - hit.at < 5 * TTL) return hit.value;
     let value = null;
     try {
-      const json = await getJson('/home/upcoming_ajax');
-      if (!json || typeof json.html !== 'string') {
-        SGYR.reads.note('upcoming', false, 0, 'No html in the response');
-        throw SGYR.changedError('Upcoming events');
-      }
-      const doc = new DOMParser().parseFromString(json.html, 'text/html');
-      const event = doc.querySelector('.upcoming-event');
-      if (event) {
-        let header = event.previousElementSibling;
-        while (header && !header.classList.contains('date-header')) header = header.previousElementSibling;
-        const link = event.querySelector('.event-title a');
-        const title = (event.querySelector('.event-title') || event).textContent.replace(/\s+/g, ' ').trim();
-        const dateText = header ? header.textContent.trim() : '';
-        const parsed = dateText ? new Date(dateText.replace(/^[A-Za-z]+,\s*/, '')) : null;
+      const first = (await upcoming())[0];
+      if (first) {
+        const parsed = first.date ? new Date(first.date) : null;
         const date = parsed && !Number.isNaN(parsed.getTime())
           ? new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(parsed)
-          : dateText;
-        value = { title, date, url: link ? link.getAttribute('href') : '/calendar' };
+          : first.date;
+        value = { title: first.title, date, url: first.url };
       }
-      SGYR.reads.note('upcoming', true, doc.querySelectorAll('.upcoming-event').length);
       keepFeed('nextEvent', value);
     } catch (err) {
       SGYR.log.debug('next event failed', err);
@@ -150,9 +177,31 @@
     return value;
   }
 
+  /**
+   * Start reading what a view will show before it opens (hover / focus on
+   * the menu or a tile). Cheap when the data is fresh: answers from memory.
+   */
+  function prefetch(kind) {
+    const quiet = (p) => { Promise.resolve(p).catch(() => {}); };
+    if (kind === 'notifications') quiet(notifications());
+    else if (kind === 'messages') quiet(messages());
+    else if (kind === 'calendar') quiet(nextEvent());
+    else if (kind === 'grades' && !SGYR.lite()) prefetchGrades();
+    else if (kind === 'profile') quiet(savedProfile());
+  }
+
   /* Profile links (read from Schoology's dropdown, invisibly) --------------- */
 
   let profileLinks = null;
+  const PROFILE_KEY = 'sgyrProfileLinks';
+  const PROFILE_MAX_AGE = 24 * 60 * 60 * 1000;
+
+  /** { at, value } — profile links saved from the last complete read. */
+  async function savedProfile() {
+    if (profileLinks) return { at: Date.now(), value: profileLinks };
+    const saved = await SGYR.settingsStore.kv.get(PROFILE_KEY, null).catch(() => null);
+    return saved && saved.value && saved.value.profile ? saved : null;
+  }
 
   async function harvestProfile(button) {
     if (profileLinks) return profileLinks;
@@ -182,7 +231,11 @@
         logout: logout ? logout.getAttribute('href') : ''
       };
       // Only remember a complete read; otherwise try again next time.
-      if (found.profile && found.logout) profileLinks = found;
+      if (found.profile && found.logout) {
+        profileLinks = found;
+        // The sign-out link carries a per-session token: never saved.
+        SGYR.settingsStore.kv.set(PROFILE_KEY, { at: Date.now(), value: Object.assign({}, found, { logout: '' }) }).catch(() => {});
+      }
       return found;
     } finally {
       // Close it again (its toggle button; Escape would close our menu too).
@@ -332,8 +385,12 @@
       h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--slate' }, icon(ic, { size: 16 })),
       h('span', { class: 'sgyr-amv__lines' }, h('span', { class: 'sgyr-amv__text' }, label), sub ? h('span', { class: 'sgyr-amv__meta' }, sub) : null),
       icon('chevronRight', { size: 14 }));
-    harvestProfile(button).then((links) => {
+    let shownLinks = '';
+    const paintLinks = (links) => {
       const l = links || {};
+      const sig = JSON.stringify(l);
+      if (sig === shownLinks) return;
+      shownLinks = sig;
       const school = view.querySelector('[data-school]');
       if (school) school.textContent = l.schoolName || '';
       const signOut = h('button', { type: 'button', class: 'sgyr-amv__row sgyr-amv__row--danger' },
@@ -342,13 +399,23 @@
       const confirm = h('div', { class: 'sgyr-amv__confirm', hidden: true },
         h('span', null, 'Sign out of Schoology?'),
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { confirm.hidden = true; signOut.hidden = false; signOut.focus(); } } }, 'Cancel'),
-        h('a', { class: 'sgyr-button sgyr-button--danger', href: l.logout || '/logout' }, 'Sign out'));
+        h('a', { class: 'sgyr-button sgyr-button--danger', href: l.logout || (profileLinks && profileLinks.logout) || '/logout' }, 'Sign out'));
       signOut.addEventListener('click', () => {
         signOut.hidden = true;
         confirm.hidden = false;
+        // Painted from the saved copy: read this session's sign-out link now.
+        if (!(profileLinks && profileLinks.logout)) {
+          harvestProfile(button).then((fresh) => {
+            const a = confirm.querySelector('a');
+            if (a && fresh && fresh.logout) a.href = fresh.logout;
+            const cancel = confirm.querySelector('button');
+            if (cancel && !confirm.hidden && !view.contains(document.activeElement)) cancel.focus({ preventScroll: true });
+          }).catch(() => {});
+        }
         const cancel = confirm.querySelector('button');
         if (cancel) cancel.focus();
       });
+      const focusedLabel = view.contains(document.activeElement) && document.activeElement.closest('.sgyr-amv__body') ? document.activeElement.textContent : '';
       rows.replaceChildren(
         h('section', { class: 'sgyr-amv__group' },
           h('h3', { class: 'sgyr-amv__group-h' }, 'Account'),
@@ -357,11 +424,27 @@
           link('sliders', 'Account settings', l.settings || '/settings/account', 'Password, email, notifications'),
           link('inbox', 'Subscriptions', l.subscriptions || '/subscriptions')),
         h('div', { class: 'sgyr-amv__group' }, signOut, confirm));
-      // Schoology's dropdown may have taken focus while it was read.
-      if (view.isConnected && !view.contains(document.activeElement)) {
-        const back = view.querySelector('.sgyr-qs__back');
-        if (back) back.focus({ preventScroll: true });
+      if (focusedLabel) {
+        const again = Array.from(rows.querySelectorAll('a, button')).find((el) => el.textContent === focusedLabel);
+        if (again) again.focus({ preventScroll: true });
       }
+    };
+    // Saved links paint at once; Schoology's dropdown is only read (it has
+    // to be opened invisibly, which takes up to a few seconds) when there is
+    // no saved copy or it is a day old.
+    savedProfile().then((saved) => {
+      if (saved) paintLinks(saved.value);
+      if (saved && Date.now() - saved.at < PROFILE_MAX_AGE) return;
+      harvestProfile(button).then((links) => {
+        if (!view.isConnected) return;
+        if (links && (links.profile || !saved)) paintLinks(links);
+        else if (!saved) paintLinks({});
+        // Schoology's dropdown may have taken focus while it was read.
+        if (!view.contains(document.activeElement)) {
+          const back = view.querySelector('.sgyr-qs__back');
+          if (back) back.focus({ preventScroll: true });
+        }
+      });
     });
     return view;
   }
@@ -758,5 +841,5 @@
     cache.clear();
   }
 
-  SGYR.accountViews = Object.freeze({ clearCache, gradeDetails, cachedGrades, dueSummary, dueView, gradeReport, gradesView, prefetchGrades, savedFeed, notifications, messages, nextEvent, notificationsView, messagesView, profileView });
+  SGYR.accountViews = Object.freeze({ clearCache, gradeDetails, cachedGrades, dueSummary, dueView, gradeReport, gradesView, prefetch, prefetchGrades, savedFeed, notifications, messages, nextEvent, upcoming, notificationsView, messagesView, profileView });
 })();

@@ -421,7 +421,7 @@
       });
       frag.append(h('div', { class: 'sgyr-notes__pin-field' },
         h('label', { class: 'sgyr-notes__section-label' }, icon('pin', { size: 13 }), h('span', null, 'Pinned page banner')),
-        pinInput));
+        SGYR.dom.fieldForm(pinInput)));
     }
 
     // Checklist Section
@@ -504,7 +504,8 @@
         }
       }, addInput, h('button', { type: 'submit', class: 'sgyr-button sgyr-button--ghost sgyr-notes__todo-btn' }, 'Add'));
 
-      todosWrap.replaceChildren(header, draft.todos.length ? list : null, addForm);
+      // (Native replaceChildren would print a null as the text "null".)
+      todosWrap.replaceChildren(...[header, draft.todos.length ? list : null, addForm].filter(Boolean));
     }
 
     renderTodos();
@@ -593,7 +594,7 @@
             }
           }, '+ Page link'),
           copyBtn)),
-      textarea,
+      SGYR.dom.fieldForm(textarea),
       h('div', { class: 'sgyr-notes__foot' }, wordsEl, statusTextEl));
 
     frag.append(padWrap);
@@ -743,7 +744,7 @@
       : null;
 
     wrap.append(
-      h('div', { class: 'sgyr-notes__search-row' }, icon('search', { size: 15 }), searchInput),
+      h('div', { class: 'sgyr-notes__search-row' }, icon('search', { size: 15 }), SGYR.dom.fieldForm(searchInput)),
       undoWrap,
       listWrap,
       exportAllRow

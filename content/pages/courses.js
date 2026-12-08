@@ -164,7 +164,7 @@
 
     const filterWrap = h('label', { class: 'sgyr-filter-wrap' },
       icon('search', { size: 15 }),
-      input,
+      SGYR.dom.fieldForm(input),
       countEl,
       clearBtn);
 
@@ -246,29 +246,42 @@
       icon('fileText', { size: 22 }),
       h('p', null, 'Select any assignment, page, or file on the left to read it side-by-side without losing your folder spot.'));
     const splitLoading = h('p', { class: 'sgyr-split-loading', hidden: true }, 'Loading material…');
-    const splitFrame = h('iframe', { class: 'sgyr-split-frame', title: 'Material reader', hidden: true });
-
-    splitFrame.addEventListener('load', () => {
-      splitLoading.hidden = true;
-      splitFrame.hidden = false;
-      try {
-        const doc = splitFrame.contentDocument;
-        if (!doc || !doc.head) return;
-        const old = doc.querySelector('style[data-sgyr-reader-clean]');
-        if (old) old.remove();
-        const cs = getComputedStyle(document.documentElement);
-        const bg = cs.getPropertyValue('--sgyr-bg').trim() || '#ffffff';
-        const fg = cs.getPropertyValue('--sgyr-text').trim() || '#111827';
-        const st = doc.createElement('style');
-        st.setAttribute('data-sgyr-reader-clean', '');
-        st.textContent = [
-          '#header,#sidebar-left,#footer,#right-column,#sgyr-am,.sgyr-am,.sgyr-scroll-top,#sgyr-notes-fab,#sgyr-notes,.sgyr-note-pin{display:none!important;}',
-          'html,body,#wrapper,#container{background:' + bg + '!important;color:' + fg + '!important;margin:0!important;padding:0!important;min-width:0!important;}',
-          '#main-content-wrapper,#center-top,#main{margin:0!important;padding:12px 16px!important;width:100%!important;max-width:none!important;float:none!important;}'
-        ].join('');
-        doc.head.appendChild(st);
-      } catch (err) { /* ignore cross-origin or restricted frame */ }
-    }, { signal: SGYR.session.signal });
+    // The reader frame is created on first use: inserting an <iframe> costs
+    // ~15 ms (a new document, plus other extensions' scripts in it), which
+    // most visits to a course never need.
+    let splitFrame = null;
+    const splitBody = h('div', { class: 'sgyr-split-body' }, splitEmpty, splitLoading);
+    function ensureFrame() {
+      if (splitFrame) return splitFrame;
+      splitFrame = h('iframe', { class: 'sgyr-split-frame', title: 'Material reader', hidden: true });
+      splitFrame.addEventListener('load', () => {
+        // A frame with no address fires "load" (about:blank) the moment it is
+        // inserted: nothing to show, and reading styles here forced a full
+        // style pass of the page during start-up (~150 ms).
+        if (!splitFrame.getAttribute('src')) return;
+        splitLoading.hidden = true;
+        splitFrame.hidden = false;
+        try {
+          const doc = splitFrame.contentDocument;
+          if (!doc || !doc.head) return;
+          const old = doc.querySelector('style[data-sgyr-reader-clean]');
+          if (old) old.remove();
+          const cs = getComputedStyle(document.documentElement);
+          const bg = cs.getPropertyValue('--sgyr-bg').trim() || '#ffffff';
+          const fg = cs.getPropertyValue('--sgyr-text').trim() || '#111827';
+          const st = doc.createElement('style');
+          st.setAttribute('data-sgyr-reader-clean', '');
+          st.textContent = [
+            '#header,#sidebar-left,#footer,#right-column,#sgyr-am,.sgyr-am,.sgyr-scroll-top,#sgyr-notes-fab,#sgyr-notes,.sgyr-note-pin{display:none!important;}',
+            'html,body,#wrapper,#container{background:' + bg + '!important;color:' + fg + '!important;margin:0!important;padding:0!important;min-width:0!important;}',
+            '#main-content-wrapper,#center-top,#main{margin:0!important;padding:12px 16px!important;width:100%!important;max-width:none!important;float:none!important;}'
+          ].join('');
+          doc.head.appendChild(st);
+        } catch (err) { /* ignore cross-origin or restricted frame */ }
+      }, { signal: SGYR.session.signal });
+      splitBody.append(splitFrame);
+      return splitFrame;
+    }
 
     const splitPane = owned(h('aside', { class: 'sgyr-split-pane', hidden: true, role: 'region', 'aria-label': 'Material reader' },
       h('div', { class: 'sgyr-split-head' },
@@ -283,7 +296,7 @@
             'aria-label': 'Close split view',
             on: { click: () => setSplit(false, true) }
           }, icon('close', { size: 15 })))),
-      h('div', { class: 'sgyr-split-body' }, splitEmpty, splitLoading, splitFrame)));
+      splitBody));
 
     const splitBtn = h('button', {
       type: 'button',
@@ -379,9 +392,10 @@
       splitOpen.hidden = false;
       splitTab.hidden = false;
       splitEmpty.hidden = true;
-      splitFrame.hidden = true;
+      const frame = ensureFrame();
+      frame.hidden = true;
       splitLoading.hidden = false;
-      splitFrame.src = url.href;
+      frame.src = url.href;
     }, { signal: SGYR.session.signal });
 
     // Scroll-to-top button + active open-folder indicator for long pages.
@@ -423,7 +437,9 @@
     };
     window.addEventListener('scroll', onScroll, { passive: true, signal: SGYR.session.signal });
     stops.push(() => { cancelAnimationFrame(scrollRaf); scrollRaf = 0; });
-    updateScrollBtn();
+    // First check in the next frame: scrollY / innerHeight force a layout of
+    // the whole page if read during start-up.
+    onScroll();
 
     return () => {
       syncToggleLabel();

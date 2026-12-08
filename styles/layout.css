@@ -58,7 +58,8 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul > li {
 }
 
 /* Text and icon controls become calm, rounded hit areas. */
-html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > :is(button, a:not([href="/home"])),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > button:not(.sgyr-s),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > a:not([href="/home"]),
 html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button {
   display: inline-flex;
   align-items: center;
@@ -82,7 +83,11 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button {
    settings (labels would overlap). Its labels keep a fixed 16px size and
    normal spacing; browser zoom still scales it, and the header adapts to
    that through its breakpoints. The extension's own Menu panel scales. */
-html.sgyr #header nav[aria-label="Header Navigation"] :is(li, a, button, span, div) {
+html.sgyr #header nav[aria-label="Header Navigation"] li,
+html.sgyr #header nav[aria-label="Header Navigation"] a,
+html.sgyr #header nav[aria-label="Header Navigation"] button,
+html.sgyr #header nav[aria-label="Header Navigation"] span,
+html.sgyr #header nav[aria-label="Header Navigation"] div {
   letter-spacing: normal !important;
   word-spacing: normal !important;
 }
@@ -91,14 +96,16 @@ html.sgyr #header nav[aria-label="Header Navigation"] :is(li, a, button, span, d
    1px inset ring and a grey border (a white glow / outline after a click). The fill always
    comes from --sgyr-nav-bg instead, and the ring is dropped; keyboard focus
    keeps the redesign's own outline. */
-html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > :is(button, a:not([href="/home"])),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > button:not(.sgyr-s),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > a:not([href="/home"]),
 html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button {
   background-color: var(--sgyr-nav-bg, transparent) !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
-html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > :is(button, a:not([href="/home"])):hover,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > button:not(.sgyr-s):hover,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > a:not([href="/home"]):hover,
 html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button:hover {
   --sgyr-nav-bg: var(--sgyr-surface-3);
   color: var(--sgyr-text);
@@ -111,7 +118,8 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button[a
 }
 
 /* Icon-only controls on the right are square. */
-html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li > :is(button[aria-label], a[aria-label]),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li > button[aria-label],
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li > a[aria-label],
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-of-type > li > div > button[aria-label] {
   width: 40px;
   padding: 0;
@@ -148,7 +156,10 @@ html.sgyr #header a[href="/home"] {
   text-decoration: none !important;
 }
 
-html.sgyr #header a[href="/home"] > :is(img, span, svg, div) {
+html.sgyr #header a[href="/home"] > img,
+html.sgyr #header a[href="/home"] > span,
+html.sgyr #header a[href="/home"] > svg,
+html.sgyr #header a[href="/home"] > div {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -212,12 +223,15 @@ html.sgyr[data-sgyr-contrast="more"] #header {
 }
 
 html.sgyr #header nav[aria-label="Header Navigation"],
-html.sgyr #header nav[aria-label="Header Navigation"] :is(button, a, span) {
+html.sgyr #header nav[aria-label="Header Navigation"] button,
+html.sgyr #header nav[aria-label="Header Navigation"] a,
+html.sgyr #header nav[aria-label="Header Navigation"] span {
   font-family: var(--sgyr-font-body) !important;
 }
 
 /* Text items (Courses, Groups, Resources, Grades): compact pills. */
-html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > :is(button, a:not([href="/home"])),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > button:not(.sgyr-s),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > a:not([href="/home"]),
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > div > button {
   min-height: 36px;
   padding: 0 12px;
@@ -254,10 +268,14 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type button[
 }
 
 /* The section you're in (nav-menus.js tags the items). */
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="course-list"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #header :is(button, a)[data-sgyr-nav="courses"],
-html.sgyr[data-sgyr-page="groups"] #header :is(button, a)[data-sgyr-nav="groups"],
-html.sgyr[data-sgyr-page="resources"] #header :is(button, a)[data-sgyr-nav="resources"],
-html.sgyr[data-sgyr-page="grades"] #header :is(button, a)[data-sgyr-nav="grades"] {
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="course-list"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #header button[data-sgyr-nav="courses"],
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="course-list"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) #header a[data-sgyr-nav="courses"],
+html.sgyr[data-sgyr-page="groups"] #header button[data-sgyr-nav="groups"],
+html.sgyr[data-sgyr-page="groups"] #header a[data-sgyr-nav="groups"],
+html.sgyr[data-sgyr-page="resources"] #header button[data-sgyr-nav="resources"],
+html.sgyr[data-sgyr-page="resources"] #header a[data-sgyr-nav="resources"],
+html.sgyr[data-sgyr-page="grades"] #header button[data-sgyr-nav="grades"],
+html.sgyr[data-sgyr-page="grades"] #header a[data-sgyr-nav="grades"] {
   --sgyr-nav-bg: var(--sgyr-surface-3);
   color: var(--sgyr-text) !important;
   font-weight: var(--sgyr-weight-semibold);
@@ -571,7 +589,8 @@ html.sgyr #main-content-wrapper {
   border: 0 !important;
 }
 
-html.sgyr :is(#center-wrapper, #content-wrapper) {
+html.sgyr #center-wrapper,
+html.sgyr #content-wrapper {
   float: none !important;
   width: auto !important;
   margin: 0 !important;
@@ -672,7 +691,9 @@ html.sgyr #center-top h1 a:hover {
   text-decoration: underline;
 }
 
-html.sgyr #center-top :is(.school-name, .school-name a, .content-top-wrapper p) {
+html.sgyr #center-top .school-name:not(sgyr-s),
+html.sgyr #center-top .school-name a,
+html.sgyr #center-top .content-top-wrapper p {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-sm);
 }
@@ -684,7 +705,14 @@ html.sgyr #site-navigation-footer {
   color: var(--sgyr-text-muted);
 }
 
-html.sgyr #site-navigation-footer :is(footer, nav, div, ul, li, span, a, button) {
+html.sgyr #site-navigation-footer footer,
+html.sgyr #site-navigation-footer nav,
+html.sgyr #site-navigation-footer div,
+html.sgyr #site-navigation-footer ul,
+html.sgyr #site-navigation-footer li,
+html.sgyr #site-navigation-footer span,
+html.sgyr #site-navigation-footer a,
+html.sgyr #site-navigation-footer button {
   background: transparent !important;
   color: var(--sgyr-text-muted) !important;
 }
@@ -767,11 +795,16 @@ html.sgyr #footer {
 }
 
 /* Content never forces horizontal scrolling at 320px / 400% zoom. */
-html.sgyr #main-content-wrapper :is(img, video, iframe, embed, object) {
+html.sgyr #main-content-wrapper img,
+html.sgyr #main-content-wrapper video,
+html.sgyr #main-content-wrapper iframe,
+html.sgyr #main-content-wrapper embed,
+html.sgyr #main-content-wrapper object {
   max-width: 100%;
 }
 
-html.sgyr #main-content-wrapper :is(pre, table) {
+html.sgyr #main-content-wrapper pre,
+html.sgyr #main-content-wrapper table {
   max-width: 100%;
 }
 
@@ -817,7 +850,8 @@ html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) >
   gap: 4px;
 }
 
-html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li :is(button[data-sgy-sitenav], a) {
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li button[data-sgy-sitenav],
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li a:not(.sgyr-s) {
   min-height: 40px;
   padding: 0 12px !important;
   border: 0 !important;
@@ -829,7 +863,8 @@ html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) >
   font-weight: var(--sgyr-weight-medium) !important;
 }
 
-html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li :is(button[data-sgy-sitenav], a):hover,
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li button[data-sgy-sitenav]:hover,
+html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li a:not(.sgyr-s):hover,
 html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) > ul > li button[aria-expanded="true"] {
   background: var(--sgyr-surface-3) !important;
   color: var(--sgyr-text) !important;
@@ -862,7 +897,8 @@ html.sgyr[data-sgyr-course-width="full"]:is([data-sgyr-page="course"], [data-sgy
 
 /* Keyboard hints (⌘K) mean nothing on touch screens. */
 @media (hover: none) and (pointer: coarse) {
-  html.sgyr :is(.sgyr-dash-jump__keys, .sgyr-nav-search .sgyr-kbd) {
+  html.sgyr .sgyr-dash-jump__keys:not(.sgyr-s),
+  html.sgyr .sgyr-nav-search .sgyr-kbd {
     display: none !important;
   }
 }
@@ -903,7 +939,11 @@ html.sgyr[data-sgyr-course-width="full"]:is([data-sgyr-page="course"], [data-sgy
     width: auto !important;
   }
 
-  html.sgyr #center-top .realm-top-right > :is(div, a, button, ul, span) {
+  html.sgyr #center-top .realm-top-right > div,
+  html.sgyr #center-top .realm-top-right > a,
+  html.sgyr #center-top .realm-top-right > button,
+  html.sgyr #center-top .realm-top-right > ul,
+  html.sgyr #center-top .realm-top-right > span {
     float: none !important;
     margin-left: 0 !important;
   }

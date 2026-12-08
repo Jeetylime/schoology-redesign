@@ -347,12 +347,23 @@ html.sgyr #header [data-sgyr-panel] {
 }
 
 /* Schoology paints white backgrounds and grey text on inner elements. */
-html.sgyr #header [data-sgyr-panel] :is(div, li, ol, ul, span, p, h3, a):not([role="tab"]) {
+html.sgyr #header [data-sgyr-panel] div:not([role="tab"]),
+html.sgyr #header [data-sgyr-panel] li:not([role="tab"]),
+html.sgyr #header [data-sgyr-panel] ol:not([role="tab"]),
+html.sgyr #header [data-sgyr-panel] ul:not([role="tab"]),
+html.sgyr #header [data-sgyr-panel] span:not([role="tab"]),
+html.sgyr #header [data-sgyr-panel] p:not([role="tab"]),
+html.sgyr #header [data-sgyr-panel] h3:not([role="tab"]),
+html.sgyr #header [data-sgyr-panel] a:not([role="tab"]) {
   background-color: transparent !important;
   border-color: var(--sgyr-divider) !important;
 }
 
-html.sgyr #header [data-sgyr-panel] :is(div, li, span, p, h3) {
+html.sgyr #header [data-sgyr-panel] div,
+html.sgyr #header [data-sgyr-panel] li,
+html.sgyr #header [data-sgyr-panel] span,
+html.sgyr #header [data-sgyr-panel] p,
+html.sgyr #header [data-sgyr-panel] h3 {
   color: inherit !important;
 }
 
@@ -723,7 +734,8 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li {
   padding: 0 !important;
 }
 
-html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a),
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > button,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > a,
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button {
   display: inline-grid !important;
   place-items: center;
@@ -738,9 +750,11 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div
   color: var(--sgyr-text-2) !important;
 }
 
-html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a):hover,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > button:hover,
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > a:hover,
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button:hover,
-html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > :is(button, a)[aria-expanded="true"],
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > button[aria-expanded="true"],
+html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > a[aria-expanded="true"],
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:last-child > li > div > button[aria-expanded="true"] {
   background: var(--sgyr-surface-3) !important;
   color: var(--sgyr-text) !important;

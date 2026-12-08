@@ -35,32 +35,104 @@ html.sgyr #body {
 
 /* One typeface everywhere (Schoology sets Roboto/Open Sans per component).
    Code keeps a monospace face. */
-html.sgyr #body :is(div, span, p, a, li, dt, dd, td, th, label, h1, h2, h3, h4, h5, h6, input, textarea, select, button, strong, em, b, i, small, time, caption, legend, blockquote, article, section, aside, nav, header, footer, ol, ul, table),
-html.sgyr :is(.popups-box, .popups-box *):not(code, pre, kbd, samp) {
+html.sgyr #body div,
+html.sgyr #body span,
+html.sgyr #body p,
+html.sgyr #body a,
+html.sgyr #body li,
+html.sgyr #body dt,
+html.sgyr #body dd,
+html.sgyr #body td,
+html.sgyr #body th,
+html.sgyr #body label,
+html.sgyr #body h1,
+html.sgyr #body h2,
+html.sgyr #body h3,
+html.sgyr #body h4,
+html.sgyr #body h5,
+html.sgyr #body h6,
+html.sgyr #body input,
+html.sgyr #body textarea,
+html.sgyr #body select,
+html.sgyr #body button,
+html.sgyr #body strong,
+html.sgyr #body em,
+html.sgyr #body b,
+html.sgyr #body i,
+html.sgyr #body small,
+html.sgyr #body time,
+html.sgyr #body caption,
+html.sgyr #body legend,
+html.sgyr #body blockquote,
+html.sgyr #body article,
+html.sgyr #body section,
+html.sgyr #body aside,
+html.sgyr #body nav,
+html.sgyr #body header,
+html.sgyr #body footer,
+html.sgyr #body ol,
+html.sgyr #body ul,
+html.sgyr #body table,
+html.sgyr .popups-box:not(code, pre, kbd, samp),
+html.sgyr .popups-box *:not(code, pre, kbd, samp) {
   font-family: inherit;
 }
 
-html.sgyr #body :is(code, pre, kbd, samp) {
+html.sgyr #body code,
+html.sgyr #body pre,
+html.sgyr #body kbd,
+html.sgyr #body samp {
   font-family: var(--sgyr-font-mono);
 }
 
 /* With a readability font chosen, it also wins over teacher-set fonts. */
-html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte :is(p, span, li, div, td, font, strong, em, b, i, a) {
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte p,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte span,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte li,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte div,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte td,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte font,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte strong,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte em,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte b,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte i,
+html.sgyr:is([data-sgyr-font="readable"], [data-sgyr-font="dyslexic"]) #body .s-rte a {
   font-family: var(--sgyr-font-body) !important;
 }
 
 /* Text spacing settings reach every text element. */
-html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body :is(p, li, td, th, dd, dt, span, a, label, div) {
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body p,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body li,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body td,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body th,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body dd,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body dt,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body span,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body a,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body label,
+html.sgyr:not([data-sgyr-letter-spacing="normal"]) #body div {
   letter-spacing: var(--sgyr-letter-spacing) !important;
   word-spacing: var(--sgyr-word-spacing) !important;
 }
 
-html.sgyr:not([data-sgyr-line-height="standard"]) #body :is(p, li, td, dd, dt, label, .s-rte, .s-rte div) {
+html.sgyr:not([data-sgyr-line-height="standard"]) #body p:not(.sgyr-s),
+html.sgyr:not([data-sgyr-line-height="standard"]) #body li:not(.sgyr-s),
+html.sgyr:not([data-sgyr-line-height="standard"]) #body td:not(.sgyr-s),
+html.sgyr:not([data-sgyr-line-height="standard"]) #body dd:not(.sgyr-s),
+html.sgyr:not([data-sgyr-line-height="standard"]) #body dt:not(.sgyr-s),
+html.sgyr:not([data-sgyr-line-height="standard"]) #body label:not(.sgyr-s),
+html.sgyr:not([data-sgyr-line-height="standard"]) #body .s-rte:not(sgyr-s),
+html.sgyr:not([data-sgyr-line-height="standard"]) #body .s-rte div {
   line-height: var(--sgyr-lh-body) !important;
 }
 
 /* Headings ------------------------------------------------------------- */
-html.sgyr #body :is(#main-content-wrapper, #sidebar-left) :is(h1, h2, h3, h4, h5, h6) {
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) h1,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) h2,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) h3,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) h4,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) h5,
+html.sgyr #body :is(#main-content-wrapper, #sidebar-left) h6 {
   color: var(--sgyr-text);
   line-height: var(--sgyr-lh-tight);
   letter-spacing: var(--sgyr-heading-tracking);
@@ -94,12 +166,22 @@ html.sgyr #body .s-rte {
 
 /* Schoology sizes rich-text blocks at 12–13px; follow the reading size
    instead (teacher-set inline sizes on spans are kept). */
-html.sgyr #body .s-rte :is(p, li, div, td, th, blockquote, dd, dt) {
+html.sgyr #body .s-rte p,
+html.sgyr #body .s-rte li,
+html.sgyr #body .s-rte div,
+html.sgyr #body .s-rte td,
+html.sgyr #body .s-rte th,
+html.sgyr #body .s-rte blockquote,
+html.sgyr #body .s-rte dd,
+html.sgyr #body .s-rte dt {
   font-size: inherit;
   line-height: var(--sgyr-lh-body);
 }
 
-html.sgyr #body .s-rte :is(p, ul, ol, blockquote) {
+html.sgyr #body .s-rte p,
+html.sgyr #body .s-rte ul,
+html.sgyr #body .s-rte ol,
+html.sgyr #body .s-rte blockquote {
   margin-block: 0 var(--sgyr-paragraph-gap);
 }
 
@@ -114,22 +196,70 @@ html.sgyr #body .s-rte table {
 
 /* In dark and high-contrast themes, teacher-set text/background colours
    would often be unreadable (e.g. black text on the dark surface). */
-html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte :is(p, span, li, div, font, strong, em, b, i, u, h1, h2, h3, h4, h5, h6, td, th)[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte p[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte span[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte li[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte div[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte font[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte strong[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte em[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte b[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte i[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte u[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte h1[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte h2[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte h3[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte h4[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte h5[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte h6[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte td[style*="color"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte th[style*="color"],
 html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte font[color] {
   color: inherit !important;
 }
 
-html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte :is(p, span, li, div, font, strong, em, b, i, u, td, th, table)[style*="background"] {
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte p[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte span[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte li[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte div[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte font[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte strong[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte em[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte b[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte i[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte u[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte td[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte th[style*="background"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte table[style*="background"] {
   background-color: transparent !important;
 }
 
-html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte :is(table, td, th)[style*="border"] {
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte table[style*="border"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte td[style*="border"],
+html.sgyr:is([data-sgyr-scheme="dark"], [data-sgyr-contrast="more"]) #body .s-rte th[style*="border"] {
   border-color: var(--sgyr-border-strong) !important;
 }
 
 /* Form controls in page content ---------------------------------------- */
-html.sgyr #body #main-content-wrapper :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), select, textarea),
-html.sgyr .popups-box :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input:not([type]), select, textarea) {
+html.sgyr #body #main-content-wrapper input[type="text"],
+html.sgyr #body #main-content-wrapper input[type="search"],
+html.sgyr #body #main-content-wrapper input[type="email"],
+html.sgyr #body #main-content-wrapper input[type="url"],
+html.sgyr #body #main-content-wrapper input[type="number"],
+html.sgyr #body #main-content-wrapper input[type="password"],
+html.sgyr #body #main-content-wrapper input[type="date"],
+html.sgyr #body #main-content-wrapper input[type="time"],
+html.sgyr #body #main-content-wrapper input:not([type]),
+html.sgyr #body #main-content-wrapper select:not(.sgyr-s),
+html.sgyr #body #main-content-wrapper textarea:not(.sgyr-s),
+html.sgyr .popups-box input[type="text"],
+html.sgyr .popups-box input[type="search"],
+html.sgyr .popups-box input[type="email"],
+html.sgyr .popups-box input[type="url"],
+html.sgyr .popups-box input[type="number"],
+html.sgyr .popups-box input:not([type]),
+html.sgyr .popups-box select:not(.sgyr-s),
+html.sgyr .popups-box textarea:not(.sgyr-s) {
   background-color: var(--sgyr-surface);
   color: var(--sgyr-text);
   border: 1px solid var(--sgyr-control-border);
@@ -141,19 +271,36 @@ html.sgyr .popups-box :is(input[type="text"], input[type="search"], input[type="
   max-width: 100%;
 }
 
-html.sgyr #body #main-content-wrapper :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input:not([type]), select),
-html.sgyr .popups-box :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], input:not([type]), select) {
+html.sgyr #body #main-content-wrapper input[type="text"],
+html.sgyr #body #main-content-wrapper input[type="search"],
+html.sgyr #body #main-content-wrapper input[type="email"],
+html.sgyr #body #main-content-wrapper input[type="url"],
+html.sgyr #body #main-content-wrapper input[type="number"],
+html.sgyr #body #main-content-wrapper input:not([type]),
+html.sgyr #body #main-content-wrapper select:not(.sgyr-s),
+html.sgyr .popups-box input[type="text"],
+html.sgyr .popups-box input[type="search"],
+html.sgyr .popups-box input[type="email"],
+html.sgyr .popups-box input[type="url"],
+html.sgyr .popups-box input[type="number"],
+html.sgyr .popups-box input:not([type]),
+html.sgyr .popups-box select:not(.sgyr-s) {
   min-height: var(--sgyr-control-h);
 }
 
-html.sgyr #body #main-content-wrapper :is(input, select, textarea)::placeholder,
-html.sgyr .popups-box :is(input, textarea)::placeholder {
+html.sgyr #body #main-content-wrapper input::placeholder,
+html.sgyr #body #main-content-wrapper select::placeholder,
+html.sgyr #body #main-content-wrapper textarea::placeholder,
+html.sgyr .popups-box input::placeholder,
+html.sgyr .popups-box textarea::placeholder {
   color: var(--sgyr-text-muted);
   opacity: 1;
 }
 
-html.sgyr #body #main-content-wrapper :is(input[type="checkbox"], input[type="radio"]),
-html.sgyr .popups-box :is(input[type="checkbox"], input[type="radio"]) {
+html.sgyr #body #main-content-wrapper input[type="checkbox"],
+html.sgyr #body #main-content-wrapper input[type="radio"],
+html.sgyr .popups-box input[type="checkbox"],
+html.sgyr .popups-box input[type="radio"] {
   accent-color: var(--sgyr-accent);
   width: 18px;
   height: 18px;
@@ -174,7 +321,9 @@ html.sgyr #body hr {
   border-top: 1px solid var(--sgyr-divider);
 }
 
-html.sgyr #body :is(.gray, .grey, .gray-text) {
+html.sgyr #body .gray,
+html.sgyr #body .grey,
+html.sgyr #body .gray-text {
   color: var(--sgyr-text-muted) !important;
 }
 
@@ -200,16 +349,28 @@ html.sgyr #main-content-wrapper form .form-item > label:not(.option) ~ * {
 /* Doubled attribute + #body: must out-rank component font-size rules.
    Tag-qualified to the 5 elements that receive data-sgyr-label so the
    browser skips the ~7,000 SVG/table/list nodes in O(1). */
-html.sgyr #body :is(a, span, h1, dd, div)[data-sgyr-label][data-sgyr-label] {
+html.sgyr #body a[data-sgyr-label][data-sgyr-label],
+html.sgyr #body span[data-sgyr-label][data-sgyr-label],
+html.sgyr #body h1[data-sgyr-label][data-sgyr-label],
+html.sgyr #body dd[data-sgyr-label][data-sgyr-label],
+html.sgyr #body div[data-sgyr-label][data-sgyr-label] {
   font-size: 0 !important;
 }
 
-html.sgyr :is(a, span, h1, dd, div)[data-sgyr-label]::before {
+html.sgyr a[data-sgyr-label]::before,
+html.sgyr span[data-sgyr-label]::before,
+html.sgyr h1[data-sgyr-label]::before,
+html.sgyr dd[data-sgyr-label]::before,
+html.sgyr div[data-sgyr-label]::before {
   content: attr(data-sgyr-name);
   font-size: var(--sgyr-label-size, var(--sgyr-text-md));
 }
 
-html.sgyr :is(a, span, h1, dd, div)[data-sgyr-label][data-sgyr-meta]::after {
+html.sgyr a[data-sgyr-label][data-sgyr-meta]::after,
+html.sgyr span[data-sgyr-label][data-sgyr-meta]::after,
+html.sgyr h1[data-sgyr-label][data-sgyr-meta]::after,
+html.sgyr dd[data-sgyr-label][data-sgyr-meta]::after,
+html.sgyr div[data-sgyr-label][data-sgyr-meta]::after {
   content: attr(data-sgyr-meta);
   margin-left: 0.6em;
   color: var(--sgyr-text-muted);
@@ -248,13 +409,11 @@ html.sgyr #center-top h1.page-title[data-sgyr-label] {
   to { visibility: visible; }
 }
 
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) :is(
-  #center-top h1 a[href^="/course/"],
-  #center-top h1.page-title,
-  #center-top nav[aria-label="Breadcrumb"] a[href^="/course/"],
-  #sidebar-left .left-block-wrapper dd,
-  #sidebar-left #content-left-top .profile-picture img
-) {
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #center-top h1 a[href^="/course/"]:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #center-top h1.page-title:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #center-top nav[aria-label="Breadcrumb"] a[href^="/course/"]:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #sidebar-left .left-block-wrapper dd:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #sidebar-left #content-left-top .profile-picture img {
   visibility: hidden;
   animation: sgyr-reveal 0s 1.5s forwards;
 }
@@ -273,11 +432,17 @@ html.sgyr #menu-s-apps:not([data-sgyr-collapsed]) > #menu-s-apps-list {
 
 /* Relabelled course names inside running text (activity feed, To-Do panel,
    profile): same size as the text around them, no period line. */
-html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) :is(a, span, dd, div)[data-sgyr-label] {
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) a[data-sgyr-label],
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) span[data-sgyr-label],
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) dd[data-sgyr-label],
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events, #sidebar-left, .profile-info, #main-inner .content-wrapper) div[data-sgyr-label] {
   --sgyr-label-size: var(--sgyr-text-sm);
 }
 
-html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) :is(a, span, dd, div)[data-sgyr-label]::after {
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) a[data-sgyr-label]::after,
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) span[data-sgyr-label]::after,
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) dd[data-sgyr-label]::after,
+html.sgyr #body :is(ul.s-edge-feed, #right-column, #todo, .upcoming-events) div[data-sgyr-label]::after {
   display: none;
 }
 
@@ -290,7 +455,17 @@ html.sgyr #assignment-mfe-ui span[data-sgyr-label]::after {
 }
 
 /* Long lists: skip layout and paint for off-screen rows for everyone. */
-html.sgyr :is(ul.s-edge-feed > li, #folder-contents-table > tbody > tr, .gradebook-course, form#privatemsg-list tbody tr, ul.courses-listing > li) {
+html.sgyr ul.s-edge-feed > li:not(#sgyr-s):not(sgyr-s),
+html.sgyr #folder-contents-table > tbody > tr:not(sgyr-s),
+html.sgyr .gradebook-course:not(#sgyr-s):not(sgyr-s):not(sgyr-s):not(sgyr-s),
+html.sgyr form#privatemsg-list tbody tr,
+html.sgyr ul.courses-listing > li:not(#sgyr-s):not(sgyr-s) {
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
+}
+
+/* SGYR.dom.fieldForm(): a <form> around one text field, for Chromium's
+   autofill only (see core.js). It takes no part in layout. */
+html.sgyr form.sgyr-field-form {
+  display: contents;
 }

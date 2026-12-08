@@ -60,7 +60,8 @@ html.sgyr[data-sgyr-perf="minimal"] #header a[href="/home"]::after {
   font-size: 14.5px;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > :is(button, a:not([href="/home"])),
+html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > button:not(.sgyr-s),
+html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > a:not([href="/home"]),
 html.sgyr[data-sgyr-perf="minimal"] #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > div > button {
   min-height: 30px;
   padding: 0 9px;
@@ -129,7 +130,10 @@ html.sgyr[data-sgyr-perf="minimal"] #right-column {
   padding-left: 16px !important;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-card, .sgyr-side-card, .sgyr-dash-due, .sgyr-courses-card) {
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-card,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-side-card,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-due,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-courses-card {
   border: 1px solid var(--sgyr-border) !important;
   border-radius: var(--sgyr-radius-md) !important;
   background: var(--sgyr-surface) !important;
@@ -267,7 +271,10 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-task .sgyr-badge {
   font-size: 12px;
 }
 
-html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column-inner > :is(#todo, #upcoming-events, .recently-completed-wrapper, .sgyr-side-card) {
+html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column-inner > #todo,
+html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column-inner > #upcoming-events,
+html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column-inner > .recently-completed-wrapper:not(#sgyr-s),
+html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column-inner > .sgyr-side-card:not(#sgyr-s) {
   margin-bottom: 12px !important;
   padding: 12px !important;
   border-radius: var(--sgyr-radius-md) !important;
@@ -356,7 +363,8 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__footer {
 }
 
 /* Account menu & header menus (compact with scaled icons) ---------------- */
-html.sgyr[data-sgyr-perf="minimal"] :is(.sgyr-am__panel, .sgyr-nm) {
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__panel,
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm {
   border: 1px solid var(--sgyr-border-strong) !important;
   border-radius: var(--sgyr-radius-lg) !important;
   box-shadow: var(--sgyr-shadow-md) !important;
@@ -434,7 +442,9 @@ html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #content-left-top .profile-pic
   height: 48px;
 }
 
-html.sgyr[data-sgyr-perf="minimal"] #sidebar-left :is(#left-nav, #menu-s-apps, .left-block-wrapper) {
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #left-nav,
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left #menu-s-apps,
+html.sgyr[data-sgyr-perf="minimal"] #sidebar-left .left-block-wrapper:not(#sgyr-s) {
   margin-bottom: 10px !important;
   padding: 6px !important;
   border-radius: var(--sgyr-radius-md);

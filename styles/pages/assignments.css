@@ -89,13 +89,17 @@ html.sgyr #main-inner .info-container .info-body {
   line-height: var(--sgyr-lh-body) !important;
 }
 
-html.sgyr #main-inner .info-container .info-body :is(h1, h2, h3, h4) {
+html.sgyr #main-inner .info-container .info-body h1,
+html.sgyr #main-inner .info-container .info-body h2,
+html.sgyr #main-inner .info-container .info-body h3,
+html.sgyr #main-inner .info-container .info-body h4 {
   margin: 1.4em 0 0.5em !important;
   font-size: var(--sgyr-text-lg) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
 }
 
-html.sgyr #main-inner :is(p.posted-time, .posted-time) {
+html.sgyr #main-inner p.posted-time,
+html.sgyr #main-inner .posted-time:not(sgyr-s) {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-sm) !important;
 }
@@ -139,12 +143,16 @@ html.sgyr #right-column .submit-assignment a.dropbox-submit {
   font-size: var(--sgyr-text-md) !important;
 }
 
-html.sgyr #right-column :is(.dropbox-submissions, .submissions-list, .submission-list) {
+html.sgyr #right-column .dropbox-submissions,
+html.sgyr #right-column .submissions-list,
+html.sgyr #right-column .submission-list {
   font-size: var(--sgyr-text-sm);
 }
 
 /* Comments */
-html.sgyr #main-inner :is(#s_comments, .s-comments-wrapper, .comments-wrapper) {
+html.sgyr #main-inner #s_comments,
+html.sgyr #main-inner .s-comments-wrapper:not(#sgyr-s),
+html.sgyr #main-inner .comments-wrapper:not(#sgyr-s) {
   max-width: var(--sgyr-reading-width);
 }
 
@@ -327,7 +335,9 @@ html.sgyr #center-top .grade-item-header-buttons .grading-info {
   font-size: var(--sgyr-text-sm) !important;
 }
 
-html.sgyr #center-top .grade-item-header-buttons .grading-info :is(div, span, li) {
+html.sgyr #center-top .grade-item-header-buttons .grading-info div,
+html.sgyr #center-top .grade-item-header-buttons .grading-info span,
+html.sgyr #center-top .grade-item-header-buttons .grading-info li {
   background-color: transparent;
   color: inherit !important;
 }

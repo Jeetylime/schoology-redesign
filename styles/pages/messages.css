@@ -132,7 +132,8 @@ html.sgyr table.privatemsg-list p.names-date {
   font-size: var(--sgyr-text-sm) !important;
 }
 
-html.sgyr table.privatemsg-list p.names-date :is(a, span) {
+html.sgyr table.privatemsg-list p.names-date a,
+html.sgyr table.privatemsg-list p.names-date span {
   font-size: var(--sgyr-text-sm) !important;
 }
 
@@ -152,7 +153,8 @@ html.sgyr table.privatemsg-list a.delete-btn:hover {
 }
 
 /* Thread view */
-html.sgyr[data-sgyr-subpage="thread"] #main-content-wrapper :is(.privatemsg-message, .message-body) {
+html.sgyr[data-sgyr-subpage="thread"] #main-content-wrapper .privatemsg-message,
+html.sgyr[data-sgyr-subpage="thread"] #main-content-wrapper .message-body {
   max-width: var(--sgyr-reading-width);
 }
 
@@ -164,7 +166,9 @@ html.sgyr[data-sgyr-subpage="thread"] #main-content-wrapper :is(.privatemsg-mess
 }
 
 /* Message text is hard-set to 12px by Schoology. */
-html.sgyr #body .message-body :is(p, li, div) {
+html.sgyr #body .message-body p,
+html.sgyr #body .message-body li,
+html.sgyr #body .message-body div {
   font-size: inherit !important;
   line-height: var(--sgyr-lh-body);
 }
@@ -191,7 +195,8 @@ html.sgyr table.privatemsg-list td.privatemsg-list-subject p.privatemsg-list-bod
   white-space: nowrap;
 }
 
-html.sgyr :is(table.privatemsg-list a.subject-link, .message-title > h2)[data-sgyr-label] {
+html.sgyr table.privatemsg-list a.subject-link[data-sgyr-label],
+html.sgyr .message-title > h2:not(.sgyr-s):not(sgyr-s)[data-sgyr-label] {
   --sgyr-label-size: var(--sgyr-text-md);
 }
 

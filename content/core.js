@@ -25,6 +25,34 @@
   /* ------------------------------------------------------------------ */
 
   /**
+   * Run fn when the browser is idle (at the latest after `timeout` ms).
+   * Returns a cancel function. Used for warm-ups that must never compete
+   * with the first paint or a click.
+   */
+  SGYR.idle = function idle(fn, timeout) {
+    if (typeof globalThis.requestIdleCallback === 'function') {
+      const id = globalThis.requestIdleCallback(() => SGYR.safe('idle task', fn), { timeout: timeout || 2000 });
+      return () => globalThis.cancelIdleCallback(id);
+    }
+    const id = setTimeout(() => SGYR.safe('idle task', fn), Math.min(timeout || 2000, 300));
+    return () => clearTimeout(id);
+  };
+
+  /**
+   * Call fn at most once per `gap` ms (for hover / focus warm-ups that fire
+   * on every pointerenter).
+   */
+  SGYR.throttleWarm = function throttleWarm(fn, gap) {
+    let last = 0;
+    return (...args) => {
+      const now = Date.now();
+      if (now - last < (gap || 15000)) return;
+      last = now;
+      SGYR.safe('warm-up', () => fn(...args));
+    };
+  };
+
+  /**
    * A URL that is safe to navigate to or put in an href/src: a path on this
    * site, or an http(s)/blob: address. javascript:, data:, vbscript: and
    * protocol-relative "//host" values (from scraped teacher content, stored
@@ -203,6 +231,60 @@
     return el;
   }
 
+  /**
+   * Wrap a text field in its own <form> (display: contents, never submits).
+   * The first focus of a text field that isn't in a form makes Chromium's
+   * autofill scan every loose field on the page: ~50 ms on Home, paid
+   * again for each new field. Inside a form it reads just that form (~8 ms).
+   */
+  function fieldForm(field) {
+    return h('form', {
+      class: 'sgyr-field-form',
+      autocomplete: 'off',
+      novalidate: true,
+      on: { submit: (event) => event.preventDefault() }
+    }, field);
+  }
+
+  /**
+   * A <dialog> that behaves like a modal one without showModal(): a backdrop
+   * of its own, aria-modal, Tab kept inside, Escape / backdrop click close.
+   * showModal() makes the rest of the page inert, which restyles every
+   * element on open and again on close (~100 ms each on a big page).
+   * Returns { show(), hide() }; onClose runs for Escape / backdrop.
+   */
+  function lightModal(dialog, onClose) {
+    const backdrop = owned(h('div', { class: 'sgyr-light-backdrop', hidden: true, 'aria-hidden': 'true', on: { click: () => onClose() } }));
+    dialog.classList.add('sgyr-light-modal');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = Array.from(dialog.querySelectorAll('input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => el.getClientRects().length);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }, { signal: SGYR.session.signal });
+    return {
+      show() {
+        if (!backdrop.isConnected) dialog.before(backdrop);
+        backdrop.hidden = false;
+        if (!dialog.open) dialog.show();
+      },
+      hide() {
+        backdrop.hidden = true;
+        if (dialog.open) dialog.close();
+      }
+    };
+  }
+
   function owned(el) {
     el.setAttribute(OWNED_ATTR, '');
     return el;
@@ -286,6 +368,8 @@
     h,
     owned,
     isOwned,
+    lightModal,
+    fieldForm,
     patchAttr,
     restoreAttr,
     restoreAttrs,

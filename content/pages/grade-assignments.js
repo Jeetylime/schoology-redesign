@@ -433,6 +433,7 @@
   function buildAssignmentsPanel(courseEl, match, termInit, sgyGrade, openAtStart, onAssignmentsLoaded) {
     const PS = SGYR.powerschool;
     let localTerm = termInit || (match.current && match.current.term) || ctx.activeTermFor();
+    let shownSig = '';
     const listEl = h('div', { class: 'sgyr-ps-alist' });
     const termPillsWrap = h('div', { class: 'sgyr-ps-terms' });
     const psLink = h('a', { class: 'sgyr-ps-ext', href: PS.HOME_URL, target: '_blank', rel: 'noopener' },
@@ -482,20 +483,29 @@
       }
 
       const ctxInfo = { courseKey: String(match.id || match.name || ''), term };
+      // Rebuilding the list resets its filter, sort and what-if edits: only
+      // when the assignments actually changed (the saved copy and the fresh
+      // read are usually identical).
+      const show = (assignments) => {
+        const sig = term + '\n' + JSON.stringify(assignments);
+        if (sig === shownSig && listEl.firstChild) return;
+        shownSig = sig;
+        renderAssignmentRows(listEl, assignments, ctxInfo);
+        if (onAssignmentsLoaded) onAssignmentsLoaded(term, assignments);
+      };
       const cached = await PS.loadScores(entry.url);
       if (localTerm !== term || !panel.isConnected) return;
       if (cached && cached.assignments) {
-        renderAssignmentRows(listEl, cached.assignments, ctxInfo);
-        if (onAssignmentsLoaded) onAssignmentsLoaded(term, cached.assignments);
+        show(cached.assignments);
       } else {
+        shownSig = '';
         listEl.replaceChildren(h('p', { class: 'sgyr-ps-loading' }, 'Loading PowerSchool assignments…'));
       }
 
       const res = await PS.fetchScores(entry.url, fetchOpts);
       if (localTerm !== term || !panel.isConnected) return;
       if (res.ok) {
-        renderAssignmentRows(listEl, res.assignments, ctxInfo);
-        if (onAssignmentsLoaded) onAssignmentsLoaded(term, res.assignments);
+        show(res.assignments);
       } else if (!cached) {
         listEl.replaceChildren(h('div', { class: 'sgyr-ps-empty-wrap' },
           h('p', { class: 'sgyr-ps-empty' }, res.reason === 'signed-out'

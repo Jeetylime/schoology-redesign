@@ -329,6 +329,8 @@
       }
       let list = null;
       let item = null;
+      let sub = null;
+      let subItem = null;
       for (const raw of lines) {
         const line = raw.trimEnd();
         if (/^### /.test(line)) {
@@ -336,13 +338,24 @@
           h4.textContent = line.slice(4);
           target.append(h4);
           list = null;
+          item = null;
+          sub = null;
+          subItem = null;
         } else if (/^- /.test(line)) {
           if (!list) { list = document.createElement('ul'); list.className = 'facts'; target.append(list); }
           item = document.createElement('li');
           appendInline(item, line.slice(2));
           list.append(item);
+          sub = null;
+          subItem = null;
+        } else if (/^\s+- /.test(raw) && item) {
+          // One level of nested bullets.
+          if (!sub) { sub = document.createElement('ul'); item.append(sub); }
+          subItem = document.createElement('li');
+          appendInline(subItem, line.trim().slice(2));
+          sub.append(subItem);
         } else if (/^\s+\S/.test(raw) && item) {
-          appendInline(item, ' ' + line.trim());
+          appendInline(subItem || item, ' ' + line.trim());
         }
       }
     });
@@ -362,7 +375,11 @@
   const perfAuto = document.getElementById('perf-auto');
   if (perfAuto) {
     const nav = navigator;
-    const why = [/\bCrOS\b/.test(nav.userAgent) ? 'ChromeOS' : '', nav.hardwareConcurrency ? nav.hardwareConcurrency + ' CPU cores' : '', nav.deviceMemory ? nav.deviceMemory + ' GB memory' : ''].filter(Boolean).join(', ');
+    const brave = !!(nav.brave && typeof nav.brave.isBrave === 'function');
+    const why = brave
+      // Brave reports made-up core / memory counts, so they aren't shown or used.
+      ? [/\bCrOS\b/.test(nav.userAgent) ? 'ChromeOS' : '', 'Brave hides its hardware details'].filter(Boolean).join(', ')
+      : [/\bCrOS\b/.test(nav.userAgent) ? 'ChromeOS' : '', nav.hardwareConcurrency ? nav.hardwareConcurrency + ' CPU cores' : '', nav.deviceMemory ? nav.deviceMemory + ' GB memory' : ''].filter(Boolean).join(', ');
     perfAuto.textContent = 'This device (' + why + '): Auto uses ' + (store.deviceIsLowEnd() ? 'Balanced' : 'Full') + '.';
   }
 

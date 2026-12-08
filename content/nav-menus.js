@@ -236,7 +236,7 @@
       empty.hidden = shown > 0;
       empty.textContent = 'Nothing matches “' + field.value.trim() + '”.';
     });
-    return { field, wrap: h('label', { class: 'sgyr-nm__filter' }, icon('search', { size: 16 }), field), empty };
+    return { field, wrap: h('label', { class: 'sgyr-nm__filter' }, icon('search', { size: 16 }), SGYR.dom.fieldForm(field)), empty };
   }
 
   function build(kind) {
@@ -273,10 +273,11 @@
       }).catch(() => {});
     } else {
       body.replaceChildren(h('p', { class: 'sgyr-nm__empty' }, 'Loading…'));
-      const paint = (list) => { if (panel === el) { paintGroups(body, list); filter.field.dispatchEvent(new Event('input')); } };
+      // Paints even while the panel is built ahead of time (hover) and not shown yet.
+      const paint = (list) => { if (!panel || panel === el) { paintGroups(body, list); filter.field.dispatchEvent(new Event('input')); } };
       if (groupsCache) paint(groupsCache.value);
       loadGroups().then(paint).catch((err) => {
-        if (panel === el && !groupsCache) body.replaceChildren(h('p', { class: 'sgyr-nm__empty' }, err && err.changed ? 'Schoology changed its groups list, so it can’t be shown here.' : 'Couldn’t load your groups.'));
+        if ((!panel || panel === el) && !groupsCache) body.replaceChildren(h('p', { class: 'sgyr-nm__empty' }, err && err.changed ? 'Schoology changed its groups list, so it can’t be shown here.' : 'Couldn’t load your groups.'));
       });
     }
 
@@ -403,16 +404,44 @@
     const header = document.getElementById('header');
     if (header) SGYR.observer.watch(header, { childList: true, subtree: true }, markButtons, { debounce: 200 });
 
-    window.addEventListener('click', (event) => {
-      if (bypass || !(event.target instanceof Element)) return;
-      const button = event.target.closest('#header nav[aria-label="Header Navigation"] button');
+    const navButton = (target) => {
+      const button = target instanceof Element ? target.closest('#header nav[aria-label="Header Navigation"] button') : null;
       const kind = button && kindOf(button);
-      if (!kind) return;
+      return kind ? { button, kind } : null;
+    };
+
+    // A mouse opens the menu on press, not release (~100 ms sooner); the
+    // click that follows is then swallowed instead of toggling it shut.
+    let pressed = null;
+    window.addEventListener('pointerdown', (event) => {
+      if (bypass || event.pointerType !== 'mouse' || event.button !== 0) return;
+      const hit = navButton(event.target);
+      if (!hit) return;
+      pressed = { button: hit.button, at: Date.now() };
+      open(hit.kind, hit.button, false);
+    }, { capture: true, signal });
+
+    window.addEventListener('click', (event) => {
+      if (bypass) return;
+      const hit = navButton(event.target);
+      if (!hit) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      const fromPress = pressed && pressed.button === hit.button && Date.now() - pressed.at < 1500 && event.detail > 0;
+      pressed = null;
+      if (fromPress) return;
       // detail 0: Enter / Space rather than a pointer.
-      open(kind, button, event.detail === 0);
+      open(hit.kind, hit.button, event.detail === 0);
     }, { capture: true, signal });
+
+    // Hover / focus: read the list and build the panel before the click.
+    const warm = { courses: SGYR.throttleWarm(() => prebuild('courses'), 20000), groups: SGYR.throttleWarm(() => prebuild('groups'), 20000), grades: SGYR.throttleWarm(() => prebuild('grades'), 60000) };
+    const onIntent = (event) => {
+      const hit = navButton(event.target);
+      if (hit && warm[hit.kind] && openKind !== hit.kind) warm[hit.kind]();
+    };
+    document.addEventListener('pointerover', onIntent, { capture: true, signal });
+    document.addEventListener('focusin', onIntent, { signal });
 
     document.addEventListener('pointerdown', (event) => {
       if (!panel) return;
@@ -430,6 +459,18 @@
       if (saved && Array.isArray(saved.value) && !groupsCache) groupsCache = { at: 0, value: saved.value };
     }).catch(() => {});
     SGYR.destinations.onUpdate(() => { delete built.courses; });
+  }
+
+  /** Build a panel ahead of opening it (kept in `built`, reused by open()). */
+  function prebuild(kind) {
+    if (!SGYR.state.active) return;
+    if (kind === 'groups') loadGroups().catch(() => {});
+    if (kind === 'courses') SGYR.destinations.ensureFresh();
+    const kept = built[kind];
+    const ttl = SGYR.lite() ? 60000 : 30000;
+    if (kept && Date.now() - kept.at < ttl) return;
+    if (panel && openKind === kind) return;
+    built[kind] = { el: build(kind), at: Date.now() };
   }
 
   function invalidate() {

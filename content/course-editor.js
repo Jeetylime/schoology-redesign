@@ -20,6 +20,7 @@
   const { h, owned, icon } = SGYR.dom;
 
   let dialog = null;
+  let modal = null;
   let list = null;
   let status = null;
   let returnFocus = null;
@@ -139,7 +140,7 @@
       h('p', { id: 'sgyr-ce-desc', class: 'sgyr-ce__desc' },
         'Turn a course off to hide it from the Courses menu and your course lists (search still finds it). Type a period to replace the automatic one.'),
       h('p', { id: 'sgyr-ce-period-hint', class: 'sgyr-visually-hidden' }, 'Leave empty to use the automatic period. A number such as 3 shows as Period 3.'),
-      list,
+      SGYR.dom.fieldForm(list),
       h('div', { class: 'sgyr-ce__foot' },
         h('button', {
           type: 'button',
@@ -149,8 +150,8 @@
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--primary', on: { click: () => close() } }, 'Done')),
       status));
     dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); }, { signal: SGYR.session.signal });
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); }, { signal: SGYR.session.signal });
     document.body.appendChild(dialog);
+    modal = SGYR.dom.lightModal(dialog, close);
   }
 
   function open() {
@@ -160,7 +161,7 @@
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (SGYR.palette) SGYR.palette.close();
     if (SGYR.quickSettings) SGYR.quickSettings.close();
-    dialog.showModal();
+    modal.show();
     render().then(() => {
       const first = list.querySelector('input');
       if (first) first.focus();
@@ -169,7 +170,7 @@
 
   function close() {
     if (!dialog || !dialog.open) return;
-    dialog.close();
+    modal.hide();
     const target = returnFocus;
     returnFocus = null;
     if (target && target.isConnected) target.focus({ preventScroll: true });
@@ -181,7 +182,8 @@
   }
 
   function stop() {
-    if (dialog && dialog.open) dialog.close();
+    if (dialog && dialog.open) modal.hide();
+    modal = null;
     dialog = null;
     list = null;
     status = null;

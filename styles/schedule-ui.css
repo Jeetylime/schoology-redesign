@@ -93,7 +93,8 @@ html.sgyr .sgyr-sched__row {
   margin: var(--sgyr-space-2) 0;
 }
 
-html.sgyr :is(.sgyr-sched__select, .sgyr-sched__input) {
+html.sgyr .sgyr-sched__select,
+html.sgyr .sgyr-sched__input {
   box-sizing: border-box;
   min-height: 36px;
   padding: 0 10px;
@@ -106,7 +107,8 @@ html.sgyr :is(.sgyr-sched__select, .sgyr-sched__input) {
   font-size: var(--sgyr-text-sm);
 }
 
-html.sgyr[data-sgyr-scheme="dark"] :is(.sgyr-sched__select, .sgyr-sched__input) {
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-sched__select,
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-sched__input {
   color-scheme: dark;
 }
 
@@ -227,7 +229,8 @@ html.sgyr .sgyr-sched__bells {
   border-collapse: collapse;
 }
 
-html.sgyr .sgyr-sched__bells :is(th, td) {
+html.sgyr .sgyr-sched__bells th,
+html.sgyr .sgyr-sched__bells td {
   padding: 4px var(--sgyr-space-2) 4px 0;
   border: 0;
   background: transparent;

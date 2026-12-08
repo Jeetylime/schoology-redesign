@@ -559,6 +559,11 @@
 
   /** Small key/value helper for non-settings data (UI state, discovered courses). */
   const kvCache = new Map();
+  // JSON of the value this context last wrote per key: a set() with the same
+  // value is skipped. Every storage write is copied to every open Schoology
+  // tab (storage.onChanged), so repeat writes of big caches cost everywhere.
+  const kvWritten = new Map();
+  const kvReads = new Map();
   const MISSING = Symbol('missing');
   let kvWatching = false;
 
@@ -574,22 +579,37 @@
           if (key === STORAGE_KEY) continue;
           if ('newValue' in change) kvCache.set(key, change.newValue);
           else kvCache.set(key, MISSING);
+          // Our own write echoes back here; anything else (another tab) means
+          // the next set() must write even if it matches what we wrote last.
+          if (kvWritten.has(key)) {
+            let json = null;
+            try { json = 'newValue' in change ? JSON.stringify(change.newValue) : null; } catch (err) { json = null; }
+            if (json !== kvWritten.get(key)) kvWritten.delete(key);
+          }
         }
       });
     } catch (err) { /* context gone */ }
   }
 
   const kv = {
+    /** Read keys into memory in one storage call. Keys already in memory are kept (they may be newer). */
     async prefetch(keys) {
       const local = area();
       if (!local || !Array.isArray(keys) || !keys.length) return;
       ensureKvWatch();
+      const wanted = keys.filter((key) => !kvCache.has(key));
+      if (!wanted.length) return;
       try {
-        const result = await local.get(keys);
-        for (const key of keys) {
+        const result = await local.get(wanted);
+        for (const key of wanted) {
+          if (kvCache.has(key)) continue;
           kvCache.set(key, result && key in result ? result[key] : MISSING);
         }
       } catch (err) { /* ignore */ }
+    },
+    /** True when get(key) will answer from memory, without a storage read. */
+    has(key) {
+      return kvCache.has(key);
     },
     async get(key, fallback) {
       ensureKvWatch();
@@ -599,25 +619,33 @@
       }
       const local = area();
       if (!local) return fallback;
-      try {
-        const result = await local.get(key);
-        const found = !!(result && key in result);
-        kvCache.set(key, found ? result[key] : MISSING);
-        return found ? result[key] : fallback;
-      } catch (err) {
-        return fallback;
+      // Concurrent first reads of one key share one storage call.
+      let read = kvReads.get(key);
+      if (!read) {
+        read = local.get(key).then((result) => {
+          if (!kvCache.has(key)) kvCache.set(key, result && key in result ? result[key] : MISSING);
+        }).catch(() => {}).finally(() => kvReads.delete(key));
+        kvReads.set(key, read);
       }
+      await read;
+      const hit = kvCache.has(key) ? kvCache.get(key) : MISSING;
+      return hit === MISSING ? fallback : hit;
     },
     async set(key, value) {
       ensureKvWatch();
       kvCache.set(key, value);
+      let json = null;
+      try { json = JSON.stringify(value); } catch (err) { json = null; }
+      if (json !== null && kvWritten.get(key) === json) return;
       const local = area();
       if (!local) return;
-      try { await local.set({ [key]: value }); } catch (err) { /* ignore */ }
+      if (json !== null) kvWritten.set(key, json);
+      try { await local.set({ [key]: value }); } catch (err) { kvWritten.delete(key); }
     },
     async remove(key) {
       ensureKvWatch();
       kvCache.set(key, MISSING);
+      kvWritten.delete(key);
       const local = area();
       if (!local) return;
       try { await local.remove(key); } catch (err) { /* ignore */ }
@@ -634,10 +662,14 @@
    */
   function deviceIsLowEnd() {
     const nav = root.navigator || {};
-    const cores = nav.hardwareConcurrency || 8;
-    const memory = nav.deviceMemory || 8;
     const chromeOS = /\bCrOS\b/.test(nav.userAgent || '');
     const saver = !!(nav.connection && nav.connection.saveData);
+    // Brave reports made-up core and memory counts (fingerprinting
+    // protection: an 8-core, 8 GB Mac shows 4 and 4), so they say nothing
+    // about the device there; only ChromeOS and Data Saver count.
+    if (nav.brave && typeof nav.brave.isBrave === 'function') return chromeOS || saver;
+    const cores = nav.hardwareConcurrency || 8;
+    const memory = nav.deviceMemory || 8;
     return chromeOS || cores <= 4 || memory <= 4 || saver;
   }
 

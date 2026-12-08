@@ -134,23 +134,41 @@
       ]);
       return Object.assign({}, details, { ps });
     }),
-    events: () => get('events', async () => {
-      const res = await fetch('/home/upcoming_ajax', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-      const json = await res.json();
-      const doc = new DOMParser().parseFromString((json && json.html) || '', 'text/html');
-      const out = [];
-      let date = '';
-      for (const el of doc.querySelectorAll('.date-header, .upcoming-event')) {
-        if (el.classList.contains('date-header')) { date = el.textContent.trim().replace(/^[A-Za-z]+,\s*/, ''); continue; }
-        const a = el.querySelector('.event-title a');
-        out.push({ title: (el.querySelector('.event-title') || el).textContent.replace(/\s+/g, ' ').trim(), date, url: a ? a.getAttribute('href') : '/calendar' });
-      }
-      return out.slice(0, 10);
-    }),
-    notes: () => get('notes', () => SGYR.accountViews.notifications()),
-    msgs: () => get('msgs', () => SGYR.accountViews.messages()),
+    events: () => get('events', () => saved('events', 'upcoming', () => SGYR.accountViews.upcoming())),
+    notes: () => get('notes', () => saved('notes', 'notifications', () => SGYR.accountViews.notifications())),
+    msgs: () => get('msgs', () => saved('msgs', 'messages', () => SGYR.accountViews.messages())),
     library: () => get('library', () => (SGYR.library ? SGYR.library.items() : { recent: [] }))
   };
+
+  /**
+   * The copy saved by the account menu paints at once; the fresh read
+   * replaces it in place when it lands (only if it changed). With nothing
+   * saved yet, the widget waits for the fresh read as before.
+   */
+  async function saved(name, feed, fresh) {
+    const AV = SGYR.accountViews;
+    const copy = AV && AV.savedFeed ? await AV.savedFeed(feed).catch(() => null) : null;
+    const live = fresh();
+    if (!copy || copy.value === undefined || copy.value === null) return live;
+    const before = JSON.stringify(copy.value);
+    live.then((value) => {
+      if (JSON.stringify(value) === before) return;
+      data[name] = Promise.resolve(value);
+      repaint(D[name]);
+    }).catch(() => {});
+    return copy.value;
+  }
+
+  /** Repaint the open widgets that read from one loader. */
+  function repaint(load) {
+    if (!grid) return;
+    for (const w of layout) {
+      const def = WIDGETS[w.type];
+      if (!def || def.load !== load) continue;
+      const body = grid.querySelector('[data-id="' + w.id + '"] .sgyr-tw__body');
+      if (body && !body.contains(document.activeElement)) paint(w, body);
+    }
+  }
 
   /** Read the Grade Report when the browser is idle, then repaint grade widgets. */
   function refreshGradesLater() {
@@ -159,13 +177,7 @@
       SGYR.powerschool && SGYR.powerschool.enabled() ? SGYR.powerschool.ensureFresh() : null
     ]).then(([details, ps]) => {
       data.grades = Promise.resolve(Object.assign({}, details, { ps }));
-      if (!grid) return;
-      for (const w of layout) {
-        const def = WIDGETS[w.type];
-        if (!def || def.load !== D.grades) continue;
-        const body = grid.querySelector('[data-id="' + w.id + '"] .sgyr-tw__body');
-        if (body && !body.contains(document.activeElement)) paint(w, body);
-      }
+      repaint(D.grades);
     }).catch(() => {});
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 });
     else setTimeout(run, 1500);
@@ -677,11 +689,28 @@
     SGYR.settingsStore.kv.set(KEY, layout.map((w) => Object.assign({ id: w.id, type: w.type, size: w.size }, w.opts ? { opts: w.opts } : {}))).catch(() => {});
   }
 
+  function freshData() {
+    // Data stays for two minutes, so reopening is instant.
+    if (Date.now() - dataAt > (SGYR.lite() ? 10 : 2) * 60 * 1000) { data = {}; dataAt = Date.now(); }
+  }
+
+  /** Hover / focus on the Today button: read the layout and start every widget's data. */
+  const warm = SGYR.throttleWarm(async () => {
+    if (root || !SGYR.state.active || !SGYR.todayEnabled()) return;
+    freshData();
+    await Promise.all([loadLayout(), SGYR.settingsStore.kv.get('sgyrFirstName', '').catch(() => '')]);
+    for (const w of layout) {
+      const def = WIDGETS[w.type];
+      // Lite: the Grade Report is a heavy page; it is read only when Today opens.
+      if (!def || !def.load || (def.load === D.grades && SGYR.lite())) continue;
+      Promise.resolve().then(def.load).catch(() => {});
+    }
+  }, 30000);
+
   async function open(opts) {
     if (!SGYR.todayEnabled() || root || !SGYR.state.active) return;
     homeMode = !!(opts && opts.home);
-    // Data stays for two minutes, so reopening is instant.
-    if (Date.now() - dataAt > (SGYR.lite() ? 10 : 2) * 60 * 1000) { data = {}; dataAt = Date.now(); }
+    freshData();
     editing = false;
     if (SGYR.accountMenu) SGYR.accountMenu.close(false);
     if (SGYR.navMenus) SGYR.navMenus.close();
@@ -793,7 +822,25 @@
     if (button && button.isConnected) return;
     const day = document.getElementById('sgyr-day');
     if (!day) return;
-    button = h('button', { type: 'button', class: 'sgyr-today-btn', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Today (' + (SGYR.settingsStore.shortcuts.comboText((s.shortcuts || {}).today || '') || 'no shortcut') + ')', on: { click: toggle } }, icon('grid', { size: 15 }), h('span', null, 'Today'));
+    // A mouse opens Today on press; the click that follows is swallowed.
+    let pressedAt = 0;
+    button = h('button', { type: 'button', class: 'sgyr-today-btn', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Today (' + (SGYR.settingsStore.shortcuts.comboText((s.shortcuts || {}).today || '') || 'no shortcut') + ')', on: {
+      pointerdown: (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        pressedAt = Date.now();
+        // Focus returns here when Today closes (the press keeps it from moving).
+        if (!root) button.focus({ preventScroll: true });
+        toggle();
+      },
+      mousedown: (event) => { if (pressedAt && Date.now() - pressedAt < 1000) event.preventDefault(); },
+      click: (event) => {
+        if (pressedAt && Date.now() - pressedAt < 1500 && event.detail > 0) { pressedAt = 0; return; }
+        pressedAt = 0;
+        toggle();
+      },
+      pointerenter: warm,
+      focus: warm
+    } }, icon('grid', { size: 15 }), h('span', null, 'Today'));
     day.append(button);
   }
 

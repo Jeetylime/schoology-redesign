@@ -66,9 +66,21 @@
     return el ? el.textContent.trim() : '';
   }
 
+  /**
+   * The view on screen. FullCalendar hides the others with an inline
+   * display: none, so that is checked first; offsetParent (which forces a
+   * layout of the whole page, ~100 ms here) only if that doesn't settle it.
+   */
+  function shownView(root, selector) {
+    const views = Array.from(root.querySelectorAll(selector));
+    const shown = views.filter((v) => !v.hidden && v.style.display !== 'none');
+    if (shown.length <= 1) return shown[0] || null;
+    return shown.find((v) => v.offsetParent) || null;
+  }
+
   /** Visible month grid cells with their dates. */
   function monthCells(root) {
-    const view = Array.from(root.querySelectorAll('.fc-view-month')).find((v) => v.offsetParent);
+    const view = shownView(root, '.fc-view-month');
     if (!view) return [];
     const m = /([A-Za-z]+)\s+(\d{4})/.exec(title(root));
     if (!m) return [];
@@ -87,7 +99,7 @@
 
   /** Visible week / day column headers ("Tue 12/1") with their dates. */
   function columnHeads(root) {
-    const view = Array.from(root.querySelectorAll('.fc-view-agendaWeek, .fc-view-agendaDay')).find((v) => v.offsetParent);
+    const view = shownView(root, '.fc-view-agendaWeek, .fc-view-agendaDay');
     if (!view) return [];
     // "Nov 29 — Dec 5 2026", "Dec 27 2026 — Jan 2 2027", "Friday, Dec 4, 2026":
     // the first year named is the first column's; the others follow on.
@@ -121,12 +133,21 @@
     marked.clear();
   }
 
+  let markedSig = '';
+  let labelled = []; // elements holding a day label (checked by the skip above)
+
   function markDays(root) {
     const S = SGYR.schedule;
     if (!S) return;
-    clearMarks(root);
     const targets = monthCells(root).map((x) => Object.assign(x, { where: 'cell' }))
       .concat(columnHeads(root).map((x) => Object.assign(x, { where: 'head' })));
+    // FullCalendar re-renders events often without touching the grid: when
+    // the same view still shows every label, there is nothing to redo.
+    const sig = title(root) + '|' + targets.length;
+    if (sig === markedSig && labelled.length && labelled.every((el) => el.isConnected && el.querySelector(':scope .sgyr-cal-day'))) return;
+    markedSig = sig;
+    clearMarks(root);
+    labelled = [];
     for (const { el, date, where } of targets) {
       const label = labelFor(S.describeDate(date));
       if (!label) continue;
@@ -141,8 +162,10 @@
         const number = el.querySelector('.fc-day-number');
         if (!number) continue;
         number.append(tag);
+        labelled.push(el);
       } else {
         el.append(tag);
+        labelled.push(el);
         // Shade the whole column of a day off (background only).
         const col = Array.from(el.classList).find((c) => /^fc-col\d+$/.test(c));
         const body = col && label.state === 'off' ? el.closest('.fc-view') : null;
@@ -202,6 +225,7 @@
 
   /** School schedule changed (days off, Day number): relabel. */
   function refresh() {
+    markedSig = ''; // the schedule changed: relabel even an unchanged view
     if (attachedRoot && attachedRoot.isConnected) SGYR.safe('calendar days', () => markDays(attachedRoot));
   }
 
@@ -210,6 +234,8 @@
     stopWatch = null;
     if (attachedRoot) clearMarks(attachedRoot);
     attachedRoot = null;
+    markedSig = '';
+    labelled = [];
     if (current && current.isConnected) restoreAttr(current, 'aria-current');
     current = null;
     for (const ev of tagged) if (ev.isConnected) restoreAttr(ev, 'data-sgyr-subject');
