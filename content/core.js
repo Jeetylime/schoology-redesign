@@ -24,6 +24,25 @@
   /* Logging                                                             */
   /* ------------------------------------------------------------------ */
 
+  /**
+   * A URL that is safe to navigate to or put in an href/src: a path on this
+   * site, or an http(s)/blob: address. javascript:, data:, vbscript: and
+   * protocol-relative "//host" values (from scraped teacher content, stored
+   * data or a restored backup) come back as ''.
+   */
+  const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
+  SGYR.safeUrl = function safeUrl(url) {
+    const u = String(url == null ? '' : url).trim();
+    if (!u) return '';
+    if (/^[/?#](?![/\\])/.test(u)) return u;
+    try {
+      const parsed = new URL(u, location.href);
+      return /^(https?|blob):$/.test(parsed.protocol) ? u : '';
+    } catch (err) {
+      return '';
+    }
+  };
+
   function debugEnabled() {
     return !!(SGYR.state.settings && SGYR.state.settings.debug);
   }
@@ -174,7 +193,10 @@
             el.addEventListener(type, handler, { signal: SGYR.session.signal });
           }
         } else if (value === true) el.setAttribute(key, '');
-        else el.setAttribute(key, String(value));
+        else if (URL_ATTRS.has(key)) {
+          const safe = SGYR.safeUrl(value);
+          if (safe) el.setAttribute(key, safe);
+        } else el.setAttribute(key, String(value));
       }
     }
     appendChildren(el, children);

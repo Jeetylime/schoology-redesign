@@ -1,0 +1,435 @@
+/*
+ * Schoology Redesign — account menu subviews: Notifications, Messages, Due,
+ * Grades and Profile (content/account-views.js). Loaded after account-menu.css.
+ */
+
+/* Notifications, Messages, Due, Grades, Profile subviews ----------------- */
+
+html.sgyr .sgyr-amv {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-amv__title-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__title-wrap .sgyr-qs__title {
+  flex: 0 1 auto;
+}
+
+html.sgyr .sgyr-amv__count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-amv__count[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-amv__all {
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--sgyr-accent-text, var(--sgyr-accent)) !important;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  white-space: nowrap;
+  text-decoration: none !important;
+}
+
+html.sgyr .sgyr-amv__all:hover {
+  background: var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-amv__pill-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+html.sgyr .sgyr-amv__pill-btn:hover {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-amv__body {
+  max-height: min(440px, calc(100vh - var(--sgyr-header-h) - 170px));
+  padding: 6px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.sgyr .sgyr-amv__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.sgyr .sgyr-amv__list > li {
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sgyr-text) !important;
+  font: inherit;
+  text-align: left;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+html.sgyr .sgyr-amv__row:hover { background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-amv__row--link,
+html.sgyr .sgyr-amv__row--danger { align-items: center; }
+html.sgyr .sgyr-amv__row--link > svg { color: var(--sgyr-text-muted); }
+
+html.sgyr .sgyr-amv__row.is-unread {
+  background: color-mix(in srgb, var(--sgyr-accent) 7%, transparent);
+}
+
+html.sgyr .sgyr-amv__row.is-unread:hover {
+  background: color-mix(in srgb, var(--sgyr-accent) 12%, transparent);
+}
+
+html.sgyr .sgyr-amv__row.is-unread::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-amv__row.is-unread .sgyr-amv__text { font-weight: var(--sgyr-weight-semibold); }
+
+html.sgyr .sgyr-amv__lead.sgyr-am__icon,
+html.sgyr .sgyr-amv__avatar {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+html.sgyr .sgyr-amv__avatar { object-fit: cover; background: var(--sgyr-surface-3); }
+
+html.sgyr .sgyr-amv__lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-right: 12px;
+}
+
+html.sgyr .sgyr-amv__text { line-height: 1.35; }
+html.sgyr .sgyr-amv__text strong { font-weight: var(--sgyr-weight-semibold); }
+
+html.sgyr .sgyr-amv__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-amv__meta {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  white-space: nowrap;
+}
+
+/* Message rows: one line each, ellipsised (subjects can be long). */
+html.sgyr .sgyr-amv__top > strong,
+html.sgyr .sgyr-amv__lines > .sgyr-amv__text.is-line,
+html.sgyr .sgyr-amv__preview {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-amv__top > .sgyr-amv__meta { flex: 0 0 auto; }
+
+html.sgyr .sgyr-amv__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-2);
+  padding: var(--sgyr-space-2) var(--sgyr-space-3);
+  border-top: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-amv__new {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-amv__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sgyr-space-2);
+  padding: var(--sgyr-space-5) var(--sgyr-space-3);
+  color: var(--sgyr-text-muted);
+  text-align: center;
+}
+
+html.sgyr .sgyr-amv__empty p { margin: 0; }
+
+/* Loading placeholders */
+html.sgyr .sgyr-amv__row.is-skeleton { cursor: default; }
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lead { width: 32px; height: 32px; border-radius: 50%; background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span { display: block; height: 10px; margin: 4px 0; border-radius: 4px; background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-amv__row.is-skeleton .sgyr-amv__lines > span:last-child { width: 50%; }
+html.sgyr .sgyr-amv__row.is-skeleton :is(.sgyr-amv__lead, .sgyr-amv__lines > span) { animation: sgyr-amv-pulse 1.2s ease-in-out infinite; }
+@keyframes sgyr-amv-pulse { 50% { opacity: 0.5; } }
+
+/* Profile subview */
+html.sgyr .sgyr-amv__hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 10px 4px;
+  padding: 12px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 10px;
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+}
+
+html.sgyr .sgyr-amv__hero > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+html.sgyr .sgyr-amv__hero-avatar {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--sgyr-border-strong);
+}
+
+html.sgyr .sgyr-amv__hero-name {
+  overflow: hidden;
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-amv__hero .sgyr-amv__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.sgyr .sgyr-amv__group {
+  display: grid;
+  gap: 2px;
+  padding: var(--sgyr-space-1) 0;
+}
+
+html.sgyr .sgyr-amv__group + .sgyr-amv__group { border-top: 1px solid var(--sgyr-divider); }
+
+html.sgyr .sgyr-amv__row--danger .sgyr-amv__text { color: var(--sgyr-danger, #d64545); }
+
+html.sgyr .sgyr-amv__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  padding: 8px;
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+}
+
+html.sgyr .sgyr-amv__confirm[hidden] { display: none; }
+html.sgyr .sgyr-amv__confirm > span { flex: 1 1 100%; font-weight: var(--sgyr-weight-medium); }
+
+html.sgyr .sgyr-button--danger {
+  border-color: transparent !important;
+  background: var(--sgyr-danger, #d64545) !important;
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+/* Due and Grades views */
+html.sgyr .sgyr-amv__group-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 8px 2px !important;
+  color: var(--sgyr-text-muted);
+  font-size: 11px !important;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-amv__group-n {
+  padding: 0 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  font-size: 10.5px;
+  letter-spacing: 0;
+}
+
+html.sgyr .sgyr-amv__due-group + .sgyr-amv__due-group { border-top: 0; }
+
+html.sgyr .sgyr-amv__due-dot {
+  width: 10px !important;
+  height: 10px !important;
+  margin: 6px 11px 0;
+  border-radius: 50%;
+  background: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-amv__due-dot[data-bucket="overdue"] { background: var(--sgyr-danger, #d64545); }
+html.sgyr .sgyr-amv__due-dot[data-bucket="today"] { background: #f5a524; }
+html.sgyr .sgyr-amv__due-dot[data-bucket="tomorrow"] { background: var(--sgyr-accent); }
+
+html.sgyr .sgyr-amv__grade-row { align-items: center; }
+
+html.sgyr .sgyr-amv__grade-row .sgyr-subject-chip {
+  --sgyr-chip-size: 28px;
+  border-radius: 7px;
+}
+
+html.sgyr .sgyr-amv__grade {
+  flex: 0 0 auto;
+  min-width: 56px;
+  padding: 3px 8px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  font-size: var(--sgyr-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sgyr-weight-semibold);
+  text-align: center;
+  transition: filter 160ms ease, opacity 160ms ease;
+}
+
+html.sgyr .sgyr-amv__grade.is-empty { background: transparent; color: var(--sgyr-text-muted); font-weight: 400; }
+
+html.sgyr .sgyr-amv__grade-pair {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+html.sgyr .sgyr-amv__grade-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+html.sgyr .sgyr-amv__grade-src {
+  color: var(--sgyr-text-muted);
+  font-size: 10px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+html.sgyr .sgyr-amv__grade-src.is-ps {
+  color: var(--sgyr-accent-text, var(--sgyr-accent));
+}
+
+html.sgyr .sgyr-amv__grade-pair .sgyr-amv__grade {
+  min-width: 60px;
+  padding: 2px 7px;
+  font-size: 12px;
+}
+
+html.sgyr .sgyr-amv__grade--ps:not(.is-empty) {
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+}
+
+html.sgyr .sgyr-amv__foot--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-amv__foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-amv__sgy-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-amv__sgy-btn[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-amv__trend { font-size: 10px; }
+html.sgyr .sgyr-amv__trend.is-up { color: #2fb36b; }
+html.sgyr .sgyr-amv__trend.is-down { color: var(--sgyr-danger, #d64545); }
+
+/* Privacy: grades blurred until you hover / focus a row, or press Show */
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__grade:not(.is-empty),
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__trend {
+  filter: blur(6px);
+  opacity: 0.7;
+}
+
+html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible) :is(.sgyr-amv__grade, .sgyr-amv__trend) {
+  filter: none;
+  opacity: 1;
+}

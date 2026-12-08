@@ -692,7 +692,7 @@
         title: typeof v.title === 'string' ? v.title.slice(0, 200) : k,
         courseId: typeof v.courseId === 'string' ? v.courseId.slice(0, 40) : '',
         courseName: typeof v.courseName === 'string' ? v.courseName.slice(0, 200) : '',
-        url: typeof v.url === 'string' && v.url.startsWith('/') ? v.url.slice(0, 400) : '',
+        url: typeof v.url === 'string' && /^\/(?![\/\\])/.test(v.url) ? v.url.slice(0, 400) : '',
         text,
         todos,
         pinned,

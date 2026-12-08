@@ -3,6 +3,24 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.86 · Security hardening & file split
+
+### Security
+- The PowerSchool header rule (`Origin`/`Referer` on `/ws/xte/`) now applies only to the extension's own requests (`initiatorDomains`); before, any website calling that endpoint got the forged PowerSchool origin.
+- The background PowerSchool fetch only accepts `https://ps.wcasd.net/guardian/scores.html` (it took any `/guardian/` page), and a redirect off PowerSchool counts as signed out.
+- New `SGYR.safeUrl()` (`content/core.js`): every `href`/`src` built with `h()` and every palette/shortcut navigation drops `javascript:`, `data:` and similar URLs from scraped teacher content, stored data or a restored backup.
+- Restored notes no longer keep protocol-relative (`//host`) links; the PowerSchool link on the Grades page is checked against PowerSchool's origin.
+
+### Code organization (no behaviour change)
+- `background/service-worker.js` → `background/powerschool-fetch.js` (PowerSchool fetching, shared signed-in check).
+- `shared/powerschool.js` → `shared/powerschool-parse.js` (parsing + course matching) and the cache/sync client.
+- `content/pages/grades.js` → `grade-math.js` (pure maths), `grade-assignments.js` (assignment list, what-if, insights) and the page.
+- `content/notes.js` → `content/notes-model.js` (helpers, page scopes, Markdown export) and the drawer.
+- Stylesheets split in the same cascade order: `command-palette.css`, `schoology-components.css`, `account-menu-views.css`, `island.css`, `dev-tools.css`, `schedule-ui.css`, `quick-settings-panel.css`, `grades-powerschool.css`, `grades-insights.css`.
+
+### Performance
+- The Grades page observer ignores changes inside the extension's own panels, so opening filters, what-if or insights no longer re-syncs every course.
+
 ## 2026-12-08 — 1.0.85 · Quick Notes Profile Menu Flyout
 
 ### Profile Menu Flyout

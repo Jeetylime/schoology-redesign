@@ -1,0 +1,641 @@
+/*
+ * Schoology Redesign — Grades: PowerSchool primary gradebook, assignment
+ * list, filter chips and the What-if simulator
+ * (content/pages/grade-assignments.js). Loaded right after grades.css.
+ */
+
+/* ===================================================================== */
+/* PowerSchool primary gradebook & full assignments view                 */
+/* ===================================================================== */
+
+html.sgyr .gradebook-course > div > a[data-sgyr-has-ps="on"] > .sgyr-grade-pill {
+  display: none !important;
+}
+
+html.sgyr .sgyr-ps-head-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 2px 10px 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--sgyr-accent) 32%, var(--sgyr-border));
+  border-radius: var(--sgyr-radius-pill);
+  background: color-mix(in srgb, var(--sgyr-accent) 10%, var(--sgyr-surface-2));
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+/* Tuck Schoology's unofficial gradebook away unless explicitly expanded */
+html.sgyr .gradebook-course[data-sgyr-ps-course="on"]:not(.is-sgy-shown) .summary-course,
+html.sgyr .gradebook-course[data-sgyr-ps-course="on"]:not(.is-sgy-shown) .gradebook-course-grades {
+  display: none !important;
+}
+
+html.sgyr .gradebook-course[data-sgyr-ps-course="on"].is-sgy-shown .summary-course,
+html.sgyr .gradebook-course[data-sgyr-ps-course="on"].is-sgy-shown .gradebook-course-grades {
+  display: block !important;
+}
+
+html.sgyr .sgyr-ps-sync-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-ps-sync-group[hidden],
+html.sgyr .sgyr-ps-signin[hidden],
+html.sgyr .sgyr-ps-termbar[hidden],
+html.sgyr .sgyr-ps-assignments[hidden] {
+  display: none !important;
+}
+
+html.sgyr .sgyr-ps-termbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr .sgyr-ps-term-pill {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--sgyr-radius-pill);
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ps-term-pill:hover {
+  color: var(--sgyr-text);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-ps-term-pill.is-active {
+  background: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent);
+}
+
+html.sgyr .sgyr-ps-sync-btn,
+html.sgyr .sgyr-ps-signin {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ps-card {
+  margin: var(--sgyr-space-3) var(--sgyr-space-3) 0;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--sgyr-accent) 28%, var(--sgyr-border));
+  border-radius: var(--sgyr-radius-md);
+  background: color-mix(in srgb, var(--sgyr-accent) 7%, var(--sgyr-surface-2));
+}
+
+html.sgyr .sgyr-ps-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.sgyr .sgyr-ps-label {
+  color: var(--sgyr-accent-text, var(--sgyr-accent));
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-ps-synced {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-ps-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-ps-big-grade {
+  font-size: var(--sgyr-text-lg);
+  font-weight: var(--sgyr-weight-bold, 700);
+  font-variant-numeric: tabular-nums;
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-term {
+  padding: 1px 7px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.03em;
+}
+
+html.sgyr .sgyr-ps-assignments {
+  border-top: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr .sgyr-ps-card + .sgyr-ps-assignments {
+  margin: var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  overflow: hidden;
+}
+
+html.sgyr .sgyr-ps-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-ps-terms:empty { display: none; }
+
+html.sgyr .sgyr-ps-term-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ps-term-chip:hover {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-ps-term-chip.is-current {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-ps-term-code {
+  color: var(--sgyr-text-muted);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ps-term-val {
+  color: var(--sgyr-text);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ps-atable-wrap {
+  overflow-x: auto;
+}
+
+html.sgyr .sgyr-ps-atable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ps-atable th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-ps-atable th.is-num,
+html.sgyr .sgyr-ps-ascore,
+html.sgyr .sgyr-ps-apct,
+html.sgyr .sgyr-ps-agrd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-ps-atable td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  color: var(--sgyr-text);
+  vertical-align: top;
+}
+
+html.sgyr .sgyr-ps-arow:hover td {
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-ps-arow[data-sgyr-filtered="true"] {
+  display: none !important;
+}
+
+html.sgyr .sgyr-ps-adate {
+  width: 1%;
+  color: var(--sgyr-text-muted) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-ps-atitle-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-ps-aname {
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr .sgyr-ps-ameta {
+  margin-top: 2px;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-ps-flags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-ps-flag {
+  padding: 1px 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ps-flag--missing {
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
+  color: var(--sgyr-danger, #d64545);
+}
+
+html.sgyr .sgyr-ps-flag--late {
+  background: color-mix(in srgb, #f5a524 18%, transparent);
+  color: #9a5a00;
+}
+
+html.sgyr .sgyr-ps-flag--collected {
+  background: color-mix(in srgb, #2fb36b 16%, transparent);
+  color: #1f8a4e;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-flag--missing { color: #ff8080; }
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-flag--late { color: #f5b849; }
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-flag--collected { color: #54d68c; }
+
+html.sgyr .sgyr-ps-ascore,
+html.sgyr .sgyr-ps-agrd {
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ps-empty,
+html.sgyr .sgyr-ps-loading {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ps-empty-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 16px 6px 0;
+}
+
+html.sgyr .sgyr-ps-empty-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-ps-afoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-ps-sgy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ps-sgy-toggle:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-sgy-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+html.sgyr .sgyr-ps-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sgyr-accent-text, var(--sgyr-accent)) !important;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  text-decoration: none !important;
+}
+
+html.sgyr .sgyr-ps-ext:hover {
+  text-decoration: underline !important;
+}
+
+/* Filter chips & What-if simulator -------------------------------------- */
+
+html.sgyr .sgyr-ps-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr .sgyr-ps-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-ps-fchip,
+html.sgyr .sgyr-ps-whatif-btn {
+  padding: 3px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ps-fchip:hover,
+html.sgyr .sgyr-ps-whatif-btn:hover {
+  border-color: var(--sgyr-border-strong);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-fchip.is-active,
+html.sgyr .sgyr-ps-whatif-btn[aria-pressed="true"] {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ps-fchip.is-missing.is-active {
+  border-color: var(--sgyr-danger, #d64545);
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
+  color: var(--sgyr-danger, #d64545);
+}
+
+html.sgyr .sgyr-ps-fchip.is-late.is-active {
+  border-color: #d98200;
+  background: color-mix(in srgb, #f5a524 18%, transparent);
+  color: #9a5a00;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-fchip.is-late.is-active { color: #f5b849; }
+
+html.sgyr .sgyr-ps-whatif-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: color-mix(in srgb, var(--sgyr-accent) 6%, var(--sgyr-surface-2));
+}
+
+html.sgyr .sgyr-ps-whatif-bar[hidden],
+html.sgyr .sgyr-ps-arow[hidden] {
+  display: none !important;
+}
+
+html.sgyr .sgyr-ps-whatif-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ps-whatif-label {
+  font-weight: var(--sgyr-weight-semibold);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-whatif-stat {
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-whatif-delta {
+  padding: 1px 7px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-ps-whatif-delta.is-up {
+  background: color-mix(in srgb, #2fb36b 16%, transparent);
+  color: #1f8a4e;
+}
+
+html.sgyr .sgyr-ps-whatif-delta.is-down {
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
+  color: var(--sgyr-danger, #d64545);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-whatif-delta.is-up { color: #54d68c; }
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-whatif-delta.is-down { color: #ff8080; }
+
+html.sgyr .sgyr-ps-whatif-note {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-ps-whatif-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-ps-wi-inputs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+html.sgyr .sgyr-ps-wi-num,
+html.sgyr .sgyr-ps-wi-title {
+  box-sizing: border-box;
+  height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 6px;
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-ps-wi-num {
+  width: 54px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-ps-wi-title {
+  width: 100%;
+  max-width: 240px;
+}
+
+html.sgyr .sgyr-ps-wi-num:focus,
+html.sgyr .sgyr-ps-wi-title:focus {
+  outline: 2px solid var(--sgyr-accent);
+  outline-offset: 1px;
+}
+
+html.sgyr .sgyr-ps-wi-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-ps-wi-remove {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ps-wi-remove:hover {
+  border-color: var(--sgyr-danger, #d64545);
+  color: var(--sgyr-danger, #d64545);
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 12%, transparent);
+}
+
+html.sgyr .sgyr-ps-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ps-sort:hover,
+html.sgyr .sgyr-ps-sort.is-active {
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-head-miss {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: var(--sgyr-radius-pill);
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
+  color: var(--sgyr-danger, #d64545);
+  font-size: 11px;
+  font-weight: var(--sgyr-weight-semibold);
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-ps-head-miss + .sgyr-ps-head-pill {
+  margin-left: 6px;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-head-miss { color: #ff8080; }
+
+html.sgyr .sgyr-ps-gpa-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-ps-gpa-pill[hidden],
+html.sgyr .sgyr-ps-insights[hidden] {
+  display: none !important;
+}

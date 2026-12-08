@@ -1,0 +1,247 @@
+/*
+ * Schoology Redesign — Day badge in the header, the School schedule dialog
+ * and the school calendar list (content/schedule-ui.js).
+ */
+
+/* ===================================================================== */
+/* Day badge (header) and School schedule dialog (schedule-ui.js)         */
+/* ===================================================================== */
+
+html.sgyr .sgyr-day {
+  position: absolute;
+  z-index: var(--sgyr-z-nav, 1000);
+  transform: translateY(-50%);
+}
+
+html.sgyr .sgyr-day-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-day-badge:hover {
+  border-color: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-day-badge[data-off="true"] {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+}
+
+@media (max-width: 63.99em) {
+  html.sgyr .sgyr-day {
+    display: none;
+  }
+}
+
+html.sgyr .sgyr-qs__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-sched {
+  width: min(560px, calc(100vw - 24px));
+}
+
+html.sgyr .sgyr-sched__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--sgyr-space-5);
+  border-top: 1px solid var(--sgyr-divider);
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-sched__section {
+  padding: var(--sgyr-space-4) 0;
+  border-top: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-sched__section:first-child {
+  border-top: 0;
+}
+
+html.sgyr .sgyr-sched__heading {
+  margin: 0 0 var(--sgyr-space-2);
+  font-size: var(--sgyr-text-md);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-sched__hint {
+  margin: var(--sgyr-space-2) 0;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-sched__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+  margin: var(--sgyr-space-2) 0;
+}
+
+html.sgyr :is(.sgyr-sched__select, .sgyr-sched__input) {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--sgyr-control-border);
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  color-scheme: inherit;
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] :is(.sgyr-sched__select, .sgyr-sched__input) {
+  color-scheme: dark;
+}
+
+html.sgyr .sgyr-sched__input[aria-invalid="true"] {
+  border-color: var(--sgyr-danger);
+  box-shadow: 0 0 0 1px var(--sgyr-danger);
+}
+
+html.sgyr .sgyr-sched__error {
+  margin: var(--sgyr-space-2) 0 0 !important;
+  color: var(--sgyr-danger);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-sched__error[hidden] { display: none; }
+
+html.sgyr .sgyr-sched__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-3);
+  margin: var(--sgyr-space-2) 0;
+  font-size: var(--sgyr-text-sm);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-sched__switch input[role="switch"] {
+  appearance: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-control-border);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-sched__switch input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-sched__switch input[role="switch"]:checked {
+  background: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-sched__switch input[role="switch"]:checked::before {
+  transform: translateX(18px);
+}
+
+html.sgyr .sgyr-sched__switch input[role="switch"]:disabled {
+  opacity: 0.5;
+}
+
+html.sgyr .sgyr-sched__offlist {
+  margin: var(--sgyr-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.sgyr .sgyr-sched__offlist li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--sgyr-divider);
+  font-size: var(--sgyr-text-sm);
+}
+
+/* School calendar: coming-up breaks and half days */
+html.sgyr .sgyr-sched__tag {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-sched__tag.is-half {
+  background: var(--sgyr-warning-soft, var(--sgyr-surface-3));
+  color: var(--sgyr-warning, var(--sgyr-text-2));
+}
+
+html.sgyr .sgyr-sched__year {
+  margin: var(--sgyr-space-2) 0;
+}
+
+html.sgyr .sgyr-sched__year > summary {
+  color: var(--sgyr-accent-text, var(--sgyr-accent));
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-medium);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-sched__year li.is-past {
+  opacity: 0.55;
+}
+
+html.sgyr .sgyr-sched__sub {
+  margin: var(--sgyr-space-3) 0 0 !important;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html.sgyr .sgyr-sched__bells {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+html.sgyr .sgyr-sched__bells :is(th, td) {
+  padding: 4px var(--sgyr-space-2) 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-sm);
+  text-align: left;
+}
+
+html.sgyr .sgyr-sched__bells thead th {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-sched__bells .sgyr-sched__input {
+  width: 100%;
+}

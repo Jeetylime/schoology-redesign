@@ -475,8 +475,10 @@
     const { item } = entry;
     if (item.url) {
       close();
-      if (newTab) window.open(item.url, '_blank', 'noopener');
-      else location.assign(item.url);
+      const url = SGYR.safeUrl(item.url);
+      if (!url) return;
+      if (newTab) window.open(url, '_blank', 'noopener');
+      else location.assign(url);
       return;
     }
     if (item.run) {

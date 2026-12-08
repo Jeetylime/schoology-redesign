@@ -1,0 +1,140 @@
+/*
+ * Schoology Redesign — developer view (content/dev-tools.js).
+ */
+
+/* Developer view (content/dev-tools.js) */
+html.sgyr .sgyr-am__view--settings .sgyr-devv {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-devv__body {
+  max-height: min(600px, calc(100vh - var(--sgyr-header-h) - 120px));
+  padding: var(--sgyr-space-2) var(--sgyr-space-3) var(--sgyr-space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.sgyr .sgyr-devv__ver {
+  color: var(--sgyr-text-muted);
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.sgyr .sgyr-devv__section {
+  display: grid;
+  gap: 6px;
+  padding: var(--sgyr-space-2) 0;
+  border-bottom: 1px dashed var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-devv__section:last-child { border-bottom: 0; }
+
+html.sgyr .sgyr-devv__h {
+  margin: 0 !important;
+  color: var(--sgyr-text-muted);
+  font-size: 11px !important;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-devv__row,
+html.sgyr .sgyr-devv__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+html.sgyr .sgyr-devv__label { flex: 1 1 auto; }
+
+html.sgyr .sgyr-devv__btn {
+  padding: 4px 9px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+  font: 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-devv__btn:hover { border-color: var(--sgyr-accent); }
+
+html.sgyr .sgyr-devv__btn.is-primary {
+  border-color: transparent;
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+}
+
+html.sgyr .sgyr-devv__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 8px;
+  background: var(--sgyr-surface-2, var(--sgyr-surface));
+  color: var(--sgyr-text);
+  font: inherit;
+  color-scheme: inherit;
+}
+
+html.sgyr .sgyr-devv__row .sgyr-devv__input { width: auto; flex: 1 1 0; }
+
+html.sgyr .sgyr-devv__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-devv__status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  margin: 0;
+  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.sgyr .sgyr-devv__status dt { color: var(--sgyr-text-muted); }
+html.sgyr .sgyr-devv__status dd { margin: 0; }
+
+html.sgyr .sgyr-devv__log {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 11.5px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.sgyr .sgyr-devv__t,
+html.sgyr .sgyr-devv__muted {
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-devv__muted { margin: 0; font-size: var(--sgyr-text-xs); }
+
+html.sgyr .sgyr-devv__healthlist { gap: 4px; margin-bottom: 6px; }
+
+html.sgyr .sgyr-devv__health {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-devv__health .sgyr-devv__t { text-align: right; }
+
+html.sgyr .sgyr-devv__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-devv__health.is-ok .sgyr-devv__dot { background: var(--sgyr-success, #1a7f37); }
+html.sgyr .sgyr-devv__health.is-bad .sgyr-devv__dot { background: var(--sgyr-danger); }
+html.sgyr .sgyr-devv__health.is-bad { color: var(--sgyr-danger); }

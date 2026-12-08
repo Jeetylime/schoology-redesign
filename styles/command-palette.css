@@ -1,0 +1,268 @@
+/*
+ * Schoology Redesign — command palette and shortcut help (extension-owned).
+ */
+
+/* ===================================================================== */
+/* 2. Command palette                                                     */
+/* ===================================================================== */
+
+html.sgyr .sgyr-palette {
+  contain: layout style;
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(600px, calc(100vh - 80px));
+  margin: max(8vh, 16px) auto auto;
+  padding: 0;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface-raised);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+  font-size: var(--sgyr-text-md);
+  line-height: var(--sgyr-lh-snug);
+  letter-spacing: var(--sgyr-letter-spacing);
+  box-shadow: var(--sgyr-shadow-lg);
+  overflow: hidden;
+}
+
+html.sgyr .sgyr-palette[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html.sgyr .sgyr-palette::backdrop {
+  background: var(--sgyr-overlay, rgba(15, 18, 25, 0.45));
+}
+
+html.sgyr .sgyr-palette__search {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 60px;
+  padding: 0 var(--sgyr-space-2) 0 var(--sgyr-space-4);
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-palette__search:focus-within {
+  box-shadow: inset 0 -2px 0 var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-palette__search-icon {
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-palette__input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-lg);
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html.sgyr .sgyr-palette__input::placeholder {
+  color: var(--sgyr-text-muted);
+  opacity: 1;
+}
+
+html.sgyr .sgyr-palette__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-palette__list[hidden],
+html.sgyr .sgyr-palette__empty[hidden],
+html.sgyr .sgyr-help[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-palette__group + .sgyr-palette__group {
+  margin-top: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-palette__group-label {
+  padding: var(--sgyr-space-2) var(--sgyr-space-3) var(--sgyr-space-1);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-palette__option {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-3);
+  min-height: 48px;
+  padding: 6px var(--sgyr-space-3);
+  border-radius: var(--sgyr-radius-md);
+  color: var(--sgyr-text);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-palette__option[aria-selected="true"] {
+  background: var(--sgyr-accent-soft);
+  box-shadow: inset 3px 0 0 var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-palette__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-2);
+}
+
+html.sgyr .sgyr-palette__option[aria-selected="true"] .sgyr-palette__icon {
+  background: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent);
+}
+
+html.sgyr .sgyr-palette__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-palette__title {
+  font-weight: var(--sgyr-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+html.sgyr .sgyr-palette__title mark {
+  background: transparent;
+  color: inherit;
+  font-weight: var(--sgyr-weight-bold);
+  text-decoration: underline;
+  text-decoration-color: var(--sgyr-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+html.sgyr .sgyr-palette__subtitle {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+  overflow-wrap: anywhere;
+}
+
+html.sgyr .sgyr-palette__meta {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-palette__empty {
+  margin: 0;
+  padding: var(--sgyr-space-8) var(--sgyr-space-4);
+  color: var(--sgyr-text-muted);
+  text-align: center;
+}
+
+html.sgyr .sgyr-palette__empty strong {
+  display: block;
+  margin-bottom: var(--sgyr-space-1);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-palette__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sgyr-space-2) var(--sgyr-space-5);
+  padding: var(--sgyr-space-3) var(--sgyr-space-4);
+  border-top: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-palette__footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-palette__footer .sgyr-kbd + .sgyr-kbd {
+  margin-left: 0;
+}
+
+html.sgyr .sgyr-help {
+  padding: var(--sgyr-space-2) var(--sgyr-space-3) var(--sgyr-space-4);
+}
+
+html.sgyr .sgyr-help__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-3);
+  margin-bottom: var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-help__title {
+  margin: 0;
+  font-size: var(--sgyr-text-lg);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-help__subtitle {
+  margin: var(--sgyr-space-5) 0 var(--sgyr-space-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-help__list {
+  margin: 0;
+}
+
+html.sgyr .sgyr-help__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sgyr-space-4);
+  min-height: 40px;
+  border-bottom: 1px solid var(--sgyr-divider);
+}
+
+html.sgyr .sgyr-help__row dt {
+  font-weight: var(--sgyr-weight-medium);
+}
+
+html.sgyr .sgyr-help__row dd {
+  display: flex;
+  flex: none;
+  margin: 0;
+}
+
+html.sgyr .sgyr-help__note {
+  margin: var(--sgyr-space-4) 0 0;
+  font-size: var(--sgyr-text-sm);
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr .sgyr-palette {
+    width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    margin-top: 8px;
+  }
+
+  html.sgyr .sgyr-palette__footer {
+    display: none;
+  }
+}

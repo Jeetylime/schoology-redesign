@@ -170,14 +170,14 @@
       if (/^[1-8]$/.test(key)) {
         event.preventDefault();
         const course = courseForPeriod(key);
-        if (course && course.url) location.assign(course.url);
+        if (course && SGYR.safeUrl(course.url)) location.assign(SGYR.safeUrl(course.url));
         else SGYR.a11y.announce('No Period ' + key + ' course found.');
         return true;
       }
       const match = MINIMAL_CHORDS.find((c) => c.key === key);
       if (event.key === 'Escape' || !match) return event.key === 'Escape';
       event.preventDefault();
-      if (match.url) location.assign(match.url);
+      if (SGYR.safeUrl(match.url)) location.assign(SGYR.safeUrl(match.url));
       else if (match.run) SGYR.safe('chord ' + match.key, match.run);
       return true;
     }
@@ -246,7 +246,7 @@
     if (action.id === 'toggleTheme') return toggleTheme();
     if (action.id === 'today') return SGYR.todayEnabled() ? (SGYR.today && SGYR.today.toggle()) : undefined;
     if (action.id === 'notes') return SGYR.notes && SGYR.notes.toggle();
-    if (action.url) location.assign(action.url);
+    if (SGYR.safeUrl(action.url)) location.assign(SGYR.safeUrl(action.url));
     return undefined;
   }
 

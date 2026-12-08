@@ -1,0 +1,107 @@
+/*
+ * Schoology Redesign — pop-outs ("island", content/island.js) that slide out
+ * left of the account menu pill.
+ */
+
+/* Pop-outs ("island", content/island.js): slide out left of the avatar pill */
+html.sgyr .sgyr-island {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+html.sgyr .sgyr-island__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: min(360px, 60vw);
+  min-height: 40px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-raised);
+  box-shadow: var(--sgyr-shadow-lg);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+  line-height: 1.2;
+  text-align: left;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  clip-path: inset(0 0 0 100% round 999px);
+  opacity: 0;
+  transform: translateX(14px) scale(0.92);
+  transform-origin: right center;
+  transition: clip-path 360ms cubic-bezier(0.2, 0.9, 0.25, 1.15), transform 360ms cubic-bezier(0.2, 0.9, 0.25, 1.15), opacity 180ms ease;
+}
+
+html.sgyr .sgyr-island.is-out {
+  pointer-events: auto;
+}
+
+html.sgyr .sgyr-island.is-out .sgyr-island__body {
+  clip-path: inset(0 0 0 0 round 999px);
+  opacity: 1;
+  transform: none;
+}
+
+html.sgyr .sgyr-island__body:hover {
+  border-color: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-island__body:focus-visible {
+  outline: 2px solid var(--sgyr-accent);
+  outline-offset: 2px;
+}
+
+html.sgyr .sgyr-island__icon {
+  --tone: 222;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: hsl(var(--tone) 85% 92%);
+  color: hsl(var(--tone) 60% 36%);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-island__icon {
+  background: hsl(var(--tone) 40% 22%);
+  color: hsl(var(--tone) 85% 76%);
+}
+
+html.sgyr .sgyr-island__icon--accent { background: var(--sgyr-accent-soft) !important; color: var(--sgyr-accent-soft-text) !important; }
+html.sgyr .sgyr-island__icon--blue { --tone: 215; }
+html.sgyr .sgyr-island__icon--amber { --tone: 38; }
+html.sgyr .sgyr-island__icon--violet { --tone: 262; }
+html.sgyr .sgyr-island__icon--green { --tone: 145; }
+html.sgyr .sgyr-island__icon--slate { --tone: 215; filter: saturate(0.3); }
+html.sgyr .sgyr-island__icon--red { --tone: 2; }
+
+html.sgyr .sgyr-island__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-island__text strong {
+  overflow: hidden;
+  font-weight: var(--sgyr-weight-semibold);
+  text-overflow: ellipsis;
+}
+
+html.sgyr .sgyr-island__sub {
+  overflow: hidden;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 47.99em) {
+  html.sgyr .sgyr-island { display: none; }
+}
