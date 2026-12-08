@@ -728,43 +728,80 @@ html.sgyr .sgyr-sched__bells .sgyr-sched__input {
   width: 100%;
 }
 
-/* Accent colour swatches and Background select (quick-settings.js) */
-html.sgyr .sgyr-qs__accents {
+/* Design theme cards and Background select (quick-settings.js) */
+html.sgyr .sgyr-qs__designs {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
-html.sgyr .sgyr-qs__accent {
+html.sgyr .sgyr-qs__design {
   position: relative;
-  display: grid;
-  place-items: center;
-  height: 34px;
-  border-radius: var(--sgyr-radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
   cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
 }
 
-html.sgyr .sgyr-qs__accent input {
+html.sgyr .sgyr-qs__design:hover {
+  border-color: var(--sgyr-border-strong);
+}
+
+html.sgyr .sgyr-qs__design input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-html.sgyr .sgyr-qs__accent-dot {
-  width: 24px;
-  height: 24px;
+html.sgyr .sgyr-qs__design-dot {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(135deg, var(--swatch) 55%, var(--bg-swatch) 55%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
 }
 
-html.sgyr .sgyr-qs__accent:has(input:checked) .sgyr-qs__accent-dot {
-  box-shadow: 0 0 0 2px var(--sgyr-surface-raised), 0 0 0 4px var(--sgyr-text);
+html.sgyr .sgyr-qs__design-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-html.sgyr .sgyr-qs__accent:has(input:focus-visible) {
+html.sgyr .sgyr-qs__design-name,
+html.sgyr .sgyr-qs__design-vibe {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-qs__design-name {
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  line-height: 1.2;
+}
+
+html.sgyr .sgyr-qs__design-vibe {
+  color: var(--sgyr-text-muted);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+html.sgyr .sgyr-qs__design:has(input:checked) {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+}
+
+html.sgyr .sgyr-qs__design:has(input:focus-visible) {
   outline: 2px solid var(--sgyr-focus-color);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 html.sgyr .sgyr-qs__select {
@@ -981,18 +1018,17 @@ html.sgyr .sgyr-qs .sgyr-qs__seg {
   white-space: nowrap;
 }
 
-html.sgyr .sgyr-qs .sgyr-qs__accents {
-  grid-template-columns: repeat(7, 1fr);
+html.sgyr .sgyr-qs .sgyr-qs__designs {
   gap: 4px;
 }
 
-html.sgyr .sgyr-qs .sgyr-qs__accent {
-  height: 30px;
+html.sgyr .sgyr-qs .sgyr-qs__design {
+  padding: 5px 7px;
 }
 
-html.sgyr .sgyr-qs .sgyr-qs__accent-dot {
-  width: 20px;
-  height: 20px;
+html.sgyr .sgyr-qs .sgyr-qs__design-dot {
+  width: 18px;
+  height: 18px;
 }
 
 html.sgyr .sgyr-qs .sgyr-qs__select {

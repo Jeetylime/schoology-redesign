@@ -26,6 +26,7 @@
     nav: 'data-sgyr-nav',
     wideCourses: 'data-sgyr-course-width',
     accentColor: 'data-sgyr-accent',
+    designTheme: 'data-sgyr-design',
     surfaceStyle: 'data-sgyr-surface',
     hideHeaderGrades: 'data-sgyr-hide-grades',
     hideHeaderResources: 'data-sgyr-hide-resources',
@@ -70,6 +71,7 @@
     html.setAttribute(ATTRS.nav, settings.responsiveNav ? 'collapsible' : 'static');
     html.setAttribute(ATTRS.wideCourses, settings.wideCourses ? 'full' : 'standard');
     html.setAttribute(ATTRS.accentColor, settings.accentColor);
+    html.setAttribute(ATTRS.designTheme, settings.designTheme || 'default');
     html.setAttribute(ATTRS.surfaceStyle, settings.surfaceStyle);
     html.setAttribute(ATTRS.hideHeaderGrades, settings.hideHeaderGrades ? 'on' : 'off');
     html.setAttribute(ATTRS.hideHeaderResources, settings.hideHeaderResources ? 'on' : 'off');

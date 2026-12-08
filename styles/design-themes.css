@@ -1,0 +1,344 @@
+/*
+ * Schoology Redesign — Design Themes (combined colour palette + subtle UI
+ * shape/typography/elevation personalities). High contrast mode never changes.
+ */
+
+/* 1. Frosted Glass (`glass`) — translucent cards/bars, sky accent, plush corners */
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="glass"] {
+  --sgyr-accent: #0284c7;
+  --sgyr-accent-hover: #0369a1;
+  --sgyr-accent-soft: rgba(14, 165, 233, 0.13);
+  --sgyr-accent-soft-strong: rgba(14, 165, 233, 0.24);
+  --sgyr-accent-soft-text: #0369a1;
+  --sgyr-link: #0369a1;
+  --sgyr-link-hover: #075985;
+  --sgyr-focus-color: #0ea5e9;
+  --sgyr-bg: #eef4fa;
+  --sgyr-surface: rgba(255, 255, 255, 0.78);
+  --sgyr-surface-2: rgba(246, 250, 255, 0.72);
+  --sgyr-surface-3: rgba(230, 240, 252, 0.78);
+  --sgyr-surface-raised: rgba(255, 255, 255, 0.88);
+  --sgyr-border: rgba(148, 163, 184, 0.34);
+  --sgyr-border-strong: rgba(100, 116, 139, 0.45);
+  --sgyr-radius-sm: 10px;
+  --sgyr-radius-md: 16px;
+  --sgyr-radius-lg: 20px;
+  --sgyr-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --sgyr-shadow-md: 0 8px 28px rgba(15, 23, 42, 0.09);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="glass"] {
+  --sgyr-accent: #38bdf8;
+  --sgyr-accent-hover: #7dd3fc;
+  --sgyr-accent-soft: rgba(56, 189, 248, 0.15);
+  --sgyr-accent-soft-strong: rgba(56, 189, 248, 0.28);
+  --sgyr-accent-soft-text: #bae6fd;
+  --sgyr-text-on-accent: #082f49;
+  --sgyr-link: #7dd3fc;
+  --sgyr-link-hover: #bae6fd;
+  --sgyr-focus-color: #38bdf8;
+  --sgyr-bg: #0c1424;
+  --sgyr-surface: rgba(22, 33, 54, 0.72);
+  --sgyr-surface-2: rgba(17, 26, 44, 0.68);
+  --sgyr-surface-3: rgba(33, 48, 76, 0.75);
+  --sgyr-surface-raised: rgba(26, 38, 62, 0.86);
+  --sgyr-border: rgba(148, 163, 184, 0.22);
+  --sgyr-border-strong: rgba(148, 163, 184, 0.36);
+  --sgyr-radius-sm: 10px;
+  --sgyr-radius-md: 16px;
+  --sgyr-radius-lg: 20px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-perf="lite"]):not([data-sgyr-perf="minimal"])[data-sgyr-design="glass"] :is(.sgyr-card, .sgyr-widget, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, #header) {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* 2. Warm Editorial (`editorial`) — serif display titles, warm paper tones, terracotta */
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="editorial"] {
+  --sgyr-accent: #b84a14;
+  --sgyr-accent-hover: #96390c;
+  --sgyr-accent-soft: #fdf0e8;
+  --sgyr-accent-soft-strong: #f9dccb;
+  --sgyr-accent-soft-text: #96390c;
+  --sgyr-link: #9e3d0f;
+  --sgyr-link-hover: #752c09;
+  --sgyr-focus-color: #b84a14;
+  --sgyr-bg: #f6f1e9;
+  --sgyr-surface: #fffcf7;
+  --sgyr-surface-2: #f9f4eb;
+  --sgyr-surface-3: #efe7da;
+  --sgyr-surface-raised: #fffcf7;
+  --sgyr-border: #e3d9c8;
+  --sgyr-border-strong: #cbbca4;
+  --sgyr-divider: #eae2d4;
+  --sgyr-radius-sm: 4px;
+  --sgyr-radius-md: 6px;
+  --sgyr-radius-lg: 10px;
+  --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: 0 2px 10px rgba(45, 32, 16, 0.06);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="editorial"] {
+  --sgyr-accent: #e07843;
+  --sgyr-accent-hover: #ea9163;
+  --sgyr-accent-soft: rgba(224, 120, 67, 0.16);
+  --sgyr-accent-soft-strong: rgba(224, 120, 67, 0.28);
+  --sgyr-accent-soft-text: #f6b999;
+  --sgyr-text-on-accent: #231106;
+  --sgyr-link: #f19e72;
+  --sgyr-link-hover: #f6b999;
+  --sgyr-focus-color: #e07843;
+  --sgyr-bg: #181411;
+  --sgyr-surface: #211c17;
+  --sgyr-surface-2: #28221c;
+  --sgyr-surface-3: #332c24;
+  --sgyr-surface-raised: #29231d;
+  --sgyr-border: #3d342a;
+  --sgyr-border-strong: #54483a;
+  --sgyr-divider: #352d25;
+  --sgyr-radius-sm: 4px;
+  --sgyr-radius-md: 6px;
+  --sgyr-radius-lg: 10px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] :is(h1, h2, h3, .sgyr-dash-greeting, .sgyr-qs__title, .sgyr-tour__title) {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  letter-spacing: -0.015em;
+}
+
+/* 3. Developer Mono (`terminal`) — crisp sharp corners, monospace metrics & pills */
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="terminal"] {
+  --sgyr-accent: #15803d;
+  --sgyr-accent-hover: #166534;
+  --sgyr-accent-soft: #eaf8ee;
+  --sgyr-accent-soft-strong: #cdeed7;
+  --sgyr-accent-soft-text: #166534;
+  --sgyr-link: #15803d;
+  --sgyr-link-hover: #14532d;
+  --sgyr-focus-color: #16a34a;
+  --sgyr-bg: #f3f5f4;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #f7faf8;
+  --sgyr-surface-3: #e7ede9;
+  --sgyr-border: #cfd9d2;
+  --sgyr-border-strong: #9fb0a4;
+  --sgyr-radius-sm: 3px;
+  --sgyr-radius-md: 4px;
+  --sgyr-radius-lg: 6px;
+  --sgyr-radius-pill: 4px;
+  --sgyr-shadow-sm: none;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="terminal"] {
+  --sgyr-accent: #22c55e;
+  --sgyr-accent-hover: #4ade80;
+  --sgyr-accent-soft: rgba(34, 197, 94, 0.14);
+  --sgyr-accent-soft-strong: rgba(34, 197, 94, 0.26);
+  --sgyr-accent-soft-text: #86efac;
+  --sgyr-text-on-accent: #052e16;
+  --sgyr-link: #4ade80;
+  --sgyr-link-hover: #86efac;
+  --sgyr-focus-color: #22c55e;
+  --sgyr-bg: #0c110e;
+  --sgyr-surface: #121915;
+  --sgyr-surface-2: #17201b;
+  --sgyr-surface-3: #1f2b24;
+  --sgyr-surface-raised: #161f1a;
+  --sgyr-border: #28382e;
+  --sgyr-border-strong: #3b5344;
+  --sgyr-radius-sm: 3px;
+  --sgyr-radius-md: 4px;
+  --sgyr-radius-lg: 6px;
+  --sgyr-radius-pill: 4px;
+  --sgyr-shadow-sm: none;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] :is(.sgyr-ps-head-val, .sgyr-ps-big-grade, .sgyr-ps-gpa-val, .sgyr-amv__grade, .sgyr-ps-term, .sgyr-ps-fchip, .sgyr-ps-insights-btn, .sgyr-ps-whatif-btn, .sgyr-day-badge) {
+  font-family: var(--sgyr-font-mono);
+}
+
+/* 4. Neo-Brutalist (`brutalist`) — bold borders, offset shadows, amber punch */
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="brutalist"] {
+  --sgyr-accent: #d97706;
+  --sgyr-accent-hover: #b45309;
+  --sgyr-accent-soft: #fef3c7;
+  --sgyr-accent-soft-strong: #fde68a;
+  --sgyr-accent-soft-text: #92400e;
+  --sgyr-link: #b45309;
+  --sgyr-link-hover: #78350f;
+  --sgyr-focus-color: #d97706;
+  --sgyr-bg: #f6f4ee;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #fcfaf4;
+  --sgyr-surface-3: #efeadd;
+  --sgyr-border: #1e2024;
+  --sgyr-border-strong: #111315;
+  --sgyr-radius-sm: 2px;
+  --sgyr-radius-md: 4px;
+  --sgyr-radius-lg: 6px;
+  --sgyr-shadow-sm: 2px 2px 0 #1e2024;
+  --sgyr-shadow-md: 3px 3px 0 #1e2024;
+  --sgyr-shadow-lg: 5px 5px 0 #1e2024;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="brutalist"] {
+  --sgyr-accent: #f59e0b;
+  --sgyr-accent-hover: #fbbf24;
+  --sgyr-accent-soft: rgba(245, 158, 11, 0.16);
+  --sgyr-accent-soft-strong: rgba(245, 158, 11, 0.3);
+  --sgyr-accent-soft-text: #fde68a;
+  --sgyr-text-on-accent: #1c1917;
+  --sgyr-link: #fbbf24;
+  --sgyr-link-hover: #fde68a;
+  --sgyr-focus-color: #f59e0b;
+  --sgyr-bg: #121210;
+  --sgyr-surface: #1b1b18;
+  --sgyr-surface-2: #22221e;
+  --sgyr-surface-3: #2b2b26;
+  --sgyr-surface-raised: #20201c;
+  --sgyr-border: #5a574d;
+  --sgyr-border-strong: #878273;
+  --sgyr-radius-sm: 2px;
+  --sgyr-radius-md: 4px;
+  --sgyr-radius-lg: 6px;
+  --sgyr-shadow-sm: 2px 2px 0 #000000;
+  --sgyr-shadow-md: 3px 3px 0 #000000;
+  --sgyr-shadow-lg: 5px 5px 0 #000000;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"] :is(.sgyr-card, .sgyr-widget, .sgyr-am__panel, .sgyr-button--primary, .sgyr-ps-card, .sgyr-split-pane) {
+  border-width: 1.5px;
+  box-shadow: var(--sgyr-shadow-md);
+}
+
+/* 5. Soft Blossom (`blossom`) — rose pastel surfaces, extra rounded geometry */
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="blossom"] {
+  --sgyr-accent: #db2777;
+  --sgyr-accent-hover: #be185d;
+  --sgyr-accent-soft: #fdf2f8;
+  --sgyr-accent-soft-strong: #fce7f3;
+  --sgyr-accent-soft-text: #9d174d;
+  --sgyr-link: #be185d;
+  --sgyr-link-hover: #9d174d;
+  --sgyr-focus-color: #ec4899;
+  --sgyr-bg: #fcf6f8;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #fef9fb;
+  --sgyr-surface-3: #f9edf2;
+  --sgyr-border: #f0dbe4;
+  --sgyr-border-strong: #dfc0cd;
+  --sgyr-radius-sm: 10px;
+  --sgyr-radius-md: 15px;
+  --sgyr-radius-lg: 20px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="blossom"] {
+  --sgyr-accent: #f472b6;
+  --sgyr-accent-hover: #f9a8d4;
+  --sgyr-accent-soft: rgba(244, 114, 182, 0.15);
+  --sgyr-accent-soft-strong: rgba(244, 114, 182, 0.28);
+  --sgyr-accent-soft-text: #fbcfe8;
+  --sgyr-text-on-accent: #3b0724;
+  --sgyr-link: #f9a8d4;
+  --sgyr-link-hover: #fbcfe8;
+  --sgyr-focus-color: #f472b6;
+  --sgyr-bg: #191217;
+  --sgyr-surface: #221920;
+  --sgyr-surface-2: #281e26;
+  --sgyr-surface-3: #332630;
+  --sgyr-surface-raised: #2a1f27;
+  --sgyr-border: #44313f;
+  --sgyr-border-strong: #5e4457;
+  --sgyr-radius-sm: 10px;
+  --sgyr-radius-md: 15px;
+  --sgyr-radius-lg: 20px;
+}
+
+/* 6. Midnight Neon (`cyber`) — electric violet accent & subtle glow accents */
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="cyber"] {
+  --sgyr-accent: #7c3aed;
+  --sgyr-accent-hover: #6d28d9;
+  --sgyr-accent-soft: #f3ecfe;
+  --sgyr-accent-soft-strong: #e5d5fd;
+  --sgyr-accent-soft-text: #5b21b6;
+  --sgyr-link: #6d28d9;
+  --sgyr-link-hover: #5b21b6;
+  --sgyr-focus-color: #8b5cf6;
+  --sgyr-bg: #f3f1f9;
+  --sgyr-surface: #ffffff;
+  --sgyr-surface-2: #f8f6fc;
+  --sgyr-surface-3: #ebe7f5;
+  --sgyr-border: #dcd5ec;
+  --sgyr-border-strong: #c0b4dc;
+  --sgyr-radius-sm: 6px;
+  --sgyr-radius-md: 10px;
+  --sgyr-radius-lg: 14px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] {
+  --sgyr-accent: #a855f7;
+  --sgyr-accent-hover: #c084fc;
+  --sgyr-accent-soft: rgba(168, 85, 247, 0.16);
+  --sgyr-accent-soft-strong: rgba(168, 85, 247, 0.28);
+  --sgyr-accent-soft-text: #e9d5ff;
+  --sgyr-text-on-accent: #ffffff;
+  --sgyr-link: #c084fc;
+  --sgyr-link-hover: #e9d5ff;
+  --sgyr-focus-color: #a855f7;
+  --sgyr-bg: #0d0b16;
+  --sgyr-surface: #151223;
+  --sgyr-surface-2: #1b172c;
+  --sgyr-surface-3: #241f3a;
+  --sgyr-surface-raised: #1a162b;
+  --sgyr-border: #332b4f;
+  --sgyr-border-strong: #4a3f72;
+  --sgyr-radius-sm: 6px;
+  --sgyr-radius-md: 10px;
+  --sgyr-radius-lg: 14px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] :is(.sgyr-button--primary, .sgyr-am__panel, .sgyr-ps-term-pill.is-active) {
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
+}
+
+/* 7. Nordic Calm (`nordic`) — cool mist surfaces, fjord teal, ultra-flat cards */
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="nordic"] {
+  --sgyr-accent: #0f766e;
+  --sgyr-accent-hover: #115e59;
+  --sgyr-accent-soft: #eaf6f5;
+  --sgyr-accent-soft-strong: #d0ece9;
+  --sgyr-accent-soft-text: #115e59;
+  --sgyr-link: #0f766e;
+  --sgyr-link-hover: #134e4a;
+  --sgyr-focus-color: #14b8a6;
+  --sgyr-bg: #eef2f3;
+  --sgyr-surface: #f9fbfb;
+  --sgyr-surface-2: #f1f5f6;
+  --sgyr-surface-3: #e3eaec;
+  --sgyr-surface-raised: #ffffff;
+  --sgyr-border: #d7e0e2;
+  --sgyr-border-strong: #b7c6ca;
+  --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="nordic"] {
+  --sgyr-accent: #2dd4bf;
+  --sgyr-accent-hover: #5eead4;
+  --sgyr-accent-soft: rgba(45, 212, 191, 0.14);
+  --sgyr-accent-soft-strong: rgba(45, 212, 191, 0.25);
+  --sgyr-accent-soft-text: #99f6e4;
+  --sgyr-text-on-accent: #042f2e;
+  --sgyr-link: #5eead4;
+  --sgyr-link-hover: #99f6e4;
+  --sgyr-focus-color: #2dd4bf;
+  --sgyr-bg: #101719;
+  --sgyr-surface: #172023;
+  --sgyr-surface-2: #1c262a;
+  --sgyr-surface-3: #243136;
+  --sgyr-surface-raised: #1a2428;
+  --sgyr-border: #2a393e;
+  --sgyr-border-strong: #3c5056;
+  --sgyr-shadow-sm: none;
+}

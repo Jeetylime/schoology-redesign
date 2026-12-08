@@ -304,6 +304,7 @@
   const SETTING_TEXT = {
     theme: (v) => ({ system: 'Theme follows system', light: 'Light theme on', dark: 'Dark theme on', contrast: 'High contrast on' })[v],
     accentColor: (v) => 'Accent · ' + cap(v),
+    designTheme: (v) => 'Theme · ' + ((SGYR.settingsStore && SGYR.settingsStore.LABELS && SGYR.settingsStore.LABELS.designTheme && SGYR.settingsStore.LABELS.designTheme[v]) || cap(v)),
     surfaceStyle: (v) => 'Background · ' + ({ default: 'Default', neutral: 'Neutral gray', warm: 'Warm', slate: 'Slate blue', midnight: 'Midnight', black: 'True black' })[v],
     textScale: (v) => 'Text size ' + Math.round(v * 100) + '%',
     font: (v) => 'Font · ' + ({ standard: 'Standard', readable: 'Readable', dyslexic: 'Dyslexia-friendly' })[v],

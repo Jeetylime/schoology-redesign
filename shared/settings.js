@@ -46,6 +46,8 @@
     baseTheme: { type: 'enum', values: ['system', 'light', 'dark'], default: 'system' },
     // Colour themes (styles/color-themes.css). High contrast ignores them.
     accentColor: { type: 'enum', values: ['indigo',  'blue',  'sky',  'teal',  'green',  'lime',  'amber',  'orange',  'red',  'rose',  'pink',  'purple',  'violet',  'slate'], default: 'indigo' },
+    // Combined colour + subtle UI personality themes (styles/design-themes.css).
+    designTheme: { type: 'enum', values: ['default', 'glass', 'editorial', 'terminal', 'brutalist', 'blossom', 'cyber', 'nordic'], default: 'default' },
     surfaceStyle: { type: 'enum', values: ['default', 'neutral', 'warm', 'slate', 'midnight', 'black'], default: 'default' },
     textScale: { type: 'number', min: 1, max: 1.75, default: 1 },
     lineHeight: { type: 'enum', values: ['standard', 'relaxed', 'loose'], default: 'standard' },
@@ -93,6 +95,7 @@
   const LABELS = Object.freeze({
     theme: { system: 'System', light: 'Light', dark: 'Dark', contrast: 'High contrast' },
     accentColor: { indigo: 'Indigo', blue: 'Blue', sky: 'Sky', teal: 'Teal', green: 'Green', lime: 'Lime', amber: 'Amber', orange: 'Orange', red: 'Red', rose: 'Rose', pink: 'Pink', purple: 'Purple', violet: 'Violet', slate: 'Slate' },
+    designTheme: { default: 'Classic', glass: 'Frosted Glass', editorial: 'Warm Editorial', terminal: 'Developer Mono', brutalist: 'Neo-Brutalist', blossom: 'Soft Blossom', cyber: 'Midnight Neon', nordic: 'Nordic Calm' },
     surfaceStyle: { default: 'Default', neutral: 'Neutral gray', warm: 'Warm', slate: 'Slate blue', midnight: 'Midnight (dark)', black: 'True black (dark)' },
     lineHeight: { standard: 'Standard', relaxed: 'Relaxed', loose: 'Loose' },
     letterSpacing: { normal: 'Normal', wide: 'Wide', wider: 'Widest (WCAG text spacing)' },

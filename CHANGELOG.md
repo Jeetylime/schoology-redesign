@@ -3,6 +3,22 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.79 · Design Themes
+
+### Changed
+- **Design themes replace Accent colour:** replaced the accent-only swatches
+  in Quick Settings and Options with 8 curated **Design themes**
+  (`styles/design-themes.css`), each combining a light+dark colour palette
+  with subtle UI geometry, surface, elevation, and typography personalities:
+  - **Classic** (`default`) — balanced indigo
+  - **Frosted Glass** (`glass`) — translucent blurred surfaces (`Full` mode) & plush corners
+  - **Warm Editorial** (`editorial`) — warm paper tones & serif headings
+  - **Developer Mono** (`terminal`) — sharp corners & monospace pills/grades
+  - **Neo-Brutalist** (`brutalist`) — bold borders & offset hard shadows
+  - **Soft Blossom** (`blossom`) — extra-rounded pastel rose surfaces
+  - **Midnight Neon** (`cyber`) — deep violet dark theme & subtle glow accents
+  - **Nordic Calm** (`nordic`) — cool mist surfaces & ultra-flat cards
+
 ## 2026-12-08 — 1.0.78 · Grade Insights & Split-Screen Material Reader
 
 ### Added
