@@ -3,6 +3,15 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.81 · Course & Assignment Quick Notes
+
+### Quick Notes Scratchpad Drawer
+- Added a context-aware slide-over **Quick Notes** drawer (`content/notes.js`, `styles/notes.css`) accessible via a floating bottom-right **Notes** button, Command Palette (`Cmd/Ctrl+K` → *Open Quick Notes*), `Alt+Shift+N`, and the **Split view** material reader toolbar.
+- Automatically scopes tabs to the active **Assignment** / **Material**, its parent **Course**, a **General** scratchpad, and **All notes** with instant search, 5-second undo on delete, and cross-tab live sync (`sgyrNotes` in `chrome.storage.local`).
+- Supports interactive **Checklists** (progress counter, Enter-to-add, clear done), debounced autosaving scratchpads with **+ Timestamp**, **+ Page link**, **Copy .md**, and single-note or full-notebook **Markdown (`.md`)** export.
+- Added **Pinned page banners** so reminders saved on a course, assignment, or material appear cleanly at the top of that page (with course-level pins inherited on child items unless overridden).
+- Included `sgyrNotes` in Settings backup export/import (`shared/settings.js`), styled all drawer/banner/FAB components across every Design Theme (`styles/design-themes.css`), and kept High Contrast mode untouched.
+
 ## 2026-12-08 — 1.0.80 · Distinct Design Theme UI Styles
 
 ### Design Themes — UI Chrome & Layout Variations

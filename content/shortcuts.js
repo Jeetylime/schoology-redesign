@@ -64,6 +64,7 @@
 
   function hasOpenOverlay() {
     if (SGYR.palette && SGYR.palette.isOpen) return true;
+    if (SGYR.notes && SGYR.notes.isOpen) return true;
     if (document.querySelector('dialog[open]')) return true;
     if (SGYR.accountMenu && SGYR.accountMenu.view()) return true;
     if (document.documentElement.getAttribute('data-sgyr-nav-open') === 'true') return true;
@@ -244,6 +245,7 @@
     if (action.id === 'help') return SGYR.palette.openHelp();
     if (action.id === 'toggleTheme') return toggleTheme();
     if (action.id === 'today') return SGYR.todayEnabled() ? (SGYR.today && SGYR.today.toggle()) : undefined;
+    if (action.id === 'notes') return SGYR.notes && SGYR.notes.toggle();
     if (action.url) location.assign(action.url);
     return undefined;
   }

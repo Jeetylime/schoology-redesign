@@ -80,6 +80,7 @@
     SGYR.state.active = false;
     stopPageModules();
     SGYR.safe('palette stop', () => SGYR.palette.stop());
+    SGYR.safe('notes stop', () => SGYR.notes && SGYR.notes.stop());
     SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
     SGYR.safe('course editor stop', () => SGYR.courseEditor.stop());
     SGYR.safe('schedule stop', () => SGYR.scheduleUI.stop());
@@ -152,6 +153,7 @@
       SGYR.safe('tour', () => SGYR.tour.auto());
     }
     SGYR.safe('shortcuts start', () => SGYR.shortcuts.start());
+    SGYR.safe('notes start', () => SGYR.notes && SGYR.notes.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
     SGYR.safe('open from options', openFromOptions);
@@ -184,6 +186,7 @@
     SGYR.state.page = next;
     setPageFlags(next);
     startPageModules(next);
+    SGYR.safe('notes navigate', () => SGYR.notes && SGYR.notes.onNavigate(next));
     return undefined;
   }
 

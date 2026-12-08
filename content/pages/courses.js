@@ -228,6 +228,20 @@
     const splitTitle = h('span', { class: 'sgyr-split-title' }, 'Material reader');
     const splitOpen = h('a', { class: 'sgyr-split-link', href: '#', hidden: true }, 'Open');
     const splitTab = h('a', { class: 'sgyr-split-link', href: '#', target: '_blank', rel: 'noopener', hidden: true }, icon('external', { size: 13 }));
+    let activeSplitScope = null;
+    const splitNotes = h('button', {
+      type: 'button',
+      class: 'sgyr-icon-button sgyr-split-notes',
+      title: 'Open Quick Notes for this material',
+      'aria-label': 'Open Quick Notes for this material',
+      on: {
+        click: () => {
+          if (!SGYR.notes) return;
+          if (activeSplitScope) SGYR.notes.openFor(activeSplitScope);
+          else SGYR.notes.open();
+        }
+      }
+    }, icon('note', { size: 15 }));
     const splitEmpty = h('div', { class: 'sgyr-split-empty' },
       icon('fileText', { size: 22 }),
       h('p', null, 'Select any assignment, page, or file on the left to read it side-by-side without losing your folder spot.'));
@@ -248,7 +262,7 @@
         const st = doc.createElement('style');
         st.setAttribute('data-sgyr-reader-clean', '');
         st.textContent = [
-          '#header,#sidebar-left,#footer,#right-column,#sgyr-am,.sgyr-am,.sgyr-scroll-top{display:none!important;}',
+          '#header,#sidebar-left,#footer,#right-column,#sgyr-am,.sgyr-am,.sgyr-scroll-top,#sgyr-notes-fab,#sgyr-notes,.sgyr-note-pin{display:none!important;}',
           'html,body,#wrapper,#container{background:' + bg + '!important;color:' + fg + '!important;margin:0!important;padding:0!important;min-width:0!important;}',
           '#main-content-wrapper,#center-top,#main{margin:0!important;padding:12px 16px!important;width:100%!important;max-width:none!important;float:none!important;}'
         ].join('');
@@ -260,6 +274,7 @@
       h('div', { class: 'sgyr-split-head' },
         splitTitle,
         h('div', { class: 'sgyr-split-actions' },
+          splitNotes,
           splitOpen,
           splitTab,
           h('button', {
@@ -343,6 +358,21 @@
         activeRow = tr;
       }
       const label = SGYR.dom.text(a) || 'Material';
+      const assignM = /\/assignment\/(\d+)/i.exec(url.pathname);
+      const matM = /\/(page|discussion|event|link|album|document)\/(\d+)/i.exec(url.pathname);
+      const courseM = /\/course\/(\d+)/i.exec(location.pathname);
+      const itemKey = assignM
+        ? 'assignment:' + assignM[1]
+        : matM
+          ? 'material:' + matM[1].toLowerCase() + '-' + matM[2]
+          : 'material:path-' + url.pathname.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60);
+      activeSplitScope = {
+        key: itemKey,
+        scope: assignM ? 'assignment' : 'material',
+        title: label,
+        courseId: courseM ? courseM[1] : '',
+        url: url.pathname + url.search
+      };
       splitTitle.textContent = label;
       splitOpen.href = url.href;
       splitTab.href = url.href;

@@ -1,0 +1,660 @@
+/*
+ * Schoology Redesign — Quick Notes drawer, pinned reminder banner & FAB.
+ */
+
+/* Floating trigger -------------------------------------------------------- */
+
+html.sgyr .sgyr-notes-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 86;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--sgyr-border-strong);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-raised, var(--sgyr-surface));
+  color: var(--sgyr-text);
+  font: 600 var(--sgyr-text-sm) / 1 var(--sgyr-font-body);
+  box-shadow: var(--sgyr-shadow-md);
+  cursor: pointer;
+  transition: transform var(--sgyr-dur-fast) var(--sgyr-ease),
+              border-color var(--sgyr-dur-fast) var(--sgyr-ease),
+              box-shadow var(--sgyr-dur-fast) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-notes-fab[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-notes-fab:hover {
+  border-color: var(--sgyr-accent);
+  color: var(--sgyr-accent);
+  transform: translateY(-1px);
+}
+
+html.sgyr .sgyr-notes-fab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent);
+  color: var(--sgyr-text-on-accent, #ffffff);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+html.sgyr .sgyr-notes-fab__badge.is-dot {
+  min-width: 8px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+}
+
+html.sgyr .sgyr-notes-fab__badge[hidden] {
+  display: none;
+}
+
+/* Keep the course "Top" scroll pill clear of the Quick Notes button. */
+html.sgyr[data-sgyr-notes-fab="true"] .sgyr-scroll-top {
+  bottom: 70px;
+}
+
+/* Pinned reminder banner -------------------------------------------------- */
+
+html.sgyr .sgyr-note-pin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--sgyr-accent-soft-strong);
+  border-left: 3px solid var(--sgyr-accent);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-note-pin__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-note-pin__content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-note-pin__scope {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
+}
+
+html.sgyr .sgyr-note-pin__text {
+  color: var(--sgyr-text);
+  word-break: break-word;
+}
+
+html.sgyr .sgyr-note-pin__edit {
+  flex-shrink: 0;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+
+/* Slide-over drawer ------------------------------------------------------- */
+
+html.sgyr .sgyr-notes-drawer {
+  position: fixed;
+  top: var(--sgyr-header-h, 64px);
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  width: min(410px, 100vw);
+  max-width: 100vw;
+  border-left: 1px solid var(--sgyr-border-strong);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  box-shadow: var(--sgyr-shadow-lg);
+  box-sizing: border-box;
+  animation: sgyr-notes-slide var(--sgyr-dur-base, 180ms) var(--sgyr-ease);
+}
+
+html.sgyr .sgyr-notes-drawer[hidden] {
+  display: none;
+}
+
+@keyframes sgyr-notes-slide {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+html.sgyr .sgyr-notes__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--sgyr-divider, var(--sgyr-border));
+}
+
+html.sgyr .sgyr-notes__head-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html.sgyr .sgyr-notes__head-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-notes__head-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html.sgyr .sgyr-notes__title {
+  margin: 0;
+  font-size: var(--sgyr-text-md);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--sgyr-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-notes__subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--sgyr-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-notes__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* Scope Tabs -------------------------------------------------------------- */
+
+html.sgyr .sgyr-notes__tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--sgyr-divider, var(--sgyr-border));
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-notes__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+html.sgyr .sgyr-notes__tab {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text-muted);
+  font: 600 12px / 1.2 var(--sgyr-font-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-notes__tab:hover {
+  border-color: var(--sgyr-border-strong);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-notes__tab.is-active {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
+}
+
+/* Body & Sections --------------------------------------------------------- */
+
+html.sgyr .sgyr-notes__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+html.sgyr .sgyr-notes__section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-notes__pin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-notes__pin-input,
+html.sgyr .sgyr-notes__todo-input,
+html.sgyr .sgyr-notes__textarea,
+html.sgyr .sgyr-notes__search {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-notes__pin-input,
+html.sgyr .sgyr-notes__todo-input {
+  min-height: 34px;
+  padding: 6px 10px;
+}
+
+html.sgyr .sgyr-notes__pin-input:focus,
+html.sgyr .sgyr-notes__todo-input:focus,
+html.sgyr .sgyr-notes__textarea:focus,
+html.sgyr .sgyr-notes__search:focus {
+  outline: none;
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-surface);
+}
+
+/* Checklist --------------------------------------------------------------- */
+
+html.sgyr .sgyr-notes__todos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-notes__todos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-notes__text-btn {
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--sgyr-accent);
+  font: 600 12px / 1.2 var(--sgyr-font-body);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-notes__text-btn:hover {
+  text-decoration: underline;
+}
+
+html.sgyr .sgyr-notes__todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+html.sgyr .sgyr-notes__todo-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-notes__todo-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sgyr-text-sm);
+  line-height: 1.35;
+  color: var(--sgyr-text);
+  cursor: pointer;
+  word-break: break-word;
+}
+
+html.sgyr .sgyr-notes__todo-label input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--sgyr-accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-notes__todo-item.is-done .sgyr-notes__todo-label span {
+  text-decoration: line-through;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-notes__todo-del {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sgyr-radius-sm);
+  background: transparent;
+  color: var(--sgyr-text-muted);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-notes__todo-del:hover {
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-notes__todo-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-notes__todo-btn {
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  flex-shrink: 0;
+}
+
+/* Scratchpad -------------------------------------------------------------- */
+
+html.sgyr .sgyr-notes__pad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+
+html.sgyr .sgyr-notes__pad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html.sgyr .sgyr-notes__chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+html.sgyr .sgyr-notes__chip {
+  padding: 3px 8px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-muted);
+  font: 600 11px / 1.2 var(--sgyr-font-body);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-notes__chip:hover {
+  border-color: var(--sgyr-accent);
+  color: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-notes__textarea {
+  min-height: 210px;
+  flex: 1 1 210px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+html.sgyr .sgyr-notes__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-notes__meta-text {
+  font-size: 12px;
+  color: var(--sgyr-text-muted);
+}
+
+/* All notes view ---------------------------------------------------------- */
+
+html.sgyr .sgyr-notes__all {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html.sgyr .sgyr-notes__search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+html.sgyr .sgyr-notes__search-row .sgyr-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--sgyr-text-muted);
+  pointer-events: none;
+}
+
+html.sgyr .sgyr-notes__search {
+  min-height: 36px;
+  padding: 6px 10px 6px 32px;
+}
+
+html.sgyr .sgyr-notes__undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface-2);
+  font-size: 12px;
+}
+
+html.sgyr .sgyr-notes__undo[hidden] {
+  display: none;
+}
+
+html.sgyr .sgyr-notes__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-notes__card {
+  padding: 10px 12px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+html.sgyr .sgyr-notes__card:hover {
+  border-color: var(--sgyr-border-strong);
+}
+
+html.sgyr .sgyr-notes__card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-notes__card-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sgyr-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-notes__scope-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html.sgyr .sgyr-notes__card-title {
+  font-size: var(--sgyr-text-sm);
+  line-height: 1.3;
+  color: var(--sgyr-text);
+  word-break: break-word;
+}
+
+html.sgyr .sgyr-notes__card-open:hover .sgyr-notes__card-title {
+  color: var(--sgyr-accent);
+}
+
+html.sgyr .sgyr-notes__card-course {
+  font-size: 12px;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-notes__card-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+html.sgyr .sgyr-notes__card-actions .sgyr-icon-button {
+  width: 28px;
+  height: 28px;
+}
+
+html.sgyr .sgyr-notes__card-pin {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
+}
+
+html.sgyr .sgyr-notes__card-preview {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sgyr-text-muted);
+  word-break: break-word;
+}
+
+html.sgyr .sgyr-notes__card-meta {
+  margin: 0;
+  font-size: 11px;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-notes__empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--sgyr-text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-notes__empty p {
+  margin: 0;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-notes__all-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/* Accessibility & Responsive ---------------------------------------------- */
+
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-notes-fab,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-notes-drawer {
+  transition: none;
+  animation: none;
+}
+
+@media (max-width: 520px) {
+  html.sgyr .sgyr-notes-fab {
+    right: 14px;
+    bottom: 14px;
+  }
+  html.sgyr[data-sgyr-notes-fab="true"] .sgyr-scroll-top {
+    bottom: 62px;
+    right: 14px;
+  }
+}

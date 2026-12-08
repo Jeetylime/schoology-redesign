@@ -86,6 +86,16 @@
         run: () => SGYR.today && SGYR.today.open()
       } : null,
       {
+        id: 'action-notes',
+        group: 'Actions',
+        title: 'Open Quick Notes',
+        subtitle: 'Scratchpad & checklists for this class or assignment',
+        icon: 'note',
+        keywords: 'notes scratchpad notebook memo checklist pin reminder',
+        shortcutId: 'notes',
+        run: () => SGYR.notes && SGYR.notes.open()
+      },
+      {
         id: 'action-theme',
         group: 'Actions',
         title: scheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',

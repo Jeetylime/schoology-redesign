@@ -30,7 +30,8 @@
     { id: 'messages', label: 'Go to Messages', defaultCombo: 'Alt+Shift+Digit5', url: '/messages' },
     { id: 'toggleTheme', label: 'Switch between light and dark theme', defaultCombo: 'Alt+Shift+KeyD' },
     { id: 'help', label: 'Show keyboard shortcuts', defaultCombo: 'Alt+Shift+Slash' },
-    { id: 'today', label: 'Open Today', defaultCombo: 'Alt+Shift+KeyT' }
+    { id: 'today', label: 'Open Today', defaultCombo: 'Alt+Shift+KeyT' },
+    { id: 'notes', label: 'Open Quick Notes', defaultCombo: 'Alt+Shift+KeyN' }
   ]);
 
   /* ------------------------------------------------------------------ */
@@ -661,8 +662,45 @@
 
   // Your own setup, not caches: settings (theme, reading, shortcuts, course
   // overrides, school schedule) plus the account menu layout and custom links.
-  const BACKUP_KEYS = Object.freeze(['sgyrTiles', 'sgyrMenuList', 'sgyrToday']);
+  const BACKUP_KEYS = Object.freeze(['sgyrTiles', 'sgyrMenuList', 'sgyrToday', 'sgyrNotes']);
   const BACKUP_APP = 'schoology-redesign';
+
+  function sanitizeNotes(raw) {
+    if (!raw || typeof raw !== 'object' || !raw.entries || typeof raw.entries !== 'object') return null;
+    const entries = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(raw.entries)) {
+      if (count >= 500) break;
+      if (typeof k !== 'string' || !k || k.length > 160 || !v || typeof v !== 'object') continue;
+      const scope = ['global', 'course', 'assignment', 'material'].includes(v.scope) ? v.scope : 'global';
+      const todos = Array.isArray(v.todos)
+        ? v.todos.filter((t) => t && typeof t.text === 'string' && t.text.trim())
+            .slice(0, 100)
+            .map((t, i) => ({
+              id: typeof t.id === 'string' && t.id ? t.id.slice(0, 40) : 't' + i,
+              text: t.text.slice(0, 500),
+              done: !!t.done
+            }))
+        : [];
+      const text = typeof v.text === 'string' ? v.text.slice(0, 20000) : '';
+      const pinned = typeof v.pinned === 'string' ? v.pinned.slice(0, 300) : '';
+      if (!text.trim() && !pinned.trim() && !todos.length) continue;
+      entries[k] = {
+        key: k,
+        scope,
+        title: typeof v.title === 'string' ? v.title.slice(0, 200) : k,
+        courseId: typeof v.courseId === 'string' ? v.courseId.slice(0, 40) : '',
+        courseName: typeof v.courseName === 'string' ? v.courseName.slice(0, 200) : '',
+        url: typeof v.url === 'string' && v.url.startsWith('/') ? v.url.slice(0, 400) : '',
+        text,
+        todos,
+        pinned,
+        updatedAt: typeof v.updatedAt === 'number' && Number.isFinite(v.updatedAt) ? v.updatedAt : Date.now()
+      };
+      count++;
+    }
+    return { version: 1, entries };
+  }
 
   async function exportBackup() {
     const local = area();
@@ -699,10 +737,12 @@
     const tiles = keyList(data.sgyrTiles, 4);
     const list = keyList(data.sgyrMenuList, 20);
     const today = Array.isArray(data.sgyrToday) ? data.sgyrToday.filter((w) => w && typeof w.type === 'string' && typeof w.size === 'string').slice(0, 40) : null;
+    const notes = sanitizeNotes(data.sgyrNotes);
     const write = { [STORAGE_KEY]: settings };
     if (tiles && tiles.length === 4) write.sgyrTiles = tiles;
     if (list) write.sgyrMenuList = list;
     if (today) write.sgyrToday = today;
+    if (notes) write.sgyrNotes = notes;
     if (local) {
       queue = queue.then(() => local.set(write)).catch(() => {});
       await queue;
