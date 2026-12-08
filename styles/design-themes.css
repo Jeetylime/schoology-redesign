@@ -1,9 +1,15 @@
 /*
- * Schoology Redesign — Design Themes (combined colour palette + subtle UI
- * shape/typography/elevation personalities). High contrast mode never changes.
+ * Schoology Redesign — Design Themes
+ * Combines colour palettes with distinct UI geometry, header chrome, borders,
+ * shadows, typography, textures, and interaction feel.
+ * High contrast mode (`data-sgyr-contrast="more"`) never changes.
  */
 
-/* 1. Frosted Glass (`glass`) — translucent cards/bars, sky accent, plush corners */
+/* ==========================================================================
+   1. Frosted Glass (`glass`)
+   Translucent glass panels, ambient backdrop mesh, hairline specular borders,
+   soft pill buttons, and sky-blue accents.
+   ========================================================================== */
 html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="glass"] {
   --sgyr-accent: #0284c7;
   --sgyr-accent-hover: #0369a1;
@@ -47,14 +53,57 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-radius-sm: 10px;
   --sgyr-radius-md: 16px;
   --sgyr-radius-lg: 20px;
+  --sgyr-shadow-sm: 0 4px 14px rgba(2, 6, 23, 0.25);
+  --sgyr-shadow-md: 0 10px 32px rgba(2, 6, 23, 0.36);
 }
 
-html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-perf="lite"]):not([data-sgyr-perf="minimal"])[data-sgyr-design="glass"] :is(.sgyr-card, .sgyr-widget, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, #header) {
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="glass"] body {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.18), transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(99, 102, 241, 0.13), transparent 44%),
+    radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.1), transparent 48%);
+  background-attachment: fixed;
 }
 
-/* 2. Warm Editorial (`editorial`) — serif display titles, warm paper tones, terracotta */
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="glass"] body {
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
+    radial-gradient(circle at 85% 18%, rgba(129, 140, 248, 0.14), transparent 45%),
+    radial-gradient(circle at 48% 90%, rgba(14, 165, 233, 0.1), transparent 50%);
+  background-attachment: fixed;
+}
+
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-perf="lite"]):not([data-sgyr-perf="minimal"])[data-sgyr-design="glass"] :is(#header, .sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="glass"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  border-radius: 20px;
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), var(--sgyr-shadow-md);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="glass"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  border-radius: 20px;
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--sgyr-shadow-md);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="glass"] #header {
+  border-bottom: 1px solid var(--sgyr-border);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="glass"] :is(.sgyr-button, .sgyr-am__trigger, .sgyr-day-badge, .sgyr-dash-jump, .sgyr-ps-term-pill, .sgyr-filter-wrap) {
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   2. Warm Editorial (`editorial`)
+   Magazine paper aesthetic: serif headings, uppercase tracked sub-labels,
+   crisp top-weighted rules, rectangular buttons, and zero drop shadows.
+   ========================================================================== */
 html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="editorial"] {
   --sgyr-accent: #b84a14;
   --sgyr-accent-hover: #96390c;
@@ -70,13 +119,14 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   --sgyr-surface-3: #efe7da;
   --sgyr-surface-raised: #fffcf7;
   --sgyr-border: #e3d9c8;
-  --sgyr-border-strong: #cbbca4;
+  --sgyr-border-strong: #c8b89f;
   --sgyr-divider: #eae2d4;
-  --sgyr-radius-sm: 4px;
-  --sgyr-radius-md: 6px;
-  --sgyr-radius-lg: 10px;
+  --sgyr-radius-sm: 3px;
+  --sgyr-radius-md: 5px;
+  --sgyr-radius-lg: 6px;
   --sgyr-shadow-sm: none;
-  --sgyr-shadow-md: 0 2px 10px rgba(45, 32, 16, 0.06);
+  --sgyr-shadow-md: none;
+  --sgyr-shadow-lg: 0 4px 16px rgba(45, 32, 16, 0.08);
 }
 
 html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="editorial"] {
@@ -95,19 +145,53 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-surface-3: #332c24;
   --sgyr-surface-raised: #29231d;
   --sgyr-border: #3d342a;
-  --sgyr-border-strong: #54483a;
+  --sgyr-border-strong: #5c4e3f;
   --sgyr-divider: #352d25;
-  --sgyr-radius-sm: 4px;
-  --sgyr-radius-md: 6px;
-  --sgyr-radius-lg: 10px;
+  --sgyr-radius-sm: 3px;
+  --sgyr-radius-md: 5px;
+  --sgyr-radius-lg: 6px;
+  --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: none;
+  --sgyr-shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] :is(h1, h2, h3, .sgyr-dash-greeting, .sgyr-qs__title, .sgyr-tour__title) {
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] :is(h1, h2, h3, .sgyr-dash-greeting, .sgyr-qs__title, .sgyr-tour__title, .gradebook-course .course-title, .sgyr-due__title) {
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
   letter-spacing: -0.015em;
 }
 
-/* 3. Developer Mono (`terminal`) — crisp sharp corners, monospace metrics & pills */
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] :is(.sgyr-due__group-title, .sgyr-now__label, .sgyr-ps-icard-title, .sgyr-dash-stats > li span) {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] #header {
+  border-bottom: 2px solid var(--sgyr-border-strong);
+  box-shadow: 0 3px 0 var(--sgyr-surface), 0 4px 0 var(--sgyr-border);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  border-radius: 6px;
+  border-top: 2px solid var(--sgyr-border-strong);
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] .sgyr-now__card.is-now {
+  border-top: 3px solid var(--sgyr-accent);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="editorial"] :is(.sgyr-button, .sgyr-day-badge, .sgyr-dash-jump, .sgyr-ps-term-pill, .sgyr-ps-head-pill, .sgyr-ps-gpa-pill, .sgyr-am__trigger, .sgyr-filter-wrap, .sgyr-am__tile) {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   3. Developer Mono (`terminal`)
+   Flat IDE aesthetic: dot-matrix canvas, crisp 4px corners everywhere (even pills),
+   left accent indicator stripes, and monospace chrome & readouts.
+   ========================================================================== */
 html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="terminal"] {
   --sgyr-accent: #15803d;
   --sgyr-accent-hover: #166534;
@@ -121,13 +205,14 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   --sgyr-surface: #ffffff;
   --sgyr-surface-2: #f7faf8;
   --sgyr-surface-3: #e7ede9;
-  --sgyr-border: #cfd9d2;
-  --sgyr-border-strong: #9fb0a4;
+  --sgyr-border: #c8d5cc;
+  --sgyr-border-strong: #96a89c;
   --sgyr-radius-sm: 3px;
   --sgyr-radius-md: 4px;
-  --sgyr-radius-lg: 6px;
+  --sgyr-radius-lg: 4px;
   --sgyr-radius-pill: 4px;
   --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: none;
 }
 
 html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="terminal"] {
@@ -149,16 +234,51 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-border-strong: #3b5344;
   --sgyr-radius-sm: 3px;
   --sgyr-radius-md: 4px;
-  --sgyr-radius-lg: 6px;
+  --sgyr-radius-lg: 4px;
   --sgyr-radius-pill: 4px;
   --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: none;
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] :is(.sgyr-ps-head-val, .sgyr-ps-big-grade, .sgyr-ps-gpa-val, .sgyr-amv__grade, .sgyr-ps-term, .sgyr-ps-fchip, .sgyr-ps-insights-btn, .sgyr-ps-whatif-btn, .sgyr-day-badge) {
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] body {
+  background-image: radial-gradient(var(--sgyr-border) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] :is(#header nav a, #header button, .sgyr-button, .sgyr-day-badge, .sgyr-dash-jump, .sgyr-ps-head-val, .sgyr-ps-big-grade, .sgyr-ps-gpa-val, .sgyr-amv__grade, .sgyr-ps-term, .sgyr-ps-fchip, .sgyr-ps-insights-btn, .sgyr-ps-whatif-btn, .sgyr-due__group-title, .sgyr-now__label, .sgyr-dash-stats > li strong) {
   font-family: var(--sgyr-font-mono);
 }
 
-/* 4. Neo-Brutalist (`brutalist`) — bold borders, offset shadows, amber punch */
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] #header {
+  border-bottom: 2px solid var(--sgyr-border-strong);
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  border-radius: 4px;
+  border-color: var(--sgyr-border-strong);
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] :is(.sgyr-now__card.is-now, .sgyr-ps-card) {
+  border-left: 3px solid var(--sgyr-accent);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] .sgyr-due__group-title {
+  border-left: 3px solid var(--sgyr-accent);
+  padding-left: 8px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] :is(.sgyr-button, .sgyr-day-badge, .sgyr-dash-jump, .sgyr-ps-term-pill, .sgyr-ps-head-pill, .sgyr-ps-gpa-pill, .sgyr-am__trigger, .sgyr-filter-wrap, .sgyr-am__tile) {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   4. Neo-Brutalist (`brutalist`)
+   Thick ink outlines, hard offset block shadows, boxy corners, bold weight,
+   and physical hover/press displacement.
+   ========================================================================== */
 html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="brutalist"] {
   --sgyr-accent: #d97706;
   --sgyr-accent-hover: #b45309;
@@ -174,12 +294,12 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   --sgyr-surface-3: #efeadd;
   --sgyr-border: #1e2024;
   --sgyr-border-strong: #111315;
-  --sgyr-radius-sm: 2px;
+  --sgyr-radius-sm: 3px;
   --sgyr-radius-md: 4px;
-  --sgyr-radius-lg: 6px;
-  --sgyr-shadow-sm: 2px 2px 0 #1e2024;
-  --sgyr-shadow-md: 3px 3px 0 #1e2024;
-  --sgyr-shadow-lg: 5px 5px 0 #1e2024;
+  --sgyr-radius-lg: 4px;
+  --sgyr-shadow-sm: 2px 2px 0 #111315;
+  --sgyr-shadow-md: 4px 4px 0 #111315;
+  --sgyr-shadow-lg: 6px 6px 0 #111315;
 }
 
 html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="brutalist"] {
@@ -198,21 +318,52 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-surface-3: #2b2b26;
   --sgyr-surface-raised: #20201c;
   --sgyr-border: #5a574d;
-  --sgyr-border-strong: #878273;
-  --sgyr-radius-sm: 2px;
+  --sgyr-border-strong: #c8c2b2;
+  --sgyr-radius-sm: 3px;
   --sgyr-radius-md: 4px;
-  --sgyr-radius-lg: 6px;
+  --sgyr-radius-lg: 4px;
   --sgyr-shadow-sm: 2px 2px 0 #000000;
-  --sgyr-shadow-md: 3px 3px 0 #000000;
-  --sgyr-shadow-lg: 5px 5px 0 #000000;
+  --sgyr-shadow-md: 4px 4px 0 #000000;
+  --sgyr-shadow-lg: 6px 6px 0 #000000;
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"] :is(.sgyr-card, .sgyr-widget, .sgyr-am__panel, .sgyr-button--primary, .sgyr-ps-card, .sgyr-split-pane) {
-  border-width: 1.5px;
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"] #header {
+  border-bottom: 2px solid var(--sgyr-border-strong);
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  border: 2px solid var(--sgyr-border-strong);
+  border-radius: 4px;
   box-shadow: var(--sgyr-shadow-md);
 }
 
-/* 5. Soft Blossom (`blossom`) — rose pastel surfaces, extra rounded geometry */
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"] :is(.sgyr-button, .sgyr-am__tile, .sgyr-am__trigger, .sgyr-day-badge, .sgyr-dash-jump, .sgyr-ps-term-pill, .sgyr-ps-head-pill, .sgyr-ps-gpa-pill, .sgyr-filter-wrap) {
+  border: 2px solid var(--sgyr-border-strong);
+  border-radius: 4px;
+  box-shadow: var(--sgyr-shadow-sm);
+  font-weight: 700;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"]:not([data-sgyr-motion="reduce"]) :is(.sgyr-button, .sgyr-am__tile, .sgyr-dash-jump, .sgyr-ps-term-pill) {
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"]:not([data-sgyr-motion="reduce"]) :is(.sgyr-button, .sgyr-am__tile, .sgyr-dash-jump, .sgyr-ps-term-pill):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--sgyr-shadow-md);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="brutalist"]:not([data-sgyr-motion="reduce"]) :is(.sgyr-button, .sgyr-am__tile, .sgyr-dash-jump, .sgyr-ps-term-pill):active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   5. Soft Blossom (`blossom`)
+   Extra-pillowy 22px containers, full pill controls, rose-tinted header bands,
+   and gentle floating hover lift.
+   ========================================================================== */
 html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="blossom"] {
   --sgyr-accent: #db2777;
   --sgyr-accent-hover: #be185d;
@@ -228,9 +379,11 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   --sgyr-surface-3: #f9edf2;
   --sgyr-border: #f0dbe4;
   --sgyr-border-strong: #dfc0cd;
-  --sgyr-radius-sm: 10px;
-  --sgyr-radius-md: 15px;
-  --sgyr-radius-lg: 20px;
+  --sgyr-radius-sm: 12px;
+  --sgyr-radius-md: 18px;
+  --sgyr-radius-lg: 22px;
+  --sgyr-shadow-sm: 0 2px 10px rgba(219, 39, 119, 0.05);
+  --sgyr-shadow-md: 0 8px 24px rgba(219, 39, 119, 0.08);
 }
 
 html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="blossom"] {
@@ -250,12 +403,48 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-surface-raised: #2a1f27;
   --sgyr-border: #44313f;
   --sgyr-border-strong: #5e4457;
-  --sgyr-radius-sm: 10px;
-  --sgyr-radius-md: 15px;
-  --sgyr-radius-lg: 20px;
+  --sgyr-radius-sm: 12px;
+  --sgyr-radius-md: 18px;
+  --sgyr-radius-lg: 22px;
+  --sgyr-shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
+  --sgyr-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.34);
 }
 
-/* 6. Midnight Neon (`cyber`) — electric violet accent & subtle glow accents */
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] body {
+  background-image: radial-gradient(ellipse at 50% 0%, var(--sgyr-accent-soft), transparent 55%);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] #header {
+  background: linear-gradient(180deg, var(--sgyr-accent-soft) 0%, var(--sgyr-surface) 100%) !important;
+  border-bottom: 1px solid var(--sgyr-border);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  border-radius: 22px;
+  box-shadow: var(--sgyr-shadow-md);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] :is(.sgyr-due__header, .sgyr-ps-terms, .sgyr-split-head, .page-header) {
+  background-color: var(--sgyr-accent-soft);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] :is(.sgyr-button, .sgyr-am__trigger, .sgyr-day-badge, .sgyr-dash-jump, .sgyr-filter-wrap, .sgyr-ps-term-pill, .sgyr-am__tile) {
+  border-radius: 999px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"]:not([data-sgyr-motion="reduce"]) :is(.sgyr-now__card, .gradebook-course, .sgyr-dash-stats > li, .sgyr-am__tile, .sgyr-button) {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"]:not([data-sgyr-motion="reduce"]) :is(.sgyr-now__card, .gradebook-course, .sgyr-dash-stats > li, .sgyr-am__tile, .sgyr-button):hover {
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   6. Midnight Neon (`cyber`)
+   Sleek futuristic HUD: glowing accent header rail, crisp 8px tech frames,
+   uppercase tracked readouts, subtle grid canvas in dark mode, and neon glow.
+   ========================================================================== */
 html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="cyber"] {
   --sgyr-accent: #7c3aed;
   --sgyr-accent-hover: #6d28d9;
@@ -269,11 +458,11 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   --sgyr-surface: #ffffff;
   --sgyr-surface-2: #f8f6fc;
   --sgyr-surface-3: #ebe7f5;
-  --sgyr-border: #dcd5ec;
-  --sgyr-border-strong: #c0b4dc;
+  --sgyr-border: #d7cef0;
+  --sgyr-border-strong: #b8a7e0;
   --sgyr-radius-sm: 6px;
-  --sgyr-radius-md: 10px;
-  --sgyr-radius-lg: 14px;
+  --sgyr-radius-md: 8px;
+  --sgyr-radius-lg: 10px;
 }
 
 html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] {
@@ -291,18 +480,55 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-surface-2: #1b172c;
   --sgyr-surface-3: #241f3a;
   --sgyr-surface-raised: #1a162b;
-  --sgyr-border: #332b4f;
-  --sgyr-border-strong: #4a3f72;
+  --sgyr-border: #382f57;
+  --sgyr-border-strong: #534582;
   --sgyr-radius-sm: 6px;
-  --sgyr-radius-md: 10px;
-  --sgyr-radius-lg: 14px;
+  --sgyr-radius-md: 8px;
+  --sgyr-radius-lg: 10px;
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] :is(.sgyr-button--primary, .sgyr-am__panel, .sgyr-ps-term-pill.is-active) {
-  box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] body {
+  background-image:
+    linear-gradient(rgba(168, 85, 247, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-/* 7. Nordic Calm (`nordic`) — cool mist surfaces, fjord teal, ultra-flat cards */
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="cyber"] #header {
+  border-bottom: 1.5px solid var(--sgyr-accent);
+  box-shadow: 0 2px 16px rgba(124, 58, 237, 0.18);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="cyber"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-am__panel, .sgyr-qs__card, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course) {
+  border-radius: 8px;
+  border-color: var(--sgyr-border-strong);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="cyber"] :is(.sgyr-due__group-title, .sgyr-now__label, .sgyr-ps-icard-title, .sgyr-dash-stats > li span) {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="cyber"] :is(.sgyr-button, .sgyr-am__trigger, .sgyr-day-badge, .sgyr-dash-jump, .sgyr-ps-term-pill, .sgyr-filter-wrap, .sgyr-am__tile) {
+  border-radius: 6px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="cyber"] :is(.sgyr-button--primary, .sgyr-now__card.is-now, .sgyr-am__panel, .sgyr-ps-term-pill.is-active) {
+  border-color: var(--sgyr-accent);
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.14);
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] :is(.sgyr-button--primary, .sgyr-now__card.is-now, .sgyr-am__panel, .sgyr-ps-term-pill.is-active) {
+  border-color: var(--sgyr-accent);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.24);
+}
+
+/* ==========================================================================
+   7. Nordic Calm (`nordic`)
+   Borderless Scandinavian tonal layering: quiet matte surfaces separated by
+   contrast against the canvas rather than lines, zero drop shadows, fjord teal.
+   ========================================================================== */
 html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="nordic"] {
   --sgyr-accent: #0f766e;
   --sgyr-accent-hover: #115e59;
@@ -312,7 +538,7 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   --sgyr-link: #0f766e;
   --sgyr-link-hover: #134e4a;
   --sgyr-focus-color: #14b8a6;
-  --sgyr-bg: #eef2f3;
+  --sgyr-bg: #ebeff0;
   --sgyr-surface: #f9fbfb;
   --sgyr-surface-2: #f1f5f6;
   --sgyr-surface-3: #e3eaec;
@@ -320,7 +546,9 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   --sgyr-border: #d7e0e2;
   --sgyr-border-strong: #b7c6ca;
   --sgyr-shadow-sm: none;
-  --sgyr-shadow-md: 0 1px 4px rgba(15, 23, 42, 0.04);
+  --sgyr-shadow-md: none;
+  --sgyr-radius-md: 12px;
+  --sgyr-radius-lg: 14px;
 }
 
 html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="nordic"] {
@@ -341,4 +569,33 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-border: #2a393e;
   --sgyr-border-strong: #3c5056;
   --sgyr-shadow-sm: none;
+  --sgyr-shadow-md: none;
+  --sgyr-radius-md: 12px;
+  --sgyr-radius-lg: 14px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="nordic"] #header {
+  border-bottom: 1px solid var(--sgyr-divider);
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="nordic"] :is(.sgyr-due, .sgyr-now__card, .sgyr-dash-stats > li, .sgyr-ps-card, .sgyr-split-pane, .sgyr-widget, .sgyr-card, .card, #right-column .upcoming-events, .gradebook-course, .sgyr-am__tile) {
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 12px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="nordic"] :is(.sgyr-am__panel, .sgyr-qs__card) {
+  border-color: var(--sgyr-divider);
+  border-radius: 14px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="nordic"] :is(.sgyr-button--ghost, .sgyr-am__trigger, .sgyr-dash-jump, .sgyr-ps-term-pill:not(.is-active)) {
+  border-color: transparent;
+  background-color: var(--sgyr-surface-2);
+  border-radius: 10px;
+}
+
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="nordic"] .sgyr-now__card.is-now {
+  background-color: var(--sgyr-accent-soft);
 }

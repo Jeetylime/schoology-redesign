@@ -3,6 +3,19 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.80 · Distinct Design Theme UI Styles
+
+### Design Themes — UI Chrome & Layout Variations
+- Loaded `styles/design-themes.css` after component and page stylesheets (and before accessibility/performance overrides) in `manifest.json` and `options/options.html` so each theme's borders, radii, shadows, typography, and chrome cleanly take effect across cards, headers, buttons, pills, and menus.
+- Upgraded all 7 non-default Design Themes (`glass`, `editorial`, `terminal`, `brutalist`, `blossom`, `cyber`, `nordic`) under `html.sgyr[data-sgyr-contrast="standard"]` with distinct visual structures:
+  - **Frosted Glass (`glass`)**: ambient radial gradient canvas, `18px` backdrop blur (disabled automatically in `lite`/`minimal` performance modes), specular top inner highlights, `20px` rounded surfaces, and full pill controls.
+  - **Warm Editorial (`editorial`)**: newspaper double-rule header, Georgia/serif headings, uppercase tracked section labels, flat top-bordered paper cards with terracotta active accents, and crisp `3px` rectangular buttons.
+  - **Developer Mono (`terminal`)**: dot-matrix canvas background, strict `3px`/`4px` sharp corners across cards and pills, monospace navigation/buttons/metrics, and `3px` left accent indicator bars.
+  - **Neo-Brutalist (`brutalist`)**: thick `2px` ink outlines, hard `4px`/`2px` offset shadows, boxy `4px` geometry, bold controls, and physical hover/press displacement (respecting reduced-motion).
+  - **Soft Blossom (`blossom`)**: rose gradient header and top wash, `22px` pillowy containers, tinted section headers, pill buttons, and gentle hover lift (respecting reduced-motion).
+  - **Midnight Neon (`cyber`)**: glowing accent header rail, crisp `8px` tech frames, uppercase HUD labels, faint dark grid texture, and neon focus/active glows.
+  - **Nordic Calm (`nordic`)**: shadow-free tonal layering with borderless cards separated cleanly from the matte background.
+
 ## 2026-12-08 — 1.0.79 · Design Themes
 
 ### Changed
