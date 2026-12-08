@@ -423,6 +423,7 @@
   /* Grades ------------------------------------------------------------------- */
 
   const TREND_KEY = 'sgyrGradeTrend';
+  const PS_TRENDS_KEY = 'sgyrPsTrends';
 
   const GRADES_KEY = 'sgyrGradeCache';
   let gradesInflight = null;
@@ -602,6 +603,43 @@
     const meta = view.querySelector('.sgyr-amv__meta');
     let lastRows = null;
     let psData = null;
+    let psTrends = {};
+
+    async function updatePsTrends(data) {
+      if (!data || !Array.isArray(data.courses)) return {};
+      const trend = (await SGYR.settingsStore.kv.get(PS_TRENDS_KEY, {}).catch(() => ({}))) || {};
+      const out = {};
+      let dirty = false;
+      for (const c of data.courses) {
+        const key = String(c.id || c.name || '');
+        const pct = c.current && c.current.percent !== null && Number.isFinite(c.current.percent) ? c.current.percent : null;
+        if (!key || pct === null) continue;
+        const t = trend[key];
+        if (!t) {
+          trend[key] = { now: pct, prev: null };
+          dirty = true;
+        } else if (t.now !== pct) {
+          t.prev = t.now;
+          t.now = pct;
+          dirty = true;
+        }
+        const prev = trend[key].prev;
+        out[key] = prev !== null && prev !== undefined ? Math.round((pct - prev) * 100) / 100 : 0;
+      }
+      if (dirty) SGYR.settingsStore.kv.set(PS_TRENDS_KEY, trend).catch(() => {});
+      return out;
+    }
+
+    const trendChip = (delta) => {
+      const up = delta > 0;
+      const down = delta < 0;
+      if (!up && !down) return null;
+      const mag = Math.abs(delta);
+      return h('span', {
+        class: 'sgyr-amv__trend ' + (up ? 'is-up' : 'is-down'),
+        title: (up ? 'Up ' : 'Down ') + mag + ' since it last changed'
+      }, up ? '▲' : '▼', h('span', { class: 'sgyr-visually-hidden' }, (up ? ' up ' : ' down ') + mag));
+    };
 
     const updateSyncLabel = () => {
       if (!syncBtn) return;
@@ -629,22 +667,24 @@
       if (!rows.length) { body.replaceChildren(failed('No grades yet.')); return; }
       const hasPs = !!(psOn && psData && psData.courses && psData.courses.length);
       body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, rows.map((r) => {
-        const up = r.delta > 0;
-        const down = r.delta < 0;
-        const trendEl = up || down
-          ? h('span', { class: 'sgyr-amv__trend ' + (up ? 'is-up' : 'is-down'), title: (up ? 'Up ' : 'Down ') + Math.abs(r.delta) + ' since it last changed' }, up ? '▲' : '▼', h('span', { class: 'sgyr-visually-hidden' }, (up ? ' up ' : ' down ') + Math.abs(r.delta)))
-          : null;
+        const trendEl = trendChip(r.delta);
         const match = hasPs ? PS.matchCourse({ id: r.id, title: r.rawTitle || r.name, section: r.section || '' }, psData) : null;
+        const psKey = match ? String(match.id || match.name || '') : '';
+        const psTrendEl = psKey ? trendChip(psTrends[psKey] || 0) : null;
         let trailing;
         if (hasPs && match && !showSchoology) {
-          trailing = h('span', {
-            class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match.current ? '' : ' is-empty'),
-            title: PS.summaryTitle(match)
-          }, match.current ? match.current.display : '—');
+          trailing = [
+            psTrendEl,
+            h('span', {
+              class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match.current ? '' : ' is-empty'),
+              title: PS.summaryTitle(match)
+            }, match.current ? match.current.display : '—')
+          ];
         } else if (hasPs && showSchoology) {
           trailing = h('span', { class: 'sgyr-amv__grade-pair' },
             h('span', { class: 'sgyr-amv__grade-line' },
               h('span', { class: 'sgyr-amv__grade-src is-ps' }, (match && match.current && match.current.term) || psData.activeTerm || 'PS'),
+              psTrendEl,
               h('span', { class: 'sgyr-amv__grade sgyr-amv__grade--ps' + (match && match.current ? '' : ' is-empty'), title: match ? PS.summaryTitle(match) : '' }, match && match.current ? match.current.display : '—')),
             h('span', { class: 'sgyr-amv__grade-line' },
               h('span', { class: 'sgyr-amv__grade-src' }, 'SGY'),
@@ -668,16 +708,18 @@
           if (lastRows) paint(lastRows);
         });
       }
-      PS.load().then((d) => {
+      PS.load().then(async (d) => {
         if (d) {
           psData = d;
+          psTrends = await updatePsTrends(d);
           updateSyncLabel();
           if (lastRows) paint(lastRows);
         }
         return PS.ensureFresh();
-      }).then((fresh) => {
+      }).then(async (fresh) => {
         if (fresh && (!psData || fresh.syncedAt !== psData.syncedAt)) {
           psData = fresh;
+          psTrends = await updatePsTrends(fresh);
           updateSyncLabel();
           if (lastRows) paint(lastRows);
         }
@@ -691,6 +733,7 @@
           syncBtn.disabled = false;
           if (res.ok) {
             psData = res.data;
+            psTrends = await updatePsTrends(res.data);
             updateSyncLabel();
             if (lastRows) paint(lastRows);
           } else if (res.reason === 'signed-out') {

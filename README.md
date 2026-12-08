@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.76-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.77-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -112,8 +112,13 @@ update (opens What's new). Choose **All**, **Important** or **Off**.
 - **Performance profile** — on school Chromebooks and other low-powered
   devices, **Lite** (picked automatically) turns off blur, shadows and
   animation and does less work in the background.
-- **Welcome tour** on first run, including picking your school; replay it any
-  time by searching "tour".
+- **Welcome tour** on first run, including picking your school and optional
+  PowerSchool sync; replay it any time by searching "tour".
+- **Optional PowerSchool sync (`ps.wcasd.net`)** — opt-in local sync from
+  your signed-in PowerSchool session for official term grades, full assignment
+  lists, Missing/Late/category filter chips, an inline What-if grade simulator,
+  and 4+ point grade-drop warning pop-outs (with Schoology's gradebook kept
+  behind a toggle).
 - **Backups** — save your whole setup (settings, shortcuts, course names,
   school schedule, profile menu and custom links) to a file and restore it.
 

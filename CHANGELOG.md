@@ -3,6 +3,24 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.77 · Sortable assignments, GPA & missing badges, and PS trends
+
+### Added
+- **Sortable PowerSchool assignments:** click **Due**, **Score**, or **%**
+  headers to sort ascending or descending while keeping custom What-if rows
+  pinned on top.
+- **Per-row What-if remove (`×`):** drop individual hypothetical assignments
+  added in What-if mode without resetting everything.
+- **Missing-work & GPA pills:** collapsed Grade Report rows show a compact
+  red missing count once cached/loaded, and the toolbar shows your term
+  average + unweighted 4.0 GPA estimate (respecting **Hide grades**).
+- **PowerSchool grade trends (`▲` / `▼`):** tracks PowerSchool term grade
+  changes in the Profile menu *Grades* view.
+
+### Changed
+- **Copy sync:** aligned PowerSchool descriptions in Quick Settings and
+  `README.md` with the opt-in PowerSchool-primary workflow.
+
 ## 2026-12-08 — 1.0.76 · Assignment filters, What-if simulator & release packer
 
 ### Added

@@ -297,7 +297,7 @@
 
     return card('PowerSchool',
       h('div', { class: 'sgyr-qs__switches' },
-        toggle('sgyr-qs-ps', 'powerschoolSync', 'Show PowerSchool grades', 'Official ps.wcasd.net scores alongside Schoology')),
+        toggle('sgyr-qs-ps', 'powerschoolSync', 'Use PowerSchool for grades', 'Optional · Official grades, assignments & What-if simulator from ps.wcasd.net')),
       status,
       h('div', { class: 'sgyr-qs-backup' }, syncBtn, openLink));
   }

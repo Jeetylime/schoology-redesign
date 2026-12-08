@@ -90,6 +90,50 @@
     return { earned: null, max: null };
   }
 
+  function percentToGpa(pct) {
+    if (!Number.isFinite(pct)) return null;
+    if (pct >= 93) return 4.0;
+    if (pct >= 90) return 3.7;
+    if (pct >= 87) return 3.3;
+    if (pct >= 83) return 3.0;
+    if (pct >= 80) return 2.7;
+    if (pct >= 77) return 2.3;
+    if (pct >= 73) return 2.0;
+    if (pct >= 70) return 1.7;
+    if (pct >= 67) return 1.3;
+    if (pct >= 63) return 1.0;
+    if (pct >= 60) return 0.7;
+    return 0.0;
+  }
+
+  function rowPercentValue(row) {
+    if (row.earned !== null && Number.isFinite(row.earned) && row.max !== null && Number.isFinite(row.max) && row.max > 0) {
+      return (row.earned / row.max) * 100;
+    }
+    const m = /(\d+(?:\.\d+)?)/.exec(String(row.percent || ''));
+    return m ? Number(m[1]) : null;
+  }
+
+  function sortSimRows(rows, col, dir) {
+    const mult = dir === 'asc' ? 1 : -1;
+    return rows.slice().sort((a, b) => {
+      if (a.custom !== b.custom) return a.custom ? -1 : 1;
+      if (a.custom && b.custom) return a.origIndex - b.origIndex;
+      if (col === 'due') {
+        return dir === 'desc' ? a.origIndex - b.origIndex : b.origIndex - a.origIndex;
+      }
+      const va = col === 'score' ? a.earned : rowPercentValue(a);
+      const vb = col === 'score' ? b.earned : rowPercentValue(b);
+      const aOk = va !== null && Number.isFinite(va);
+      const bOk = vb !== null && Number.isFinite(vb);
+      if (!aOk && !bOk) return a.origIndex - b.origIndex;
+      if (!aOk) return 1;
+      if (!bOk) return -1;
+      if (va !== vb) return (va - vb) * mult;
+      return a.origIndex - b.origIndex;
+    });
+  }
+
   function computeWhatIf(simRows) {
     let earned = 0;
     let max = 0;
@@ -114,9 +158,13 @@
 
     let activeFilter = 'all';
     let whatIfOn = false;
-    const makeBaseRows = () => assignments.map((a) => {
+    let sortCol = 'due';
+    let sortDir = 'desc';
+    let customSeq = 0;
+    const makeBaseRows = () => assignments.map((a, idx) => {
       const { earned, max } = parseScorePair(a.score);
       return {
+        origIndex: idx,
         dueDate: a.dueDate || '',
         title: a.title || '',
         category: a.category || '',
@@ -172,6 +220,7 @@
           class: 'sgyr-ps-fchip',
           on: { click: () => {
             simRows.unshift({
+              origIndex: --customSeq,
               dueDate: 'What-if',
               title: 'New assignment',
               category: '',
@@ -201,19 +250,46 @@
           } }
         }, 'Reset')));
 
+    const headRow = h('tr');
     const tbody = h('tbody');
     const tableWrap = h('div', { class: 'sgyr-ps-atable-wrap' },
       h('table', { class: 'sgyr-ps-atable' },
-        h('thead', null, h('tr', null,
-          h('th', { scope: 'col' }, 'Due'),
-          h('th', { scope: 'col' }, 'Assignment'),
-          h('th', { scope: 'col', class: 'is-num' }, 'Score'),
-          h('th', { scope: 'col', class: 'is-num' }, '%'),
-          h('th', { scope: 'col', class: 'is-num' }, 'Grd'))),
+        h('thead', null, headRow),
         tbody));
 
+    function toggleSort(col) {
+      if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        sortCol = col;
+        sortDir = col === 'pct' ? 'asc' : 'desc';
+      }
+      paintHead();
+      paintTable();
+    }
+
+    function paintHead() {
+      const sortTh = (col, label, num) => {
+        const active = sortCol === col;
+        return h('th', {
+          scope: 'col',
+          class: num ? 'is-num' : null,
+          'aria-sort': active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
+        }, h('button', {
+          type: 'button',
+          class: 'sgyr-ps-sort' + (active ? ' is-active' : ''),
+          on: { click: () => toggleSort(col) }
+        }, label, active ? h('span', { class: 'sgyr-ps-sort-dir', 'aria-hidden': 'true' }, sortDir === 'asc' ? ' ↑' : ' ↓') : null));
+      };
+      headRow.replaceChildren(
+        sortTh('due', 'Due', false),
+        h('th', { scope: 'col' }, 'Assignment'),
+        sortTh('score', 'Score', true),
+        sortTh('pct', '%', true),
+        h('th', { scope: 'col', class: 'is-num' }, 'Grd'));
+    }
+
     function matchesFilter(row) {
-      if (row.custom) return true;
+      if (!row || row.custom) return true;
       if (activeFilter === 'all') return true;
       if (activeFilter === 'missing') return row.flags.includes('missing');
       if (activeFilter === 'late') return row.flags.includes('late');
@@ -257,14 +333,14 @@
     }
 
     function applyChipVisibility() {
-      const rows = Array.from(tbody.children);
-      rows.forEach((tr, idx) => {
-        tr.hidden = !matchesFilter(simRows[idx]);
-      });
+      for (const tr of Array.from(tbody.children)) {
+        tr.hidden = !matchesFilter(tr._sgyrRow);
+      }
     }
 
     function paintTable() {
-      const rowEls = simRows.map((row) => {
+      const ordered = sortSimRows(simRows, sortCol, sortDir);
+      const rowEls = ordered.map((row) => {
         const pctCell = h('td', { class: 'sgyr-ps-apct' },
           row.earned !== null && row.max !== null && row.max > 0 && whatIfOn
             ? Math.round((row.earned / row.max) * 1000) / 10 + '%'
@@ -279,7 +355,18 @@
             'aria-label': 'Assignment title',
             on: { input: () => { row.title = titleInput.value; } }
           });
-          titleContent = titleInput;
+          const removeBtn = h('button', {
+            type: 'button',
+            class: 'sgyr-ps-wi-remove',
+            'aria-label': 'Remove assignment',
+            title: 'Remove assignment',
+            on: { click: () => {
+              const at = simRows.indexOf(row);
+              if (at >= 0) simRows.splice(at, 1);
+              paintTable();
+            } }
+          }, '×');
+          titleContent = h('div', { class: 'sgyr-ps-wi-title-wrap' }, titleInput, removeBtn);
         } else {
           titleContent = [
             h('div', { class: 'sgyr-ps-atitle-main' },
@@ -331,12 +418,14 @@
           scoreCell = h('td', { class: 'sgyr-ps-ascore' }, row.score || '—');
         }
 
-        return h('tr', { class: 'sgyr-ps-arow' + (whatIfOn ? ' is-whatif' : '') },
+        const tr = h('tr', { class: 'sgyr-ps-arow' + (whatIfOn ? ' is-whatif' : '') },
           h('td', { class: 'sgyr-ps-adate' }, row.dueDate || '—'),
           h('td', { class: 'sgyr-ps-atitle' }, titleContent),
           scoreCell,
           pctCell,
           h('td', { class: 'sgyr-ps-agrd' }, row.letter || '—'));
+        tr._sgyrRow = row;
+        return tr;
       });
       tbody.replaceChildren(...rowEls);
       applyChipVisibility();
@@ -344,13 +433,14 @@
       if (applyCurrentFilter) applyCurrentFilter();
     }
 
+    paintHead();
     paintFilterChips();
     paintTable();
     listEl.replaceChildren(subbar, whatIfBar, tableWrap);
   }
 
   /** Build PowerSchool assignments panel + "Show Schoology gradebook" toggle. */
-  function buildAssignmentsPanel(courseEl, match, termInit, sgyGrade, openAtStart) {
+  function buildAssignmentsPanel(courseEl, match, termInit, sgyGrade, openAtStart, onAssignmentsLoaded) {
     const PS = SGYR.powerschool;
     let localTerm = termInit || (match.current && match.current.term) || activeTermFor();
     const listEl = h('div', { class: 'sgyr-ps-alist' });
@@ -405,6 +495,7 @@
       if (localTerm !== term || !panel.isConnected) return;
       if (cached && cached.assignments) {
         renderAssignmentRows(listEl, cached.assignments);
+        if (onAssignmentsLoaded) onAssignmentsLoaded(term, cached.assignments);
       } else {
         listEl.replaceChildren(h('p', { class: 'sgyr-ps-loading' }, 'Loading PowerSchool assignments…'));
       }
@@ -413,6 +504,7 @@
       if (localTerm !== term || !panel.isConnected) return;
       if (res.ok) {
         renderAssignmentRows(listEl, res.assignments);
+        if (onAssignmentsLoaded) onAssignmentsLoaded(term, res.assignments);
       } else if (!cached) {
         listEl.replaceChildren(h('div', { class: 'sgyr-ps-empty-wrap' },
           h('p', { class: 'sgyr-ps-empty' }, res.reason === 'signed-out'
@@ -487,7 +579,7 @@
 
   function clearPowerSchoolNodes() {
     SGYR.appearance.setFlag('ps-primary', null);
-    for (const el of document.querySelectorAll('.sgyr-ps-head-pill, .sgyr-ps-card, .sgyr-ps-assignments, .sgyr-ps-compare')) el.remove();
+    for (const el of document.querySelectorAll('.sgyr-ps-head-pill, .sgyr-ps-head-miss, .sgyr-ps-card, .sgyr-ps-assignments, .sgyr-ps-compare')) el.remove();
     for (const entry of reportEntries) {
       restoreAttr(entry.link, 'data-sgyr-has-ps');
       restoreAttr(entry.courseEl, 'data-sgyr-ps-course');
@@ -497,6 +589,27 @@
       restoreAttr(c, 'data-sgyr-ps-course');
       c.classList.remove('is-ps-open', 'is-sgy-shown');
     }
+  }
+
+  function setHeadMissing(link, assignments) {
+    if (!link || !link.isConnected) return;
+    const count = Array.isArray(assignments)
+      ? assignments.filter((a) => a.flags && a.flags.includes('missing')).length
+      : 0;
+    const old = link.querySelector('.sgyr-ps-head-miss');
+    if (!count) {
+      if (old) old.remove();
+      return;
+    }
+    const label = count + ' missing';
+    if (old) {
+      old.textContent = label;
+      return;
+    }
+    const pill = link.querySelector('.sgyr-ps-head-pill');
+    const badge = owned(h('span', { class: 'sgyr-ps-head-miss' }, label));
+    if (pill) pill.before(badge);
+    else link.append(badge);
   }
 
   function paintReportPowerSchool() {
@@ -523,7 +636,15 @@
       patchAttr(link, 'data-sgyr-has-ps', 'on');
       patchAttr(courseEl, 'data-sgyr-ps-course', 'on');
 
-      const { panel, load } = buildAssignmentsPanel(courseEl, match, activeTerm, grade, false);
+      if (cur && cur.url) {
+        PS.loadScores(cur.url).then((cached) => {
+          if (cached && cached.assignments) setHeadMissing(link, cached.assignments);
+        }).catch(() => {});
+      }
+
+      const { panel, load } = buildAssignmentsPanel(courseEl, match, activeTerm, grade, false, (loadedTerm, assignments) => {
+        if (loadedTerm === activeTerm) setHeadMissing(link, assignments);
+      });
       panel._loadPs = load;
       headWrap.after(panel);
       setExpanded(link, false);
@@ -710,6 +831,8 @@
     let psGroup = null;
     if (PS) {
       const termBar = report ? h('div', { class: 'sgyr-ps-termbar', hidden: true }) : null;
+      const gpaVal = report ? h('span', { class: 'sgyr-ps-gpa-val' }) : null;
+      const gpaPill = report ? h('span', { class: 'sgyr-ps-gpa-pill', hidden: true }, gpaVal) : null;
       const syncLabel = h('span', null, 'Sync PowerSchool');
       const syncBtn = h('button', {
         type: 'button',
@@ -743,10 +866,27 @@
           } else if (termBar) {
             termBar.hidden = true;
           }
+          if (gpaPill && gpaVal) {
+            const pcts = (psData.courses || [])
+              .map((c) => termEntry(c, term))
+              .filter((e) => e && e.percent !== null && Number.isFinite(e.percent))
+              .map((e) => e.percent);
+            if (pcts.length) {
+              const avgPct = Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 10) / 10;
+              const gpas = pcts.map((p) => percentToGpa(p)).filter((g) => g !== null);
+              const avgGpa = gpas.length ? (gpas.reduce((a, b) => a + b, 0) / gpas.length).toFixed(2) : '';
+              gpaVal.textContent = 'Avg ' + avgPct + '%' + (avgGpa ? ' · ' + avgGpa + ' GPA' : '');
+              gpaPill.title = 'Unweighted 4.0 estimate across ' + pcts.length + ' graded courses';
+              gpaPill.hidden = false;
+            } else {
+              gpaPill.hidden = true;
+            }
+          }
         } else {
           syncLabel.textContent = 'Sync PowerSchool';
           syncBtn.title = 'Fetch official grades from ps.wcasd.net';
           if (termBar) termBar.hidden = true;
+          if (gpaPill) gpaPill.hidden = true;
         }
       };
 
@@ -767,7 +907,7 @@
         }
       }, { signal: SGYR.session.signal });
 
-      psGroup = h('div', { class: 'sgyr-ps-sync-group', hidden: !PS.enabled() }, termBar, syncBtn, signInLink);
+      psGroup = h('div', { class: 'sgyr-ps-sync-group', hidden: !PS.enabled() }, termBar, gpaPill, syncBtn, signInLink);
       refreshToolbar();
     }
 
