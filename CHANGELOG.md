@@ -3,6 +3,12 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.83 · Auto-Show Quick Notes in Profile Menu
+
+### Profile Menu & Quick Notes
+- Moved **Quick Notes** into the top **Menu** group in the Profile menu picker and added it to `DEFAULT_LIST` (`content/account-menu.js`).
+- Turning off **Floating Quick Notes button** now automatically adds **Quick Notes** directly inside the Profile menu list without requiring manual pinning, updating live via `SGYR.accountMenu.invalidate()` (`content/bootstrap.js`).
+
 ## 2026-12-08 — 1.0.82 · Quick Notes Button Toggle & Profile Menu Option
 
 ### Quick Notes Access & Settings

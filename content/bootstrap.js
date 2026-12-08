@@ -248,6 +248,9 @@
     }
     SGYR.safe('island settings', () => SGYR.island.onSettings(next, prev));
     SGYR.safe('notes settings', () => SGYR.notes && SGYR.notes.onSettings && SGYR.notes.onSettings(next, prev));
+    if (prev && next.notesButton !== prev.notesButton && SGYR.accountMenu && SGYR.accountMenu.invalidate) {
+      SGYR.safe('account menu notes sync', () => SGYR.accountMenu.invalidate());
+    }
     for (const module of activeModules) {
       if (module.onSettings) SGYR.safe(module.id + ' settings', () => module.onSettings(next, prev));
     }

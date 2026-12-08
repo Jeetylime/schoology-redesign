@@ -295,7 +295,7 @@
   const TILE_KEY = 'sgyrTiles';
   const LIST_KEY = 'sgyrMenuList';
   const DEFAULT_TILES = ['notifications', 'messages', 'calendar', 'apps'];
-  const DEFAULT_LIST = ['settings', 'courseEditor', 'schedule'];
+  const DEFAULT_LIST = ['settings', 'notes', 'courseEditor', 'schedule'];
   let tiles = DEFAULT_TILES.slice();
   let list = DEFAULT_LIST.slice();
   let layoutDirty = false;
@@ -312,6 +312,7 @@
     grades: { group: 'Menu', label: 'Grades', opts: () => ({ icon: 'chart', tone: 'blue', keepOpen: true, run: () => showView('grades') }) },
     profile: { group: 'Menu', label: 'Profile & account', opts: () => ({ icon: 'user', tone: 'slate', keepOpen: true, run: () => showView('profile') }) },
     settings: { group: 'Menu', label: 'Settings', opts: () => ({ icon: 'sliders', tone: 'slate', keepOpen: true, run: () => showView('settings') }) },
+    notes: { group: 'Menu', label: 'Quick Notes', opts: () => ({ icon: 'pencil', tone: 'amber', run: () => SGYR.notes && SGYR.notes.open() }) },
     // Pages
     home: { group: 'Pages', label: 'Home', opts: () => ({ icon: 'home', tone: 'blue', href: '/home' }) },
     calendar: { group: 'Pages', label: 'Calendar', opts: () => ({ icon: 'calendar', tone: 'rose', href: '/calendar', sub: nextEvent ? nextEvent.date : '', title: nextEvent ? 'Next: ' + nextEvent.title + ' · ' + nextEvent.date : '' }) },
@@ -322,7 +323,6 @@
     apps: { group: 'Pages', label: 'Apps', opts: () => ({ icon: 'apps', tone: 'violet', run: () => openOriginal('apps') }) },
     // Quick actions
     theme: { group: 'Quick actions', label: 'Switch light / dark', opts: () => ({ icon: isDark() ? 'sun' : 'moon', tone: 'slate', keepOpen: true, run: () => SGYR.settingsStore.save({ theme: isDark() ? 'light' : 'dark' }).then(() => setTimeout(() => { if (isOpen() && currentView === 'main') buildPanel(); }, 80)) }) },
-    notes: { group: 'Quick actions', label: 'Quick Notes', opts: () => ({ icon: 'pencil', tone: 'amber', run: () => SGYR.notes && SGYR.notes.open() }) },
     schedule: { group: 'Quick actions', label: 'School schedule', opts: () => ({ icon: 'clock', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }) },
     courseEditor: { group: 'Quick actions', label: 'Customize courses', opts: () => ({ icon: 'book', tone: 'slate', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }) },
     exportIcs: { group: 'Quick actions', label: 'Export class schedule', opts: () => ({ icon: 'download', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year') }) },
@@ -590,6 +590,7 @@
     const has = (k) => tiles.includes(k) || list.includes(k);
     if (s.hideHeaderGrades && !has('grades') && !has('gradeReport')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', compact: true, chevron: true, keepOpen: true, run: () => showView('grades') }));
     if (s.hideHeaderResources && !has('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', compact: true, href: '/resources' }));
+    if (s.notesButton === false && !has('notes')) rows.push(item({ icon: 'pencil', tone: 'amber', label: 'Quick Notes', compact: true, run: () => SGYR.notes && SGYR.notes.open() }));
     return rows;
   }
 
