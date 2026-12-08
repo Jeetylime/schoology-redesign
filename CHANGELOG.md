@@ -3,6 +3,23 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.78 · Grade Insights & Split-Screen Material Reader
+
+### Added
+- **Grade Insights (`Insights` button per course):**
+  - **Grade Trend chart:** inline SVG sparkline backed by automatic
+    PowerSchool sync snapshots (`sgyrPowerSchoolHistory`) and assignment
+    points trajectory.
+  - **Category breakdown bars:** visual percentage and points progress bars
+    per assignment category (lowest first).
+  - **What Do I Need? goal solver:** target grade presets (`93% A`–`80% B-`)
+    and custom point values showing the exact score needed on the next
+    assignment.
+- **Split-Screen Material Reader (`Split view` on Course Materials):**
+  keeps folders and materials pinned on the left while opening assignments,
+  pages, and files in a clean reader pane on the right (remembered across
+  visits, hidden automatically below `960 px`, and skips tests/quizzes).
+
 ## 2026-12-08 — 1.0.77 · Sortable assignments, GPA & missing badges, and PS trends
 
 ### Added

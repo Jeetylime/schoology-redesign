@@ -15,6 +15,7 @@
 
   const STORAGE_KEY = 'sgyrPowerSchool';
   const SCORES_KEY = 'sgyrPowerSchoolScores';
+  const HISTORY_KEY = 'sgyrPowerSchoolHistory';
   const ORIGIN = 'https://ps.wcasd.net';
   const HOME_URL = ORIGIN + '/guardian/home.html';
   const SIGNIN_URL = ORIGIN + '/public/';
@@ -716,14 +717,43 @@
     return v && Array.isArray(v.courses) ? v : null;
   }
 
+  async function loadHistory() {
+    const v = await readStore(HISTORY_KEY);
+    return v && typeof v === 'object' ? v : {};
+  }
+
+  async function recordHistory(data) {
+    if (!data || !Array.isArray(data.courses)) return;
+    const hist = Object.assign({}, await loadHistory());
+    const now = data.syncedAt || Date.now();
+    let changed = false;
+    for (const c of data.courses) {
+      const key = String(c.id || c.name || '');
+      const pct = c.current && c.current.percent !== null && Number.isFinite(c.current.percent) ? c.current.percent : null;
+      const term = (c.current && c.current.term) || data.activeTerm || '';
+      if (!key || pct === null) continue;
+      const arr = Array.isArray(hist[key]) ? hist[key].slice() : [];
+      const last = arr[arr.length - 1];
+      if (last && last.term === term && last.p === pct && Math.abs(now - (last.t || 0)) < 12 * 60 * 60 * 1000) {
+        continue;
+      }
+      arr.push({ t: now, p: pct, term });
+      hist[key] = arr.slice(-60);
+      changed = true;
+    }
+    if (changed) await writeStore(HISTORY_KEY, hist);
+  }
+
   async function save(data) {
     if (!data || !Array.isArray(data.courses)) return;
     await writeStore(STORAGE_KEY, data);
+    await recordHistory(data).catch(() => {});
   }
 
   async function clear() {
     await writeStore(STORAGE_KEY, null);
     await writeStore(SCORES_KEY, null);
+    await writeStore(HISTORY_KEY, null);
   }
 
   const SCORES_VERSION = 2;
@@ -871,6 +901,8 @@
     enabled,
     load,
     save,
+    loadHistory,
+    recordHistory,
     clear,
     loadScores,
     saveScores,

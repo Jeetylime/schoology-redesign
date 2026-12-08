@@ -221,13 +221,137 @@
     }
 
     syncToggleLabel();
-    const bar = owned(h('div', { class: 'sgyr-materials-bar' }, filterWrap, toggleAllBtn));
-    table.before(bar);
+    const container = table.closest('#course-profile-materials') || table.parentElement;
+    let splitOn = false;
+    let activeRow = null;
+
+    const splitTitle = h('span', { class: 'sgyr-split-title' }, 'Material reader');
+    const splitOpen = h('a', { class: 'sgyr-split-link', href: '#', hidden: true }, 'Open');
+    const splitTab = h('a', { class: 'sgyr-split-link', href: '#', target: '_blank', rel: 'noopener', hidden: true }, icon('external', { size: 13 }));
+    const splitEmpty = h('div', { class: 'sgyr-split-empty' },
+      icon('fileText', { size: 22 }),
+      h('p', null, 'Select any assignment, page, or file on the left to read it side-by-side without losing your folder spot.'));
+    const splitLoading = h('p', { class: 'sgyr-split-loading', hidden: true }, 'Loading material…');
+    const splitFrame = h('iframe', { class: 'sgyr-split-frame', title: 'Material reader', hidden: true });
+
+    splitFrame.addEventListener('load', () => {
+      splitLoading.hidden = true;
+      splitFrame.hidden = false;
+      try {
+        const doc = splitFrame.contentDocument;
+        if (!doc || !doc.head) return;
+        const old = doc.querySelector('style[data-sgyr-reader-clean]');
+        if (old) old.remove();
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue('--sgyr-bg').trim() || '#ffffff';
+        const fg = cs.getPropertyValue('--sgyr-text').trim() || '#111827';
+        const st = doc.createElement('style');
+        st.setAttribute('data-sgyr-reader-clean', '');
+        st.textContent = [
+          '#header,#sidebar-left,#footer,#right-column,#sgyr-am,.sgyr-am,.sgyr-scroll-top{display:none!important;}',
+          'html,body,#wrapper,#container{background:' + bg + '!important;color:' + fg + '!important;margin:0!important;padding:0!important;min-width:0!important;}',
+          '#main-content-wrapper,#center-top,#main{margin:0!important;padding:12px 16px!important;width:100%!important;max-width:none!important;float:none!important;}'
+        ].join('');
+        doc.head.appendChild(st);
+      } catch (err) { /* ignore cross-origin or restricted frame */ }
+    }, { signal: SGYR.session.signal });
+
+    const splitPane = owned(h('aside', { class: 'sgyr-split-pane', hidden: true, role: 'region', 'aria-label': 'Material reader' },
+      h('div', { class: 'sgyr-split-head' },
+        splitTitle,
+        h('div', { class: 'sgyr-split-actions' },
+          splitOpen,
+          splitTab,
+          h('button', {
+            type: 'button',
+            class: 'sgyr-icon-button sgyr-split-close',
+            'aria-label': 'Close split view',
+            on: { click: () => setSplit(false, true) }
+          }, icon('close', { size: 15 })))),
+      h('div', { class: 'sgyr-split-body' }, splitEmpty, splitLoading, splitFrame)));
+
+    const splitBtn = h('button', {
+      type: 'button',
+      class: 'sgyr-button sgyr-button--ghost sgyr-split-toggle',
+      'aria-pressed': 'false',
+      on: { click: () => setSplit(!splitOn, true) }
+    }, icon('grid', { size: 15 }), 'Split view');
+
+    function setSplit(next, persist) {
+      splitOn = !!next;
+      splitBtn.setAttribute('aria-pressed', String(splitOn));
+      splitBtn.classList.toggle('is-active', splitOn);
+      splitPane.hidden = !splitOn;
+      if (container) {
+        if (splitOn) patchAttr(container, 'data-sgyr-split', 'on');
+        else restoreAttr(container, 'data-sgyr-split');
+      }
+      if (!splitOn && activeRow) {
+        restoreAttr(activeRow, 'data-sgyr-split-active');
+        activeRow = null;
+      }
+      if (persist) {
+        SGYR.settingsStore.kv.get(UI_KEY, {}).then((ui) => SGYR.settingsStore.kv.set(UI_KEY, Object.assign({}, ui, { materialsSplitView: splitOn }))).catch(() => {});
+      }
+    }
+
+    const bar = owned(h('div', { class: 'sgyr-materials-bar' }, filterWrap, splitBtn, toggleAllBtn));
+    const splitLayout = owned(h('div', { class: 'sgyr-split-layout' }));
+    table.before(bar, splitLayout);
+    splitLayout.append(table, splitPane);
+
+    stops.push(() => {
+      if (container) restoreAttr(container, 'data-sgyr-split');
+      if (activeRow) restoreAttr(activeRow, 'data-sgyr-split-active');
+      activeRow = null;
+      if (splitLayout.isConnected) {
+        splitLayout.before(table);
+        splitLayout.remove();
+      }
+    });
+
+    SGYR.settingsStore.kv.get(UI_KEY, {}).then((ui) => {
+      if (ui && ui.materialsSplitView && window.innerWidth >= 960 && table.isConnected) {
+        setSplit(true, false);
+      }
+    }).catch(() => {});
 
     table.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('.folder-expander')) {
         setTimeout(() => { syncToggleLabel(); syncOpenFolders(table); }, 80);
+        return;
       }
+      if (!splitOn || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!(event.target instanceof Element)) return;
+      const a = event.target.closest('a[href]');
+      if (!a || a.hasAttribute('download') || a.getAttribute('target') === '_blank') return;
+      if (a.closest('tr.material-row-folder')) return;
+      const rawHref = a.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) return;
+      let url;
+      try { url = new URL(rawHref, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.searchParams.has('f')) return;
+      if (/\/(?:assessment|common-assessment|test-quiz)\//i.test(url.pathname)) return;
+      if (!/\/(?:assignment|materials|page|document|attachments|link)\b/i.test(url.pathname) && !a.closest('.item-title')) return;
+
+      event.preventDefault();
+      if (activeRow) restoreAttr(activeRow, 'data-sgyr-split-active');
+      const tr = a.closest('tr');
+      if (tr) {
+        patchAttr(tr, 'data-sgyr-split-active', 'true');
+        activeRow = tr;
+      }
+      const label = SGYR.dom.text(a) || 'Material';
+      splitTitle.textContent = label;
+      splitOpen.href = url.href;
+      splitTab.href = url.href;
+      splitOpen.hidden = false;
+      splitTab.hidden = false;
+      splitEmpty.hidden = true;
+      splitFrame.hidden = true;
+      splitLoading.hidden = false;
+      splitFrame.src = url.href;
     }, { signal: SGYR.session.signal });
 
     // Scroll-to-top button + active open-folder indicator for long pages.

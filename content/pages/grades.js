@@ -150,7 +150,102 @@
     return { earned: Math.round(earned * 100) / 100, max: Math.round(max * 100) / 100, pct };
   }
 
-  function renderAssignmentRows(listEl, assignments) {
+  function computeCategoryBreakdown(assignments) {
+    const groups = new Map();
+    for (const a of assignments || []) {
+      if (a.flags && a.flags.includes('exempt')) continue;
+      const { earned, max } = parseScorePair(a.score);
+      if (earned === null || !Number.isFinite(earned) || max === null || !Number.isFinite(max) || max <= 0) continue;
+      const name = String(a.category || '').trim() || 'General';
+      if (!groups.has(name)) groups.set(name, { name, earned: 0, max: 0, count: 0 });
+      const g = groups.get(name);
+      g.earned += earned;
+      g.max += max;
+      g.count += 1;
+    }
+    return Array.from(groups.values())
+      .map((g) => ({
+        name: g.name,
+        earned: Math.round(g.earned * 100) / 100,
+        max: Math.round(g.max * 100) / 100,
+        pct: Math.round((g.earned / g.max) * 1000) / 10,
+        count: g.count
+      }))
+      .sort((a, b) => a.pct - b.pct);
+  }
+
+  function computeCumulativeTrend(assignments) {
+    const chrono = (assignments || []).slice().reverse();
+    let earned = 0;
+    let max = 0;
+    const pts = [];
+    for (const a of chrono) {
+      if (a.flags && a.flags.includes('exempt')) continue;
+      const pair = parseScorePair(a.score);
+      if (pair.earned === null || !Number.isFinite(pair.earned) || pair.max === null || !Number.isFinite(pair.max) || pair.max <= 0) continue;
+      earned += pair.earned;
+      max += pair.max;
+      pts.push({ label: a.dueDate || a.title || '', p: Math.round((earned / max) * 1000) / 10 });
+    }
+    return pts;
+  }
+
+  function solveTargetScore(earned, max, targetPct, nextMax) {
+    if (!Number.isFinite(earned) || !Number.isFinite(max) || !Number.isFinite(targetPct) || !Number.isFinite(nextMax) || nextMax <= 0) {
+      return null;
+    }
+    const needed = Math.round(((targetPct / 100) * (max + nextMax) - earned) * 10) / 10;
+    const pctNeeded = Math.round((needed / nextMax) * 1000) / 10;
+    const status = needed > nextMax ? 'impossible' : needed <= 0 ? 'already' : 'reachable';
+    return { needed, pctNeeded, status };
+  }
+
+  function buildSparklineSvg(points) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 240;
+    const H = 64;
+    const PAD = 6;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('class', 'sgyr-ps-spark');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Grade trend chart');
+
+    const vals = points.map((pt) => pt.p);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = Math.max(4, maxV - minV);
+    const lo = Math.max(0, minV - span * 0.15);
+    const hi = maxV + span * 0.15;
+    const coords = points.map((pt, i) => {
+      const x = points.length === 1 ? W / 2 : PAD + (i / (points.length - 1)) * (W - PAD * 2);
+      const y = PAD + (1 - (pt.p - lo) / Math.max(1, hi - lo)) * (H - PAD * 2);
+      return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+    });
+
+    const area = document.createElementNS(NS, 'polygon');
+    const firstX = coords[0][0];
+    const lastX = coords[coords.length - 1][0];
+    area.setAttribute('class', 'sgyr-ps-spark-area');
+    area.setAttribute('points', coords.map((c) => c[0] + ',' + c[1]).join(' ') + ' ' + lastX + ',' + (H - 2) + ' ' + firstX + ',' + (H - 2));
+    svg.appendChild(area);
+
+    const line = document.createElementNS(NS, 'polyline');
+    line.setAttribute('class', 'sgyr-ps-spark-line');
+    line.setAttribute('points', coords.map((c) => c[0] + ',' + c[1]).join(' '));
+    svg.appendChild(line);
+
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('class', 'sgyr-ps-spark-dot');
+    dot.setAttribute('cx', String(lastX));
+    dot.setAttribute('cy', String(coords[coords.length - 1][1]));
+    dot.setAttribute('r', '3.5');
+    svg.appendChild(dot);
+
+    return svg;
+  }
+
+  function renderAssignmentRows(listEl, assignments, ctxInfo) {
     if (!assignments || !assignments.length) {
       listEl.replaceChildren(h('p', { class: 'sgyr-ps-empty' }, 'No assignments posted in PowerSchool for this term yet.'));
       return;
@@ -192,6 +287,22 @@
     const categories = catCounts.size >= 2 ? Array.from(catCounts.entries()) : [];
 
     const filtersWrap = h('div', { class: 'sgyr-ps-filters', role: 'group', 'aria-label': 'Filter assignments' });
+    let insightsOn = false;
+    const insightsWrap = h('div', { class: 'sgyr-ps-insights', hidden: true });
+    const insightsBtn = h('button', {
+      type: 'button',
+      class: 'sgyr-ps-insights-btn',
+      'aria-pressed': 'false',
+      on: { click: () => {
+        insightsOn = !insightsOn;
+        insightsBtn.setAttribute('aria-pressed', String(insightsOn));
+        insightsWrap.hidden = !insightsOn;
+        if (insightsOn && !insightsWrap.dataset.built) {
+          insightsWrap.dataset.built = '1';
+          paintInsights();
+        }
+      } }
+    }, 'Insights');
     const whatIfBtn = h('button', {
       type: 'button',
       class: 'sgyr-ps-whatif-btn',
@@ -204,7 +315,111 @@
         paintTable();
       } }
     }, 'What-if');
-    const subbar = h('div', { class: 'sgyr-ps-subbar' }, filtersWrap, whatIfBtn);
+    const subbarActions = h('div', { class: 'sgyr-ps-subbar-actions' }, insightsBtn, whatIfBtn);
+    const subbar = h('div', { class: 'sgyr-ps-subbar' }, filtersWrap, subbarActions);
+
+    function paintInsights() {
+      const cats = computeCategoryBreakdown(assignments);
+      const traj = computeCumulativeTrend(assignments);
+
+      // 1. Trend card
+      const trendSub = h('span', { class: 'sgyr-ps-icard-sub' }, 'Assignment trajectory');
+      const trendBody = h('div', { class: 'sgyr-ps-trend-body' });
+      const paintTrendPts = (pts, label) => {
+        trendSub.textContent = label;
+        if (!pts || !pts.length) {
+          trendBody.replaceChildren(h('p', { class: 'sgyr-ps-empty-sm' }, 'Not enough graded points yet.'));
+          return;
+        }
+        const first = pts[0].p;
+        const last = pts[pts.length - 1].p;
+        const diff = Math.round((last - first) * 10) / 10;
+        const deltaTxt = pts.length > 1 ? (diff > 0 ? '+' + diff + ' pts' : diff + ' pts') : 'Current';
+        trendBody.replaceChildren(
+          buildSparklineSvg(pts),
+          h('div', { class: 'sgyr-ps-trend-meta' },
+            h('span', { class: 'sgyr-ps-insights-val' }, (pts.length > 1 ? first + '% → ' : '') + last + '%'),
+            h('span', { class: 'sgyr-ps-whatif-delta' + (diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : '') }, deltaTxt)));
+      };
+      paintTrendPts(traj, 'Assignment trajectory');
+      if (SGYR.powerschool && SGYR.powerschool.loadHistory && ctxInfo && ctxInfo.courseKey) {
+        SGYR.powerschool.loadHistory().then((hist) => {
+          if (!insightsWrap.isConnected) return;
+          const allPts = (hist && hist[ctxInfo.courseKey]) || [];
+          const termPts = ctxInfo.term ? allPts.filter((p) => !p.term || p.term === ctxInfo.term) : allPts;
+          if (termPts.length >= 2) paintTrendPts(termPts, 'Sync history (' + termPts.length + ')');
+        }).catch(() => {});
+      }
+      const trendCard = h('section', { class: 'sgyr-ps-icard' },
+        h('div', { class: 'sgyr-ps-icard-head' }, h('h4', { class: 'sgyr-ps-icard-title' }, 'Grade Trend'), trendSub),
+        trendBody);
+
+      // 2. Category Breakdown card
+      const catBody = cats.length
+        ? h('ul', { class: 'sgyr-ps-cat-list' }, cats.map((c) => h('li', { class: 'sgyr-ps-cat-row' },
+          h('div', { class: 'sgyr-ps-cat-top' },
+            h('span', { class: 'sgyr-ps-cat-name' }, c.name),
+            h('span', { class: 'sgyr-ps-insights-val sgyr-ps-cat-pct' }, c.pct + '% (' + c.earned + '/' + c.max + ')')),
+          h('div', { class: 'sgyr-ps-cat-bar' },
+            h('div', { class: 'sgyr-ps-cat-fill', style: 'width:' + Math.min(100, Math.max(0, c.pct)) + '%' })))))
+        : h('p', { class: 'sgyr-ps-empty-sm' }, 'No graded category points yet.');
+      const catCard = h('section', { class: 'sgyr-ps-icard' },
+        h('div', { class: 'sgyr-ps-icard-head' }, h('h4', { class: 'sgyr-ps-icard-title' }, 'Categories'), h('span', { class: 'sgyr-ps-icard-sub' }, 'Lowest first')),
+        catBody);
+
+      // 3. Goal Solver card
+      let targetPct = baseline.pct !== null && baseline.pct < 90 ? 90 : 93;
+      let nextMax = 50;
+      const targetIn = h('input', {
+        type: 'number', step: 'any', min: '0', max: '120', class: 'sgyr-ps-wi-num',
+        value: String(targetPct), 'aria-label': 'Target percentage'
+      });
+      const nextIn = h('input', {
+        type: 'number', step: 'any', min: '1', class: 'sgyr-ps-wi-num',
+        value: String(nextMax), 'aria-label': 'Next assignment max points'
+      });
+      const goalOut = h('p', { class: 'sgyr-ps-goal-result' });
+      const paintGoal = () => {
+        if (baseline.max <= 0) {
+          goalOut.className = 'sgyr-ps-goal-result';
+          goalOut.textContent = 'Need graded points in this course first.';
+          return;
+        }
+        const sol = solveTargetScore(baseline.earned, baseline.max, targetPct, nextMax);
+        if (!sol) {
+          goalOut.className = 'sgyr-ps-goal-result';
+          goalOut.textContent = 'Enter a valid target % and assignment points.';
+          return;
+        }
+        if (sol.status === 'already') {
+          goalOut.className = 'sgyr-ps-goal-result is-ok';
+          goalOut.textContent = 'Already above ' + targetPct + '% even with 0/' + nextMax + '.';
+        } else if (sol.status === 'impossible') {
+          goalOut.className = 'sgyr-ps-goal-result is-hard';
+          goalOut.textContent = 'Need ' + sol.needed + '/' + nextMax + ' (' + sol.pctNeeded + '%) — needs >100% on a ' + nextMax + '-pt item.';
+        } else {
+          goalOut.className = 'sgyr-ps-goal-result is-ok';
+          goalOut.textContent = 'Need ' + sol.needed + '/' + nextMax + ' (' + sol.pctNeeded + '%) on next assignment.';
+        }
+      };
+      targetIn.addEventListener('input', () => { targetPct = Number(targetIn.value); paintGoal(); });
+      nextIn.addEventListener('input', () => { nextMax = Number(nextIn.value); paintGoal(); });
+      const presets = [[93, '93% A'], [90, '90% A-'], [87, '87% B+'], [83, '83% B'], [80, '80% B-']];
+      const goalCard = h('section', { class: 'sgyr-ps-icard' },
+        h('div', { class: 'sgyr-ps-icard-head' }, h('h4', { class: 'sgyr-ps-icard-title' }, 'What Do I Need?'), h('span', { class: 'sgyr-ps-icard-sub' }, 'Points estimate')),
+        h('div', { class: 'sgyr-ps-goal-presets' }, presets.map(([pct, label]) => h('button', {
+          type: 'button',
+          class: 'sgyr-ps-fchip',
+          on: { click: () => { targetPct = pct; targetIn.value = String(pct); paintGoal(); } }
+        }, label))),
+        h('div', { class: 'sgyr-ps-goal-row' },
+          h('label', null, 'Target % ', targetIn),
+          h('label', null, 'Out of ', nextIn)),
+        goalOut);
+      paintGoal();
+
+      insightsWrap.replaceChildren(h('div', { class: 'sgyr-ps-insights-grid' }, trendCard, catCard, goalCard));
+    }
 
     const statEl = h('span', { class: 'sgyr-ps-whatif-stat' });
     const deltaEl = h('span', { class: 'sgyr-ps-whatif-delta', hidden: true });
@@ -436,7 +651,7 @@
     paintHead();
     paintFilterChips();
     paintTable();
-    listEl.replaceChildren(subbar, whatIfBar, tableWrap);
+    listEl.replaceChildren(subbar, insightsWrap, whatIfBar, tableWrap);
   }
 
   /** Build PowerSchool assignments panel + "Show Schoology gradebook" toggle. */
@@ -491,10 +706,11 @@
         return;
       }
 
+      const ctxInfo = { courseKey: String(match.id || match.name || ''), term };
       const cached = await PS.loadScores(entry.url);
       if (localTerm !== term || !panel.isConnected) return;
       if (cached && cached.assignments) {
-        renderAssignmentRows(listEl, cached.assignments);
+        renderAssignmentRows(listEl, cached.assignments, ctxInfo);
         if (onAssignmentsLoaded) onAssignmentsLoaded(term, cached.assignments);
       } else {
         listEl.replaceChildren(h('p', { class: 'sgyr-ps-loading' }, 'Loading PowerSchool assignments…'));
@@ -503,7 +719,7 @@
       const res = await PS.fetchScores(entry.url, fetchOpts);
       if (localTerm !== term || !panel.isConnected) return;
       if (res.ok) {
-        renderAssignmentRows(listEl, res.assignments);
+        renderAssignmentRows(listEl, res.assignments, ctxInfo);
         if (onAssignmentsLoaded) onAssignmentsLoaded(term, res.assignments);
       } else if (!cached) {
         listEl.replaceChildren(h('div', { class: 'sgyr-ps-empty-wrap' },

@@ -1053,3 +1053,126 @@ html.sgyr .sgyr-scroll-top[hidden] {
 html.sgyr .sgyr-scroll-top .sgyr-icon {
   transform: rotate(90deg);
 }
+
+/* Split-screen material reader ----------------------------------------- */
+
+html.sgyr .sgyr-split-toggle {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-split-toggle.is-active {
+  border-color: var(--sgyr-accent) !important;
+  background: var(--sgyr-accent-soft) !important;
+  color: var(--sgyr-accent-soft-text) !important;
+}
+
+html.sgyr .sgyr-split-pane[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 959px) {
+  html.sgyr .sgyr-split-toggle,
+  html.sgyr .sgyr-split-pane {
+    display: none !important;
+  }
+}
+
+@media (min-width: 960px) {
+  html.sgyr #course-profile-materials[data-sgyr-split="on"] .sgyr-split-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 43%) minmax(0, 1fr);
+    gap: var(--sgyr-space-4);
+    align-items: start;
+  }
+}
+
+html.sgyr .sgyr-split-pane {
+  position: sticky;
+  top: calc(var(--sgyr-header-h, 54px) + 12px);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--sgyr-header-h, 54px) - 28px);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface);
+  overflow: hidden;
+  box-shadow: var(--sgyr-shadow-sm);
+}
+
+html.sgyr .sgyr-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-2);
+}
+
+html.sgyr .sgyr-split-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-split-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+html.sgyr .sgyr-split-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sgyr-accent-text, var(--sgyr-accent)) !important;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  text-decoration: none !important;
+}
+
+html.sgyr .sgyr-split-link[hidden] {
+  display: none !important;
+}
+
+html.sgyr .sgyr-split-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+html.sgyr .sgyr-split-empty,
+html.sgyr .sgyr-split-loading {
+  margin: auto;
+  max-width: 280px;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-split-empty[hidden],
+html.sgyr .sgyr-split-loading[hidden],
+html.sgyr .sgyr-split-frame[hidden] {
+  display: none !important;
+}
+
+html.sgyr .sgyr-split-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--sgyr-surface);
+}
+
+html.sgyr #folder-contents-table > tbody > tr[data-sgyr-split-active="true"] > td {
+  background: color-mix(in srgb, var(--sgyr-accent-soft) 55%, transparent) !important;
+}
