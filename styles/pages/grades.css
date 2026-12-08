@@ -400,7 +400,8 @@ html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-ascore,
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-apct,
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-agrd,
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-val,
-html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-term-val {
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-term-val,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-whatif-stat {
   filter: blur(6px);
   user-select: none;
   transition: filter var(--sgyr-dur-fast) var(--sgyr-ease);
@@ -415,7 +416,8 @@ html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grad
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-apct,
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-agrd,
 html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-val,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-term-val {
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-term-val,
+html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grades-blur="on"] .sgyr-ps-whatif-stat {
   filter: none;
   color: transparent !important;
   border-radius: 4px;
@@ -798,4 +800,174 @@ html.sgyr .sgyr-ps-ext {
 
 html.sgyr .sgyr-ps-ext:hover {
   text-decoration: underline !important;
+}
+
+/* Filter chips & What-if simulator -------------------------------------- */
+
+html.sgyr .sgyr-ps-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr .sgyr-ps-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+html.sgyr .sgyr-ps-fchip,
+html.sgyr .sgyr-ps-whatif-btn {
+  padding: 3px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-ps-fchip:hover,
+html.sgyr .sgyr-ps-whatif-btn:hover {
+  border-color: var(--sgyr-border-strong);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-fchip.is-active,
+html.sgyr .sgyr-ps-whatif-btn[aria-pressed="true"] {
+  border-color: var(--sgyr-accent);
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-ps-fchip.is-missing.is-active {
+  border-color: var(--sgyr-danger, #d64545);
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
+  color: var(--sgyr-danger, #d64545);
+}
+
+html.sgyr .sgyr-ps-fchip.is-late.is-active {
+  border-color: #d98200;
+  background: color-mix(in srgb, #f5a524 18%, transparent);
+  color: #9a5a00;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-fchip.is-late.is-active { color: #f5b849; }
+
+html.sgyr .sgyr-ps-whatif-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: color-mix(in srgb, var(--sgyr-accent) 6%, var(--sgyr-surface-2));
+}
+
+html.sgyr .sgyr-ps-whatif-bar[hidden],
+html.sgyr .sgyr-ps-arow[hidden] {
+  display: none !important;
+}
+
+html.sgyr .sgyr-ps-whatif-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-ps-whatif-label {
+  font-weight: var(--sgyr-weight-semibold);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-whatif-stat {
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-ps-whatif-delta {
+  padding: 1px 7px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-ps-whatif-delta.is-up {
+  background: color-mix(in srgb, #2fb36b 16%, transparent);
+  color: #1f8a4e;
+}
+
+html.sgyr .sgyr-ps-whatif-delta.is-down {
+  background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
+  color: var(--sgyr-danger, #d64545);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-whatif-delta.is-up { color: #54d68c; }
+html.sgyr[data-sgyr-scheme="dark"] .sgyr-ps-whatif-delta.is-down { color: #ff8080; }
+
+html.sgyr .sgyr-ps-whatif-note {
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-ps-whatif-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.sgyr .sgyr-ps-wi-inputs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+html.sgyr .sgyr-ps-wi-num,
+html.sgyr .sgyr-ps-wi-title {
+  box-sizing: border-box;
+  height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 6px;
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .sgyr-ps-wi-num {
+  width: 54px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+html.sgyr .sgyr-ps-wi-title {
+  width: 100%;
+  max-width: 240px;
+}
+
+html.sgyr .sgyr-ps-wi-num:focus,
+html.sgyr .sgyr-ps-wi-title:focus {
+  outline: 2px solid var(--sgyr-accent);
+  outline-offset: 1px;
 }

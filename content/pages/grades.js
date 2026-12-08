@@ -76,27 +76,133 @@
     }[flag] || flag;
   }
 
+  function parseScorePair(scoreStr) {
+    const raw = String(scoreStr || '').trim();
+    const pair = /^(\d+(?:\.\d+)?|--)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(raw);
+    if (pair) {
+      return {
+        earned: pair[1] === '--' ? null : Number(pair[1]),
+        max: Number(pair[2])
+      };
+    }
+    const single = /^(\d+(?:\.\d+)?)$/.exec(raw);
+    if (single) return { earned: Number(single[1]), max: null };
+    return { earned: null, max: null };
+  }
+
+  function computeWhatIf(simRows) {
+    let earned = 0;
+    let max = 0;
+    for (const row of simRows) {
+      if (row.exempt) continue;
+      const e = row.earned;
+      const m = row.max;
+      if (e !== null && Number.isFinite(e) && m !== null && Number.isFinite(m) && m > 0) {
+        earned += e;
+        max += m;
+      }
+    }
+    const pct = max > 0 ? Math.round((earned / max) * 1000) / 10 : null;
+    return { earned: Math.round(earned * 100) / 100, max: Math.round(max * 100) / 100, pct };
+  }
+
   function renderAssignmentRows(listEl, assignments) {
     if (!assignments || !assignments.length) {
       listEl.replaceChildren(h('p', { class: 'sgyr-ps-empty' }, 'No assignments posted in PowerSchool for this term yet.'));
       return;
     }
-    const rows = assignments.map((a) => h('tr', { class: 'sgyr-ps-arow' },
-      h('td', { class: 'sgyr-ps-adate' }, a.dueDate || '—'),
-      h('td', { class: 'sgyr-ps-atitle' },
-        h('div', { class: 'sgyr-ps-atitle-main' },
-          h('span', { class: 'sgyr-ps-aname' }, a.title),
-          a.flags && a.flags.length
-            ? h('span', { class: 'sgyr-ps-flags' }, a.flags.map((f) => h('span', { class: 'sgyr-ps-flag sgyr-ps-flag--' + f }, flagLabel(f))))
-            : null),
-        a.category || a.comment
-          ? h('div', { class: 'sgyr-ps-ameta' }, [a.category, a.comment].filter(Boolean).join(' · '))
-          : null),
-      h('td', { class: 'sgyr-ps-ascore' }, a.score || '—'),
-      h('td', { class: 'sgyr-ps-apct' }, a.percent || '—'),
-      h('td', { class: 'sgyr-ps-agrd' }, a.letter || '—')));
 
-    listEl.replaceChildren(h('div', { class: 'sgyr-ps-atable-wrap' },
+    let activeFilter = 'all';
+    let whatIfOn = false;
+    const makeBaseRows = () => assignments.map((a) => {
+      const { earned, max } = parseScorePair(a.score);
+      return {
+        dueDate: a.dueDate || '',
+        title: a.title || '',
+        category: a.category || '',
+        comment: a.comment || '',
+        flags: Array.isArray(a.flags) ? a.flags.slice() : [],
+        exempt: !!(a.flags && a.flags.includes('exempt')),
+        score: a.score || '',
+        percent: a.percent || '',
+        letter: a.letter || '',
+        earned,
+        max,
+        custom: false
+      };
+    });
+    const baseline = computeWhatIf(makeBaseRows());
+    let simRows = makeBaseRows();
+
+    const missingCount = assignments.filter((a) => a.flags && a.flags.includes('missing')).length;
+    const lateCount = assignments.filter((a) => a.flags && a.flags.includes('late')).length;
+    const catCounts = new Map();
+    for (const a of assignments) {
+      const cat = String(a.category || '').trim();
+      if (cat) catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
+    }
+    const categories = catCounts.size >= 2 ? Array.from(catCounts.entries()) : [];
+
+    const filtersWrap = h('div', { class: 'sgyr-ps-filters', role: 'group', 'aria-label': 'Filter assignments' });
+    const whatIfBtn = h('button', {
+      type: 'button',
+      class: 'sgyr-ps-whatif-btn',
+      'aria-pressed': 'false',
+      on: { click: () => {
+        whatIfOn = !whatIfOn;
+        whatIfBtn.setAttribute('aria-pressed', String(whatIfOn));
+        whatIfBar.hidden = !whatIfOn;
+        if (!whatIfOn) simRows = makeBaseRows();
+        paintTable();
+      } }
+    }, 'What-if');
+    const subbar = h('div', { class: 'sgyr-ps-subbar' }, filtersWrap, whatIfBtn);
+
+    const statEl = h('span', { class: 'sgyr-ps-whatif-stat' });
+    const deltaEl = h('span', { class: 'sgyr-ps-whatif-delta', hidden: true });
+    const whatIfBar = h('div', { class: 'sgyr-ps-whatif-bar', hidden: true },
+      h('div', { class: 'sgyr-ps-whatif-summary' },
+        h('span', { class: 'sgyr-ps-whatif-label' }, 'Simulated'),
+        statEl,
+        deltaEl,
+        h('span', { class: 'sgyr-ps-whatif-note' }, 'Points estimate')),
+      h('div', { class: 'sgyr-ps-whatif-actions' },
+        h('button', {
+          type: 'button',
+          class: 'sgyr-ps-fchip',
+          on: { click: () => {
+            simRows.unshift({
+              dueDate: 'What-if',
+              title: 'New assignment',
+              category: '',
+              comment: '',
+              flags: [],
+              exempt: false,
+              score: '10/10',
+              percent: '100%',
+              letter: '',
+              earned: 10,
+              max: 10,
+              custom: true
+            });
+            activeFilter = 'all';
+            paintFilterChips();
+            paintTable();
+            const firstTitle = tbody.querySelector('.sgyr-ps-wi-title');
+            if (firstTitle) firstTitle.focus();
+          } }
+        }, '+ Add assignment'),
+        h('button', {
+          type: 'button',
+          class: 'sgyr-ps-fchip',
+          on: { click: () => {
+            simRows = makeBaseRows();
+            paintTable();
+          } }
+        }, 'Reset')));
+
+    const tbody = h('tbody');
+    const tableWrap = h('div', { class: 'sgyr-ps-atable-wrap' },
       h('table', { class: 'sgyr-ps-atable' },
         h('thead', null, h('tr', null,
           h('th', { scope: 'col' }, 'Due'),
@@ -104,8 +210,143 @@
           h('th', { scope: 'col', class: 'is-num' }, 'Score'),
           h('th', { scope: 'col', class: 'is-num' }, '%'),
           h('th', { scope: 'col', class: 'is-num' }, 'Grd'))),
-        h('tbody', null, rows))));
-    if (applyCurrentFilter) applyCurrentFilter();
+        tbody));
+
+    function matchesFilter(row) {
+      if (row.custom) return true;
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'missing') return row.flags.includes('missing');
+      if (activeFilter === 'late') return row.flags.includes('late');
+      if (activeFilter.startsWith('cat:')) return row.category === activeFilter.slice(4);
+      return true;
+    }
+
+    function updateWhatIfSummary() {
+      if (!whatIfOn) return;
+      const sim = computeWhatIf(simRows);
+      statEl.textContent = sim.pct !== null
+        ? sim.pct + '% (' + sim.earned + '/' + sim.max + ' pts)'
+        : '—';
+      if (sim.pct !== null && baseline.pct !== null) {
+        const diff = Math.round((sim.pct - baseline.pct) * 10) / 10;
+        deltaEl.hidden = false;
+        deltaEl.className = 'sgyr-ps-whatif-delta' + (diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : '');
+        deltaEl.textContent = diff > 0 ? '+' + diff + ' pts' : diff < 0 ? diff + ' pts' : 'No change';
+      } else {
+        deltaEl.hidden = true;
+      }
+    }
+
+    function paintFilterChips() {
+      const chips = [
+        { key: 'all', label: 'All (' + assignments.length + ')', cls: '' },
+        missingCount ? { key: 'missing', label: 'Missing (' + missingCount + ')', cls: ' is-missing' } : null,
+        lateCount ? { key: 'late', label: 'Late (' + lateCount + ')', cls: ' is-late' } : null,
+        ...categories.map(([cat, count]) => ({ key: 'cat:' + cat, label: cat + ' (' + count + ')', cls: '' }))
+      ].filter(Boolean);
+      filtersWrap.replaceChildren(...chips.map((c) => h('button', {
+        type: 'button',
+        class: 'sgyr-ps-fchip' + c.cls + (activeFilter === c.key ? ' is-active' : ''),
+        'aria-pressed': String(activeFilter === c.key),
+        on: { click: () => {
+          activeFilter = c.key;
+          paintFilterChips();
+          applyChipVisibility();
+        } }
+      }, c.label)));
+    }
+
+    function applyChipVisibility() {
+      const rows = Array.from(tbody.children);
+      rows.forEach((tr, idx) => {
+        tr.hidden = !matchesFilter(simRows[idx]);
+      });
+    }
+
+    function paintTable() {
+      const rowEls = simRows.map((row) => {
+        const pctCell = h('td', { class: 'sgyr-ps-apct' },
+          row.earned !== null && row.max !== null && row.max > 0 && whatIfOn
+            ? Math.round((row.earned / row.max) * 1000) / 10 + '%'
+            : (row.percent || '—'));
+
+        let titleContent;
+        if (whatIfOn && row.custom) {
+          const titleInput = h('input', {
+            type: 'text',
+            class: 'sgyr-ps-wi-title',
+            value: row.title,
+            'aria-label': 'Assignment title',
+            on: { input: () => { row.title = titleInput.value; } }
+          });
+          titleContent = titleInput;
+        } else {
+          titleContent = [
+            h('div', { class: 'sgyr-ps-atitle-main' },
+              h('span', { class: 'sgyr-ps-aname' }, row.title),
+              row.flags.length
+                ? h('span', { class: 'sgyr-ps-flags' }, row.flags.map((f) => h('span', { class: 'sgyr-ps-flag sgyr-ps-flag--' + f }, flagLabel(f))))
+                : null),
+            row.category || row.comment
+              ? h('div', { class: 'sgyr-ps-ameta' }, [row.category, row.comment].filter(Boolean).join(' · '))
+              : null
+          ];
+        }
+
+        let scoreCell;
+        if (whatIfOn) {
+          const earnedIn = h('input', {
+            type: 'number',
+            step: 'any',
+            min: '0',
+            class: 'sgyr-ps-wi-num',
+            value: row.earned !== null ? String(row.earned) : '',
+            placeholder: '--',
+            'aria-label': 'Earned points for ' + (row.title || 'assignment')
+          });
+          const maxIn = h('input', {
+            type: 'number',
+            step: 'any',
+            min: '0',
+            class: 'sgyr-ps-wi-num',
+            value: row.max !== null ? String(row.max) : '',
+            placeholder: '--',
+            'aria-label': 'Max points for ' + (row.title || 'assignment')
+          });
+          const syncRowNums = () => {
+            const ev = earnedIn.value.trim();
+            const mv = maxIn.value.trim();
+            row.earned = ev === '' ? null : Number(ev);
+            row.max = mv === '' ? null : Number(mv);
+            pctCell.textContent = row.earned !== null && Number.isFinite(row.earned) && row.max !== null && Number.isFinite(row.max) && row.max > 0
+              ? Math.round((row.earned / row.max) * 1000) / 10 + '%'
+              : '—';
+            updateWhatIfSummary();
+          };
+          earnedIn.addEventListener('input', syncRowNums);
+          maxIn.addEventListener('input', syncRowNums);
+          scoreCell = h('td', { class: 'sgyr-ps-ascore' },
+            h('span', { class: 'sgyr-ps-wi-inputs' }, earnedIn, h('span', { 'aria-hidden': 'true' }, '/'), maxIn));
+        } else {
+          scoreCell = h('td', { class: 'sgyr-ps-ascore' }, row.score || '—');
+        }
+
+        return h('tr', { class: 'sgyr-ps-arow' + (whatIfOn ? ' is-whatif' : '') },
+          h('td', { class: 'sgyr-ps-adate' }, row.dueDate || '—'),
+          h('td', { class: 'sgyr-ps-atitle' }, titleContent),
+          scoreCell,
+          pctCell,
+          h('td', { class: 'sgyr-ps-agrd' }, row.letter || '—'));
+      });
+      tbody.replaceChildren(...rowEls);
+      applyChipVisibility();
+      updateWhatIfSummary();
+      if (applyCurrentFilter) applyCurrentFilter();
+    }
+
+    paintFilterChips();
+    paintTable();
+    listEl.replaceChildren(subbar, whatIfBar, tableWrap);
   }
 
   /** Build PowerSchool assignments panel + "Show Schoology gradebook" toggle. */

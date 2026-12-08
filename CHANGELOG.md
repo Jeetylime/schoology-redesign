@@ -3,6 +3,26 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.76 · Assignment filters, What-if simulator & release packer
+
+### Added
+- **PowerSchool assignment filter chips:** quick `All`, `Missing`, `Late`,
+  and category filter pills above each course's assignment table.
+- **Inline What-if grade simulator:** toggle **What-if** on any course's
+  PowerSchool assignment table to edit scores or add hypothetical
+  assignments and preview the simulated points total and delta live.
+- **PowerSchool signed-out pop-out:** shows a once-per-day island alert
+  when your `ps.wcasd.net` session expires so you can sign back in with
+  one click.
+- **Clean release packager (`dev/pack-release.py`):** builds a clean
+  `dev/out/schoology-redesign-<version>.zip` excluding `.git/`, `dev/`,
+  and `docs/`.
+
+### Changed
+- **Options copy:** updated the PowerSchool section in Options to reflect
+  optional opt-in sync with PowerSchool as the primary grade & assignment
+  view.
+
 ## 2026-12-07 — 1.0.75 · PowerSchool assignment grades
 
 ### Fixed

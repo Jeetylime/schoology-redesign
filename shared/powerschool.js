@@ -759,11 +759,14 @@
         const res = await chrome.runtime.sendMessage({ type: 'sgyr:ps-fetch' });
         if (!res || !res.ok || !res.html) {
           lastFailAt = Date.now();
-          return { ok: false, reason: (res && res.reason) || 'error' };
+          const reason = (res && res.reason) || 'error';
+          if (reason === 'signed-out' && SGYR.island && SGYR.island.psSignedOut) SGYR.island.psSignedOut();
+          return { ok: false, reason };
         }
         const parsed = parseHtml(res.html, res.url || HOME_URL);
         if (!parsed) {
           lastFailAt = Date.now();
+          if (SGYR.island && SGYR.island.psSignedOut) SGYR.island.psSignedOut();
           return { ok: false, reason: 'signed-out' };
         }
         await save(parsed);

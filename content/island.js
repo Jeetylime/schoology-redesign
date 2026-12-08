@@ -272,6 +272,22 @@
     }, 800);
   }
 
+  /** Called when background PowerSchool sync detects the browser session expired. */
+  function psSignedOut() {
+    const dayKey = S() ? S().ymd(now()) : new Date().toISOString().slice(0, 10);
+    if (!once('ps-signed-out:' + dayKey)) return;
+    show({
+      id: 'ps-signed-out',
+      icon: 'alert',
+      tone: 'amber',
+      priority: 2,
+      duration: 7500,
+      text: 'PowerSchool signed out',
+      sub: 'Click to sign in to ps.wcasd.net',
+      run: () => window.open('https://ps.wcasd.net/public/', '_blank', 'noopener')
+    });
+  }
+
   function checkPsGrades(psData) {
     if (!psData || !Array.isArray(psData.courses)) return;
     for (const c of psData.courses) {
@@ -351,6 +367,7 @@
     new: () => show({ id: 'new', icon: 'fileText', tone: 'violet', text: 'New · US History', sub: 'The Campaign of 1916', priority: 2, duration: 5500 }, true),
     grade: () => show({ id: 'grade', icon: 'award', tone: 'green', text: 'Grade posted', sub: 'English 11', priority: 3, duration: 6000 }, true),
     gradeDrop: () => show({ id: 'grade-drop', icon: 'alert', tone: 'red', text: 'Grade drop warning', sub: 'Pre-Calculus (down 5 pts)', priority: 3, duration: 7500, href: '/grades/grades' }, true),
+    psSignedOut: () => show({ id: 'ps-signed-out', icon: 'alert', tone: 'amber', text: 'PowerSchool signed out', sub: 'Click to sign in to ps.wcasd.net', priority: 2, duration: 7500, run: () => window.open('https://ps.wcasd.net/public/', '_blank', 'noopener') }, true),
     setting: () => show({ id: 'setting', icon: 'check', tone: 'accent', text: 'Dark theme on', duration: 1600 }, true),
     copied: () => show({ id: 'copied', icon: 'link', tone: 'accent', text: 'Link copied', sub: 'Organic Chemistry & Forensics', duration: 1600 }, true),
     opening: () => show({ id: 'opening', icon: 'external', tone: 'slate', text: 'Opening Messages…', duration: 1400 }, true),
@@ -454,5 +471,5 @@
     gradeDrops.length = 0;
   }
 
-  SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO), dev: devApi });
+  SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, psSignedOut, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO), dev: devApi });
 })();
