@@ -365,10 +365,15 @@
     }
   }
 
+  function fabEnabled() {
+    return !SGYR.state.settings || SGYR.state.settings.notesButton !== false;
+  }
+
   function syncFabVisibility() {
     if (!fab) return;
-    fab.hidden = openState;
-    SGYR.appearance.setFlag('notes-fab', openState ? null : 'true');
+    const show = fabEnabled() && !openState;
+    fab.hidden = !show;
+    SGYR.appearance.setFlag('notes-fab', show ? 'true' : null);
   }
 
   function buildFab() {
@@ -910,7 +915,7 @@
     syncFabVisibility();
     if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === 'function') {
       returnFocus.focus();
-    } else if (fab && fab.isConnected) {
+    } else if (fab && fab.isConnected && !fab.hidden) {
       fab.focus();
     }
     returnFocus = null;
@@ -1005,6 +1010,11 @@
     returnFocus = null;
   }
 
+  function onSettings() {
+    if (!running) return;
+    syncFabVisibility();
+  }
+
   SGYR.notes = Object.freeze({
     start,
     stop,
@@ -1013,6 +1023,7 @@
     toggle,
     openFor,
     onNavigate,
+    onSettings,
     get isOpen() { return openState; }
   });
 })();

@@ -247,6 +247,7 @@
       SGYR.safe('today mode', () => SGYR.today.onModeChange && SGYR.today.onModeChange(next, prev));
     }
     SGYR.safe('island settings', () => SGYR.island.onSettings(next, prev));
+    SGYR.safe('notes settings', () => SGYR.notes && SGYR.notes.onSettings && SGYR.notes.onSettings(next, prev));
     for (const module of activeModules) {
       if (module.onSettings) SGYR.safe(module.id + ' settings', () => module.onSettings(next, prev));
     }

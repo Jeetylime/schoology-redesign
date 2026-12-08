@@ -3,6 +3,12 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.82 · Quick Notes Button Toggle & Profile Menu Option
+
+### Quick Notes Access & Settings
+- Added a **Floating Quick Notes button** toggle (`notesButton` setting in `shared/settings.js`, Options → Layout, and Quick Settings → Workspace) to show or hide the bottom-right **Notes** button live across open Schoology tabs.
+- Added **Quick Notes** (`notes`) to the Profile menu quick actions catalog (`content/account-menu.js`), making it selectable in both the Profile menu quick-links list and the 4 customizable tiles.
+
 ## 2026-12-08 — 1.0.81 · Course & Assignment Quick Notes
 
 ### Quick Notes Scratchpad Drawer

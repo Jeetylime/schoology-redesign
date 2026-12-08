@@ -75,6 +75,7 @@
     // pro workspace (dense chrome, large workspace, centered palette, Today/pop-outs/tour off).
     performance: { type: 'enum', values: ['auto', 'full', 'lite', 'minimal'], default: 'auto' },
     todayButton: { type: 'boolean', default: true },
+    notesButton: { type: 'boolean', default: true },
     todayOnOpen: { type: 'boolean', default: false },
     responsiveNav: { type: 'boolean', default: true },
     reduceMotion: { type: 'boolean', default: false },

@@ -322,6 +322,7 @@
     apps: { group: 'Pages', label: 'Apps', opts: () => ({ icon: 'apps', tone: 'violet', run: () => openOriginal('apps') }) },
     // Quick actions
     theme: { group: 'Quick actions', label: 'Switch light / dark', opts: () => ({ icon: isDark() ? 'sun' : 'moon', tone: 'slate', keepOpen: true, run: () => SGYR.settingsStore.save({ theme: isDark() ? 'light' : 'dark' }).then(() => setTimeout(() => { if (isOpen() && currentView === 'main') buildPanel(); }, 80)) }) },
+    notes: { group: 'Quick actions', label: 'Quick Notes', opts: () => ({ icon: 'pencil', tone: 'amber', run: () => SGYR.notes && SGYR.notes.open() }) },
     schedule: { group: 'Quick actions', label: 'School schedule', opts: () => ({ icon: 'clock', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() }) },
     courseEditor: { group: 'Quick actions', label: 'Customize courses', opts: () => ({ icon: 'book', tone: 'slate', run: () => SGYR.courseEditor && SGYR.courseEditor.open() }) },
     exportIcs: { group: 'Quick actions', label: 'Export class schedule', opts: () => ({ icon: 'download', tone: 'slate', run: () => SGYR.scheduleUI && SGYR.scheduleUI.exportIcs('year') }) },
