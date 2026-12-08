@@ -398,11 +398,37 @@
   /* Drawer Rendering ------------------------------------------------------- */
 
   function refreshAllNotesCount() {
-    if (!drawer) return;
-    const tab = drawer.querySelector('[data-sgyr-notes-tab="all"]');
-    if (!tab) return;
     const count = Object.keys(store.entries).length;
-    tab.textContent = count ? 'All notes (' + count + ')' : 'All notes';
+    const textLabel = count ? 'All notes (' + count + ')' : 'All notes';
+    for (const tab of document.querySelectorAll('[data-sgyr-notes-tab="all"]')) {
+      tab.textContent = textLabel;
+    }
+  }
+
+  function buildScopeTabs(curKey, curTab, allCount, includeCustom, onSelectEditor, onSelectAll) {
+    const meta = scopeMeta(curKey);
+    const tabItems = [...context.scopes];
+    if (includeCustom && customScope && !tabItems.some((s) => s.key === customScope.key)) {
+      tabItems.unshift(customScope);
+    } else if (!tabItems.some((s) => s.key === curKey) && curTab === 'editor') {
+      tabItems.unshift({ key: curKey, tabLabel: meta.title.length > 18 ? meta.title.slice(0, 17) + '…' : meta.title });
+    }
+    return h('div', { class: 'sgyr-notes__tabs', role: 'tablist', 'aria-label': 'Note scopes' },
+      ...tabItems.map((s) => h('button', {
+        type: 'button',
+        role: 'tab',
+        class: 'sgyr-notes__tab' + (curTab === 'editor' && curKey === s.key ? ' is-active' : ''),
+        'aria-selected': String(curTab === 'editor' && curKey === s.key),
+        on: { click: () => onSelectEditor(s.key) }
+      }, s.tabLabel)),
+      h('button', {
+        type: 'button',
+        role: 'tab',
+        'data-sgyr-notes-tab': 'all',
+        class: 'sgyr-notes__tab' + (curTab === 'all' ? ' is-active' : ''),
+        'aria-selected': String(curTab === 'all'),
+        on: { click: () => onSelectAll() }
+      }, allCount ? 'All notes (' + allCount + ')' : 'All notes'));
   }
 
   function renderDrawer() {
@@ -448,29 +474,14 @@
         }, icon('close', { size: 18 }))));
 
     // Scope Tabs
-    const tabItems = [...context.scopes];
-    if (customScope && !tabItems.some((s) => s.key === customScope.key)) {
-      tabItems.unshift(customScope);
-    } else if (!tabItems.some((s) => s.key === activeKey) && activeTab === 'editor') {
-      tabItems.unshift({ key: activeKey, tabLabel: meta.title.length > 18 ? meta.title.slice(0, 17) + '…' : meta.title });
-    }
-
-    const tabs = h('div', { class: 'sgyr-notes__tabs', role: 'tablist', 'aria-label': 'Note scopes' },
-      ...tabItems.map((s) => h('button', {
-        type: 'button',
-        role: 'tab',
-        class: 'sgyr-notes__tab' + (activeTab === 'editor' && activeKey === s.key ? ' is-active' : ''),
-        'aria-selected': String(activeTab === 'editor' && activeKey === s.key),
-        on: { click: () => { activeTab = 'editor'; activeKey = s.key; renderDrawer(); } }
-      }, s.tabLabel)),
-      h('button', {
-        type: 'button',
-        role: 'tab',
-        'data-sgyr-notes-tab': 'all',
-        class: 'sgyr-notes__tab' + (activeTab === 'all' ? ' is-active' : ''),
-        'aria-selected': String(activeTab === 'all'),
-        on: { click: () => { activeTab = 'all'; renderDrawer(); } }
-      }, allEntries.length ? 'All notes (' + allEntries.length + ')' : 'All notes'));
+    const tabs = buildScopeTabs(
+      activeKey,
+      activeTab,
+      allEntries.length,
+      true,
+      (k) => { activeTab = 'editor'; activeKey = k; renderDrawer(); },
+      () => { activeTab = 'all'; renderDrawer(); }
+    );
 
     // Body
     const body = h('div', { class: 'sgyr-notes__body' });
@@ -481,6 +492,59 @@
     }
 
     drawer.replaceChildren(head, tabs, body);
+  }
+
+  function renderFlyout(options) {
+    const opts = options || {};
+    detectContext();
+    let flyTab = 'editor';
+    let flyKey = context.primaryKey || 'global';
+    const root = h('div', { class: 'sgyr-am-notes' });
+
+    function draw() {
+      const entry = getOrBuildEntry(flyKey);
+      const meta = scopeMeta(flyKey);
+      const allEntries = Object.values(store.entries).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const head = h('div', { class: 'sgyr-qs__head sgyr-am-notes__head' },
+        h('button', {
+          type: 'button',
+          class: 'sgyr-icon-button sgyr-qs__back',
+          'aria-label': 'Back to menu',
+          on: { click: () => { if (pendingFlush) pendingFlush(); if (opts.onBack) opts.onBack(); } }
+        }, icon('arrowLeft', { size: 18 })),
+        h('h2', { class: 'sgyr-qs__title' }, flyTab === 'all' ? 'All Quick Notes' : (meta.title || 'Quick Notes')),
+        opts.onOpenDrawer ? h('button', {
+          type: 'button',
+          class: 'sgyr-icon-button',
+          title: 'Open in side drawer',
+          'aria-label': 'Open in side drawer',
+          on: { click: () => { if (pendingFlush) pendingFlush(); opts.onOpenDrawer(flyTab === 'editor' ? flyKey : null); } }
+        }, icon('external', { size: 16 })) : null);
+
+      const tabs = buildScopeTabs(
+        flyKey,
+        flyTab,
+        allEntries.length,
+        false,
+        (k) => { if (pendingFlush) pendingFlush(); flyTab = 'editor'; flyKey = k; draw(); },
+        () => { if (pendingFlush) pendingFlush(); flyTab = 'all'; draw(); }
+      );
+
+      const body = h('div', { class: 'sgyr-notes__body sgyr-am-notes__body' });
+      if (flyTab === 'all') {
+        body.append(buildAllNotesView(allEntries, {
+          onOpenEntry: (k) => { flyKey = k; flyTab = 'editor'; draw(); },
+          onRerender: draw
+        }));
+      } else {
+        body.append(buildEditorView(entry));
+      }
+      root.replaceChildren(head, tabs, body);
+    }
+
+    draw();
+    return root;
   }
 
   function buildEditorView(entry) {
@@ -501,6 +565,9 @@
           input: () => {
             draft.pinned = pinInput.value;
             scheduleSave(draft);
+          },
+          blur: () => {
+            if (pendingFlush) pendingFlush();
           }
         }
       });
@@ -611,6 +678,9 @@
           draft.text = textarea.value;
           if (wordsEl) wordsEl.textContent = countWords(textarea.value);
           scheduleSave(draft);
+        },
+        blur: () => {
+          if (pendingFlush) pendingFlush();
         }
       }
     });
@@ -682,7 +752,10 @@
     return frag;
   }
 
-  function buildAllNotesView(entries) {
+  function buildAllNotesView(entries, opts) {
+    const viewOpts = opts || {};
+    const onOpenEntry = viewOpts.onOpenEntry || ((key) => { activeKey = key; activeTab = 'editor'; renderDrawer(); });
+    const onRerender = viewOpts.onRerender || renderDrawer;
     const wrap = h('div', { class: 'sgyr-notes__all' });
     const searchInput = h('input', {
       type: 'search',
@@ -717,7 +790,7 @@
               SGYR.settingsStore.kv.set(STORAGE_KEY, store).catch(() => {});
               updateFabBadge();
               renderPinBanner();
-              renderDrawer();
+              onRerender();
             }
           }
         }, 'Undo'));
@@ -756,11 +829,7 @@
               type: 'button',
               class: 'sgyr-notes__card-open',
               on: {
-                click: () => {
-                  activeKey = e.key;
-                  activeTab = 'editor';
-                  renderDrawer();
-                }
+                click: () => onOpenEntry(e.key)
               }
             },
               h('span', { class: 'sgyr-notes__scope-badge' }, scopeLabel),
@@ -784,7 +853,7 @@
                     clearTimeout(undoTimer);
                     undoTimer = setTimeout(() => {
                       lastDeleted = null;
-                      if (drawer && openState && activeTab === 'all') renderUndo();
+                      if (undoWrap.isConnected) renderUndo();
                     }, 5000);
                     const next = Object.assign({}, store.entries);
                     delete next[e.key];
@@ -792,7 +861,7 @@
                     SGYR.settingsStore.kv.set(STORAGE_KEY, store).catch(() => {});
                     updateFabBadge();
                     renderPinBanner();
-                    renderDrawer();
+                    onRerender();
                   }
                 }
               }, icon('close', { size: 14 })))),
@@ -1019,11 +1088,13 @@
     start,
     stop,
     open,
+    openKey,
     close,
     toggle,
     openFor,
     onNavigate,
     onSettings,
+    renderFlyout,
     get isOpen() { return openState; }
   });
 })();

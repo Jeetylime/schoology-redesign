@@ -312,7 +312,7 @@
     grades: { group: 'Menu', label: 'Grades', opts: () => ({ icon: 'chart', tone: 'blue', keepOpen: true, run: () => showView('grades') }) },
     profile: { group: 'Menu', label: 'Profile & account', opts: () => ({ icon: 'user', tone: 'slate', keepOpen: true, run: () => showView('profile') }) },
     settings: { group: 'Menu', label: 'Settings', opts: () => ({ icon: 'sliders', tone: 'slate', keepOpen: true, run: () => showView('settings') }) },
-    notes: { group: 'Menu', label: 'Quick Notes', opts: () => ({ icon: 'pencil', tone: 'amber', run: () => SGYR.notes && SGYR.notes.open() }) },
+    notes: { group: 'Menu', label: 'Quick Notes', opts: () => ({ icon: 'pencil', tone: 'amber', keepOpen: true, run: () => showView('notes') }) },
     // Pages
     home: { group: 'Pages', label: 'Home', opts: () => ({ icon: 'home', tone: 'blue', href: '/home' }) },
     calendar: { group: 'Pages', label: 'Calendar', opts: () => ({ icon: 'calendar', tone: 'rose', href: '/calendar', sub: nextEvent ? nextEvent.date : '', title: nextEvent ? 'Next: ' + nextEvent.title + ' · ' + nextEvent.date : '' }) },
@@ -778,7 +778,7 @@
   }
 
   /** Slide between the menu and a second view (settings or search). */
-  const DETAIL_VIEWS = ['settings', 'search', 'dev', 'notifications', 'messages', 'profile', 'due', 'grades'];
+  const DETAIL_VIEWS = ['settings', 'search', 'dev', 'notifications', 'messages', 'profile', 'due', 'grades', 'notes'];
 
   function showView(name, initial) {
     currentView = DETAIL_VIEWS.includes(name) ? name : 'main';
@@ -808,6 +808,16 @@
     } else if (V && currentView === 'profile') {
       settingsView.replaceChildren(V.profileView({ onBack: back, profile: profileInfo(), button: original('profile') }));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
+    } else if (currentView === 'notes' && SGYR.notes && SGYR.notes.renderFlyout) {
+      settingsView.replaceChildren(SGYR.notes.renderFlyout({
+        onBack: back,
+        onOpenDrawer: (key) => {
+          close(false);
+          if (key) SGYR.notes.openKey(key);
+          else SGYR.notes.open();
+        }
+      }));
+      focusTarget = settingsView.querySelector('.sgyr-notes__textarea, .sgyr-notes__search, .sgyr-qs__back');
     } else if (currentView === 'search') {
       const { view, field } = searchView(initial);
       settingsView.replaceChildren(view);

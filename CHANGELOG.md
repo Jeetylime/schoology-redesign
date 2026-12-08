@@ -3,6 +3,11 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-08 — 1.0.85 · Quick Notes Profile Menu Flyout
+
+### Profile Menu Flyout
+- Added a slide-in **Quick Notes** flyout view directly inside the Profile menu (`content/notes.js`, `content/account-menu.js`, `styles/notes.css`), matching the native `Due`, `Grades`, `Notifications`, and `Settings` flyouts with a chevron indicator, scope tabs (`This assignment` / `Course` / `General` / `All notes`), full checklist & scratchpad editing, and a one-click pop-out button to open in the full side drawer.
+
 ## 2026-12-08 — 1.0.84 · Customizable Profile Menu Quick Notes
 
 ### Profile Menu
