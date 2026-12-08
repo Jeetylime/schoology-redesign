@@ -590,7 +590,6 @@
     const has = (k) => tiles.includes(k) || list.includes(k);
     if (s.hideHeaderGrades && !has('grades') && !has('gradeReport')) rows.push(item({ icon: 'chart', tone: 'slate', label: 'Grades', compact: true, chevron: true, keepOpen: true, run: () => showView('grades') }));
     if (s.hideHeaderResources && !has('resources')) rows.push(item({ icon: 'folder', tone: 'slate', label: 'Resources', compact: true, href: '/resources' }));
-    if (s.notesButton === false && !has('notes')) rows.push(item({ icon: 'pencil', tone: 'amber', label: 'Quick Notes', compact: true, run: () => SGYR.notes && SGYR.notes.open() }));
     return rows;
   }
 
