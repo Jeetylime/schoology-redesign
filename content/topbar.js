@@ -6,14 +6,14 @@
  * Day) and the avatar against the window edge, with nothing in between. This
  * gathers the redesign's controls into one group on the right, lined up with
  * the page content:
- *   [ Due 6:59 PM · Lab +2 ] [ Day 1 · CS A · 12 min left ] [ 📅 📊 ✎ ] [ avatar ]
- *   Due      the most urgent To-Do item (overdue in red, "All caught up"
- *            when nothing is due); opens the What's due list.
- *   Day      the Day badge (schedule-ui.js): the class on now or next.
- *   Actions  Calendar, Grades (a dot when a grade arrived in the last day),
- *            Quick Notes and Today (when it's on).
- * The Day badge and the avatar menu (account-menu.js) are moved into the
- * group. (Search is in the avatar menu; ⌘K opens it.)
+ *   [ Due 6:59 PM · Lab +2 ] [ Day 1 · CS A · 12 min left ] [ avatar ]
+ *   Due   the most urgent To-Do item (overdue in red, "All caught up" when
+ *         nothing is due); opens the What's due list.
+ *   Day   the Day badge (schedule-ui.js): the class on now or next.
+ * The bar is for information at a glance; actions (Calendar, Grades, Quick
+ * Notes, search…) live in the avatar menu, which in turn leaves out its Due
+ * row and Day strip while the bar shows them. The Day badge and the avatar
+ * menu (account-menu.js) are moved into the group.
  */
 (() => {
   'use strict';
@@ -25,7 +25,6 @@
 
   let wrap = null;
   let dueChip = null;
-  let gradesBtn = null;
   let timer = 0;
   let raf = 0;
   let ro = null;
@@ -105,41 +104,9 @@
     dueChip.title = top.title + (top.course ? ' · ' + top.course : '');
   }
 
-  /* Quick actions ------------------------------------------------------------- */
-
-  async function paintGrades() {
-    if (!gradesBtn) return;
-    const recent = await SGYR.settingsStore.kv.get('sgyrGradeRecent', []).catch(() => []);
-    const r = Array.isArray(recent) && recent[0];
-    const fresh = !!(r && r.at && Date.now() - r.at < 24 * 60 * 60 * 1000);
-    gradesBtn.classList.toggle('has-dot', fresh);
-    const label = fresh ? 'Grades. New: ' + (r.title || 'a grade') + (r.max ? ' ' + r.score + '/' + r.max : '') : 'Grades';
-    gradesBtn.setAttribute('aria-label', label);
-    gradesBtn.title = label;
-  }
-
-  function action(iconName, label, run, href) {
-    const attrs = { class: 'sgyr-tb-action', 'aria-label': label, title: label };
-    const el = href
-      ? h('a', Object.assign(attrs, { href }), icon(iconName, { size: 16 }))
-      : h('button', Object.assign(attrs, { type: 'button', on: { click: run } }), icon(iconName, { size: 16 }));
-    return el;
-  }
-
-  function actions() {
-    const AM = SGYR.accountMenu;
-    gradesBtn = action('chart', 'Grades', () => (AM ? AM.open('grades') : location.assign('/grades/grades')));
-    return h('div', { class: 'sgyr-tb-actions', role: 'group', 'aria-label': 'Quick actions' },
-      action('calendar', 'Calendar', null, '/calendar'),
-      gradesBtn,
-      action('note', 'Quick Notes', () => SGYR.notes && SGYR.notes.toggle()),
-      SGYR.todayEnabled && SGYR.todayEnabled() ? action('sunrise', 'Today', () => SGYR.today && SGYR.today.open()) : null);
-  }
-
   function refresh() {
     if (document.hidden) return;
     paintDue();
-    paintGrades();
   }
 
   function start() {
@@ -147,7 +114,7 @@
     const header = document.getElementById('header');
     if (!header || !nav()) return;
     dueChip = h('button', { type: 'button', class: 'sgyr-tb-chip sgyr-tb-due', 'data-tone': 'clear', on: { click: () => (SGYR.accountMenu ? SGYR.accountMenu.open('due') : location.assign('/home')) } });
-    wrap = SGYR.dom.owned(h('div', { id: 'sgyr-tb', class: 'sgyr-tb' }, dueChip, actions()));
+    wrap = SGYR.dom.owned(h('div', { id: 'sgyr-tb', class: 'sgyr-tb' }, dueChip));
     header.before(wrap);
     adopt();
     document.documentElement.setAttribute('data-sgyr-topbar', 'on');
@@ -166,7 +133,6 @@
     clearInterval(timer);
     timer = 0;
     dueChip = null;
-    gradesBtn = null;
     cancelAnimationFrame(raf);
     raf = 0;
     if (ro) ro.disconnect();

@@ -431,6 +431,8 @@
     const todayOn = SGYR.todayEnabled();
     const out = Object.entries(CATALOG)
       .filter(([key]) => todayOn || key !== 'today')
+      // The top bar's due chip covers it (see barShowsDue).
+      .filter(([key]) => key !== 'due' || !barShowsDue())
       .map(([key, e]) => ({ key, label: e.label, group: e.group }));
     const dir = SGYR.destinations && SGYR.destinations.snapshot();
     for (const c of dir ? dir.courses : []) {
@@ -611,9 +613,16 @@
 
   /* Today strip -------------------------------------------------------------- */
 
+  // The top bar (content/topbar.js) shows the Day/class and what's due at a
+  // glance, so the menu leaves those out while the bar shows them (the bar
+  // hides its Day badge below 1024px and its due chip below 768px).
+  const barOn = () => document.documentElement.getAttribute('data-sgyr-topbar') === 'on';
+  const barShowsDay = () => barOn() && matchMedia('(min-width: 64em)').matches;
+  const barShowsDue = () => barOn() && matchMedia('(min-width: 48em)').matches;
+
   function todayStrip() {
     const S = SGYR.schedule;
-    if (!S) return null;
+    if (!S || barShowsDay()) return null;
     let st;
     try { st = S.status(); } catch (err) { return null; }
     const name = (slot) => (slot && slot.course ? SGYR.courseNames.simplify(slot.course.title).name : '');
@@ -678,7 +687,7 @@
           on: { click: (event) => (event.altKey ? showView('dev') : showView('profile')) }
         },
           h('span', { class: 'sgyr-am__name' }, name || 'Your account', h('span', { class: 'sgyr-am__name-arrow', 'aria-hidden': 'true' }, icon('chevronRight', { size: 14 }))),
-          h('span', { class: 'sgyr-am__sub' }, day ? 'Day ' + day + ' · ' + shortDate : fullDate)),
+          h('span', { class: 'sgyr-am__sub' }, day && !barShowsDay() ? 'Day ' + day + ' · ' + shortDate : fullDate)),
         h('div', { class: 'sgyr-am__head-actions' }, themeToggle())),
       todayStrip(),
       searchField(),
@@ -688,7 +697,7 @@
       grid,
       h('div', { class: 'sgyr-am__list' },
         ...headerExtras(),
-        ...list.map((key) => {
+        ...list.filter((key) => !(key === 'due' && barShowsDue())).map((key) => {
           const opts = entryOpts(key);
           // List rows share one calm style; courses keep their subject icon.
           return opts ? item(Object.assign({}, opts, { key, compact: true, tone: 'slate', sub: '', count: opts.count || 0, chevron: !!(opts.keepOpen && key !== 'theme') })) : null;

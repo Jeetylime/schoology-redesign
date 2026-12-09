@@ -326,43 +326,6 @@ html.sgyr .sgyr-tb-chip[data-tone="today"] { border-color: var(--sgyr-warning-bo
 html.sgyr .sgyr-tb-chip[data-tone="overdue"] { border-color: var(--sgyr-danger-border); background: var(--sgyr-danger-soft); color: var(--sgyr-danger); }
 html.sgyr .sgyr-tb-chip[data-tone="clear"] { color: var(--sgyr-success); }
 
-/* Quick actions: Calendar · Grades · Quick Notes · Today. */
-html.sgyr .sgyr-tb-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 2px;
-}
-
-html.sgyr .sgyr-tb-action {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--sgyr-text-2) !important;
-  cursor: pointer;
-  text-decoration: none !important;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-html.sgyr .sgyr-tb-action:hover { background: var(--sgyr-surface-3); color: var(--sgyr-text) !important; }
-
-html.sgyr .sgyr-tb-action.has-dot::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sgyr-accent);
-  box-shadow: 0 0 0 2px var(--sgyr-surface);
-}
 
 @media (max-width: 1280px) {
   html.sgyr .sgyr-tb-chip { max-width: 200px; }
@@ -374,8 +337,7 @@ html.sgyr .sgyr-tb-action.has-dot::after {
 }
 
 @media (max-width: 47.99em) {
-  html.sgyr .sgyr-tb-due,
-  html.sgyr .sgyr-tb-actions { display: none; }
+  html.sgyr .sgyr-tb-due { display: none; }
 }
 
 html.sgyr .sgyr-tb .sgyr-day-badge {

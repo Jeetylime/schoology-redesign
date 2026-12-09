@@ -9,6 +9,20 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.101 · No repeats between the top bar and profile menu
+
+### Changed
+- **The top bar is for information at a glance; the profile menu is for doing things.** Nothing appears in both anymore:
+  - **Removed from the top bar:** the Calendar, Grades and Quick Notes buttons. They're already tiles and rows in your profile menu.
+  - **Removed from the profile menu:** the Due row and the "Done for today / next class" row, plus "Day 1" next to your name (the date stays). The top bar's due chip and Day badge show these all the time.
+- The top bar is now **[ Due chip ] [ Day · class ] [ avatar ]**.
+- **On narrow windows** the menu brings back what the bar hides: the Day/class row below 1024 px, and the Due row below 768 px.
+- The profile menu editor doesn't offer "Due" while the bar shows the due chip.
+
+### Fixed
+- **Pop-outs covered the top bar.** "Updated to…", "Loaded instantly" and the other pop-outs used to slide in left of the avatar, right over the due chip and Day badge. While the top bar's group is shown, they now drop down below the avatar.
+  - Checked on the live course page.
+
 ## 2026-12-09 — 1.0.100 · Your day at a glance, in the top bar
 
 ### Added
