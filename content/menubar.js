@@ -110,7 +110,8 @@
     const items = courses().map(({ c, name, when }) => ({
       label: name,
       subject: SGYR.courseNames.subjectForId(c.id, c.title),
-      right: when && when !== c.section ? when : '',
+      // Just the period ("Period 1"), not the whole rotation note.
+      right: when && when !== c.section ? when.split(' · ')[0] : '',
       href: '/course/' + c.id + '/materials',
       submenu: () => [
         { label: 'Materials', icon: 'folder', href: '/course/' + c.id + '/materials' },
@@ -208,7 +209,7 @@
         ? h('span', { class: 'sgyr-subject-chip sgyr-mb__chip', 'data-sgyr-subject': item.subject, 'aria-hidden': 'true' })
         : item.icon ? icon(item.icon, { size: 14 }) : h('span', { class: 'sgyr-mb__noicon' });
     const children = [
-      h('span', { class: 'sgyr-mb__check', 'aria-hidden': 'true' }, item.checked ? (item.radio ? '•' : '✓') : ''),
+      h('span', { class: 'sgyr-mb__check', 'aria-hidden': 'true' }, item.checked ? '✓' : ''),
       lead,
       h('span', { class: 'sgyr-mb__label' }, item.label),
       item.right ? h('span', { class: 'sgyr-mb__right' }, item.right) : null,
@@ -373,7 +374,7 @@
 
   /* Status panels ------------------------------------------------------------------ */
 
-  function openPanel(id, anchor) {
+  function openPanel(id, anchor, viaKeyboard) {
     if (panel && panel.id === id) { closePanel(); return; }
     closeLayersAbove(-1);
     openIndex = -1;
@@ -397,8 +398,11 @@
     if (btn) { btn.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
     place(el, (btn || bar).getBoundingClientRect(), 'end');
     panel = { id, el, btn };
+    // Keyboard: focus the first control. Mouse: focus the panel itself, so
+    // no focus ring shows on a link the pointer never touched.
     const first = el.querySelector('a[href], button:not(.sgyr-qs__back)');
-    if (first) first.focus({ preventScroll: true });
+    if (viaKeyboard && first) first.focus({ preventScroll: true });
+    else { el.tabIndex = -1; el.focus({ preventScroll: true }); }
   }
 
   function closePanel() {
@@ -430,7 +434,7 @@
     if (SGYR.accountViews && SGYR.accountViews.upcoming) {
       SGYR.accountViews.upcoming().then((list) => {
         const top = (list || []).slice(0, 5);
-        events.replaceChildren(...(top.length ? top.map((e) => h('a', { class: 'sgyr-mb__event', href: e.url || '/calendar' }, h('span', { class: 'sgyr-mb__event-date' }, (e.date.match(/[A-Za-z]+\s+\d+/) || [e.date])[0]), h('span', null, e.title))) : [h('p', { class: 'sgyr-mb__muted' }, 'No upcoming events.')]));
+        events.replaceChildren(...(top.length ? top.map((e) => h('a', { class: 'sgyr-mb__event', href: e.url || '/calendar' }, h('span', { class: 'sgyr-mb__event-date' }, shortDate(e.date)), h('span', null, e.title))) : [h('p', { class: 'sgyr-mb__muted' }, 'No upcoming events.')]));
       }).catch(() => events.replaceChildren(h('p', { class: 'sgyr-mb__muted' }, 'Couldn’t load events.')));
     }
     return h('div', { class: 'sgyr-mb__today' },
@@ -440,6 +444,12 @@
       h('p', { class: 'sgyr-mb__section' }, 'Upcoming'),
       events,
       h('a', { class: 'sgyr-mb__panel-link', href: '/calendar' }, 'Open Calendar'));
+  }
+
+  /** "Monday, January 11, 2027" → "Jan 11". */
+  function shortDate(text) {
+    const m = /([A-Za-z]+)\s+(\d+)/.exec(text || '');
+    return m ? m[1].slice(0, 3) + ' ' + m[2] : text;
   }
 
   function line(label, text, time) {
@@ -468,7 +478,7 @@
   function statusButton(id, label, content) {
     const b = h('button', { type: 'button', class: 'sgyr-mb__status', 'data-status': id, 'aria-label': label, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, content);
     b.addEventListener('pointerdown', (event) => { if (event.button === 0 && event.pointerType === 'mouse') { event.preventDefault(); openPanel(id, b); } });
-    b.addEventListener('click', (event) => { if (event.detail === 0) openPanel(id, b); });
+    b.addEventListener('click', (event) => { if (event.detail === 0) openPanel(id, b, true); });
     statusEls[id] = b;
     return b;
   }
@@ -577,5 +587,5 @@
     counts();
   }
 
-  SGYR.menubar = Object.freeze({ start, stop, refresh, openPanel: (id) => { if (bar) openPanel(id); }, ACCENTS, get element() { return bar; } });
+  SGYR.menubar = Object.freeze({ start, stop, refresh, openPanel: (id) => { if (bar) openPanel(id, null, true); }, ACCENTS, get element() { return bar; } });
 })();

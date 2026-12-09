@@ -9,6 +9,17 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.96 · Minimal menu bar polish
+
+### Fixed
+Checked live in Brave: every menu and panel, light and dark, accent switching, keyboard control, a course page, and switching between Minimal and Full.
+- **Menu items that are links** (Home, My Courses, course pages…) showed in bold, because Schoology's link styling leaked into the menus. Every item is now regular 13 px.
+- **Course names were cut short** ("Organic C…") by long period notes like "Period 1 · Period 2 on Day 2". The Courses menu now shows just the period ("Period 1"), and menus can be a little wider.
+- **The selected appearance and accent color** were marked with a tiny "•". They now use a ✓, like macOS.
+- **No focus box when a panel opens with a click** (it showed on "See all" and "Open Calendar"). Opening a panel from the keyboard still focuses its first control.
+- **Today panel:** "School's out" no longer wraps in a narrow column, and event dates read "Jan 11" instead of splitting as "January / 11".
+- **Settings → More:** the five tab labels no longer wrap (the new Features tab showed as "Feature / s").
+
 ## 2026-12-09 — 1.0.95 · Minimal, reimagined: a Mac-style menu bar
 
 ### Changed

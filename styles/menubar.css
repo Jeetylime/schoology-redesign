@@ -178,7 +178,7 @@ html.sgyr .sgyr-mb__panel {
 
 html.sgyr .sgyr-mb__menu {
   min-width: 230px;
-  max-width: 360px;
+  max-width: 420px;
   max-height: calc(100vh - 36px);
   padding: 5px;
 }
@@ -192,6 +192,8 @@ html.sgyr .sgyr-mb__item {
   padding: 0 9px 0 6px;
   border-radius: 5px;
   color: var(--sgyr-text) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
   text-decoration: none !important;
   white-space: nowrap;
   cursor: default;
@@ -226,6 +228,9 @@ html.sgyr .sgyr-mb__label {
 
 html.sgyr .sgyr-mb__right,
 html.sgyr .sgyr-mb__key {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-left: 14px;
   color: var(--sgyr-text-muted);
   font-size: 12px;
@@ -287,8 +292,8 @@ html.sgyr .sgyr-mb__today-rows { display: flex; flex-direction: column; gap: 4px
 
 html.sgyr .sgyr-mb__line {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) auto;
-  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: baseline;
   padding: 7px 10px;
   border-radius: 8px;
@@ -296,7 +301,7 @@ html.sgyr .sgyr-mb__line {
   font-size: 12.5px;
 }
 
-html.sgyr .sgyr-mb__line-label { color: var(--sgyr-text-muted); font-weight: 600; }
+html.sgyr .sgyr-mb__line-label { color: var(--sgyr-text-muted); font-weight: 600; white-space: nowrap; }
 html.sgyr .sgyr-mb__line-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.sgyr .sgyr-mb__line-time { color: var(--sgyr-text-muted); font-variant-numeric: tabular-nums; }
 
@@ -313,7 +318,7 @@ html.sgyr .sgyr-mb__events { display: flex; flex-direction: column; gap: 2px; }
 
 html.sgyr .sgyr-mb__event {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   gap: 8px;
   padding: 6px 8px;
   border-radius: 6px;
