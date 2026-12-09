@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build self-contained previews of the popup and options pages for testing
+Build a self-contained preview of the toolbar popup for testing
 outside Chrome's extension context (dev aid only).
 
 Inlines every <link rel="stylesheet"> and <script src> and adds a small
@@ -59,7 +59,7 @@ def inline(page: pathlib.Path) -> str:
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in ("popup/popup.html", "options/options.html"):
+    for name in ("popup/popup.html",):
         page = ROOT / name
         target = OUT / (page.stem + "-preview.html")
         target.write_text(inline(page))

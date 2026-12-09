@@ -539,13 +539,11 @@
   }
 
   function openChangelog() {
-    if (SGYR.accountMenu) SGYR.accountMenu.close(false);
-    try { chrome.runtime.sendMessage({ type: 'sgyr:open-options', section: 'whats-new' }); } catch (err) { /* context gone */ }
+    if (SGYR.allSettings) SGYR.allSettings.open('whats-new');
   }
 
   function openOptions() {
-    if (SGYR.accountMenu) SGYR.accountMenu.close(false);
-    try { chrome.runtime.sendMessage({ type: 'sgyr:open-options' }); } catch (err) { SGYR.log.debug('open options failed', err); }
+    if (SGYR.allSettings) SGYR.allSettings.open();
   }
 
   function open(tab) {
@@ -563,5 +561,5 @@
     binding = null;
   }
 
-  SGYR.quickSettings = Object.freeze({ start, stop, open, close, render, openChangelog });
+  SGYR.quickSettings = Object.freeze({ start, stop, open, close, render, openChangelog, openAll: openOptions, menuEditor: menuSection });
 })();

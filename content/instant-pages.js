@@ -40,6 +40,23 @@
 
   let layer = null;
   let captureStop = null;
+  let shownAt = 0;       // when the copy shown on this load was saved
+  let announced = false;
+
+  /** Pop-out beside the account menu (respects the Pop-outs setting). */
+  function popout(item) {
+    if (SGYR.island && SGYR.island.show) SGYR.safe('instant pop-out', () => SGYR.island.show(Object.assign({ tone: 'accent', duration: 3200 }, item)));
+  }
+
+  function ago(at) {
+    const min = Math.round((Date.now() - at) / 60000);
+    if (min < 1) return 'just now';
+    if (min < 60) return min + ' min ago';
+    const hours = Math.round(min / 60);
+    if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+    const days = Math.round(hours / 24);
+    return days + (days === 1 ? ' day ago' : ' days ago');
+  }
 
   function area() {
     try { return chrome.storage.local; } catch (err) { return null; }
@@ -117,6 +134,7 @@
     layer.append(content);
     html.setAttribute('data-sgyr-snap', '');
     html.append(layer);
+    shownAt = snap.at || Date.now();
     mark('sgyr:instant-shown');
   }
 
@@ -184,12 +202,20 @@
     next.unshift({ k: key, at: now, h: sum });
     const evicted = next.splice(MAX_PAGES).map((e) => e.k);
     const stale = index.filter((e) => e && e.k !== key && now - e.at >= MAX_AGE).map((e) => e.k);
+    const updated = !!prev;
     await local.set({
       [key]: { v: 1, at: now, html: markup, bodyClass: document.body.className, width: window.innerWidth, look: SGYR.appearance.signature() },
       [INDEX_KEY]: next
     });
     const gone = evicted.concat(stale);
     if (gone.length) await local.remove(gone);
+    // One pop-out per visit: a page that just opened from its copy already
+    // said so, so a refreshed copy is saved quietly.
+    if (!shownAt) {
+      popout(updated
+        ? { id: 'instant-saved', icon: 'download', text: 'Saved copy updated', sub: 'This page will open instantly next time' }
+        : { id: 'instant-saved', icon: 'download', text: 'Page saved on this device', sub: 'It will open instantly next time' });
+    }
   }
 
   /** Remove every saved page (setting switched off, redesign turned off). */
@@ -208,6 +234,10 @@
   function start(page) {
     const settings = SGYR.state.settings;
     if (!settings || !settings.instantPages || !eligible(page)) return;
+    if (shownAt && !announced) {
+      announced = true;
+      popout({ id: 'instant-loaded', icon: 'sparkle', text: 'Loaded instantly', sub: 'From your saved copy · ' + ago(shownAt) });
+    }
     let cancelled = false;
     const touched = () => { cancelled = true; };
     const opts = { capture: true, passive: true, once: true };

@@ -3,7 +3,7 @@
  *
  *  - Every shortcut needs Ctrl, Alt or Command (no single-character keys,
  *    WCAG 2.1.4); all are remappable and can be turned off together or one by
- *    one in the options page.
+ *    one in All settings → Shortcuts.
  *  - Shortcuts never fire while typing in a text field, except the command
  *    palette, which also stays out of rich-text editors (where Ctrl/Cmd+K
  *    usually means "insert link").

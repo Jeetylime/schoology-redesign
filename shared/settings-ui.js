@@ -1,6 +1,6 @@
 /*
  * Schoology Redesign — settings form binding shared by the popup and the
- * options page.
+ * All settings pop-up.
  *
  * Markup contract (all native controls, so they are accessible by default):
  *   <input type="radio"    data-setting="theme" value="dark">

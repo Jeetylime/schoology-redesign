@@ -1129,5 +1129,5 @@
     }
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, rawUnread, open, close, editMenu, safeLinkUrl, refresh: renderTrigger, invalidate, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, rawUnread, entry: entryOpts, profile: () => profileInfo(), open, close, editMenu, safeLinkUrl, refresh: renderTrigger, invalidate, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();

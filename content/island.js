@@ -355,7 +355,7 @@
   }
 
   function openWhatsNew() {
-    try { chrome.runtime.sendMessage({ type: 'sgyr:open-options', section: 'whats-new' }); } catch (err) { /* context gone */ }
+    if (SGYR.allSettings) SGYR.allSettings.open('whats-new');
   }
 
   /* Dev previews ------------------------------------------------------------ */

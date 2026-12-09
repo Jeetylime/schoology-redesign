@@ -579,7 +579,8 @@
       events.addListener((changes, areaName) => {
         if (areaName !== 'local') return;
         for (const [key, change] of Object.entries(changes)) {
-          if (key === STORAGE_KEY) continue;
+          // Saved pages (instant course pages) are large and read only once.
+          if (key === STORAGE_KEY || key.startsWith('sgyrSnap')) continue;
           if ('newValue' in change) kvCache.set(key, change.newValue);
           else kvCache.set(key, MISSING);
           // Our own write echoes back here; anything else (another tab) means

@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.91-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.92-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -170,10 +170,11 @@ In search: `↑ ↓` move, `Enter` opens, `Shift Enter` opens in a new tab,
   Layout (density, full-width pages, hide Grades / Resources, pop-outs),
   Profile menu, Accessibility and Backup.
 - **Toolbar popup** — on/off and the most-used options.
-- **Options page** (*All settings*) — everything: your school, the shortcut
-  editor, high contrast, backup and restore, What's new, restore original and
-  reset to defaults, plus buttons that open School schedule, Customize
-  courses and the Profile menu editor on Schoology.
+- **All settings** (a pop-up on Schoology: Settings → All settings, the
+  palette, or the toolbar button) — every setting, with search, and a live
+  preview of your profile menu and a course page. Includes your school, the
+  shortcut editor, the profile menu editor, backup and restore, reset,
+  What's new, and buttons for School schedule and Customize courses.
 
 Settings save instantly to `chrome.storage.local` and apply to open tabs
 without reloading.
@@ -217,7 +218,7 @@ content/                         core, page detection, observer, a11y, search,
 content/pages/                   home, courses, assignments, grades, calendar, messages
 styles/                          tokens, themes, layout, components, pages/*
                                  (all scoped to html.sgyr)
-popup/, options/                 settings UI
+popup/                           toolbar popup (quick settings)
 dev/                             tooling (not shipped)
 ```
 
@@ -226,7 +227,7 @@ dev/                             tooling (not shipped)
 | `python3 dev/build-test-bundle.py` | One-file bundle of every content script and stylesheet for trying changes on a live page. |
 | `python3 dev/build-subject-icons.py` | Regenerates `styles/subject-icons.css`. |
 | `python3 dev/build-color-themes.py` | Regenerates `styles/color-themes.css` with contrast checks. |
-| `python3 dev/build-page-preview.py` | Self-contained previews of the popup and options pages. |
+| `python3 dev/build-page-preview.py` | Self-contained preview of the toolbar popup. |
 | `python3 dev/make-icons.py` | Regenerates the toolbar icons. |
 
 **Versioning.** `version` is `1.0.N`, where *N* is the commit count, and

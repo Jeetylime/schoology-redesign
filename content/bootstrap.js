@@ -89,6 +89,7 @@
     SGYR.state.active = false;
     stopPageModules();
     SGYR.safe('palette stop', () => SGYR.palette.stop());
+    SGYR.safe('all settings stop', () => SGYR.allSettings.stop());
     SGYR.safe('notes stop', () => SGYR.notes && SGYR.notes.stop());
     SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
     SGYR.safe('course editor stop', () => SGYR.courseEditor.stop());
@@ -118,18 +119,19 @@
   }
 
   /**
-   * The options page links here for editors that need Schoology itself:
-   * /home#sgyr-open=menu | courses | schedule. Also remembers this site's
-   * address so the options page knows where to send you.
+   * Links from the toolbar popup and old options links land here:
+   * /home#sgyr-open=menu | courses | schedule | settings[-section]. Also remembers this site's
+   * address so the toolbar button knows where to send you.
    */
   function openFromOptions() {
     const kv = SGYR.settingsStore.kv;
     kv.get('sgyrOrigin', '').then((saved) => { if (saved !== location.origin) kv.set('sgyrOrigin', location.origin); }).catch(() => {});
-    const m = /^#sgyr-open=(menu|courses|schedule)$/.exec(location.hash);
+    const m = /^#sgyr-open=(menu|courses|schedule|settings)(?:-([a-z-]{1,20}))?$/.exec(location.hash);
     if (!m) return;
     history.replaceState(history.state, '', location.pathname + location.search);
     setTimeout(() => SGYR.safe('open from options', () => {
-      if (m[1] === 'courses') SGYR.courseEditor.open();
+      if (m[1] === 'settings') SGYR.allSettings.open(m[2]);
+      else if (m[1] === 'courses') SGYR.courseEditor.open();
       else if (m[1] === 'schedule') SGYR.scheduleUI.open();
       else SGYR.accountMenu.editMenu();
     }), 900);
@@ -358,6 +360,16 @@
     SGYR.destinations.load().then(() => {
       if (SGYR.names) SGYR.names.earlyTitle(page);
     }, () => {});
+    // The toolbar button's "All settings" opens the pop-up in this tab.
+    try {
+      chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+        if (!message || message.type !== 'sgyr:open-settings' || sender.id !== chrome.runtime.id) return false;
+        if (!running) { sendResponse({ ok: false }); return false; }
+        SGYR.safe('open settings', () => SGYR.allSettings.open(message.section));
+        sendResponse({ ok: true });
+        return false;
+      });
+    } catch (err) { /* context gone */ }
     // Cmd/Ctrl+K pressed while the page is still loading used to reach
     // Schoology's own search; hold it and open the palette once started.
     window.addEventListener('keydown', (event) => {

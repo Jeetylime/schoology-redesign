@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — controls shared by the popup and the options page.
+ * Schoology Redesign — controls shared by the toolbar popup.
  * These pages put class="sgyr" on <html> so tokens.css/themes.css apply,
  * and content/settings.js applies the user's theme/text settings to them.
  */

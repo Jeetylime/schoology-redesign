@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Schoology Redesign",
   "short_name": "Schoology Redesign",
-  "version": "1.0.91",
-  "version_name": "1.0.91 · 2026-12-09",
+  "version": "1.0.92",
+  "version_name": "1.0.92 · 2026-12-09",
   "description": "A modern, accessible, responsive student interface for Schoology with optional local PowerSchool (ps.wcasd.net) grade sync. Runs strictly on your device — no tracking.",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -25,10 +25,6 @@
       "48": "assets/icons/icon-48.png",
       "128": "assets/icons/icon-128.png"
     }
-  },
-  "options_ui": {
-    "page": "options/options.html",
-    "open_in_tab": true
   },
   "icons": {
     "16": "assets/icons/icon-16.png",
@@ -65,6 +61,7 @@
         "styles/quick-settings.css",
         "styles/schedule-ui.css",
         "styles/quick-settings-panel.css",
+        "styles/all-settings.css",
         "styles/pages/home.css",
         "styles/pages/courses.css",
         "styles/pages/assignments.css",
@@ -103,6 +100,7 @@
         "content/tour.js",
         "content/command-palette.js",
         "content/quick-settings.js",
+        "content/all-settings.js",
         "content/course-editor.js",
         "content/schedule.js",
         "content/schedule-ui.js",

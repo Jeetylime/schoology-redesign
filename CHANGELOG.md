@@ -3,6 +3,46 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-09 — 1.0.92 · All settings, in one pop-up
+
+### Added
+- **All settings is now a pop-up on Schoology.** The separate options page is gone, and every setting lives in one window over the page you're on. Open it from Settings → All settings, the command palette ("All settings"), the toolbar button, or What's new.
+- **Sidebar:** a search box (press `/` to jump to it), the sections with icons, and a master on/off switch for the redesign. The section you're scrolled to is highlighted.
+- **Search** goes across every setting, and also matches related words (e.g. "dark", "dyslexia", "chromebook", "hotkeys").
+  - Matching words are highlighted in the labels, and each section link shows how many results it has. Sections with none fade out.
+  - Enter jumps to the first result. Escape clears the search, and a second Escape closes the pop-up.
+- **Live preview** on the right, with two views:
+  - **Profile menu:** your real avatar, name, four tiles and list.
+  - **Course page:** one of your courses, with folders, a paragraph of text, buttons and a grade.
+  - Both are drawn with the redesign's own styles, so theme, design, background, density, text size, font and spacing changes show as you make them. Editing your tiles and list updates the mock menu immediately.
+- **Sections:** Appearance, Reading, Layout, Profile menu, Today, Grades (PowerSchool), School & courses, Accessibility, Performance, Shortcuts, Backup & reset, What's new, and Privacy & fonts.
+  - New here: the design themes are shown as small mock thumbnails in each theme's own colors.
+  - Moved in from the old options page: the letter spacing, responsive navigation and instant pages settings, the school picker, the keyboard shortcut recorder, reset with an inline confirmation, Developer logging, the release notes, and the privacy and fonts notes.
+- **Instant course pages pop-outs:** "Page saved on this device" (or "Saved copy updated") when a page is saved, and "Loaded instantly · From your saved copy · 5 min ago" when a page opens from its copy.
+  - At most one per visit. They follow your Pop-outs setting.
+
+### Changed
+- The toolbar popup's **All settings** opens the pop-up in the current Schoology tab. On any other tab, it opens Schoology with the pop-up showing (`/home#sgyr-open=settings`).
+- The "Updated to…" pop-out, What's new and the palette's settings command now open the pop-up instead of the options page.
+- The manifest no longer has `options_ui`, so the extension has no "Options" page or menu item.
+
+### Fixed
+- Instant course pages: every Schoology tab kept a copy of each saved page in memory whenever one was saved (the shared storage watcher cached all keys). Saved pages are now skipped there.
+
+### Responsive and performance
+- Three columns on wide windows. The preview hides below 1080 px, and below 720 px the pop-up becomes a single column with the sections scrolling sideways.
+- Balanced and Minimal modes drop the backdrop blur and animations. Reduce motion turns off the entrance animation and smooth scrolling. Older release notes are drawn only when opened.
+
+### Notes
+- Not yet verified in the browser. The code passes syntax, manifest and CSS checks, but the pop-up hasn't been opened live yet. That needs a reload of the extension.
+
+### For developers
+- New `content/all-settings.js` (`SGYR.allSettings.open(section?) / close / stop / isOpen`) and `styles/all-settings.css`.
+- `SGYR.quickSettings.menuEditor()` (the profile menu editor, embedded in the pop-up). `SGYR.accountMenu.entry(key)` and `.profile()` for the preview.
+- The service worker serves `CHANGELOG.md` (`sgyr:changelog`), and turns `sgyr:open-options` into opening Schoology with the pop-up.
+- Content scripts accept `sgyr:open-settings` from the toolbar popup.
+- `options/` was removed. `dev/build-page-preview.py` now builds only the popup preview.
+
 ## 2026-12-09 — 1.0.91 · Instant course pages
 
 ### Added

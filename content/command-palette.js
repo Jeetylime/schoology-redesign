@@ -175,16 +175,10 @@
       {
         id: 'action-settings',
         group: 'Actions',
-        title: 'Open Schoology Redesign settings',
+        title: 'All settings',
         icon: 'sliders',
-        keywords: 'options preferences text size font accessibility',
-        run: () => {
-          try {
-            chrome.runtime.sendMessage({ type: 'sgyr:open-options' });
-          } catch (err) {
-            SGYR.log.debug('Could not open settings', err);
-          }
-        }
+        keywords: 'options preferences settings text size font accessibility theme shortcuts backup',
+        run: () => SGYR.allSettings && SGYR.allSettings.open()
       },
       {
         id: 'action-restore',

@@ -27,8 +27,20 @@
     }
   });
 
-  document.getElementById('open-options').addEventListener('click', () => {
-    chrome.runtime.openOptionsPage();
+  // All settings is a pop-up on Schoology: open it in this tab when it's
+  // Schoology, otherwise open Schoology with it showing.
+  document.getElementById('open-options').addEventListener('click', async () => {
+    let shown = false;
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab && tab.id !== undefined) {
+        const res = await chrome.tabs.sendMessage(tab.id, { type: 'sgyr:open-settings' });
+        shown = !!(res && res.ok);
+      }
+    } catch (err) { shown = false; }
+    if (!shown) {
+      try { await chrome.runtime.sendMessage({ type: 'sgyr:open-options' }); } catch (err) { /* worker asleep */ }
+    }
     window.close();
   });
 })();
