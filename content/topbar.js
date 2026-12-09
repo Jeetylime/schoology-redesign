@@ -6,9 +6,9 @@
  * Day) and the avatar against the window edge, with nothing in between. This
  * gathers the redesign's controls into one group on the right, lined up with
  * the page content:
- *   [ Day 1 · Period 3 · 12 min left ]  [ 🔍 Search  ⌘K ]  [ avatar ]
+ *   [ Day 1 · Period 3 · 12 min left ]  [ avatar ]
  * The Day badge (schedule-ui.js) and the avatar menu (account-menu.js) are
- * moved into the group; Search opens the command palette.
+ * moved into the group. (Search is in the avatar menu; ⌘K opens it.)
  */
 (() => {
   'use strict';
@@ -16,20 +16,13 @@
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.topbar) return;
 
-  const { h, icon } = SGYR.dom;
+  const { h } = SGYR.dom;
 
   let wrap = null;
-  let search = null;
   let raf = 0;
   let ro = null;
   let lastTop = '';
   let lastRight = '';
-
-  function keyLabel() {
-    const s = SGYR.state.settings || {};
-    const combo = s.shortcutsEnabled && s.shortcuts && s.shortcuts.palette;
-    return combo ? SGYR.settingsStore.shortcuts.comboKeys(combo).join('') : '';
-  }
 
   function nav() {
     return document.querySelector('#header nav[aria-label="Header Navigation"]');
@@ -58,7 +51,7 @@
     if (!wrap) return;
     const day = document.getElementById('sgyr-day');
     const am = document.getElementById('sgyr-am');
-    if (day && day.parentElement !== wrap) wrap.insertBefore(day, search);
+    if (day && day.parentElement !== wrap) wrap.prepend(day);
     if (am && am.parentElement !== wrap) wrap.append(am);
   }
 
@@ -66,14 +59,7 @@
     if (wrap || SGYR.minimal()) return;
     const header = document.getElementById('header');
     if (!header || !nav()) return;
-    const key = keyLabel();
-    search = h('button', {
-      type: 'button',
-      class: 'sgyr-tb-search',
-      'aria-label': 'Search Schoology' + (key ? ' (' + key + ')' : ''),
-      on: { click: () => SGYR.palette && SGYR.palette.open(true) }
-    }, icon('search', { size: 15 }), h('span', { class: 'sgyr-tb-search__text' }, 'Search'), key ? h('kbd', { class: 'sgyr-tb-search__key' }, key) : null);
-    wrap = SGYR.dom.owned(h('div', { id: 'sgyr-tb', class: 'sgyr-tb' }, search));
+    wrap = SGYR.dom.owned(h('div', { id: 'sgyr-tb', class: 'sgyr-tb' }));
     header.before(wrap);
     adopt();
     document.documentElement.setAttribute('data-sgyr-topbar', 'on');
@@ -92,7 +78,6 @@
     document.documentElement.removeAttribute('data-sgyr-topbar');
     if (wrap) wrap.remove();
     wrap = null;
-    search = null;
     lastTop = '';
     lastRight = '';
   }

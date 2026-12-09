@@ -9,6 +9,18 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.99 · A really slim top bar
+
+### Changed
+- **Removed the Search box from the top bar.** It repeated the search in your profile menu, which ⌘K already opens.
+- **The top bar is now about 45 px tall** (it was 61). The logo, Courses/Groups buttons and the Day badge are a little smaller to fit. On the right are just the Day badge (with the current class) and your avatar, lined up with the page content.
+
+### Fixed
+- **The bar never actually got shorter.** Schoology fixes its header, nav, list, items and the Courses/Groups buttons at 60 px, so the 52 px setting in 1.0.97 changed nothing.
+  - The redesign now sets the height on all of them. The outer header rule uses a more specific selector, because Schoology's equally specific rule loads later.
+  - Checked on the live Home page: the bar is 45 px, everything is centered in it, and the Courses dropdown opens just below it.
+  - Phone widths keep the 60 px bar that Schoology's narrow layout needs.
+
 ## 2026-12-09 — 1.0.98 · One search box
 
 ### Changed
