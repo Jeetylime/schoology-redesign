@@ -3,6 +3,20 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-09 — 1.0.88 · No more flash of plain Schoology
+
+### Fixed
+- Opening a course (or any page) could show plain Schoology for a second or two before the redesign appeared. The theme waited for settings from extension storage, and that read was tied to 11 other saved-data reads. When it ran past 400 ms, a safety timer revealed the unstyled page.
+- The last applied look (theme, design, accent, density, font, text size and the other appearance options) is now kept in the site's own localStorage, which reads instantly. It is restored before the first paint, so every page is themed from its very first frame. Real settings load right after and correct anything that changed.
+  - Only appearance values are stored, never courses or personal data. Every value is checked against a strict pattern before use, and unknown attributes are ignored.
+  - The light/dark scheme is recomputed from the system setting when the theme is "System".
+- Applying the theme no longer waits on the other saved-data reads; they still run alongside it.
+- On the very first visit, before any look has been saved, the page stays hidden for up to 1.2 s (was 400 ms) while settings load.
+- Turning the redesign off removes the saved look, so later page loads stay plain.
+
+### For developers
+- `SGYR.appearance.remember()`, `recall()` and `forget()` in `content/settings.js`. Bootstrap calls `recall()` at document_start and `remember()` after every `apply()`.
+
 ## 2026-12-08 — 1.0.87 · Performance audit: snappier everywhere
 
 ### How this was measured

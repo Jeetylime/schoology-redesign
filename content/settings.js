@@ -112,6 +112,58 @@
     return dark ? 'dark' : 'light';
   }
 
+  /*
+   * Instant first paint. Extension storage is asynchronous and can take
+   * hundreds of milliseconds on a busy page load, long enough for plain
+   * Schoology to show. The page's own localStorage reads synchronously at
+   * document_start, so the last applied look is kept there and restored
+   * before the first paint; the real settings then confirm or correct it.
+   * Only appearance attributes are stored, never courses or personal data.
+   */
+  const SNAP_KEY = 'sgyrLook';
+  const SNAP_ATTRS = Object.values(ATTRS).concat(['data-sgyr-scheme', 'data-sgyr-contrast']);
+  const SAFE_VALUE = /^[\w.-]{1,40}$/;
+
+  function remember() {
+    const html = rootEl();
+    if (!html) return;
+    const attrs = {};
+    for (const name of SNAP_ATTRS) {
+      const value = html.getAttribute(name);
+      if (value !== null) attrs[name] = value;
+    }
+    const scale = html.style.getPropertyValue('--sgyr-text-scale').trim();
+    const json = JSON.stringify({ v: 1, attrs, scale });
+    try {
+      if (localStorage.getItem(SNAP_KEY) !== json) localStorage.setItem(SNAP_KEY, json);
+    } catch (err) { /* storage blocked */ }
+  }
+
+  function forget() {
+    try { localStorage.removeItem(SNAP_KEY); } catch (err) { /* storage blocked */ }
+  }
+
+  /** Re-apply the remembered look. Returns false when there is none. */
+  function recall() {
+    const html = rootEl();
+    if (!html) return false;
+    let snap = null;
+    try { snap = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null'); } catch (err) { snap = null; }
+    if (!snap || snap.v !== 1 || !snap.attrs || typeof snap.attrs !== 'object') return false;
+    for (const name of SNAP_ATTRS) {
+      const value = snap.attrs[name];
+      if (typeof value === 'string' && SAFE_VALUE.test(value)) html.setAttribute(name, value);
+    }
+    const theme = html.getAttribute(ATTRS.theme);
+    if (theme !== 'light' && theme !== 'dark' && globalThis.matchMedia) {
+      html.setAttribute('data-sgyr-scheme', globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+    if (typeof snap.scale === 'string' && /^\d{1,2}(\.\d{1,4})?$/.test(snap.scale)) {
+      html.style.setProperty('--sgyr-text-scale', snap.scale);
+    }
+    return true;
+  }
+
   /** Set or clear a page-level state flag, e.g. data-sgyr-home-todo="replaced". */
   function setFlag(name, value) {
     const html = rootEl();
@@ -121,5 +173,5 @@
     else html.setAttribute(attr, String(value));
   }
 
-  SGYR.appearance = Object.freeze({ ROOT_CLASS, PENDING_CLASS, apply, activate, clear, effectiveScheme, setFlag });
+  SGYR.appearance = Object.freeze({ ROOT_CLASS, PENDING_CLASS, apply, activate, clear, effectiveScheme, setFlag, remember, recall, forget });
 })();

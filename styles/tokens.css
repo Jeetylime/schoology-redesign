@@ -197,8 +197,8 @@ html.sgyr[data-sgyr-reading-width="full"] {
   --sgyr-reading-width: none;
 }
 
-/* Hide the page for the few milliseconds settings take to load (removed by
-   script; a 400 ms timer always removes it). */
+/* First visit only (no remembered look yet): hide the page until settings
+   load. Removed by script; a 1.2 s timer always removes it. */
 html.sgyr-pending:not(.sgyr) {
   visibility: hidden !important;
 }

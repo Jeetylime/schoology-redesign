@@ -3,8 +3,10 @@
  *
  * document_start
  *   1. Classify the URL. Evaluation and sign-in pages: stop here, touch nothing.
- *   2. Add `sgyr-pending` to <html> (hides the page for the few milliseconds
- *      settings take to load; a 400 ms timer always removes it).
+ *   2. Restore the last applied look from localStorage (synchronous), so the
+ *      first paint is already themed. First visit only: add `sgyr-pending`
+ *      to <html> instead (hides the page until settings load; a 1.2 s timer
+ *      always removes it).
  *   3. Load settings. Enabled → add `sgyr` + appearance attributes (CSS is
  *      already injected, so the redesign paints first time). Disabled → clear.
  * DOMContentLoaded
@@ -27,7 +29,7 @@
   // Page modules (content/pages/*.js) load before this file and push
   // themselves onto SGYR.pages.
   const PAGE_MODULES = (SGYR.pages = SGYR.pages || []);
-  const PENDING_TIMEOUT = 400;
+  const PENDING_TIMEOUT = 1200;
   const WARM_KEYS = ['sgyrFeedCache', 'sgyrGradeCache', 'sgyrGradeTrend', 'sgyrGradeItems', 'sgyrGradeRecent', 'sgyrPsTrends', 'sgyrPowerSchoolScores', 'sgyrGroups', 'sgyrRecent', 'sgyrMaterials', 'sgyrToday', 'sgyrTodayV', 'sgyrFirstName', 'sgyrNotes', 'sgyrIsland', 'sgyrProfileLinks'];
 
   let running = false;
@@ -208,6 +210,7 @@
     if (orphaned) return;
     SGYR.state.settings = next;
     if (!next.enabled) {
+      SGYR.appearance.forget();
       standDown('turned off in settings');
       return;
     }
@@ -218,6 +221,7 @@
       whenRoot(() => {
         SGYR.appearance.apply(next);
         SGYR.appearance.activate();
+        SGYR.appearance.remember();
         setPageFlags(page);
       });
       SGYR.dom.onReady(startSession);
@@ -225,6 +229,7 @@
       return;
     }
     SGYR.appearance.apply(next);
+    SGYR.appearance.remember();
     if (JSON.stringify(next.courseOverrides) !== JSON.stringify(prev.courseOverrides)) {
       SGYR.safe('course prefs: menus', () => SGYR.headerMenus.refresh());
       SGYR.safe('course prefs: navMenus', () => SGYR.navMenus && SGYR.navMenus.invalidate());
@@ -288,29 +293,39 @@
     SGYR.state.page = page;
     if (page.type === 'excluded') return; // Never touch evaluation or sign-in pages.
 
+    // Paint the redesign from the first frame: restore the last applied look
+    // synchronously (see appearance.recall). Only a first-ever visit falls
+    // back to hiding the page until settings arrive.
     whenRoot((html) => {
+      if (SGYR.appearance.recall()) {
+        SGYR.appearance.activate();
+        setPageFlags(page);
+        return;
+      }
       html.classList.add(SGYR.appearance.PENDING_CLASS);
       pendingTimer = setTimeout(() => html.classList.remove(SGYR.appearance.PENDING_CLASS), PENDING_TIMEOUT);
     });
 
-    const [settings] = await Promise.all([
-      SGYR.settingsStore.load(),
-      SGYR.settingsStore.kv.prefetch(['sgyrDirectory', 'sgyrTiles', 'sgyrMenuList', 'sgyrProfileName', 'sgyrOrigin', 'sgyrUi', 'sgyrDoneItems', 'sgyrReads', 'sgyrDueCache', 'sgyrTour', 'sgyrPowerSchool'])
-    ]);
+    // Saved data is read alongside, but the look never waits for it.
+    const prefetched = SGYR.settingsStore.kv.prefetch(['sgyrDirectory', 'sgyrTiles', 'sgyrMenuList', 'sgyrProfileName', 'sgyrOrigin', 'sgyrUi', 'sgyrDoneItems', 'sgyrReads', 'sgyrDueCache', 'sgyrTour', 'sgyrPowerSchool']).catch(() => {});
+    const settings = await SGYR.settingsStore.load();
     SGYR.state.settings = settings;
     unsubscribeSettings = SGYR.settingsStore.onChange(onSettingsChange);
     watchForOrphaning();
 
     if (!settings.enabled) {
+      SGYR.appearance.forget();
       standDown();
       return;
     }
     whenRoot(() => {
       SGYR.appearance.apply(settings);
       SGYR.appearance.activate();
+      SGYR.appearance.remember();
       setPageFlags(page);
       clearTimeout(pendingTimer);
     });
+    await prefetched;
     // Course list ready before page modules start (course names, icons and
     // the icon tile then render without a visible swap). Also simplify course
     // tab titles immediately without waiting for DOMContentLoaded.
