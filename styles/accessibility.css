@@ -69,7 +69,9 @@ html.sgyr [tabindex="-1"]:not(#sgyr-s):focus:not(:focus-visible) {
 html.sgyr .sgyr-palette__input:focus-visible,
 html.sgyr #sgyr-am .sgyr-am__search-input:focus-visible,
 html.sgyr #sgyr-am .sgyr-am-search__input:focus-visible,
-html.sgyr .sgyr-nm .sgyr-nm__filter-input:focus-visible {
+html.sgyr .sgyr-nm .sgyr-nm__filter-input:focus-visible,
+html.sgyr #sgyr-as .sgyr-as__search-input:focus-visible,
+html.sgyr .sgyr-me .sgyr-me__search:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }

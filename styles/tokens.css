@@ -208,8 +208,9 @@ html.sgyr-pending:not(.sgyr) {
    page modules back until DOMContentLoaded, often a second or more after
    first paint, and the half-built page in between looks like plain
    Schoology. Bootstrap sets data-sgyr-shown when done (a timer always sets
-   it); turning the redesign off removes html.sgyr, so nothing stays hidden. */
-html.sgyr:not([data-sgyr-shown]) body {
+   it); turning the redesign off removes html.sgyr, so nothing stays hidden.
+   Only Schoology pages (data-sgyr-page): never the toolbar popup. */
+html.sgyr[data-sgyr-page]:not([data-sgyr-shown]) body {
   visibility: hidden !important;
 }
 

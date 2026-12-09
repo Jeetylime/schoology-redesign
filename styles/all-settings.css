@@ -697,7 +697,7 @@ html.sgyr .sgyr-as__design-vibe { color: var(--sgyr-text-muted); font-size: 11px
 
 /* Embedded profile-menu editor (content/quick-settings.js) ---------------------- */
 
-html.sgyr .sgyr-as__embed { padding: 6px 18px 16px; }
+html.sgyr .sgyr-as__embed { padding: 4px 18px 16px; }
 html.sgyr .sgyr-as__embed > .sgyr-qs__card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 html.sgyr .sgyr-as__embed .sgyr-qs__section-title { display: none; }
 

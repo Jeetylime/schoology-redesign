@@ -145,11 +145,9 @@
   }
 
   function profileMenu() {
-    const QS = SGYR.quickSettings;
-    const editor = QS && QS.menuEditor ? QS.menuEditor() : null;
+    const editor = SGYR.menuEditor ? SGYR.menuEditor.create() : null;
     return [
-      note('Pick the four tiles and the list in your profile menu. The preview on the right updates as you go.'),
-      editor ? h('div', { class: 'sgyr-as__embed', 'data-find': norm('profile menu tiles list pinned custom link reorder avatar') }, editor) : note('Open the profile menu to edit it.')
+      editor ? h('div', { class: 'sgyr-as__embed', 'data-find': norm('profile menu tiles list pinned custom link reorder avatar add remove') }, editor) : note('Open the profile menu to edit it.')
     ];
   }
 
@@ -434,7 +432,7 @@
     { id: 'appearance', title: 'Appearance', icon: 'sun', desc: 'Theme, design and background.', build: appearance },
     { id: 'reading', title: 'Reading', icon: 'type', desc: 'Text size, font and spacing.', build: reading },
     { id: 'layout', title: 'Layout', icon: 'grid', desc: 'Density, pages and what’s in the top bar.', build: layout },
-    { id: 'menu', title: 'Profile menu', icon: 'user', desc: 'Tiles and the list under your avatar.', build: profileMenu },
+    { id: 'menu', title: 'Profile menu', icon: 'user', desc: 'What’s in the menu under your avatar. The preview updates as you go.', build: profileMenu },
     { id: 'today', title: 'Today', icon: 'sunrise', desc: 'Your widget dashboard.', build: today, skip: () => SGYR.minimal && SGYR.minimal() },
     { id: 'grades', title: 'Grades', icon: 'award', desc: 'Optional PowerSchool sync.', build: grades },
     { id: 'school', title: 'School & courses', icon: 'calendar', desc: 'Bell schedule, Day rotation and your courses.', build: school },
@@ -608,7 +606,7 @@
     });
 
     navEl = h('nav', { class: 'sgyr-as__nav', 'aria-label': 'Settings sections' },
-      sections.map((s) => h('button', { type: 'button', class: 'sgyr-as__nav-item', 'data-goto': s.id, on: { click: () => goto(s.id, true) } },
+      sections.map((s) => h('button', { type: 'button', class: 'sgyr-as__nav-item', 'data-goto': s.id, on: { click: () => goto(s.id, true), mousedown: (event) => event.preventDefault() } },
         icon(s.icon, { size: 16 }), h('span', null, s.title), h('span', { class: 'sgyr-as__nav-count' }))));
 
     const enabledId = uid('enabled');

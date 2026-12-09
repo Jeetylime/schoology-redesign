@@ -3,6 +3,29 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-09 — 1.0.93 · New profile menu editor, popup fix
+
+### Fixed
+- **Toolbar popup was blank.** It showed only a dark box, so the redesign couldn't be turned back on from it.
+  - Cause: the 1.0.89 rule that hides a page until the redesign has built it also matched the popup, which uses the same stylesheet but never marks itself as built.
+  - The rule now applies only to Schoology pages (`html.sgyr[data-sgyr-page]`), and the popup marks itself as shown.
+- **All settings search box:** removed the extra rectangle around the text field when it's focused. The search pill's own glow shows focus instead.
+- Clicking a section in the All settings sidebar no longer leaves a focus box. Keyboard focus still shows one.
+
+### Changed
+- **New profile menu editor**, the same in Settings → Menu and All settings → Profile menu. It looks like the menu it edits:
+  - **Tiles** are drawn like the real tiles (2 × 2, with their icons). Hover shows "Change"; clicking opens a picker below.
+  - **The picker** has a search box and items grouped into Menu, Pages, Quick actions and Your courses, each with its icon. Enter picks the first match and Escape closes it.
+  - In the picker, the tile's current choice is ticked. Picking an item that's already another tile swaps the two, and those items are marked "Swap".
+  - **List rows** are drawn like the real menu rows. Drag to reorder, with a line showing where a row will land. Up, down and remove buttons appear on hover or keyboard focus, and always show on touch screens.
+  - Settings shows "Always here" instead of a remove button, so the menu can't lose its way back to settings.
+  - **Add an item** (a dashed button) opens the picker with two tabs. "Pages & actions" lists only items not already in the list. "Custom link" has a label, an address and a grid of icons.
+  - **Reset to default** is at the bottom.
+  - In All settings the live preview updates as you edit, and changes made in another tab redraw the editor.
+
+### For developers
+- New `content/menu-editor.js` (`SGYR.menuEditor.create({ compact })`) and `styles/menu-editor.css`. The old editor in `quick-settings.js` is kept only as a fallback.
+
 ## 2026-12-09 — 1.0.92 · All settings, in one pop-up
 
 ### Added

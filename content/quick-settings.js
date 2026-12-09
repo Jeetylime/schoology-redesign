@@ -428,7 +428,9 @@
           todayExtras)
       ].filter(Boolean),
       menu: [
-        menuSection()
+        h('section', { class: 'sgyr-qs__card sgyr-qs-menu' },
+          h('h3', { class: 'sgyr-qs__section-title' }, 'Profile menu'),
+          SGYR.menuEditor ? SGYR.menuEditor.create({ compact: true }) : menuSection())
       ],
       more: [
         card('Accessibility',
