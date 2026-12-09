@@ -9,6 +9,11 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.98 · One search box
+
+### Changed
+- **Removed the "Jump to… ⌘K" box from Home.** Search now lives in one place: the top bar (or Minimal's menu bar). The shortcut works the same everywhere. Home's Calendar and Grades buttons stay.
+
 ## 2026-12-09 — 1.0.97 · A slimmer, smarter top bar
 
 ### Changed
