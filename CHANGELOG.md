@@ -1,7 +1,34 @@
 # Changelog
 
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
-the commit number (set automatically by the pre-commit hook).
+the commit number (set automatically by the pre-commit hook). Releases are
+grouped by topic under `#` headings, each with a one-line summary; every
+release is a `##` heading inside its group, newest first.
+
+# Instant pages & All settings
+
+Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
+
+## 2026-12-09 — 1.0.94 · Settings that make sense, changelog by topic
+
+### Changed
+- **Settings in the profile menu are reorganized** so every option is where you'd look for it. There are now five tabs instead of four:
+  - **Look:** Theme (Auto/Light/Dark/Contrast, design theme, background) and Text (size, font, line spacing, text width).
+  - **Layout:** Pages (density, full-width course pages, instant course pages) and Top bar (hide Grades, hide Resources).
+  - **Features** (new tab): Today, Helpers (Quick Notes button, pop-outs) and PowerSchool.
+  - **Menu:** the profile menu editor.
+  - **More:** Performance (Mode), Accessibility, Backup and About.
+- **What moved:**
+  - Mode went from Layout to More → Performance.
+  - Today, Quick Notes and pop-outs went from Layout to Features.
+  - PowerSchool went from More to Features.
+  - Instant course pages is now in the menu, not only in All settings.
+- **All settings matches:**
+  - The new **Features** section (Today, Quick Notes, pop-outs) replaces the Today section, and Layout keeps only layout settings.
+  - The sections run in the same order as the menu's tabs.
+- **The changelog is grouped by topic.** Releases sit under seven headings (for example "Grades: PowerSchool, insights & What-if"), each with a one-line summary.
+  - In All settings → What's new, a **By topic / All releases** switch shows either the grouped view or every release in one list, newest first. Your choice is remembered.
+  - In By topic, each group shows its version range and release count, and the newest group starts open.
 
 ## 2026-12-09 — 1.0.93 · New profile menu editor, popup fix
 
@@ -144,6 +171,10 @@ the commit number (set automatically by the pre-commit hook).
 
 ### For developers
 - `SGYR.appearance.remember()`, `recall()` and `forget()` in `content/settings.js`. Bootstrap calls `recall()` at document_start and `remember()` after every `apply()`.
+
+# Speed & security audit
+
+A full performance audit (faster restyles, no start-up layouts, instant menus) and a security pass that also split the largest files.
 
 ## 2026-12-08 — 1.0.87 · Performance audit: snappier everywhere
 
@@ -294,6 +325,10 @@ the commit number (set automatically by the pre-commit hook).
 ### Performance
 - The Grades page observer ignores changes inside the extension's own panels, so opening filters, what-if or insights no longer re-syncs every course.
 
+# Quick Notes & design themes
+
+Quick Notes in the profile menu and on courses and assignments, plus eight design themes with their own personality.
+
 ## 2026-12-08 — 1.0.85 · Quick Notes Profile Menu Flyout
 
 ### Profile Menu Flyout
@@ -353,6 +388,10 @@ the commit number (set automatically by the pre-commit hook).
   - **Soft Blossom** (`blossom`) — extra-rounded pastel rose surfaces
   - **Midnight Neon** (`cyber`) — deep violet dark theme & subtle glow accents
   - **Nordic Calm** (`nordic`) — cool mist surfaces & ultra-flat cards
+
+# Grades: PowerSchool, insights & What-if
+
+Optional PowerSchool sync for official grades and assignments, Grade Insights, the What-if simulator, sortable assignments and grade-drop warnings.
 
 ## 2026-12-08 — 1.0.78 · Grade Insights & Split-Screen Material Reader
 
@@ -529,6 +568,10 @@ the commit number (set automatically by the pre-commit hook).
   page with live sync status, manual sync, quick link to `ps.wcasd.net`, and
   a clear-cache action.
 
+# Minimal mode & profile menu
+
+A compact, keyboard-first Minimal mode, a faster and cleaner profile menu, and speed and quality-of-life fixes.
+
 ## 2026-12-07 — 1.0.63 · Disable Today mode
 
 ### Added
@@ -620,6 +663,10 @@ the commit number (set automatically by the pre-commit hook).
   (the one-column layout is Home only); profile-menu tiles are readable
   two-column text buttons instead of tiny clipped boxes; the settings
   footer wraps cleanly.
+
+# Today, performance & the calendar
+
+The Today widget dashboard, performance profiles for school Chromebooks, compact top-bar menus, and the district calendar with Day rotation.
 
 ## 2026-12-05 — 1.0.55
 
@@ -788,6 +835,10 @@ the commit number (set automatically by the pre-commit hook).
 
 ### Changed
 - Calendar export skips the calendar's days off and uses half-day times.
+
+# Foundations
+
+The first releases: the home dashboard, search palette, account menu, simpler course names and subject icons, and your school's schedule.
 
 ## 2026-12-04 — 1.0.44 (full test pass)
 

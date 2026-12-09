@@ -150,7 +150,7 @@ html.sgyr .sgyr-qs__head .sgyr-qs__title {
 
 html.sgyr .sgyr-qs__tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--sgyr-divider);

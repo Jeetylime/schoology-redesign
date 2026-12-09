@@ -1124,3 +1124,81 @@ html.sgyr .sgyr-as-mock__grade {
   html.sgyr .sgyr-as__row { flex-direction: column; align-items: stretch; }
   html.sgyr .sgyr-as__designs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* What's new: topic groups and the By topic / All releases switch -------------- */
+
+html.sgyr .sgyr-as__cl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+}
+
+html.sgyr .sgyr-as__cl-modes { min-width: 220px; }
+
+html.sgyr details.sgyr-as__topic {
+  margin: 0 0 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 14px;
+  background: var(--sgyr-surface-2);
+  overflow: hidden;
+}
+
+html.sgyr .sgyr-as__topic-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 12px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-as__topic-head::-webkit-details-marker { display: none; }
+html.sgyr .sgyr-as__topic-head:hover { background: var(--sgyr-surface-3); }
+
+html.sgyr .sgyr-as__topic-title {
+  color: var(--sgyr-text);
+  font-size: 14.5px;
+  font-weight: var(--sgyr-weight-bold);
+}
+
+html.sgyr .sgyr-as__topic-title::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 10px 2px 2px;
+  border-right: 2px solid var(--sgyr-text-muted);
+  border-bottom: 2px solid var(--sgyr-text-muted);
+  transform: rotate(-45deg);
+  transition: transform 140ms ease;
+}
+
+html.sgyr details.sgyr-as__topic[open] .sgyr-as__topic-title::before { transform: rotate(45deg); }
+
+html.sgyr .sgyr-as__topic-meta {
+  align-self: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--sgyr-accent-soft);
+  color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
+  font-size: 11.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-as__topic-summary {
+  grid-column: 1 / -1;
+  padding-left: 21px;
+  color: var(--sgyr-text-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+html.sgyr .sgyr-as__topic-body {
+  padding: 2px 14px 10px 35px;
+  border-top: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface);
+}

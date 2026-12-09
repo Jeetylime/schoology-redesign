@@ -3,8 +3,8 @@
  *
  * The settings live inside the account menu panel (content/account-menu.js):
  * choosing Settings slides the menu over to this view, in the same panel,
- * and Back slides it home. Organized into four focused tabs (Look, Layout,
- * Menu, More) with grouped cards; controls are bound by shared/settings-ui.js
+ * and Back slides it home. Organized into five tabs (Look, Layout,
+ * Features, Menu, More) with grouped cards; controls are bound by shared/settings-ui.js
  * so every change saves at once and applies live.
  *
  * SGYR.quickSettings.open() keeps working for the palette and shortcuts:
@@ -30,9 +30,12 @@
   ];
   const SURFACES = [['default', 'Default'], ['neutral', 'Neutral gray'], ['warm', 'Warm'], ['slate', 'Slate blue'], ['midnight', 'Midnight'], ['black', 'True black']];
 
+  // Look: how it looks · Layout: how pages are laid out · Features: the
+  // extra tools · Menu: this menu · More: speed, accessibility, backup.
   const TABS = [
     { id: 'look', label: 'Look' },
     { id: 'layout', label: 'Layout' },
+    { id: 'features', label: 'Features' },
     { id: 'menu', label: 'Menu' },
     { id: 'more', label: 'More' }
   ];
@@ -387,7 +390,7 @@
 
     const panels = {
       look: [
-        card('Theme & style',
+        card('Theme',
           segmented('sgyr-qs-theme', 'theme', 'Theme', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['contrast', 'Contrast']]),
           h('fieldset', { class: 'sgyr-qs__group' },
             h('legend', { class: 'sgyr-qs__label' }, 'Design theme'),
@@ -399,7 +402,7 @@
                   h('span', { class: 'sgyr-qs__design-name' }, label),
                   h('span', { class: 'sgyr-qs__design-vibe' }, vibe)))))),
           select('sgyr-qs-surface', 'surfaceStyle', 'Background', SURFACES)),
-        card('Reading',
+        card('Text',
           h('div', { class: 'sgyr-qs__row' },
             h('span', { id: 'sgyr-qs-size', class: 'sgyr-qs__label' }, 'Text size'),
             h('div', { class: 'sgyr-qs__stepper', 'data-stepper': 'textScale', role: 'group', 'aria-labelledby': 'sgyr-qs-size' },
@@ -411,21 +414,26 @@
           select('sgyr-qs-width', 'readingWidth', 'Text width', [['narrow', 'Narrow'], ['standard', 'Standard'], ['wide', 'Wide'], ['full', 'Full']]))
       ],
       layout: [
-        card('Mode',
-          segmented('sgyr-qs-perf', 'performance', 'Performance', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Balanced'], ['minimal', 'Minimal']]),
-          perfHint),
-        card('Workspace',
+        card('Pages',
           segmented('sgyr-qs-density', 'density', 'Density', [['comfortable', 'Roomy'], ['standard', 'Standard'], ['compact', 'Compact']]),
           h('div', { class: 'sgyr-qs__switches' },
             toggle('sgyr-qs-wide', 'wideCourses', 'Full-width course pages', 'Course and assignment pages fill the window'),
-            toggle('sgyr-qs-hide-grades', 'hideHeaderGrades', 'Hide Grades in the header', 'Grades moves into this menu'),
-            toggle('sgyr-qs-hide-resources', 'hideHeaderResources', 'Hide Resources in the header', 'Resources moves into this menu'),
-            toggle('sgyr-qs-notes-btn', 'notesButton', 'Floating Quick Notes button', 'Bottom-right button (still available in profile menu & Alt+Shift+N)')),
-          minimal ? null : segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
+            toggle('sgyr-qs-instant', 'instantPages', 'Instant course pages', 'Show the last saved view while a course loads'))),
+        card('Top bar',
+          h('div', { class: 'sgyr-qs__switches' },
+            toggle('sgyr-qs-hide-grades', 'hideHeaderGrades', 'Hide Grades', 'It stays in this menu'),
+            toggle('sgyr-qs-hide-resources', 'hideHeaderResources', 'Hide Resources', 'It stays in this menu')))
+      ],
+      features: [
         minimal ? null : card('Today',
           segmented('sgyr-qs-today', 'todayMode', 'Show Today', [['off', 'Off'], ['separate', 'On its own'], ['home', 'Instead of Home']]),
           todayHint,
-          todayExtras)
+          todayExtras),
+        card('Helpers',
+          h('div', { class: 'sgyr-qs__switches' },
+            toggle('sgyr-qs-notes-btn', 'notesButton', 'Quick Notes button', 'Floating button, bottom right (also Alt+Shift+N)')),
+          minimal ? null : segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
+        powerschoolSection()
       ].filter(Boolean),
       menu: [
         h('section', { class: 'sgyr-qs__card sgyr-qs-menu' },
@@ -433,12 +441,14 @@
           SGYR.menuEditor ? SGYR.menuEditor.create({ compact: true }) : menuSection())
       ],
       more: [
+        card('Performance',
+          segmented('sgyr-qs-perf', 'performance', 'Mode', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Balanced'], ['minimal', 'Minimal']]),
+          perfHint),
         card('Accessibility',
           h('div', { class: 'sgyr-qs__switches' },
             toggle('sgyr-qs-motion', 'reduceMotion', 'Reduce motion'),
             toggle('sgyr-qs-focus', 'enhancedFocus', 'Stronger focus outline'),
             toggle('sgyr-qs-keys', 'shortcutsEnabled', 'Keyboard shortcuts'))),
-        powerschoolSection(),
         backupSection(),
         card('About',
           h('div', { class: 'sgyr-qs__row' },

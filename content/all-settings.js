@@ -138,9 +138,7 @@
       switchRow('instantPages', 'Instant course pages', 'Show how a course looked last time while it loads. Saved on this device only (up to 12 pages); turning this off deletes them.', 'snapshot cache fast saved copy'),
       switchRow('responsiveNav', 'Responsive navigation', 'On narrow windows, the top links fold into a menu button.', 'mobile hamburger'),
       switchRow('hideHeaderGrades', 'Hide Grades in the header', 'Grades is still in your profile menu.'),
-      switchRow('hideHeaderResources', 'Hide Resources in the header', 'Resources is still in your profile menu.'),
-      switchRow('notesButton', 'Floating Quick Notes button', 'Bottom-right button. Notes are also in the profile menu and Alt+Shift+N.', 'fab notes'),
-      segRow('popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']], 'The small messages beside your avatar.', 'island toast notifications popup')
+      switchRow('hideHeaderResources', 'Hide Resources in the header', 'Resources is still in your profile menu.')
     ];
   }
 
@@ -149,6 +147,14 @@
     return [
       editor ? h('div', { class: 'sgyr-as__embed', 'data-find': norm('profile menu tiles list pinned custom link reorder avatar add remove') }, editor) : note('Open the profile menu to edit it.')
     ];
+  }
+
+  function features() {
+    const minimal = SGYR.minimal && SGYR.minimal();
+    return [
+      minimal ? null : segRow('popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']], 'The small messages beside your avatar.', 'island toast notifications popup'),
+      switchRow('notesButton', 'Quick Notes button', 'Floating button, bottom right. Notes are also in the profile menu and Alt+Shift+N.', 'fab notes')
+    ].concat(minimal ? [] : today()).filter(Boolean);
   }
 
   function today() {
@@ -361,7 +367,12 @@
     const body = h('div', { class: 'sgyr-as__changelog', 'data-find': 'whats new changelog release notes version updates' }, h('p', { class: 'sgyr-as__muted' }, 'Loading…'));
     let version = '';
     try { const m = chrome.runtime.getManifest(); version = m.version_name || m.version; } catch (err) { /* context gone */ }
-    return [note('You have version ' + version + '.'), body];
+    const mode = (id, label) => h('button', { type: 'button', class: 'sgyr-as__pv-tab', 'data-cl-mode': id, 'aria-pressed': String(changelogMode === id), on: { click: () => setChangelogMode(id) } }, label);
+    return [
+      h('div', { class: 'sgyr-as__cl-bar', 'data-find': 'whats new changelog release notes version topics all releases' },
+        h('span', { class: 'sgyr-as__muted' }, 'You have version ' + version + '.'),
+        h('div', { class: 'sgyr-as__pv-tabs sgyr-as__cl-modes', role: 'group', 'aria-label': 'Show release notes' }, mode('topics', 'By topic'), mode('all', 'All releases'))),
+      body];
   }
 
   /** "**bold** and `code`" as <strong>/<code> (text nodes only). */
@@ -392,6 +403,82 @@
     }
   }
 
+  /**
+   * CHANGELOG.md → [{ title, summary, releases: [{ title, lines }] }].
+   * Topic groups are "# " headings (with a one-line summary under them);
+   * releases are "## " headings inside them, newest first.
+   */
+  function parseChangelog(text) {
+    const groups = [];
+    let group = null;
+    let release = null;
+    let first = true;
+    for (const raw of text.split('\n')) {
+      if (/^# /.test(raw)) {
+        if (first) { first = false; continue; } // "# Changelog"
+        group = { title: raw.slice(2).trim(), summary: '', releases: [] };
+        groups.push(group);
+        release = null;
+      } else if (/^## /.test(raw)) {
+        if (!group) { group = { title: 'Releases', summary: '', releases: [] }; groups.push(group); }
+        release = { title: raw.slice(3).trim(), lines: [] };
+        group.releases.push(release);
+      } else if (release) {
+        release.lines.push(raw);
+      } else if (group && raw.trim() && !group.summary) {
+        group.summary = raw.trim();
+      }
+    }
+    return groups.filter((g) => g.releases.length);
+  }
+
+  const versionOf = (title) => (/(\d+\.\d+\.\d+)/.exec(title) || [])[1] || '';
+
+  /** A release: open and drawn now, or collapsed and drawn when opened. */
+  function releaseEl(rel, open) {
+    if (open) {
+      const latest = h('div', { class: 'sgyr-as__release is-latest' }, h('h3', null, rel.title));
+      renderRelease(latest, rel.lines);
+      return latest;
+    }
+    const details = h('details', { class: 'sgyr-as__release' }, h('summary', null, rel.title));
+    details.addEventListener('toggle', () => { if (details.open && details.childElementCount === 1) renderRelease(details, rel.lines); });
+    return details;
+  }
+
+  let changelogGroups = null;
+  let changelogMode = 'topics';
+
+  function paintChangelog() {
+    const body = dialog && dialog.querySelector('.sgyr-as__changelog');
+    if (!body || !changelogGroups) return;
+    for (const b of dialog.querySelectorAll('[data-cl-mode]')) b.setAttribute('aria-pressed', String(b.dataset.clMode === changelogMode));
+    if (changelogMode === 'all') {
+      const all = changelogGroups.flatMap((g) => g.releases);
+      body.replaceChildren(...all.map((rel, i) => releaseEl(rel, i === 0)));
+      return;
+    }
+    body.replaceChildren(...changelogGroups.map((g, gi) => {
+      const newest = versionOf(g.releases[0].title);
+      const oldest = versionOf(g.releases[g.releases.length - 1].title);
+      const range = !newest ? '' : !oldest ? 'up to ' + newest : oldest === newest ? newest : oldest + ' – ' + newest;
+      const group = h('details', { class: 'sgyr-as__topic', open: gi === 0 },
+        h('summary', { class: 'sgyr-as__topic-head' },
+          h('span', { class: 'sgyr-as__topic-title' }, g.title),
+          h('span', { class: 'sgyr-as__topic-meta' }, [range, g.releases.length + (g.releases.length === 1 ? ' release' : ' releases')].filter(Boolean).join(' · ')),
+          g.summary ? h('span', { class: 'sgyr-as__topic-summary' }, g.summary) : null),
+        h('div', { class: 'sgyr-as__topic-body' }));
+      const fill = () => {
+        const inner = group.querySelector('.sgyr-as__topic-body');
+        if (inner.childElementCount) return;
+        inner.append(...g.releases.map((rel, ri) => releaseEl(rel, gi === 0 && ri === 0)));
+      };
+      if (gi === 0) fill();
+      group.addEventListener('toggle', () => { if (group.open) fill(); });
+      return group;
+    }));
+  }
+
   async function loadChangelog() {
     if (changelogLoaded || !dialog) return;
     const body = dialog.querySelector('.sgyr-as__changelog');
@@ -400,20 +487,17 @@
     let text = '';
     try { text = await chrome.runtime.sendMessage({ type: 'sgyr:changelog' }); } catch (err) { text = ''; }
     if (typeof text !== 'string' || !text) { body.replaceChildren(h('p', { class: 'sgyr-as__muted' }, 'Couldn’t load the release notes.')); changelogLoaded = false; return; }
-    const sections = text.split(/^## /m).slice(1, 30);
-    body.replaceChildren(...sections.map((section, i) => {
-      const lines = section.split('\n');
-      const title = lines.shift().trim();
-      if (i === 0) {
-        const latest = h('div', { class: 'sgyr-as__release is-latest' }, h('h3', null, title));
-        renderRelease(latest, lines);
-        return latest;
-      }
-      // Older releases are drawn when opened.
-      const details = h('details', { class: 'sgyr-as__release' }, h('summary', null, title));
-      details.addEventListener('toggle', () => { if (details.open && details.childElementCount === 1) renderRelease(details, lines); });
-      return details;
-    }));
+    changelogGroups = parseChangelog(text);
+    const ui = await SGYR.settingsStore.kv.get('sgyrUi', {}).catch(() => ({}));
+    if (ui && (ui.changelogMode === 'all' || ui.changelogMode === 'topics')) changelogMode = ui.changelogMode;
+    paintChangelog();
+  }
+
+  function setChangelogMode(mode) {
+    if (mode === changelogMode) return;
+    changelogMode = mode;
+    paintChangelog();
+    SGYR.settingsStore.kv.get('sgyrUi', {}).then((ui) => SGYR.settingsStore.kv.set('sgyrUi', Object.assign({}, ui, { changelogMode: mode }))).catch(() => {});
   }
 
   function about() {
@@ -431,16 +515,16 @@
   const SECTIONS = [
     { id: 'appearance', title: 'Appearance', icon: 'sun', desc: 'Theme, design and background.', build: appearance },
     { id: 'reading', title: 'Reading', icon: 'type', desc: 'Text size, font and spacing.', build: reading },
-    { id: 'layout', title: 'Layout', icon: 'grid', desc: 'Density, pages and what’s in the top bar.', build: layout },
+    { id: 'layout', title: 'Layout', icon: 'grid', desc: 'Density, course pages and the top bar.', build: layout },
+    { id: 'features', title: 'Features', icon: 'sparkle', desc: 'Today, Quick Notes and pop-outs.', build: features },
     { id: 'menu', title: 'Profile menu', icon: 'user', desc: 'What’s in the menu under your avatar. The preview updates as you go.', build: profileMenu },
-    { id: 'today', title: 'Today', icon: 'sunrise', desc: 'Your widget dashboard.', build: today, skip: () => SGYR.minimal && SGYR.minimal() },
     { id: 'grades', title: 'Grades', icon: 'award', desc: 'Optional PowerSchool sync.', build: grades },
     { id: 'school', title: 'School & courses', icon: 'calendar', desc: 'Bell schedule, Day rotation and your courses.', build: school },
     { id: 'accessibility', title: 'Accessibility', icon: 'eye', desc: 'Motion, focus and contrast.', build: accessibility },
     { id: 'performance', title: 'Performance', icon: 'target', desc: 'How much the redesign does on this device.', build: performanceSection },
     { id: 'shortcuts', title: 'Shortcuts', icon: 'keyboard', desc: 'Change any keyboard shortcut.', build: shortcuts },
     { id: 'backup', title: 'Backup & reset', icon: 'download', desc: 'Save, restore or start over.', build: backup },
-    { id: 'whats-new', title: 'What’s new', icon: 'sparkle', desc: 'Release notes.', build: whatsNew },
+    { id: 'whats-new', title: 'What’s new', icon: 'note', desc: 'Release notes.', build: whatsNew },
     { id: 'about', title: 'Privacy & fonts', icon: 'book', desc: 'What it stores and where it runs.', build: about }
   ];
 
@@ -727,6 +811,7 @@
     shortcutsPaint = null;
     schoolPaint = null;
     changelogLoaded = false;
+    changelogGroups = null;
     if (dialog) dialog.remove();
     dialog = null;
   }
