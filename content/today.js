@@ -394,12 +394,26 @@
     return [h('ul', { class: 'sgyr-tw__list' }, events.slice(0, size === 'l' ? 6 : 3).map((e) => rowLink(e.url, h('span', { class: 'sgyr-tw__date' }, (e.date.match(/[A-Za-z]+\s+\d+/) || [e.date])[0]), e.title)))];
   }
 
+  /** Hover button (Dismiss / Mark read) on a notification or message row. */
+  function withAction(li, kind, item, name) {
+    const AV = SGYR.accountViews;
+    const action = AV && AV.rowAction ? AV.rowAction(kind, item, () => {
+      const feed = kind === 'notifications' ? 'notes' : 'msgs';
+      // Drop the item from this open's data, then repaint the widgets.
+      if (li.contains(document.activeElement)) document.activeElement.blur();
+      if (data[feed]) data[feed] = data[feed].then((list) => (kind === 'notifications' ? list.filter((x) => x !== item) : list));
+      repaint(D[feed]);
+    }, { name, headerCount: (k) => (SGYR.accountMenu && SGYR.accountMenu.rawUnread ? SGYR.accountMenu.rawUnread(k) : 0) }) : null;
+    if (action) { li.classList.add('sgyr-tw__item'); li.append(action); }
+    return li;
+  }
+
   function notesWidget(size, list) {
     if (!list.length) return [empty('You’re all caught up.')];
     return [h('ul', { class: 'sgyr-tw__list' }, list.slice(0, size === 'l' ? 6 : 3).map((n) => {
       const text = [];
       n.parts.forEach((part, i) => { if (part) text.push(part); if (i < n.args.length && i < n.parts.length - 1) text.push(h('strong', null, n.args[i])); });
-      return rowLink(n.url, n.unread ? h('span', { class: 'sgyr-tw__dot', 'aria-label': 'unread' }) : null, text, n.when);
+      return withAction(rowLink(n.url, n.unread ? h('span', { class: 'sgyr-tw__dot', 'aria-label': 'unread' }) : null, text, n.when), 'notifications', n, n.args[0] || '');
     }))];
   }
 
@@ -407,9 +421,9 @@
     const unread = list.filter((m) => m.unread).length;
     if (size === 's') return [big(unread), muted(unread === 1 ? 'unread message' : 'unread messages'), list[0] ? h('p', { class: 'sgyr-tw__foot' }, 'Latest: ' + list[0].name) : null];
     if (!list.length) return [empty('No messages yet.')];
-    return [h('ul', { class: 'sgyr-tw__list' }, list.slice(0, 3).map((m) => rowLink(m.url,
+    return [h('ul', { class: 'sgyr-tw__list' }, list.slice(0, 3).map((m) => withAction(rowLink(m.url,
       m.avatar ? h('img', { class: 'sgyr-tw__avatar', src: m.avatar, alt: '' }) : null,
-      m.name, m.title, m.unread ? h('span', { class: 'sgyr-tw__dot', 'aria-label': 'unread' }) : '')))];
+      m.name, m.title, m.unread ? h('span', { class: 'sgyr-tw__dot', 'aria-label': 'unread' }) : ''), 'messages', m, m.name)))];
   }
 
   function coursesWidget(size) {

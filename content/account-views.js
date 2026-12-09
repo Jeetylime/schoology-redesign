@@ -10,6 +10,12 @@
  *
  * Reading the feeds does not mark anything as read in Schoology; the
  * "Open in Schoology" buttons do.
+ *
+ * Hover actions on rows:
+ *   Messages: "Mark read" posts the inbox's own Mark Read action
+ *     (/messages, form privatemsg_list), so it is read in Schoology too.
+ *   Notifications: Schoology has no per-item dismiss, so "Dismiss" hides
+ *     the item here (kv 'sgyrDismissed') and stops it counting as unread.
  */
 (() => {
   'use strict';
@@ -53,7 +59,13 @@
 
   /** { at, value } from the last successful read, or null. */
   async function savedFeed(name) {
-    return (await savedFeeds())[name] || null;
+    const entry = (await savedFeeds())[name] || null;
+    if (!entry || name !== 'notifications' || !Array.isArray(entry.value)) return entry;
+    await loadDismissed();
+    for (const n of entry.value) if (!n.key) n.key = noteKey(n);
+    lastNotes = entry.value;
+    recount();
+    return { at: entry.at, value: entry.value.filter(shown) };
   }
 
   function keepFeed(name, value) {
@@ -64,6 +76,132 @@
       all[name] = { at: Date.now(), value };
       SGYR.settingsStore.kv.set(FEED_KEY, all).catch(() => {});
     });
+  }
+
+  /* Dismiss and mark read ---------------------------------------------------- */
+
+  const DISMISS_KEY = 'sgyrDismissed';
+  const DISMISS_MAX = 300;
+  let dismissed = new Set();
+  let dismissedLoad = null;
+  let lastNotes = [];          // the last raw notifications list (unfiltered)
+  const adjust = { notifications: 0, messages: 0 };
+  let msgBaseline = null;      // Schoology's header count when a message was marked read
+  const countListeners = new Set();
+
+  function loadDismissed() {
+    if (!dismissedLoad) {
+      dismissedLoad = SGYR.settingsStore.kv.get(DISMISS_KEY, []).then((v) => {
+        dismissed = new Set(Array.isArray(v) ? v : []);
+      }).catch(() => {});
+    }
+    return dismissedLoad;
+  }
+
+  /** Stable identity for a notification (the feed has no id). */
+  function noteKey(n) {
+    return [n.type, n.when, n.args.join('|'), n.url].join('~').slice(0, 300);
+  }
+
+  const shown = (n) => !dismissed.has(n.key);
+
+  function recount() {
+    const next = lastNotes.filter((n) => n.unread && dismissed.has(n.key)).length;
+    if (next === adjust.notifications) return;
+    adjust.notifications = next;
+    countListeners.forEach((fn) => SGYR.safe('unread counts', fn));
+  }
+
+  /**
+   * How many of Schoology's header count to take off: dismissed unread
+   * notifications, and messages marked read here while the header count
+   * (raw) has not caught up yet.
+   */
+  function unreadAdjust(kind, raw) {
+    if (kind === 'messages') {
+      if (msgBaseline !== null && raw !== msgBaseline) { msgBaseline = null; adjust.messages = 0; }
+      return adjust.messages;
+    }
+    return adjust[kind] || 0;
+  }
+
+  function onCounts(fn) {
+    countListeners.add(fn);
+    loadDismissed().then(() => savedFeed('notifications')).catch(() => {});
+    return () => countListeners.delete(fn);
+  }
+
+  async function dismissNote(n) {
+    await loadDismissed();
+    dismissed.add(n.key);
+    const list = Array.from(dismissed).slice(-DISMISS_MAX);
+    dismissed = new Set(list);
+    recount();
+    await SGYR.settingsStore.kv.set(DISMISS_KEY, list);
+  }
+
+  /** Mark one message thread read in Schoology, using the inbox's own form. */
+  async function markMessageRead(m, headerCount) {
+    const page = await fetch('/messages', { credentials: 'same-origin' });
+    if (!page.ok) throw new Error('/messages ' + page.status);
+    const doc = new DOMParser().parseFromString(await page.text(), 'text/html');
+    const form = doc.getElementById('privatemsg-list');
+    const button = form && form.querySelector('input[name="op"][id="edit-mark-read-submit"]');
+    if (!form || !button) throw SGYR.changedError('Messages inbox');
+    const body = new FormData();
+    for (const field of form.querySelectorAll('input[type="hidden"]')) {
+      if (field.name) body.append(field.name, field.value);
+    }
+    const box = form.querySelector('input[type="checkbox"][name="threads[' + m.id + ']"]');
+    body.append('threads[' + m.id + ']', box ? box.value || String(m.id) : String(m.id));
+    body.append('op', button.value);
+    const done = await fetch('/messages', { method: 'POST', credentials: 'same-origin', body });
+    if (!done.ok) throw new Error('mark read ' + done.status);
+    // Keep the saved copy and the short-lived cache in step.
+    cache.delete('/iapi2/site-navigation/messages');
+    savedFeed('messages').then((entry) => {
+      if (!entry || !Array.isArray(entry.value)) return;
+      keepFeed('messages', entry.value.map((x) => (x.id === m.id ? Object.assign({}, x, { unread: false }) : x)));
+    }).catch(() => {});
+    if (m.unread) {
+      if (msgBaseline === null) msgBaseline = headerCount;
+      adjust.messages += 1;
+      countListeners.forEach((fn) => SGYR.safe('unread counts', fn));
+    }
+  }
+
+  /**
+   * The hover button for a notification or message row. `li` is the row's
+   * list item; onDone(kind) runs after it worked (the caller updates the row).
+   */
+  function rowAction(kind, item, onDone, opts) {
+    if (kind === 'messages' && (!item.unread || !item.id)) return null;
+    const label = kind === 'messages' ? 'Mark read' : 'Dismiss';
+    const button = h('button', {
+      type: 'button',
+      class: 'sgyr-row-action',
+      title: label,
+      'aria-label': label + (opts && opts.name ? ': ' + opts.name : ''),
+      on: {
+        click: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (button.disabled) return;
+          button.disabled = true;
+          const raw = opts && opts.headerCount ? opts.headerCount() : 0;
+          const task = kind === 'messages' ? markMessageRead(item, raw) : dismissNote(item);
+          task.then(() => {
+            item.unread = false;
+            onDone(kind);
+          }, (err) => {
+            button.disabled = false;
+            SGYR.log.debug('Row action failed', err);
+            if (SGYR.island) SGYR.island.show({ id: 'row-action', icon: 'alert', tone: 'slate', text: kind === 'messages' ? 'Couldn’t mark it read' : 'Couldn’t dismiss it', duration: 2600 }, true);
+          });
+        }
+      }
+    }, icon(kind === 'messages' ? 'check' : 'close', { size: 14 }), h('span', null, label));
+    return button;
   }
 
   /* Feeds ------------------------------------------------------------------ */
@@ -101,9 +239,13 @@
         url: linkArg ? ARG_URL[linkArg.type](linkArg.id) : (n.realm === 'course' && n.realmId ? '/course/' + n.realmId + '/materials' : '/home/notifications')
       };
     });
+    for (const n of list) n.key = noteKey(n);
     SGYR.reads.note('notifications', true, list.length);
     keepFeed('notifications', list);
-    return list;
+    await loadDismissed();
+    lastNotes = list;
+    recount();
+    return list.filter(shown);
   }
 
   async function messages() {
@@ -113,6 +255,7 @@
       throw SGYR.changedError('Messages feed');
     }
     const list = json.data.map((m) => ({
+      id: m.threadId ? String(m.threadId) : '',
       name: m.name || '',
       avatar: m.profilePictureUrl || '',
       unread: !!m.isNew,
@@ -303,7 +446,27 @@
 
   /* Notifications view ------------------------------------------------------- */
 
-  function notificationsView({ onBack, openOriginal }) {
+  /** After a row action: drop or quiet the row and update the view's count. */
+  function afterAction(kind, li, badge, body, emptyText) {
+    if (kind === 'notifications') {
+      li.classList.add('is-leaving');
+      setTimeout(() => {
+        const list = li.parentElement;
+        li.remove();
+        if (list && !list.children.length) body.replaceChildren(failed(emptyText));
+      }, 160);
+    } else {
+      const row = li.querySelector('.is-unread');
+      if (row) row.classList.remove('is-unread');
+      const btn = li.querySelector('.sgyr-row-action');
+      if (btn) btn.remove();
+    }
+    const count = Math.max(0, Number(badge.textContent || 0) - (li.dataset.unread === '1' ? 1 : 0));
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
+
+  function notificationsView({ onBack, openOriginal, headerCount }) {
     const badge = h('span', { class: 'sgyr-amv__count', hidden: true });
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
     const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Notifications' },
@@ -323,11 +486,14 @@
           if (part) text.push(part);
           if (i < n.args.length && i < n.parts.length - 1) text.push(h('strong', null, n.args[i]));
         });
-        return h('li', null, h('a', { class: 'sgyr-amv__row' + (n.unread ? ' is-unread' : ''), href: n.url },
+        const li = h('li', { class: 'sgyr-amv__item', 'data-unread': n.unread ? '1' : '0' }, h('a', { class: 'sgyr-amv__row' + (n.unread ? ' is-unread' : ''), href: n.url },
           h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--' + tone }, icon(ic, { size: 16 })),
           h('span', { class: 'sgyr-amv__lines' },
             h('span', { class: 'sgyr-amv__text' }, text),
             h('span', { class: 'sgyr-amv__meta' }, n.when))));
+        const action = rowAction('notifications', n, (kind) => afterAction(kind, li, badge, body, 'You’re all caught up.'), { headerCount, name: n.args[0] || '' });
+        if (action) li.append(action);
+        return li;
       })));
     }, (err) => body.replaceChildren(failed(failText(err, 'notifications'), () => openOriginal('notifications'))));
     return view;
@@ -344,7 +510,7 @@
     return name + ' · ' + m[2];
   }
 
-  function messagesView({ onBack, openOriginal }) {
+  function messagesView({ onBack, openOriginal, headerCount }) {
     const badge = h('span', { class: 'sgyr-amv__count', hidden: true });
     const body = h('div', { class: 'sgyr-amv__body' }, skeleton(4));
     const view = h('div', { class: 'sgyr-amv', role: 'group', 'aria-label': 'Messages' },
@@ -358,13 +524,18 @@
       badge.textContent = count > 99 ? '99+' : String(count);
       badge.hidden = count === 0;
       if (!list.length) { body.replaceChildren(failed('No messages yet.')); return; }
-      body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((m) => h('li', null,
-        h('a', { class: 'sgyr-amv__row' + (m.unread ? ' is-unread' : ''), href: m.url },
-          m.avatar ? h('img', { class: 'sgyr-amv__lead sgyr-amv__avatar', src: m.avatar, alt: '' }) : h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--teal' }, icon('user', { size: 16 })),
-          h('span', { class: 'sgyr-amv__lines' },
-            h('span', { class: 'sgyr-amv__top' }, h('strong', null, m.name), h('span', { class: 'sgyr-amv__meta' }, m.when)),
-            h('span', { class: 'sgyr-amv__text is-line' }, subjectLine(m.title)),
-            h('span', { class: 'sgyr-amv__meta sgyr-amv__preview' }, (m.mine ? 'You: ' : '') + m.preview)))))));
+      body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((m) => {
+        const li = h('li', { class: 'sgyr-amv__item', 'data-unread': m.unread ? '1' : '0' },
+          h('a', { class: 'sgyr-amv__row' + (m.unread ? ' is-unread' : ''), href: m.url },
+            m.avatar ? h('img', { class: 'sgyr-amv__lead sgyr-amv__avatar', src: m.avatar, alt: '' }) : h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--teal' }, icon('user', { size: 16 })),
+            h('span', { class: 'sgyr-amv__lines' },
+              h('span', { class: 'sgyr-amv__top' }, h('strong', null, m.name), h('span', { class: 'sgyr-amv__meta' }, m.when)),
+              h('span', { class: 'sgyr-amv__text is-line' }, subjectLine(m.title)),
+              h('span', { class: 'sgyr-amv__meta sgyr-amv__preview' }, (m.mine ? 'You: ' : '') + m.preview))));
+        const action = rowAction('messages', m, (kind) => afterAction(kind, li, badge, body, 'No messages yet.'), { headerCount, name: m.name });
+        if (action) li.append(action);
+        return li;
+      })));
     }, (err) => body.replaceChildren(failed(failText(err, 'messages'), () => openOriginal('messages'))));
     return view;
   }
@@ -841,5 +1012,5 @@
     cache.clear();
   }
 
-  SGYR.accountViews = Object.freeze({ clearCache, gradeDetails, cachedGrades, dueSummary, dueView, gradeReport, gradesView, prefetch, prefetchGrades, savedFeed, notifications, messages, nextEvent, upcoming, notificationsView, messagesView, profileView });
+  SGYR.accountViews = Object.freeze({ rowAction, unreadAdjust, onCounts, clearCache, gradeDetails, cachedGrades, dueSummary, dueView, gradeReport, gradesView, prefetch, prefetchGrades, savedFeed, notifications, messages, nextEvent, upcoming, notificationsView, messagesView, profileView });
 })();

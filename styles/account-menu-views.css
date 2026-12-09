@@ -435,3 +435,67 @@ html.sgyr .sgyr-amv--grades.is-private .sgyr-amv__row:is(:hover, :focus-visible)
   filter: none;
   opacity: 1;
 }
+
+/* Row hover actions: "Dismiss" (notifications) and "Mark read" (messages).
+   Shown on hover or keyboard focus; the unread dot steps aside. */
+html.sgyr .sgyr-amv__item,
+html.sgyr .sgyr-tw__item {
+  position: relative;
+}
+
+html.sgyr .sgyr-row-action {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 999px;
+  background: var(--sgyr-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+  color: var(--sgyr-text) !important;
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--sgyr-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.96);
+  transition: opacity 120ms ease, transform 120ms ease, background 120ms ease;
+}
+
+html.sgyr .sgyr-row-action > svg { flex: 0 0 auto; color: var(--sgyr-text-muted); }
+html.sgyr .sgyr-row-action:hover { background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-row-action:hover > svg { color: var(--sgyr-accent); }
+html.sgyr .sgyr-row-action:disabled { cursor: progress; opacity: 0.6 !important; }
+
+html.sgyr .sgyr-amv__item:hover > .sgyr-row-action,
+html.sgyr .sgyr-amv__item:focus-within > .sgyr-row-action,
+html.sgyr .sgyr-tw__item:hover > .sgyr-row-action,
+html.sgyr .sgyr-tw__item:focus-within > .sgyr-row-action {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%);
+}
+
+html.sgyr .sgyr-amv__item:hover > .sgyr-amv__row.is-unread::after,
+html.sgyr .sgyr-amv__item:focus-within > .sgyr-amv__row.is-unread::after {
+  opacity: 0;
+}
+
+html.sgyr .sgyr-amv__item.is-leaving {
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-row-action,
+html.sgyr[data-sgyr-motion="reduce"] .sgyr-amv__item.is-leaving {
+  transition: none;
+}

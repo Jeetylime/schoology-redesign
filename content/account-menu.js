@@ -132,10 +132,25 @@
   // Fake unread counts added by the Developer view; never saved.
   const devExtra = { notifications: 0, messages: 0 };
 
-  function unread(kind) {
+  /** Schoology's own header count. */
+  function rawUnread(kind) {
     const el = original(kind);
     const m = /(\d+)\s+unread/i.exec((el && el.getAttribute('aria-label')) || '');
-    return (m ? Number(m[1]) : 0) + (devExtra[kind] || 0);
+    return m ? Number(m[1]) : 0;
+  }
+
+  /** The count shown: less what was dismissed or marked read here. */
+  function unread(kind) {
+    const raw = rawUnread(kind);
+    const V = SGYR.accountViews;
+    const off = V && V.unreadAdjust ? V.unreadAdjust(kind, raw) : 0;
+    return Math.max(0, raw - off) + (devExtra[kind] || 0);
+  }
+
+  let stopCounts = null;
+  function onCountsChange() {
+    renderTrigger();
+    if (isOpen() && currentView === 'main') buildPanel();
   }
 
   /* Dev panel ---------------------------------------------------------------- */
@@ -800,10 +815,10 @@
       settingsView.replaceChildren(SGYR.devTools.render(() => showView('main')));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (V && currentView === 'notifications') {
-      settingsView.replaceChildren(V.notificationsView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); } }));
+      settingsView.replaceChildren(V.notificationsView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); }, headerCount: rawUnread }));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (V && currentView === 'messages') {
-      settingsView.replaceChildren(V.messagesView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); } }));
+      settingsView.replaceChildren(V.messagesView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); }, headerCount: rawUnread }));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (V && currentView === 'due') {
       settingsView.replaceChildren(V.dueView({ onBack: back }));
@@ -1004,6 +1019,10 @@
   function start() {
     const header = document.getElementById('header');
     if (!header || !rightList()) return;
+    // Dismissed notifications stop counting; read at idle, not at start-up.
+    SGYR.session.onCleanup(SGYR.idle(() => {
+      if (!stopCounts && SGYR.accountViews && SGYR.accountViews.onCounts) stopCounts = SGYR.accountViews.onCounts(onCountsChange);
+    }, 2000));
     // A mouse opens the menu on press (~100 ms sooner than on release); the
     // click that follows is swallowed. Keyboard and touch use the click.
     let pressedAt = 0;
@@ -1075,6 +1094,7 @@
   }
 
   function stop() {
+    if (stopCounts) { stopCounts(); stopCounts = null; }
     try { chrome.storage.onChanged.removeListener(onStorage); } catch (err) { /* context gone */ }
     clearInterval(timer);
     clearInterval(todayTimer);
@@ -1109,5 +1129,5 @@
     }
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, open, close, editMenu, safeLinkUrl, refresh: renderTrigger, invalidate, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, rawUnread, open, close, editMenu, safeLinkUrl, refresh: renderTrigger, invalidate, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();

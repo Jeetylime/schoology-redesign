@@ -3,6 +3,30 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-09 — 1.0.90 · Dismiss notifications, mark messages read
+
+### Added
+- **Hover actions on notifications and messages.** Hover a row (or move keyboard focus onto it) and a small button appears on its right. This works in the profile menu's Notifications and Messages views, and in the Today panel's Notifications and Messages widgets.
+- **Messages: "Mark read"** (unread threads only). It marks the thread read in Schoology itself, using the inbox's own Mark Read action: the form on `/messages`, with Schoology's form tokens. The row loses its unread dot, and the view's count drops.
+- **Notifications: "Dismiss".** Schoology has no way to clear a single notification. Instead the item slides out of the list and stays hidden on later reads, everywhere the extension lists notifications. It also stops counting toward the unread chip on your avatar and the Notifications tile.
+  - Dismissed items are remembered in extension storage (`sgyrDismissed`, the last 300).
+- If an action fails, a short popup message says so and the button can be used again.
+
+### Details
+- Unread counts still come from Schoology's header. From that count the extension subtracts dismissed unread notifications, and messages marked read here.
+  - The message adjustment lasts only until Schoology's own count changes, so nothing is subtracted twice.
+- The saved copies (`sgyrFeedCache`) and the short-lived request cache are updated after Mark read, so reopening a view shows the new state immediately.
+- The unread dot steps aside while the button shows. The button has an accessible name ("Dismiss: …" / "Mark read: …"). Animations are skipped with Reduce motion.
+- Dismissals load at idle after start-up, never during it.
+
+### For developers
+- New in `SGYR.accountViews`:
+  - `rowAction(kind, item, onDone, { name, headerCount })` returns the hover button (or `null`).
+  - `unreadAdjust(kind, raw)` gives how much to take off Schoology's count.
+  - `onCounts(fn)` runs when that changes.
+- `SGYR.accountMenu.rawUnread(kind)` gives Schoology's raw header count.
+- Notifications now carry a stable `key`, and messages carry their thread `id`.
+
 ## 2026-12-09 — 1.0.89 · Pages appear fully built
 
 ### Fixed
