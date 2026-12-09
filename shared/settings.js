@@ -58,6 +58,9 @@
     density: { type: 'enum', values: ['comfortable', 'standard', 'compact'], default: 'standard' },
     // Course, assignment and material pages use the whole window width.
     wideCourses: { type: 'boolean', default: true },
+    // Show the last saved view of a course page while it loads
+    // (content/instant-pages.js).
+    instantPages: { type: 'boolean', default: true },
     // Optional read-only local sync of official grades from ps.wcasd.net.
     powerschoolSync: { type: 'boolean', default: false },
     // Hide header links that are also in the account menu.

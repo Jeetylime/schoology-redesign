@@ -113,6 +113,7 @@
     if (reason) SGYR.log.debug('Standing down:', reason);
     stopSession();
     clearTimeout(pendingTimer);
+    SGYR.instant.remove();
     whenRoot(() => SGYR.appearance.clear());
   }
 
@@ -144,6 +145,8 @@
     if (SGYR.page.isEvaluationDom()) return standDown('evaluation interface detected');
 
     SGYR.state.page = page;
+    // The saved copy goes before any module looks up elements by id.
+    SGYR.instant.remove();
     SGYR.appearance.apply(settings);
     SGYR.appearance.activate();
     setPageFlags(page);
@@ -198,6 +201,7 @@
 
   function reveal() {
     clearTimeout(revealTimer);
+    SGYR.instant.remove();
     SGYR.appearance.setFlag('shown', 'true');
   }
 
@@ -259,6 +263,7 @@
     }
     const shortcutsChanged = JSON.stringify(next.shortcuts) !== JSON.stringify(prev.shortcuts) || next.shortcutsEnabled !== prev.shortcutsEnabled;
     const minimalChanged = SGYR.settingsStore.isMinimal(next) !== SGYR.settingsStore.isMinimal(prev);
+    if (prev && prev.instantPages && !next.instantPages) SGYR.safe('instant pages off', () => SGYR.instant.clearAll());
     if (shortcutsChanged || minimalChanged) {
       // Shortcut hints and Minimal-only modules need a clean session rebuild.
       restartSession();
@@ -320,6 +325,9 @@
       pendingTimer = setTimeout(() => html.classList.remove(SGYR.appearance.PENDING_CLASS), PENDING_TIMEOUT);
     });
 
+    // A saved copy of this page (course pages) fills the load wait.
+    SGYR.safe('instant page', () => SGYR.instant.early(page));
+
     // Saved data is read alongside, but the look never waits for it.
     const prefetched = SGYR.settingsStore.kv.prefetch(['sgyrDirectory', 'sgyrTiles', 'sgyrMenuList', 'sgyrProfileName', 'sgyrOrigin', 'sgyrUi', 'sgyrDoneItems', 'sgyrReads', 'sgyrDueCache', 'sgyrTour', 'sgyrPowerSchool']).catch(() => {});
     const settings = await SGYR.settingsStore.load();
@@ -331,6 +339,10 @@
       SGYR.appearance.forget();
       standDown();
       return;
+    }
+    if (!settings.instantPages) {
+      SGYR.instant.remove();
+      SGYR.instant.clearAll();
     }
     whenRoot(() => {
       SGYR.appearance.apply(settings);

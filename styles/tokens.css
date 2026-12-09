@@ -212,3 +212,22 @@ html.sgyr-pending:not(.sgyr) {
 html.sgyr:not([data-sgyr-shown]) body {
   visibility: hidden !important;
 }
+
+/* Instant course pages (content/instant-pages.js): the last saved view of
+   this page, shown over the hidden page while it loads. It copies <body>'s
+   classes, and base.css gives it <body>'s text settings, so it lays out
+   exactly like the real page. Never shown once the page is revealed. */
+html > #sgyr-snapshot {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+html:not(.sgyr) > #sgyr-snapshot,
+html[data-sgyr-shown] > #sgyr-snapshot {
+  display: none !important;
+}

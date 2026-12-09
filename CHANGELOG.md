@@ -3,6 +3,35 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-09 — 1.0.91 · Instant course pages
+
+### Added
+- **Instant course pages.** While a course page loads, the extension shows how that page looked last time, fully themed and built, instead of a blank screen. When the real page is ready, it takes over in the same frame.
+  - Schoology's server takes most of a second, and often more, to send a course page. The page used to stay blank for all of that wait.
+- New setting in Redesign settings: **Instant course pages** (on by default). Turning it off deletes every saved page.
+
+### How it works
+- **Saving:** 1.5 s after a course page has been built, once the browser is idle, the finished page (`#body`) is copied to `chrome.storage.local` (`sgyrSnap:<path>`, listed in `sgyrSnapIndex`).
+  - This only happens if you haven't clicked, typed, scrolled or touched the page, it is at the top, and no dialog or Today panel is open.
+  - Scripts, frames, media, canvases, dialogs and large hidden blocks are left out, and event attributes are stripped. A Computer Science A page comes to about 25–45 KB.
+  - At most 12 pages of up to 300 KB each are kept, for 3 days. An unchanged page isn't written again (a hash of the markup is checked).
+- **Showing:** at document_start the saved copy is read alongside settings. As soon as `<body>` exists, the copy is placed after it.
+  - Because it comes after the real `<body>`, the real elements always come first when anything looks up an element by id.
+  - It is an inert, `aria-hidden` layer that copies `<body>`'s classes and text settings.
+  - Measured on the live page: all 573 elements of the copy matched the real page in position and size, and computed colors matched too.
+- **Removing:** at `DOMContentLoaded`, before any of Schoology's handlers or the redesign's modules run. In any case it is gone by the time the page is revealed or the redesign stands down. A CSS rule also hides it once `data-sgyr-shown` is set.
+- **Only when the look matches:** a copy is shown only if the window width is within 24 px and every appearance setting is identical to when it was saved (theme, design, accent, surface, density, font, spacing, text size). Otherwise the page loads as before.
+- The "hold back until relabeled" rules for course titles, grading periods and the course photo are paused while the copy shows, because the copy is already relabeled.
+
+### Notes
+- The copy shows the page as you last saw it. New items appear when the real page takes over, a fraction of a second later.
+- Not yet verified end-to-end in the browser. The layout match was measured on the live page, but the full load → copy → swap sequence needs a reload of the extension.
+
+### For developers
+- New `content/instant-pages.js` (`SGYR.instant.early / remove / clearAll`), loaded before bootstrap, plus a page module `instant-pages` that does the saving.
+- New `SGYR.appearance.signature()`. `html[data-sgyr-snap]` is set while a copy is showing.
+- `performance` marks `sgyr:instant-shown` and `sgyr:instant-removed` record when the copy appears and leaves.
+
 ## 2026-12-09 — 1.0.90 · Dismiss notifications, mark messages read
 
 ### Added

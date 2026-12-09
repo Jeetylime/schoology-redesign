@@ -15,7 +15,8 @@ html.sgyr {
   text-size-adjust: 100%;
 }
 
-html.sgyr body {
+html.sgyr body,
+html.sgyr > #sgyr-snapshot {
   background: var(--sgyr-bg) !important;
   color: var(--sgyr-text);
   font-family: var(--sgyr-font-body);
@@ -409,11 +410,11 @@ html.sgyr #center-top h1.page-title[data-sgyr-label] {
   to { visibility: visible; }
 }
 
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #center-top h1 a[href^="/course/"]:not(#sgyr-s),
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #center-top h1.page-title:not(#sgyr-s),
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #center-top nav[aria-label="Breadcrumb"] a[href^="/course/"]:not(#sgyr-s),
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #sidebar-left .left-block-wrapper dd:not(#sgyr-s),
-html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]) #sidebar-left #content-left-top .profile-picture img {
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]):not([data-sgyr-snap]) #center-top h1 a[href^="/course/"]:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]):not([data-sgyr-snap]) #center-top h1.page-title:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]):not([data-sgyr-snap]) #center-top nav[aria-label="Breadcrumb"] a[href^="/course/"]:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]):not([data-sgyr-snap]) #sidebar-left .left-block-wrapper dd:not(#sgyr-s),
+html.sgyr:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]):not([data-sgyr-labels="done"]):not([data-sgyr-snap]) #sidebar-left #content-left-top .profile-picture img {
   visibility: hidden;
   animation: sgyr-reveal 0s 1.5s forwards;
 }

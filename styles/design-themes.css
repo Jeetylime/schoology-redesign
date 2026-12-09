@@ -57,7 +57,8 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-shadow-md: 0 10px 32px rgba(2, 6, 23, 0.36);
 }
 
-html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="glass"] body {
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="glass"] body,
+html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgyr-design="glass"] > #sgyr-snapshot {
   background-image:
     radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.18), transparent 42%),
     radial-gradient(circle at 86% 14%, rgba(99, 102, 241, 0.13), transparent 44%),
@@ -65,7 +66,8 @@ html.sgyr[data-sgyr-contrast="standard"]:not([data-sgyr-scheme="dark"])[data-sgy
   background-attachment: fixed;
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="glass"] body {
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="glass"] body,
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="glass"] > #sgyr-snapshot {
   background-image:
     radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
     radial-gradient(circle at 85% 18%, rgba(129, 140, 248, 0.14), transparent 45%),
@@ -311,7 +313,8 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-shadow-md: none;
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] body {
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] body,
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="terminal"] > #sgyr-snapshot {
   background-image: radial-gradient(var(--sgyr-border) 1px, transparent 1px);
   background-size: 20px 20px;
 }
@@ -544,7 +547,8 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.34);
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] body {
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] body,
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-design="blossom"] > #sgyr-snapshot {
   background-image: radial-gradient(ellipse at 50% 0%, var(--sgyr-accent-soft), transparent 55%);
 }
 
@@ -649,7 +653,8 @@ html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-desi
   --sgyr-radius-lg: 10px;
 }
 
-html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] body {
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] body,
+html.sgyr[data-sgyr-contrast="standard"][data-sgyr-scheme="dark"][data-sgyr-design="cyber"] > #sgyr-snapshot {
   background-image:
     linear-gradient(rgba(168, 85, 247, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(168, 85, 247, 0.045) 1px, transparent 1px);

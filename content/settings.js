@@ -164,6 +164,13 @@
     return true;
   }
 
+  /** The current look as one string (compared by instant pages). */
+  function signature() {
+    const html = rootEl();
+    if (!html) return '';
+    return SNAP_ATTRS.map((name) => html.getAttribute(name) || '').join('|') + '|' + html.style.getPropertyValue('--sgyr-text-scale').trim();
+  }
+
   /** Set or clear a page-level state flag, e.g. data-sgyr-home-todo="replaced". */
   function setFlag(name, value) {
     const html = rootEl();
@@ -173,5 +180,5 @@
     else html.setAttribute(attr, String(value));
   }
 
-  SGYR.appearance = Object.freeze({ ROOT_CLASS, PENDING_CLASS, apply, activate, clear, effectiveScheme, setFlag, remember, recall, forget });
+  SGYR.appearance = Object.freeze({ ROOT_CLASS, PENDING_CLASS, apply, activate, clear, effectiveScheme, setFlag, remember, recall, forget, signature });
 })();
