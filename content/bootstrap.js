@@ -13,6 +13,9 @@
  *   4. Verify the Schoology shell (#header, main#wrapper) and re-check for
  *      evaluation markers. Fail → remove everything.
  *   5. Start shared modules, then the page modules that match the page.
+ *   6. Reveal: until now <body> is hidden (themed background only) so the
+ *      half-built page never shows; data-sgyr-shown is set on the next frame
+ *      (a 4 s timer always sets it).
  * Afterwards
  *   - Settings changes apply live; turning the redesign off tears down
  *     everything (owned nodes, patched attributes, listeners, observers).
@@ -30,11 +33,14 @@
   // themselves onto SGYR.pages.
   const PAGE_MODULES = (SGYR.pages = SGYR.pages || []);
   const PENDING_TIMEOUT = 1200;
+  // Longest the page stays hidden waiting for the session to build it.
+  const REVEAL_TIMEOUT = 4000;
   const WARM_KEYS = ['sgyrFeedCache', 'sgyrGradeCache', 'sgyrGradeTrend', 'sgyrGradeItems', 'sgyrGradeRecent', 'sgyrPsTrends', 'sgyrPowerSchoolScores', 'sgyrGroups', 'sgyrRecent', 'sgyrMaterials', 'sgyrToday', 'sgyrTodayV', 'sgyrFirstName', 'sgyrNotes', 'sgyrIsland', 'sgyrProfileLinks'];
 
   let running = false;
   let activeModules = [];
   let pendingTimer = 0;
+  let revealTimer = 0;
   let invalidationTimer = 0;
   let unsubscribeSettings = null;
   let orphaned = false;
@@ -168,6 +174,8 @@
     }
     SGYR.observer.onUrlChange(onUrlChange);
     SGYR.appearance.setFlag('ready', 'true');
+    // Reveal once this frame's deferred placement (rAF) has run too.
+    requestAnimationFrame(reveal);
     // Saved copies the menus, Today and search paint from: read them into
     // memory while idle so the first open shows data, not a placeholder.
     SGYR.session.onCleanup(SGYR.idle(() => {
@@ -186,6 +194,11 @@
       SGYR.log.debug('Page', page, 'modules', activeModules.map((m) => m.id));
     }
     return undefined;
+  }
+
+  function reveal() {
+    clearTimeout(revealTimer);
+    SGYR.appearance.setFlag('shown', 'true');
   }
 
   function onUrlChange() {
@@ -296,6 +309,7 @@
     // Paint the redesign from the first frame: restore the last applied look
     // synchronously (see appearance.recall). Only a first-ever visit falls
     // back to hiding the page until settings arrive.
+    revealTimer = setTimeout(reveal, REVEAL_TIMEOUT);
     whenRoot((html) => {
       if (SGYR.appearance.recall()) {
         SGYR.appearance.activate();

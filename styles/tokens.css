@@ -202,3 +202,13 @@ html.sgyr[data-sgyr-reading-width="full"] {
 html.sgyr-pending:not(.sgyr) {
   visibility: hidden !important;
 }
+
+/* Until the redesign has built the page (header, course tile, names, side
+   panels), show only the themed background: Schoology's scripts hold the
+   page modules back until DOMContentLoaded, often a second or more after
+   first paint, and the half-built page in between looks like plain
+   Schoology. Bootstrap sets data-sgyr-shown when done (a timer always sets
+   it); turning the redesign off removes html.sgyr, so nothing stays hidden. */
+html.sgyr:not([data-sgyr-shown]) body {
+  visibility: hidden !important;
+}

@@ -3,6 +3,18 @@
 All notable changes to Schoology Redesign. Versions are `1.0.N`, where *N* is
 the commit number (set automatically by the pre-commit hook).
 
+## 2026-12-09 — 1.0.89 · Pages appear fully built
+
+### Fixed
+- Opening a course still showed a half-built page for a second or more: an empty header, the course photo and raw section title ("AP Computer Science A: 4(A-E)") instead of the icon tile and clean name, the Apps list spilled open, Schoology's "Student Progress" bar, and no filter bar or Upcoming column. It looked like plain Schoology, then everything jumped into place.
+- Cause: Schoology's scripts hold DOMContentLoaded back. Measured on a course page in Brave, the first paint was at about 0.9 s, but the page modules could only start at about 1.75 s, and later on slower loads. Until then only the stylesheet applied.
+- Now only the themed background shows while the page loads. The page appears in one go on the frame after the redesign has built it, after any deferred placement has run.
+  - A 4 s timer always reveals the page, even if something goes wrong.
+  - Turning the redesign off, or standing down on a page it doesn't handle, removes `html.sgyr`, so nothing is ever left hidden.
+
+### For developers
+- New `data-sgyr-shown` flag on `<html>`. `html.sgyr:not([data-sgyr-shown]) body` is `visibility: hidden` (see `styles/tokens.css`). Bootstrap sets the flag with `requestAnimationFrame` at the end of `startSession()`, or after `REVEAL_TIMEOUT` (4 s).
+
 ## 2026-12-09 — 1.0.88 · No more flash of plain Schoology
 
 ### Fixed
