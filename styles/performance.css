@@ -9,83 +9,83 @@
  */
 
 /* No frosted glass: solid surfaces instead. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) #header,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__panel:not(#sgyr-s),
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-nm:not(#sgyr-s),
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today:not(#sgyr-s),
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today__gallery:not(#sgyr-s) {
+html.sgyr[data-sgyr-perf="lite"] #header,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__panel:not(#sgyr-s),
+html.sgyr[data-sgyr-perf="lite"] .sgyr-nm:not(#sgyr-s),
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today:not(#sgyr-s),
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today__gallery:not(#sgyr-s) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) #header { background: var(--sgyr-surface) !important; box-shadow: none !important; }
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__panel,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-nm { background: var(--sgyr-surface-raised) !important; }
+html.sgyr[data-sgyr-perf="lite"] #header { background: var(--sgyr-surface) !important; box-shadow: none !important; }
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__panel,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-nm { background: var(--sgyr-surface-raised) !important; }
 
 /* Shadows: a thin line instead of large blurred ones. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__panel,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-nm,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tw,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-island,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-palette,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tour__card,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today__gallery,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-card,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-stat,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-now,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) dialog:not(.sgyr-s) {
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__panel,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-nm,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tw,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-island,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-palette,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tour__card,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today__gallery,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-card,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-stat,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-now,
+html.sgyr[data-sgyr-perf="lite"] dialog:not(.sgyr-s) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18) !important;
 }
 
 /* Today cards: flat fill, no tint gradient. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tw { background: var(--sgyr-surface-raised) !important; }
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tw { background: var(--sgyr-surface-raised) !important; }
 
 /* Animation off — on the redesign's own animated pieces only. A universal
    "* { animation… }" rule (with ::before / ::after) made every full restyle
    slower than the animations it removed. Transitions that use the duration
    tokens collapse to zero through them. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) {
+html.sgyr[data-sgyr-perf="lite"] {
   --sgyr-dur-fast: 0ms;
   --sgyr-dur-base: 0ms;
   --sgyr-dur-slow: 0ms;
 }
 
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__panel,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__track,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__trigger,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__badge,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__icon,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__trail,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__name-arrow,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__today-dot,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-nm,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-island,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-island__body,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tw,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tw__ring-fill,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today__gallery,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tour,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tour__card,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-tour__spot,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-palette,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-now__fill,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-ring,
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__ring {
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__panel,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__view,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__track,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__trigger,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__badge,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__icon,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__trail,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__name-arrow,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__today-dot,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-nm,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-island,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-island__body,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tw,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tw__ring-fill,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today__gallery,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tour,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tour__card,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-tour__spot,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-palette,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-now__fill,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-ring,
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__ring {
   animation: none !important;
   transition: none !important;
 }
 
 /* The Today edit "wiggle" becomes a dashed outline. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today__grid.is-editing .sgyr-tw {
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today__grid.is-editing .sgyr-tw {
   animation: none !important;
   outline: 2px dashed var(--sgyr-border-strong);
   outline-offset: -6px;
 }
 
 /* Blurred grades: a cheaper mask than a blur filter. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today:not(.is-revealed) .sgyr-tw__secret {
+html.sgyr[data-sgyr-perf="lite"] .sgyr-today:not(.is-revealed) .sgyr-tw__secret {
   filter: none !important;
   color: transparent !important;
   border-radius: 4px;
@@ -93,4 +93,4 @@ html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-today:no
 }
 
 /* Account menu: no blurred/scaled view behind the one showing. */
-html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"]) .sgyr-am__view { filter: none !important; transform: none !important; }
+html.sgyr[data-sgyr-perf="lite"] .sgyr-am__view { filter: none !important; transform: none !important; }

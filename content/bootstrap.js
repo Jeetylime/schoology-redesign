@@ -89,6 +89,7 @@
     SGYR.state.active = false;
     stopPageModules();
     SGYR.safe('palette stop', () => SGYR.palette.stop());
+    SGYR.safe('menubar stop', () => SGYR.menubar.stop());
     SGYR.safe('all settings stop', () => SGYR.allSettings.stop());
     SGYR.safe('notes stop', () => SGYR.notes && SGYR.notes.stop());
     SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
@@ -161,7 +162,8 @@
     SGYR.safe('header menus start', () => SGYR.headerMenus.start());
     SGYR.safe('nav menus start', () => SGYR.navMenus.start());
     SGYR.safe('account menu start', () => SGYR.accountMenu.start());
-    // Minimal: no pop-outs, tour or Today at all.
+    // Minimal: the menu bar replaces the top bar; no pop-outs, tour or Today.
+    if (SGYR.minimal()) SGYR.safe('menubar start', () => SGYR.menubar.start());
     if (!SGYR.minimal()) {
       SGYR.safe('island start', () => SGYR.island.start());
       SGYR.safe('tour', () => SGYR.tour.auto());

@@ -50,6 +50,9 @@
     // Combined colour + subtle UI personality themes (styles/design-themes.css).
     designTheme: { type: 'enum', values: ['default', 'glass', 'editorial', 'terminal', 'brutalist', 'blossom', 'cyber', 'nordic'], default: 'default' },
     surfaceStyle: { type: 'enum', values: ['default', 'neutral', 'warm', 'slate', 'midnight', 'black'], default: 'default' },
+    // Minimal mode's accent (macOS system colors); design themes, accent
+    // colors and backgrounds above apply only outside Minimal.
+    macAccent: { type: 'enum', values: ['blue', 'purple', 'pink', 'red', 'orange', 'yellow', 'green', 'graphite'], default: 'blue' },
     textScale: { type: 'number', min: 1, max: 1.75, default: 1 },
     lineHeight: { type: 'enum', values: ['standard', 'relaxed', 'loose'], default: 'standard' },
     letterSpacing: { type: 'enum', values: ['normal', 'wide', 'wider'], default: 'normal' },
@@ -74,8 +77,10 @@
     // Performance profile: 'auto' picks 'lite' on low-powered devices (school
     // Chromebooks); 'lite' drops blur, shadows and decorative animation and
     // does less background work (see isLite / deviceIsLowEnd).
-    // 'lite' is shown as "Balanced"; 'minimal' is a compact, keyboard-first
-    // pro workspace (dense chrome, large workspace, centered palette, Today/pop-outs/tour off).
+    // 'lite' is shown as "Balanced"; 'minimal' is a small, Mac-style
+    // workspace: a menu bar that controls Schoology, light/dark and a few
+    // system accent colors, no Today/pop-outs/tour. Minimal is not "lite":
+    // it keeps full effects (frosted menu bar and menus).
     performance: { type: 'enum', values: ['auto', 'full', 'lite', 'minimal'], default: 'auto' },
     todayButton: { type: 'boolean', default: true },
     notesButton: { type: 'boolean', default: true },
@@ -680,7 +685,7 @@
   /** Is the lite profile in effect for these settings on this device? */
   function isLite(settings) {
     const mode = (settings && settings.performance) || 'auto';
-    return mode === 'lite' || mode === 'minimal' || (mode === 'auto' && deviceIsLowEnd());
+    return mode === 'lite' || (mode === 'auto' && deviceIsLowEnd());
   }
 
   /** The Minimal profile: only when chosen, never by Auto. */

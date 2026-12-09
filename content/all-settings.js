@@ -93,12 +93,28 @@
     return h('p', { class: 'sgyr-as__note' }, text);
   }
 
+  const notMinimal = (el) => { el.classList.add('sgyr-not-minimal'); return el; };
+
+  function macAccents() {
+    const name = uid('mac');
+    const colors = SGYR.menubar ? SGYR.menubar.ACCENTS : [];
+    return h('div', { class: 'sgyr-mac-accents', role: 'radiogroup', 'aria-label': 'Accent color' },
+      colors.map(([value, label, color]) => h('label', { class: 'sgyr-mac-accent', title: label, style: '--dot:' + color },
+        h('input', { type: 'radio', name, value, 'data-setting': 'macAccent', 'data-label': 'Accent color', 'aria-label': label }),
+        h('span', { 'aria-hidden': 'true' }))));
+  }
+
   /* Sections ----------------------------------------------------------------- */
 
   function appearance() {
     return [
       segRow('theme', 'Theme', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['contrast', 'High contrast']], 'Auto follows your device.', 'color scheme dark mode light mode night'),
-      h('div', { class: 'sgyr-as__row is-stacked', 'data-find': norm('Design theme style personality ' + DESIGN_THEMES.map((d) => d[1] + ' ' + d[2]).join(' ')) },
+      h('div', { class: 'sgyr-as__row sgyr-only-minimal', 'data-find': norm('accent color minimal mac blue purple pink red orange yellow green graphite') },
+        h('div', { class: 'sgyr-as__row-text' },
+          h('span', { class: 'sgyr-as__row-label' }, 'Accent color'),
+          h('span', { class: 'sgyr-as__row-hint' }, 'Minimal mode uses the macOS system colors.')),
+        h('div', { class: 'sgyr-as__row-control' }, macAccents())),
+      h('div', { class: 'sgyr-as__row is-stacked sgyr-not-minimal', 'data-find': norm('Design theme style personality ' + DESIGN_THEMES.map((d) => d[1] + ' ' + d[2]).join(' ')) },
         h('div', { class: 'sgyr-as__row-text' },
           h('span', { class: 'sgyr-as__row-label' }, 'Design theme'),
           h('span', { class: 'sgyr-as__row-hint' }, 'Colors and personality together. Watch the preview.')),
@@ -108,7 +124,8 @@
             h('span', { class: 'sgyr-as__design-art', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')),
             h('span', { class: 'sgyr-as__design-name' }, label),
             h('span', { class: 'sgyr-as__design-vibe' }, vibe))))),
-      selectRow('surfaceStyle', 'Background', [['default', 'Default'], ['neutral', 'Neutral gray'], ['warm', 'Warm'], ['slate', 'Slate blue'], ['midnight', 'Midnight (dark)'], ['black', 'True black (dark)']], 'The page background behind cards.', 'surface color')
+      notMinimal(selectRow('surfaceStyle', 'Background', [['default', 'Default'], ['neutral', 'Neutral gray'], ['warm', 'Warm'], ['slate', 'Slate blue'], ['midnight', 'Midnight (dark)'], ['black', 'True black (dark)']], 'The page background behind cards.', 'surface color')),
+      h('p', { class: 'sgyr-as__note sgyr-only-minimal' }, 'Design themes and backgrounds are paused in Minimal mode. They come back when you switch to Full or Balanced.')
     ];
   }
 
@@ -231,12 +248,12 @@
       : [/\bCrOS\b/.test(nav.userAgent) ? 'ChromeOS' : '', nav.hardwareConcurrency ? nav.hardwareConcurrency + ' CPU cores' : '', nav.deviceMemory ? nav.deviceMemory + ' GB memory' : ''].filter(Boolean).join(', ');
     return [
       segRow('performance', 'Mode', [['auto', 'Auto'], ['full', 'Full'], ['lite', 'Balanced'], ['minimal', 'Minimal']],
-        'Auto on this device' + (why ? ' (' + why + ')' : '') + ' uses ' + (store.deviceIsLowEnd() ? 'Balanced' : 'Full') + '.',
+        'Auto on this device' + (why ? ' (' + why + ')' : '') + ' uses ' + (store.deviceIsLowEnd() ? 'Balanced' : 'Full') + '. Minimal is a small Mac-style workspace with a menu bar.',
         'speed lite chromebook fast effects blur'),
       h('ul', { class: 'sgyr-as__facts', 'data-find': norm('full balanced minimal effects chromebook keyboard') },
         h('li', null, h('strong', null, 'Full'), ' · every effect, Today and pop-outs.'),
         h('li', null, h('strong', null, 'Balanced'), ' · no blur, shadows or decorative animation. Built for school Chromebooks.'),
-        h('li', null, h('strong', null, 'Minimal'), ' · a compact, keyboard-first workspace. Today and pop-outs off.'))
+        h('li', null, h('strong', null, 'Minimal'), ' · a small, Mac-style workspace: a menu bar that controls all of Schoology, light or dark, and a system accent color. Today and pop-outs off.'))
     ];
   }
 

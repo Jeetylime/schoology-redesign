@@ -30,7 +30,8 @@
     surfaceStyle: 'data-sgyr-surface',
     hideHeaderGrades: 'data-sgyr-hide-grades',
     hideHeaderResources: 'data-sgyr-hide-resources',
-    performance: 'data-sgyr-perf'
+    performance: 'data-sgyr-perf',
+    macAccent: 'data-sgyr-mac-accent'
   };
 
   const STYLE_PROPS = ['--sgyr-text-scale'];
@@ -70,9 +71,13 @@
     html.setAttribute(ATTRS.focus, settings.enhancedFocus ? 'enhanced' : 'standard');
     html.setAttribute(ATTRS.nav, settings.responsiveNav ? 'collapsible' : 'static');
     html.setAttribute(ATTRS.wideCourses, settings.wideCourses ? 'full' : 'standard');
+    // Minimal has its own simple look: design themes and backgrounds pause
+    // (your choices stay for when you leave Minimal).
+    const minimal = SGYR.settingsStore.isMinimal(settings);
     html.setAttribute(ATTRS.accentColor, settings.accentColor);
-    html.setAttribute(ATTRS.designTheme, settings.designTheme || 'default');
-    html.setAttribute(ATTRS.surfaceStyle, settings.surfaceStyle);
+    html.setAttribute(ATTRS.designTheme, minimal ? 'default' : settings.designTheme || 'default');
+    html.setAttribute(ATTRS.surfaceStyle, minimal ? 'default' : settings.surfaceStyle);
+    html.setAttribute(ATTRS.macAccent, settings.macAccent || 'blue');
     html.setAttribute(ATTRS.hideHeaderGrades, settings.hideHeaderGrades ? 'on' : 'off');
     html.setAttribute(ATTRS.hideHeaderResources, settings.hideHeaderResources ? 'on' : 'off');
     html.setAttribute(ATTRS.performance, SGYR.settingsStore.isMinimal(settings) ? 'minimal' : SGYR.settingsStore.isLite(settings) ? 'lite' : 'full');

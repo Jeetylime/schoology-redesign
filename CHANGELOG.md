@@ -9,6 +9,49 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.95 · Minimal, reimagined: a Mac-style menu bar
+
+### Changed
+- **Minimal mode is completely redone.** It is now a small, Mac-style workspace. Schoology's top bar is replaced by a thin, frosted menu bar that controls all of Schoology.
+- **Menus on the left:**
+  - **Schoology:** About, Settings…, Profile Menu…, Switch to Full Mode, Turn Off Redesign, Account & Sign Out…
+  - **Go:** Home, My Courses, Groups, Grade Report, Calendar, Messages, Notifications, Resources, a More submenu, Back/Forward, and Search.
+  - **Courses:** every course in period order, with its subject icon and period. Each has a submenu (Materials, Updates, Grades, Mastery). Also All Courses and Customize Courses….
+  - **Groups:** your groups and All Groups.
+  - **View:** Appearance (Auto/Light/Dark, High Contrast), Accent Color, Bigger/Smaller/Actual Size text, compact spacing, full-width course pages and instant course pages.
+  - **Tools:** Search, Quick Notes, School Schedule, Customize Courses, Settings.
+  - **Help:** Keyboard Shortcuts, What's New, Schoology Help Center.
+- **Status items on the right:** today's Day, Search, Notifications and Messages (with unread counts), the date and time, and your avatar. Each opens a small frosted panel:
+  - The notifications and messages feeds, with Dismiss and Mark read.
+  - "Today": now and next class, and upcoming events.
+  - Account and sign out.
+- **Works like a Mac menu bar:**
+  - Click a title to open it. While one is open, moving across the titles switches menus. Hovering an item opens its submenu.
+  - The arrow keys, Enter, Escape and the first letter all work.
+  - Real shortcuts are shown next to each item (your configured ones, or the `G` chords).
+  - ⌘/Ctrl-click opens a new tab.
+- **Simple look:**
+  - The macOS light and dark palettes, with hairline borders and soft shadows.
+  - The system font and a smaller 13 px base size.
+  - One of eight macOS system accent colors (new setting **Accent color**: Blue, Purple, Pink, Red, Orange, Yellow, Green or Graphite; default Blue).
+  - Design themes and backgrounds pause in Minimal and come back when you leave it.
+- **Not a low-power mode anymore:** Minimal keeps full effects, including the frosted glass on the bar and menus. Balanced remains the mode for slower devices.
+- The old avatar menu, Courses/Groups menus, Day badge and Quick Notes button are hidden in Minimal; the menu bar covers them all.
+  - Anything that opened the profile menu (shortcuts, palette commands, "Edit profile menu") now opens the matching menu bar panel or All settings.
+
+### Settings
+- **Accent color** appears in Settings → Look and in All settings → Appearance while Minimal is on. Design theme and Background are hidden there with a note.
+- The Performance descriptions now describe the new Minimal.
+
+### Notes
+- Not yet verified in the browser. It needs a reload of the extension.
+
+### For developers
+- New `content/menubar.js` (`SGYR.menubar.start / stop / refresh / openPanel`, `ACCENTS`) and `styles/menubar.css`. `styles/minimal.css` is rewritten, with the macOS tokens keyed by `data-sgyr-mac-accent`.
+- New setting `macAccent`. `isLite()` no longer includes Minimal, and `styles/performance.css` now targets only `data-sgyr-perf="lite"`.
+- New `SGYR.accountMenu.unreadCount(kind)` and `.originalButton(kind)`. `accountMenu.open()` hands off to the menu bar in Minimal.
+- `.sgyr-only-minimal` and `.sgyr-not-minimal` classes show or hide settings by mode.
+
 ## 2026-12-09 — 1.0.94 · Settings that make sense, changelog by topic
 
 ### Changed

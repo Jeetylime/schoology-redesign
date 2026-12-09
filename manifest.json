@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Schoology Redesign",
   "short_name": "Schoology Redesign",
-  "version": "1.0.94",
-  "version_name": "1.0.94 · 2026-12-09",
+  "version": "1.0.95",
+  "version_name": "1.0.95 · 2026-12-09",
   "description": "A modern, accessible, responsive student interface for Schoology with optional local PowerSchool (ps.wcasd.net) grade sync. Runs strictly on your device — no tracking.",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -75,6 +75,7 @@
         "styles/design-themes.css",
         "styles/accessibility.css",
         "styles/performance.css",
+        "styles/menubar.css",
         "styles/minimal.css"
       ],
       "js": [
@@ -121,6 +122,7 @@
         "content/notes-model.js",
         "content/notes.js",
         "content/instant-pages.js",
+        "content/menubar.js",
         "content/bootstrap.js",
         "content/content.js"
       ]

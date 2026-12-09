@@ -80,7 +80,7 @@
       case 'lite':
         return 'No blur, shadows, or animation — built for school Chromebooks.';
       case 'minimal':
-        return 'Compact keyboard-first workspace (/, ?, j/k, g chords); Today & pop-outs off.';
+        return 'Small Mac-style workspace with a menu bar that controls Schoology; Today & pop-outs off.';
       case 'auto':
       default:
         return SGYR.settingsStore.deviceIsLowEnd()
@@ -99,6 +99,16 @@
       default:
         return 'Open from the top bar, profile menu, or Alt+Shift+T.';
     }
+  }
+
+
+  /** Minimal mode's accent: eight macOS system colors (radio swatches). */
+  function macAccents(name) {
+    const colors = [['blue', 'Blue', '#007aff'], ['purple', 'Purple', '#af52de'], ['pink', 'Pink', '#ff2d55'], ['red', 'Red', '#ff3b30'], ['orange', 'Orange', '#ff9500'], ['yellow', 'Yellow', '#ffcc00'], ['green', 'Green', '#28cd41'], ['graphite', 'Graphite', '#8e8e93']];
+    return h('div', { class: 'sgyr-mac-accents', role: 'radiogroup', 'aria-label': 'Accent color' },
+      colors.map(([value, label, color]) => h('label', { class: 'sgyr-mac-accent', title: label, style: '--dot:' + color },
+        h('input', { type: 'radio', name, value, 'data-setting': 'macAccent', 'data-label': 'Accent color', 'aria-label': label }),
+        h('span', { 'aria-hidden': 'true' }))));
   }
 
   /* Profile menu editor --------------------------------------------------- */
@@ -392,7 +402,10 @@
       look: [
         card('Theme',
           segmented('sgyr-qs-theme', 'theme', 'Theme', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['contrast', 'Contrast']]),
-          h('fieldset', { class: 'sgyr-qs__group' },
+          h('fieldset', { class: 'sgyr-qs__group sgyr-only-minimal' },
+            h('legend', { class: 'sgyr-qs__label' }, 'Accent color'),
+            macAccents('sgyr-qs-mac')),
+          h('fieldset', { class: 'sgyr-qs__group sgyr-not-minimal' },
             h('legend', { class: 'sgyr-qs__label' }, 'Design theme'),
             h('div', { class: 'sgyr-qs__designs' },
               DESIGN_THEMES.map(([value, label, vibe, accent, bg]) => h('label', { class: 'sgyr-qs__design', title: label + ' — ' + vibe },
@@ -401,7 +414,7 @@
                 h('span', { class: 'sgyr-qs__design-text' },
                   h('span', { class: 'sgyr-qs__design-name' }, label),
                   h('span', { class: 'sgyr-qs__design-vibe' }, vibe)))))),
-          select('sgyr-qs-surface', 'surfaceStyle', 'Background', SURFACES)),
+          (() => { const r = select('sgyr-qs-surface', 'surfaceStyle', 'Background', SURFACES); r.classList.add('sgyr-not-minimal'); return r; })()),
         card('Text',
           h('div', { class: 'sgyr-qs__row' },
             h('span', { id: 'sgyr-qs-size', class: 'sgyr-qs__label' }, 'Text size'),

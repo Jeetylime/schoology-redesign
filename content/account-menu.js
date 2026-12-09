@@ -963,6 +963,13 @@
   }
 
   function open(view, initial) {
+    // Minimal hides this menu: the menu bar and All settings take over.
+    if (SGYR.minimal && SGYR.minimal() && SGYR.menubar && SGYR.menubar.element) {
+      if (view === 'settings') { if (SGYR.allSettings) SGYR.allSettings.open(initial === 'menu' ? 'menu' : undefined); }
+      else if (view === 'search') { if (SGYR.palette) SGYR.palette.open(true); }
+      else SGYR.menubar.openPanel(view === 'notifications' || view === 'messages' ? view : 'account');
+      return;
+    }
     if (!wrap) return;
     ensurePanel();
     if (!panel) return;
@@ -1129,5 +1136,5 @@
     }
   }
 
-  SGYR.accountMenu = Object.freeze({ start, stop, rawUnread, entry: entryOpts, profile: () => profileInfo(), open, close, editMenu, safeLinkUrl, refresh: renderTrigger, invalidate, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
+  SGYR.accountMenu = Object.freeze({ start, stop, rawUnread, unreadCount: unread, originalButton: original, entry: entryOpts, profile: () => profileInfo(), open, close, editMenu, safeLinkUrl, refresh: renderTrigger, invalidate, devBump, layout, setLayout, catalog, labelFor, linkKey, parseLink, glyph, LINK_ICONS: LINK_ICONS.map(([n]) => n), canSearch: () => !!(trigger && trigger.isConnected && trigger.getClientRects().length), view: () => (isOpen() ? currentView : null) });
 })();
