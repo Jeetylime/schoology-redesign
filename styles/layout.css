@@ -39,7 +39,8 @@ html.sgyr #header > header {
 
 html.sgyr #header nav[aria-label="Header Navigation"] {
   box-sizing: border-box;
-  max-width: var(--sgyr-layout-max);
+  /* Same edges as the page column (Schoology's #wrapper is 1240px). */
+  max-width: var(--sgyr-header-max, min(var(--sgyr-layout-max), 1240px));
   min-height: var(--sgyr-header-h);
   margin: 0 auto;
   padding: 0 var(--sgyr-space-6);
@@ -148,8 +149,8 @@ html.sgyr #header a[href="/home"] {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 9px;
+  min-height: 36px;
   padding: 0 var(--sgyr-space-2) 0 2px;
   border-radius: var(--sgyr-radius-md);
   color: var(--sgyr-text) !important;
@@ -172,18 +173,18 @@ html.sgyr #header a[href="/home"] > div {
 html.sgyr #header a[href="/home"]::before {
   content: "";
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.3 3.3L17.2 8.8'/%3E%3C/svg%3E") center / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.3 3.3L17.2 8.8'/%3E%3C/svg%3E") center / 19px no-repeat,
     linear-gradient(145deg, color-mix(in srgb, var(--sgyr-accent) 82%, white), var(--sgyr-accent));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), var(--sgyr-shadow-sm);
 }
 
 html.sgyr #header a[href="/home"]::after {
   content: "Schoology";
-  font-size: 17px;
+  font-size: 16px;
   font-weight: var(--sgyr-weight-bold);
   letter-spacing: -0.015em;
   line-height: 1;
@@ -233,16 +234,87 @@ html.sgyr #header nav[aria-label="Header Navigation"] span {
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > button:not(.sgyr-s),
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > a:not([href="/home"]),
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > div > button {
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 32px;
+  padding: 0 11px;
   border-radius: var(--sgyr-radius-pill);
   color: var(--sgyr-text-2);
-  font-size: 14.5px !important;
+  font-size: 14px !important;
   font-weight: var(--sgyr-weight-medium);
 }
 
 html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li:first-child {
-  margin-right: 10px;
+  margin-right: 8px;
+}
+
+/* Right-hand group (content/topbar.js): Day badge · Search · avatar, lined
+   up with the page content's right edge. The badge and avatar menu are
+   moved in here, so their own absolute placement is switched off. */
+html.sgyr .sgyr-tb {
+  position: absolute;
+  top: calc(var(--sgyr-header-h) / 2);
+  right: 20px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+html.sgyr .sgyr-tb > .sgyr-day,
+html.sgyr .sgyr-tb > .sgyr-am {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+html.sgyr .sgyr-tb .sgyr-day-badge {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+html.sgyr .sgyr-tb-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: clamp(180px, 18vw, 260px);
+  height: 32px;
+  padding: 0 6px 0 11px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: color-mix(in srgb, var(--sgyr-surface-3) 70%, transparent);
+  color: var(--sgyr-text-muted);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+html.sgyr .sgyr-tb-search:hover {
+  border-color: var(--sgyr-border-strong);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+}
+
+html.sgyr .sgyr-tb-search__text { flex: 1 1 auto; text-align: left; }
+
+html.sgyr .sgyr-tb-search__key {
+  padding: 2px 6px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 6px;
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text-muted);
+  font-family: var(--sgyr-font-sans);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 1100px) {
+  html.sgyr .sgyr-tb-search { width: 36px; padding: 0; justify-content: center; }
+  html.sgyr .sgyr-tb-search__text,
+  html.sgyr .sgyr-tb-search__key { display: none; }
 }
 
 /* Schoology's caret → a thin chevron that turns when the menu is open. */
@@ -881,6 +953,7 @@ html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) >
    pages. Long text still follows the reading-width setting. */
 html.sgyr[data-sgyr-course-width="full"]:is([data-sgyr-page="course"], [data-sgyr-page="assignment"], [data-sgyr-page="material"]) {
   --sgyr-layout-max: none;
+  --sgyr-header-max: none;
 }
 
 /* Schoology's own stylesheet fixes #wrapper at 1240px. */

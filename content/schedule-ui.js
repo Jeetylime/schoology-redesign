@@ -30,11 +30,23 @@
   /* Badge ------------------------------------------------------------- */
 
   function badgeText() {
+    const S = SGYR.schedule;
     const now = new Date();
-    const day = SGYR.schedule.dayOf(now);
+    const day = S.dayOf(now);
     if (!day) return 'No school';
-    const kind = SGYR.schedule.kindOf(now);
-    return 'Day ' + day + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
+    const kind = S.kindOf(now);
+    let text = 'Day ' + day + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
+    // What's happening now: the class and time left, or the next class.
+    try {
+      const st = S.status(now);
+      if (st.state === 'class' && st.now) {
+        const left = S.minutesUntil(st.now.end, now);
+        text += ' · ' + st.now.label + ' · ' + (left <= 1 ? 'ending' : left + ' min left');
+      } else if ((st.state === 'before' || st.state === 'passing') && st.next) {
+        text += ' · Next: ' + st.next.label + ' at ' + S.timeLabel(st.next.start);
+      }
+    } catch (err) { /* no bell schedule */ }
+    return text;
   }
 
   let badgeRaf = 0;

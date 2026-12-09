@@ -90,6 +90,7 @@
     stopPageModules();
     SGYR.safe('palette stop', () => SGYR.palette.stop());
     SGYR.safe('menubar stop', () => SGYR.menubar.stop());
+    SGYR.safe('topbar stop', () => SGYR.topbar.stop());
     SGYR.safe('all settings stop', () => SGYR.allSettings.stop());
     SGYR.safe('notes stop', () => SGYR.notes && SGYR.notes.stop());
     SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
@@ -172,6 +173,8 @@
     SGYR.safe('notes start', () => SGYR.notes && SGYR.notes.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
+    // After the avatar menu and Day badge exist: groups them on the right.
+    SGYR.safe('topbar start', () => SGYR.topbar.start());
     SGYR.safe('open from options', openFromOptions);
     if (SGYR.todayEnabled()) SGYR.safe('today start', () => SGYR.today.start());
     startPageModules(page);

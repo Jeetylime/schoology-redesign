@@ -9,6 +9,24 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.97 · A slimmer, smarter top bar
+
+### Changed
+- **The top bar is redesigned** (Full and Balanced; Minimal keeps its menu bar). It used to put everything at the far left, with the avatar against the window edge and empty space in between.
+- **Slimmer:** 52 px tall instead of 65 px. The logo mark, wordmark and Courses/Groups buttons are a little smaller to match.
+- **Lined up with the page:** the bar uses the same edges as the page column (Schoology's 1240 px), so the logo sits over the page title and the avatar over the right column. Full-width course pages still use the whole window.
+- **One group on the right:** Day badge · Search · avatar.
+  - **The Day badge tells you what's happening now:** "Day 1 · Period 3 · 12 min left" during class, "Day 1 · Next: Period 4 at 10:02" before school or between classes, and just the Day otherwise (or "No school"). It updates every minute, and clicking it still opens School schedule.
+  - **Search** is a new box that opens the command palette and shows your shortcut (⌘K). On windows narrower than 1100 px it shrinks to a magnifier icon.
+  - The avatar menu and its dropdown work as before, now anchored in the group.
+
+### Notes
+- Previewed on the live Home page by applying the new styles there. The full module still needs a reload of the extension to be checked.
+
+### For developers
+- New `content/topbar.js` (`SGYR.topbar.start / stop / place`). It moves `#sgyr-day` and `#sgyr-am` into `#sgyr-tb`, which is positioned on the nav's right content edge.
+- `--sgyr-header-h` is now 52px. The header nav width is set by `--sgyr-header-max` (default `min(layout max, 1240px)`; `none` on full-width course pages).
+
 ## 2026-12-09 — 1.0.96 · Minimal menu bar polish
 
 ### Fixed
