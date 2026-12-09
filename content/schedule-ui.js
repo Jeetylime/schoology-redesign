@@ -39,11 +39,12 @@
     // What's happening now: the class and time left, or the next class.
     try {
       const st = S.status(now);
+      const name = (slot) => (slot.course ? SGYR.courseNames.simplify(slot.course.title || slot.course.name || '').name : '') || slot.label;
       if (st.state === 'class' && st.now) {
         const left = S.minutesUntil(st.now.end, now);
-        text += ' · ' + st.now.label + ' · ' + (left <= 1 ? 'ending' : left + ' min left');
+        text += ' · ' + name(st.now) + ' · ' + (left <= 1 ? 'ending' : left + ' min left');
       } else if ((st.state === 'before' || st.state === 'passing') && st.next) {
-        text += ' · Next: ' + st.next.label + ' at ' + S.timeLabel(st.next.start);
+        text += ' · Next: ' + name(st.next) + ' ' + S.timeLabel(st.next.start);
       }
     } catch (err) { /* no bell schedule */ }
     return text;

@@ -9,6 +9,27 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.100 · Your day at a glance, in the top bar
+
+### Added
+- **Due chip** in the top bar: the next thing to hand in and when ("Due 6:59 PM", "Due tomorrow", "Due Fri"), with "+2" when more is waiting.
+  - It turns amber when something is due today, red when something is overdue, and shows "All caught up" when nothing is due.
+  - Clicking it opens the What's due list.
+  - It works on every page (it uses the To-Do list saved from Home), and items you checked off are left out.
+- **The Day badge names the class:** "Day 1 · Computer Science A · 12 min left", or "Day 1 · Next: English 11 10:02" before school and between classes. Clicking it still opens School schedule.
+- **Quick actions:** Calendar, Grades, Quick Notes, and Today (shown only when Today is on).
+  - Grades opens the Grades view in your profile menu.
+  - Grades shows a dot for a day after a new grade arrives, and hovering it names the grade.
+- Everything refreshes every minute and when you come back to the tab.
+- On narrower windows the due chip keeps only the time and count; on phones the chip and actions are hidden.
+
+### Notes
+- Not yet verified in the browser. It needs a reload of the extension.
+
+### For developers
+- `content/topbar.js` builds the due chip (`SGYR.homePage.dueSoon` / `cachedDue`) and the actions. It also adds `SGYR.topbar.refresh()`.
+- The Day badge text comes from `SGYR.schedule.status()` with the class's simplified name.
+
 ## 2026-12-09 — 1.0.99 · A really slim top bar
 
 ### Changed
