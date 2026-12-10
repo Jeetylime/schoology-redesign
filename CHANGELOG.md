@@ -9,6 +9,18 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-10 — 1.0.106 · Home fixes
+
+### Fixed
+Found on the live Home page:
+- **The school-day card floated over the page**, covering the greeting, the What's due heading and the Upcoming Events column. It shared a class name with the top bar's Day badge and picked up the badge's floating position. It now has its own class name (`sgyr-sday`) and sits under the greeting.
+- **The Updates filters showed "null"** where the empty "New" button would be. Empty buttons are now skipped.
+- **A "Show More" filter appeared, and posts had no course chips.** The "posted to" link was misread as each post's Show More link. It's now read from right after the arrow, so the buttons list real courses and groups and every post gets its chip.
+- **The Recent Activity / Course Dashboard / Assignments tabs** kept their old underline style, because the site-wide tab rules overrode the new one. The pill switch now applies.
+
+### Notes
+- Not yet re-checked after these fixes; that needs a reload of the extension.
+
 ## 2026-12-10 — 1.0.105 · A modern Home
 
 ### Changed

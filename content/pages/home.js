@@ -266,15 +266,15 @@
     const S = SGYR.schedule;
     const name = courseName(slot) || slot.label;
     const attrs = {
-      class: 'sgyr-day__slot is-' + state,
+      class: 'sgyr-sday__slot is-' + state,
       title: [slot.label, courseName(slot), S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
       style: progress !== undefined ? '--p:' + progress.toFixed(3) : null
     };
     const inner = [
-      h('span', { class: 'sgyr-day__slot-top' },
-        h('span', { class: 'sgyr-day__slot-id' }, slot.id === 'LL' ? 'L&L' : 'P' + slot.id),
-        h('span', { class: 'sgyr-day__slot-time' }, S.timeLabel(slot.start))),
-      h('span', { class: 'sgyr-day__slot-name' }, slot.course ? slotChip(slot) : null, h('span', null, name)),
+      h('span', { class: 'sgyr-sday__slot-top' },
+        h('span', { class: 'sgyr-sday__slot-id' }, slot.id === 'LL' ? 'L&L' : 'P' + slot.id),
+        h('span', { class: 'sgyr-sday__slot-time' }, S.timeLabel(slot.start))),
+      h('span', { class: 'sgyr-sday__slot-name' }, slot.course ? slotChip(slot) : null, h('span', null, name)),
       h('span', { class: 'sgyr-visually-hidden' }, state === 'now' ? ', now' : state === 'past' ? ', done' : state === 'next' ? ', next' : '')
     ];
     return slot.course ? h('a', Object.assign(attrs, { href: slot.course.url }), inner) : h('div', attrs, inner);
@@ -289,7 +289,7 @@
     if (dateEl) dateEl.textContent = dateLine(now);
     const weekday = (d) => new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(d);
     const nameOf = (slot) => (slot ? courseName(slot) || slot.label : '');
-    const scheduleLink = h('button', { type: 'button', class: 'sgyr-day__link', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 14 }), 'School schedule');
+    const scheduleLink = h('button', { type: 'button', class: 'sgyr-sday__link', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 14 }), 'School schedule');
     let lead = '';
     let detail = '';
     let label = st.day ? 'Day ' + st.day : '';
@@ -331,18 +331,18 @@
       return slotBlock(slot, state, state === 'now' ? S.progress(slot, now) : undefined);
     });
     nowStrip.replaceChildren(
-      h('div', { class: 'sgyr-day__head' },
-        h('div', { class: 'sgyr-day__text' },
-          h('p', { class: 'sgyr-day__lead' }, lead),
-          detail ? h('p', { class: 'sgyr-day__detail' }, detail) : null),
-        label ? h('span', { class: 'sgyr-day__label' }, label) : null,
+      h('div', { class: 'sgyr-sday__head' },
+        h('div', { class: 'sgyr-sday__text' },
+          h('p', { class: 'sgyr-sday__lead' }, lead),
+          detail ? h('p', { class: 'sgyr-sday__detail' }, detail) : null),
+        label ? h('span', { class: 'sgyr-sday__label' }, label) : null,
         scheduleLink),
-      blocks.length ? h('div', { class: 'sgyr-day__slots', style: '--n:' + blocks.length }, blocks) : null);
+      blocks.length ? h('div', { class: 'sgyr-sday__slots', style: '--n:' + blocks.length }, blocks) : null);
   }
 
   function startNow() {
     if (!SGYR.schedule || !hero || SGYR.minimal()) return;
-    nowStrip = owned(h('section', { class: 'sgyr-card sgyr-day', 'aria-label': 'Today’s classes', 'aria-live': 'off' }));
+    nowStrip = owned(h('section', { class: 'sgyr-card sgyr-sday', 'aria-label': 'Today’s classes', 'aria-live': 'off' }));
     hero.after(nowStrip);
     renderNow();
     clearInterval(nowTimer);
@@ -682,10 +682,9 @@
     return Array.from(list.querySelectorAll(':scope > li[timestamp]'));
   }
 
+  /** The "posted to" link: right after the arrow, before the post body. */
   function realmOf(li) {
-    const links = li.querySelectorAll('.update-sentence-inner > a');
-    const a = links[links.length - 1];
-    return a && links.length > 1 ? a : null;
+    return li.querySelector('.update-sentence-inner > .green-arrow-right + a:not(.show-more-link)');
   }
 
   function decoratePost(li) {
@@ -738,10 +737,11 @@
     if (feedFilter !== 'all' && feedFilter !== 'new' && !counts.has(feedFilter)) feedFilter = 'all';
     const chip = (id, label, n) => h('button', { type: 'button', class: 'sgyr-feed-filter' + (id === 'new' ? ' is-new' : ''), 'aria-pressed': String(feedFilter === id),
       on: { click: () => { feedFilter = id; applyFeedFilter(list); paintFeedBar(list); } } }, label, n !== undefined ? h('span', { class: 'sgyr-feed-filter__n' }, String(n)) : null);
-    feedBar.replaceChildren(
+    feedBar.replaceChildren(...[
       chip('all', 'All'),
       fresh ? chip('new', 'New', fresh) : null,
-      ...Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).map(([name, n]) => chip(name, name, n)));
+      ...Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).map(([name, n]) => chip(name, name, n))
+    ].filter(Boolean));
   }
 
   function startFeed() {

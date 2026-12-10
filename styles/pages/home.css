@@ -1153,7 +1153,7 @@ html.sgyr .sgyr-course-links li.is-offday a:is(:hover, :focus-visible) .sgyr-sub
 /* ===================================================================== */
 
 /* School day: one card with every period ------------------------------ */
-html.sgyr .sgyr-day {
+html.sgyr .sgyr-sday {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1161,15 +1161,15 @@ html.sgyr .sgyr-day {
   padding: 14px 16px;
 }
 
-html.sgyr .sgyr-day__head {
+html.sgyr .sgyr-sday__head {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-html.sgyr .sgyr-day__text { flex: 1 1 auto; min-width: 0; }
+html.sgyr .sgyr-sday__text { flex: 1 1 auto; min-width: 0; }
 
-html.sgyr .sgyr-day__lead {
+html.sgyr .sgyr-sday__lead {
   margin: 0 !important;
   overflow: hidden;
   color: var(--sgyr-text);
@@ -1179,9 +1179,9 @@ html.sgyr .sgyr-day__lead {
   white-space: nowrap;
 }
 
-html.sgyr .sgyr-day__detail { margin: 2px 0 0 !important; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-sm); }
+html.sgyr .sgyr-sday__detail { margin: 2px 0 0 !important; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-sm); }
 
-html.sgyr .sgyr-day__label {
+html.sgyr .sgyr-sday__label {
   flex: none;
   padding: 3px 10px;
   border-radius: var(--sgyr-radius-pill);
@@ -1192,7 +1192,7 @@ html.sgyr .sgyr-day__label {
   white-space: nowrap;
 }
 
-html.sgyr .sgyr-day__link {
+html.sgyr .sgyr-sday__link {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1208,15 +1208,15 @@ html.sgyr .sgyr-day__link {
   cursor: pointer;
 }
 
-html.sgyr .sgyr-day__link:hover { background: var(--sgyr-surface-3); color: var(--sgyr-text); }
+html.sgyr .sgyr-sday__link:hover { background: var(--sgyr-surface-3); color: var(--sgyr-text); }
 
-html.sgyr .sgyr-day__slots {
+html.sgyr .sgyr-sday__slots {
   display: grid;
   grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr));
   gap: 6px;
 }
 
-html.sgyr .sgyr-day__slot {
+html.sgyr .sgyr-sday__slot {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1232,18 +1232,18 @@ html.sgyr .sgyr-day__slot {
   transition: border-color 120ms ease, background 120ms ease;
 }
 
-html.sgyr a.sgyr-day__slot:hover { border-color: var(--sgyr-border-strong); background: var(--sgyr-surface-3); }
+html.sgyr a.sgyr-sday__slot:hover { border-color: var(--sgyr-border-strong); background: var(--sgyr-surface-3); }
 
-html.sgyr .sgyr-day__slot.is-past { opacity: 0.5; }
-html.sgyr .sgyr-day__slot.is-next { border-color: color-mix(in srgb, var(--sgyr-accent) 45%, var(--sgyr-border)); }
+html.sgyr .sgyr-sday__slot.is-past { opacity: 0.5; }
+html.sgyr .sgyr-sday__slot.is-next { border-color: color-mix(in srgb, var(--sgyr-accent) 45%, var(--sgyr-border)); }
 
-html.sgyr .sgyr-day__slot.is-now {
+html.sgyr .sgyr-sday__slot.is-now {
   border-color: var(--sgyr-accent);
   box-shadow: 0 0 0 1px var(--sgyr-accent);
 }
 
 /* The current period fills up as it goes. */
-html.sgyr .sgyr-day__slot.is-now::before {
+html.sgyr .sgyr-sday__slot.is-now::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -1252,9 +1252,9 @@ html.sgyr .sgyr-day__slot.is-now::before {
   pointer-events: none;
 }
 
-html.sgyr .sgyr-day__slot > * { position: relative; }
+html.sgyr .sgyr-sday__slot > * { position: relative; }
 
-html.sgyr .sgyr-day__slot-top {
+html.sgyr .sgyr-sday__slot-top {
   display: flex;
   justify-content: space-between;
   gap: 4px;
@@ -1264,9 +1264,9 @@ html.sgyr .sgyr-day__slot-top {
   font-variant-numeric: tabular-nums;
 }
 
-html.sgyr .sgyr-day__slot.is-now .sgyr-day__slot-id { color: var(--sgyr-accent); }
+html.sgyr .sgyr-sday__slot.is-now .sgyr-sday__slot-id { color: var(--sgyr-accent); }
 
-html.sgyr .sgyr-day__slot-name {
+html.sgyr .sgyr-sday__slot-name {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1275,11 +1275,11 @@ html.sgyr .sgyr-day__slot-name {
   font-weight: var(--sgyr-weight-semibold);
 }
 
-html.sgyr .sgyr-day__slot-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html.sgyr .sgyr-day__slot-name > .sgyr-subject-chip { flex: none; width: 20px; height: 20px; border-radius: 6px; }
+html.sgyr .sgyr-sday__slot-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.sgyr .sgyr-sday__slot-name > .sgyr-subject-chip { flex: none; width: 20px; height: 20px; border-radius: 6px; }
 
 @media (max-width: 900px) {
-  html.sgyr .sgyr-day__slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.sgyr .sgyr-sday__slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* What's due filters ------------------------------------------------------- */
@@ -1343,34 +1343,29 @@ html.sgyr[data-sgyr-page="home"] #smart-box {
   display: none !important;
 }
 
-html.sgyr[data-sgyr-page="home"] ol.sgy-tabbed-navigation {
-  display: inline-flex !important;
+html.sgyr[data-sgyr-page="home"] #body ol.sgy-tabbed-navigation:not(.sgyr-s) {
+  display: inline-flex;
   gap: 2px;
   margin: 8px 0 12px !important;
   padding: 3px !important;
   border: 0 !important;
   border-radius: 11px;
-  background: var(--sgyr-surface-3);
+  background: var(--sgyr-surface-3) !important;
 }
 
-html.sgyr[data-sgyr-page="home"] ol.sgy-tabbed-navigation > li > a {
-  display: block;
-  padding: 6px 14px !important;
-  border: 0 !important;
-  border-radius: 8px;
-  color: var(--sgyr-text-muted) !important;
+html.sgyr[data-sgyr-page="home"] #body ol.sgy-tabbed-navigation > li > a:not(.sgyr-s) {
+  min-height: 30px;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
   font-size: var(--sgyr-text-sm) !important;
-  font-weight: var(--sgyr-weight-semibold) !important;
-  text-decoration: none !important;
   box-shadow: none !important;
 }
 
-html.sgyr[data-sgyr-page="home"] ol.sgy-tabbed-navigation > li > a[aria-current="page"],
-html.sgyr[data-sgyr-page="home"] ol.sgy-tabbed-navigation > li.active > a,
-html.sgyr[data-sgyr-page="home"] ol.sgy-tabbed-navigation > li > a.active {
-  background: var(--sgyr-surface);
+html.sgyr[data-sgyr-page="home"] #body ol.sgy-tabbed-navigation > li.active > a:not(.sgyr-s) {
+  background: var(--sgyr-surface) !important;
   color: var(--sgyr-text) !important;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15) !important;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18) !important;
 }
 
 html.sgyr .sgyr-feed-filters {
