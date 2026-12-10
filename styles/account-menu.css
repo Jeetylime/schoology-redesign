@@ -1003,3 +1003,21 @@ html.sgyr[data-sgyr-motion="reduce"] .sgyr-island__body {
     transition: none !important;
   }
 }
+
+/* Tile counts sit on the icon's corner like an app badge, so the label
+   ("Notifications") keeps the tile's full width at its normal size. */
+html.sgyr .sgyr-am__grid > .sgyr-am__item {
+  position: relative;
+}
+
+html.sgyr .sgyr-am__grid > .sgyr-am__item > .sgyr-am__count {
+  position: absolute;
+  top: 3px;
+  left: 30px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  line-height: 17px;
+  box-shadow: 0 0 0 2px var(--sgyr-surface-2, var(--sgyr-surface));
+}

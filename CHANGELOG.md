@@ -9,6 +9,11 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-10 — 1.0.104 · Tile labels fit
+
+### Fixed
+- **"Notifications" no longer gets cut to "Notifica…" in the profile menu.** A tile's unread count now sits on the corner of its icon, like an app badge, instead of on the label's line. The label keeps its normal size and uses the tile's full width.
+
 ## 2026-12-09 — 1.0.103 · iCloud Calendar too
 
 ### Added
