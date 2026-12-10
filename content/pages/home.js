@@ -725,7 +725,9 @@
       SGYR.dom.patchAttr(li, 'data-sgyr-realm', name);
       if (!realm.querySelector('.sgyr-subject-chip')) {
         const course = SGYR.courseNames.findCourse ? SGYR.courseNames.findCourse(text) : null;
-        const subject = course ? SGYR.courseNames.subjectForId(course.id, course.title) : 'group';
+        const groupId = (/\/group\/(\d+)/.exec(realm.getAttribute('href') || '') || [])[1];
+        const subject = course ? SGYR.courseNames.subjectForId(course.id, course.title)
+          : groupId && SGYR.groupIcons ? SGYR.groupIcons.get(groupId, text) : 'group';
         realm.prepend(owned(h('span', { class: 'sgyr-subject-chip sgyr-post__chip', 'data-sgyr-subject': subject, 'aria-hidden': 'true' })));
       }
       SGYR.dom.patchAttr(realm, 'data-sgyr-realm-link', '');

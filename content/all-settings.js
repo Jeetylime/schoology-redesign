@@ -225,7 +225,8 @@
     return [
       row({ label: 'School', hint: 'Bell times and the Day rotation for Now / Next, the Day badge and pop-outs.', id, keys: 'bell schedule rotation day', control: select }),
       row({ label: 'School schedule', hint: 'Bell times, rotation and days off.', keys: 'bells periods day rotation', control: button('Edit schedule', () => { close(); if (SGYR.scheduleUI) SGYR.scheduleUI.open(); }, 'ghost', 'clock') }),
-      row({ label: 'Courses', hint: 'Hide courses and set period labels.', keys: 'hide course period label customize', control: button('Customize courses', () => { close(); if (SGYR.courseEditor) SGYR.courseEditor.open(); }, 'ghost', 'book') })
+      row({ label: 'Courses', hint: 'Hide courses and set period labels.', keys: 'hide course period label customize', control: button('Customize courses', () => { close(); if (SGYR.courseEditor) SGYR.courseEditor.open(); }, 'ghost', 'book') }),
+      row({ label: 'Group icons', hint: 'Icons are picked from each group’s name. Choose your own from the library.', keys: 'group club team icon logo picture', control: button('Choose icons', () => { close(); if (SGYR.groupIcons) SGYR.groupIcons.open(); }, 'ghost', 'users') })
     ];
   }
   let schoolPaint = null;

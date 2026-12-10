@@ -1,0 +1,164 @@
+/*
+ * Schoology Redesign — Group icons window (content/group-icons.js) and the
+ * welcome tour's group-icons step.
+ */
+
+html.sgyr dialog.sgyr-gi.sgyr-light-modal {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(720px, calc(100vh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 18px;
+  background: var(--sgyr-surface-raised);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font-body);
+  box-shadow: var(--sgyr-shadow-lg);
+}
+
+html.sgyr dialog.sgyr-gi:not([open]) { display: none; }
+html.sgyr .sgyr-gi * { box-sizing: border-box; }
+
+html.sgyr .sgyr-gi__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 12px;
+  border-bottom: 1px solid var(--sgyr-divider);
+  background: var(--sgyr-surface-raised);
+}
+
+html.sgyr .sgyr-gi__title { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 18px !important; font-weight: var(--sgyr-weight-bold) !important; }
+html.sgyr .sgyr-gi__muted { margin: 2px 0 0 !important; color: var(--sgyr-text-muted); font-size: 13px; }
+
+html.sgyr .sgyr-gi__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 50%;
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text-muted);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-gi__list { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 16px; }
+html.sgyr .sgyr-gi__item { border: 1px solid var(--sgyr-border); border-radius: 12px; background: var(--sgyr-surface); overflow: hidden; }
+html.sgyr .sgyr-gi__item.is-open { border-color: var(--sgyr-accent); }
+
+html.sgyr .sgyr-gi__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--sgyr-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-gi__row:hover { background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-gi__row > svg { color: var(--sgyr-text-muted); transition: transform 140ms ease; }
+html.sgyr .sgyr-gi__row.is-open > svg { transform: rotate(180deg); }
+html.sgyr .sgyr-gi__name { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 14px; font-weight: var(--sgyr-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+html.sgyr .sgyr-gi__chip.sgyr-subject-chip { flex: none; border-radius: 9px; }
+
+html.sgyr .sgyr-gi__tag { padding: 2px 8px; border-radius: 999px; background: var(--sgyr-surface-3); color: var(--sgyr-text-muted); font-size: 11px; font-weight: var(--sgyr-weight-semibold); }
+html.sgyr .sgyr-gi__tag.is-custom { background: var(--sgyr-accent-soft); color: var(--sgyr-accent-soft-text, var(--sgyr-accent)); }
+
+html.sgyr .sgyr-gi__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  padding: 6px 12px 12px;
+}
+
+html.sgyr .sgyr-gi__pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-gi__pick:hover { background: var(--sgyr-surface-3); }
+html.sgyr .sgyr-gi__pick.is-on { border-color: var(--sgyr-accent); background: var(--sgyr-accent-soft); color: var(--sgyr-text); }
+
+html.sgyr .sgyr-gi__reset {
+  margin: 0 12px 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sgyr-link);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* Welcome tour: group icons step */
+html.sgyr .sgyr-tour__groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+
+html.sgyr .sgyr-tour__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+html.sgyr .sgyr-tour__group > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.sgyr .sgyr-tour__group > .sgyr-subject-chip { flex: none; width: 22px; height: 22px; border-radius: 50%; }
+html.sgyr .sgyr-tour__group.is-more { padding: 3px 10px; color: var(--sgyr-text-muted); }
+html.sgyr .sgyr-tour__group-btn { margin-bottom: 6px; }
+
+/* Welcome tour: action buttons and the Light / Dark / Auto choice */
+html.sgyr .sgyr-tour__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+html.sgyr .sgyr-tour__actions .sgyr-button { gap: 6px; }
+
+html.sgyr .sgyr-tour__looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+html.sgyr .sgyr-tour__look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 12px;
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-tour__look:hover { border-color: var(--sgyr-border-strong); }
+html.sgyr .sgyr-tour__look.is-on { border-color: var(--sgyr-accent); background: var(--sgyr-accent-soft); color: var(--sgyr-text); }

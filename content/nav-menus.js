@@ -184,8 +184,8 @@
 
   function groupRow(g) {
     return h('li', null, h('a', { class: 'sgyr-am__item sgyr-nm__row', href: '/group/' + g.id, 'data-filter': g.title.toLowerCase() },
-      g.logo
-        ? h('img', { class: 'sgyr-nm__logo', src: g.logo, alt: '', loading: 'lazy' })
+      SGYR.groupIcons
+        ? h('span', { class: 'sgyr-am__icon sgyr-subject-chip', 'data-sgyr-subject': SGYR.groupIcons.get(g.id, g.title), 'aria-hidden': 'true' })
         : h('span', { class: 'sgyr-am__icon sgyr-am__icon--teal', 'aria-hidden': 'true' }, icon('users', { size: 18 })),
       h('span', { class: 'sgyr-am__label' },
         h('span', { class: 'sgyr-am__label-text' }, g.title),

@@ -5,6 +5,40 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Group icons & a better tour
+
+Every group gets a fitting icon you can change, and the welcome tour covers the newest features and opens what it talks about.
+
+## 2026-12-10 — 1.0.114 · Group icons and an upgraded tour
+
+### Added
+- **Automatic group icons.** Each group gets an icon picked from its name, for example DECA → briefcase, Library → book, Class of 2028 → graduation cap, Volleyball → ball, Drama → mask, Band → music, Yearbook → camera, Robotics → robot, Key Club → heart, NHS → star and Student Council → megaphone.
+- **An icon library to pick from.** 32 icons, including 14 new ones for clubs and teams: ball, trophy, microphone, drama, camera, film, robot, globe, heart, star, megaphone, leaf, gaming and flag.
+  - **Where:** Settings → School & courses → **Group icons**.
+  - Click a group to choose an icon. It's marked **Custom**, and "Use automatic" switches back.
+- **Group icons appear** in the top bar's Groups menu (instead of Schoology's logos), Minimal's Groups menu, and the group chips on Home's Updates feed.
+
+### Changed
+- **The welcome tour is upgraded** (12 steps; steps for things not on the page are skipped).
+  - **New steps:** the due chip ("What's due next"), Updates (compact cards, new-post highlights, course filters), and Your group icons (with **Change group icons**).
+  - **Rewritten steps:**
+    - "Your next few days" covers the calendar pop-up and Google/iCloud sync, with **See my next few days**.
+    - "Your school day" covers the new bar, and "What's due" covers the filters.
+    - "Make it yours" lets you pick Auto, Light or Dark right there, and has **Open All settings**.
+- **The tour opens what it talks about:** the What's due list, the next-few-days calendar, the profile menu and its search. Each is spotlighted with the tour card beside it, and closes when you move on, go back or finish.
+
+### Fixed
+- **Stray "null" text on every tour step:** empty slots were being shown as text.
+- **The tour's Day badge step was outdated.** It described old behavior.
+
+### For developers
+- New `content/group-icons.js` (`SGYR.groupIcons`: `get`, `auto`, `set`, `open`, `LIBRARY`; kv `sgyrGroupIcons`) and `styles/group-icons.css`.
+- New icons were added in `dev/build-subject-icons.py` (45 icons in total).
+- Tour steps can now `open` something and `spot` it, and a new `left-start` placement puts the card beside the target.
+
+### Notes
+- Tested live before these changes: the run-through found the "null" text and the outdated step. The upgraded tour hasn't been re-run yet; it needs a reload of the extension.
+
 # Home, modernized
 
 Home rebuilt: one school-day card, What's due filters, a compact Updates feed, and profile menu tiles whose labels fit.

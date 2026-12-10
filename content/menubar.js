@@ -130,7 +130,7 @@
   function groupsMenu() {
     const dir = SGYR.destinations && SGYR.destinations.snapshot();
     const groups = dir && dir.groups ? dir.groups : [];
-    const items = groups.slice(0, 20).map((g) => ({ label: g.title || g.name || 'Group', icon: 'users', href: g.url || ('/group/' + g.id) }));
+    const items = groups.slice(0, 20).map((g) => ({ label: g.title || g.name || 'Group', subject: SGYR.groupIcons ? SGYR.groupIcons.get(g.id, g.title || g.name) : null, icon: 'users', href: g.url || ('/group/' + g.id) }));
     return (items.length ? items : [{ label: 'No groups yet', disabled: true }]).concat([sep, { label: 'All Groups', href: '/groups' }]);
   }
 

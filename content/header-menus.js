@@ -33,6 +33,7 @@
   }
 
   function subjectFor(link, kind) {
+    if (kind === 'groups' && SGYR.groupIcons) return SGYR.groupIcons.get(idOf(link), nameOf(link));
     return SGYR.courseNames.subjectOf(nameOf(link), kind === 'groups' ? 'group' : 'course');
   }
 
@@ -48,6 +49,8 @@
       const leaves = Array.from(link.querySelectorAll(':scope > div:last-child > div > div'));
       if (id) items.push({ id, title: nameOf(link), section: leaves[1] ? leaves[1].textContent.trim() : '' });
     }
+    // Groups: your chosen icon, else one picked from the name (group-icons.js).
+    if (kind === 'groups' && SGYR.groupIcons) return new Map(items.map((g) => [String(g.id), SGYR.groupIcons.get(g.id, g.title)]));
     return SGYR.courseNames.assignSubjects(items, kind === 'groups' ? 'group' : 'course');
   }
 

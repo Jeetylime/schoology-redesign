@@ -174,6 +174,14 @@
     SGYR.safe('notes start', () => SGYR.notes && SGYR.notes.start());
     SGYR.safe('quick settings start', () => SGYR.quickSettings.start());
     SGYR.safe('schedule start', () => SGYR.scheduleUI.start());
+    // Group icons: your picks load in; a change redraws the group menus.
+    if (SGYR.groupIcons) {
+      SGYR.groupIcons.load().then(() => SGYR.safe('group icons', () => SGYR.headerMenus.refresh()));
+      SGYR.session.onCleanup(SGYR.groupIcons.onChange(() => {
+        SGYR.safe('group icons: menus', () => SGYR.headerMenus.refresh());
+        SGYR.safe('group icons: nav', () => SGYR.navMenus && SGYR.navMenus.invalidate());
+      }));
+    }
     // After the avatar menu and Day badge exist: groups them on the right.
     SGYR.safe('topbar start', () => SGYR.topbar.start());
     SGYR.safe('open from options', openFromOptions);
