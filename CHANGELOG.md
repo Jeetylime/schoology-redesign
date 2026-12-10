@@ -5,9 +5,9 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
-# Instant pages & All settings
+# Home, modernized
 
-Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
+Home rebuilt: one school-day card, What's due filters, a compact Updates feed, and profile menu tiles whose labels fit.
 
 ## 2026-12-10 — 1.0.107 · Cleaner school-day blocks
 
@@ -57,6 +57,10 @@ Found on the live Home page:
 ### Fixed
 - **"Notifications" no longer gets cut to "Notifica…" in the profile menu.** A tile's unread count now sits on the corner of its icon, like an app badge, instead of on the label's line. The label keeps its normal size and uses the tile's full width.
 
+# Calendar: Google & iCloud
+
+The Day badge opens your next few days, with Google and iCloud calendars alongside school events and due work.
+
 ## 2026-12-09 — 1.0.103 · iCloud Calendar too
 
 ### Added
@@ -104,6 +108,10 @@ Found on the live Home page:
 - New `content/google-calendar.js` (`SGYR.gcal`: feeds, add/remove, refresh, cached; kv `sgyrGcalFeeds`, `sgyrGcalCache`).
 - New `content/day-calendar.js` (`SGYR.dayCalendar.open(anchor) / close`) and `styles/day-calendar.css`.
 - New service worker message `sgyr:ics-fetch`.
+
+# Top bar & profile menu
+
+A slim top bar with your next deadline and current class at a glance, and no repeats between it and the profile menu.
 
 ## 2026-12-09 — 1.0.101 · No repeats between the top bar and profile menu
 
@@ -175,6 +183,10 @@ Found on the live Home page:
 - New `content/topbar.js` (`SGYR.topbar.start / stop / place`). It moves `#sgyr-day` and `#sgyr-am` into `#sgyr-tb`, which is positioned on the nav's right content edge.
 - `--sgyr-header-h` is now 52px. The header nav width is set by `--sgyr-header-max` (default `min(layout max, 1240px)`; `none` on full-width course pages).
 
+# Minimal, reimagined
+
+Minimal mode becomes a small Mac-style workspace with a menu bar that controls all of Schoology.
+
 ## 2026-12-09 — 1.0.96 · Minimal menu bar polish
 
 ### Fixed
@@ -228,6 +240,10 @@ Checked live in Brave: every menu and panel, light and dark, accent switching, k
 - New setting `macAccent`. `isLite()` no longer includes Minimal, and `styles/performance.css` now targets only `data-sgyr-perf="lite"`.
 - New `SGYR.accountMenu.unreadCount(kind)` and `.originalButton(kind)`. `accountMenu.open()` hands off to the menu bar in Minimal.
 - `.sgyr-only-minimal` and `.sgyr-not-minimal` classes show or hide settings by mode.
+
+# All settings & menu editor
+
+Every setting in one searchable pop-up with a live preview, a visual profile menu editor, and settings tabs that make sense.
 
 ## 2026-12-09 — 1.0.94 · Settings that make sense, changelog by topic
 
@@ -312,6 +328,10 @@ Checked live in Brave: every menu and panel, light and dark, accent switching, k
 - The service worker serves `CHANGELOG.md` (`sgyr:changelog`), and turns `sgyr:open-options` into opening Schoology with the pop-up.
 - Content scripts accept `sgyr:open-settings` from the toolbar popup.
 - `options/` was removed. `dev/build-page-preview.py` now builds only the popup preview.
+
+# Instant pages & no-flash loading
+
+Pages appear fully built with no flash of plain Schoology, course pages open from a saved copy, and notifications can be dismissed.
 
 ## 2026-12-09 — 1.0.91 · Instant course pages
 
