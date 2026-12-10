@@ -34,6 +34,7 @@
   ];
 
   let page = null;
+  let dueFilter = 'all';   // which bucket the What's due list shows
   let hero = null;
   let dueSection = null;
   let coursesCard = null;
@@ -255,45 +256,28 @@
       : h('span', { class: 'sgyr-now__dot', 'aria-hidden': 'true' }, icon('clock', { size: 18 }));
   }
 
-  /** One card: label, the class (linked to its course) and a footer line. */
-  function nowCard(opts) {
+  /**
+   * The school day as one card: a line saying what's happening (now, next,
+   * or school's out) and every period as a block — time, course, past / now
+   * (filling up) / next — each linking to its course. After school and on
+   * days off it shows the next school day's periods.
+   */
+  function slotBlock(slot, state, progress) {
     const S = SGYR.schedule;
-    const slot = opts.slot;
-    const name = courseName(slot) || (slot ? slot.label : '');
-    const title = slot && slot.course
-      ? h('a', { class: 'sgyr-now__name', href: slot.course.url }, name)
-      : h('span', { class: 'sgyr-now__name' }, name || opts.title || '');
-    const meta = slot ? [slot.course ? slot.label : '', S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · ') : (opts.meta || '');
-    const card = h('div', { class: 'sgyr-now__card' + (opts.current ? ' is-now' : '') },
-      h('span', { class: 'sgyr-now__label' }, opts.label),
-      h('div', { class: 'sgyr-now__body' },
-        slot ? slotChip(slot) : h('span', { class: 'sgyr-now__dot', 'aria-hidden': 'true' }, icon(opts.icon || 'calendar', { size: 18 })),
-        h('div', { class: 'sgyr-now__text' }, title, meta ? h('span', { class: 'sgyr-now__meta' }, meta) : null)),
-      opts.progress !== undefined
-        ? h('div', { class: 'sgyr-now__progress', role: 'progressbar', 'aria-label': 'Class progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(opts.progress * 100)) },
-          h('span', { style: 'width:' + (opts.progress * 100).toFixed(1) + '%' }))
-        : null,
-      opts.foot ? h('span', { class: 'sgyr-now__foot' }, opts.foot) : null,
-      opts.action || null);
-    return card;
-  }
-
-  /** Today's periods as a row of segments: past, now, still to come. */
-  function timeline(slots, highlight) {
-    if (!slots || !slots.length) return null;
-    const S = SGYR.schedule;
-    return h('ol', { class: 'sgyr-now__timeline', 'aria-label': 'Today’s classes' },
-      slots.map((slot) => {
-        const name = courseName(slot);
-        const state = slot === highlight && slot.state === 'future' ? 'next' : slot.state;
-        return h('li', {
-          class: 'sgyr-now__seg is-' + state,
-          title: [slot.label, name, S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
-          'data-sgyr-subject': slot.course ? SGYR.courseNames.subjectForId(slot.course.id, slot.course.title) : null
-        },
-        h('span', { class: 'sgyr-now__seg-id' }, slot.id === 'LL' ? 'L&L' : slot.id),
-        h('span', { class: 'sgyr-visually-hidden' }, ' ' + (name || slot.label) + ', ' + S.timeLabel(slot.start) + (state === 'now' ? ', now' : state === 'past' ? ', done' : '')));
-      }));
+    const name = courseName(slot) || slot.label;
+    const attrs = {
+      class: 'sgyr-day__slot is-' + state,
+      title: [slot.label, courseName(slot), S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
+      style: progress !== undefined ? '--p:' + progress.toFixed(3) : null
+    };
+    const inner = [
+      h('span', { class: 'sgyr-day__slot-top' },
+        h('span', { class: 'sgyr-day__slot-id' }, slot.id === 'LL' ? 'L&L' : 'P' + slot.id),
+        h('span', { class: 'sgyr-day__slot-time' }, S.timeLabel(slot.start))),
+      h('span', { class: 'sgyr-day__slot-name' }, slot.course ? slotChip(slot) : null, h('span', null, name)),
+      h('span', { class: 'sgyr-visually-hidden' }, state === 'now' ? ', now' : state === 'past' ? ', done' : state === 'next' ? ', next' : '')
+    ];
+    return slot.course ? h('a', Object.assign(attrs, { href: slot.course.url }), inner) : h('div', attrs, inner);
   }
 
   function renderNow() {
@@ -304,54 +288,61 @@
     const dateEl = document.getElementById('sgyr-dash-date');
     if (dateEl) dateEl.textContent = dateLine(now);
     const weekday = (d) => new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(d);
-    const setup = h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-now__action', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 16 }), 'School schedule');
-    const cards = [];
-    let highlight = null;
+    const nameOf = (slot) => (slot ? courseName(slot) || slot.label : '');
+    const scheduleLink = h('button', { type: 'button', class: 'sgyr-day__link', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 14 }), 'School schedule');
+    let lead = '';
+    let detail = '';
+    let label = st.day ? 'Day ' + st.day : '';
+    let slots = st.slots || [];
+    let states = (slot) => slot.state;
     switch (st.state) {
       case 'class':
-        cards.push(nowCard({ label: 'Now', slot: st.now, current: true, progress: S.progress(st.now, now), foot: minutesText(S.minutesUntil(st.now.end, now)) + ' left' }));
-        cards.push(st.next
-          ? nowCard({ label: 'Next', slot: st.next, foot: 'Starts in ' + minutesText(S.minutesUntil(st.next.start, now)) })
-          : nowCard({ label: 'Next', title: 'Last class of the day', meta: 'School’s out at ' + S.timeLabel(st.now.end), icon: 'check' }));
-        highlight = st.next;
+        lead = 'Now · ' + nameOf(st.now);
+        detail = minutesText(S.minutesUntil(st.now.end, now)) + ' left' + (st.next ? ' · next ' + nameOf(st.next) + ' at ' + S.timeLabel(st.next.start) : ' · last class');
+        states = (slot) => (slot === st.next ? 'next' : slot.state);
         break;
-      case 'passing':
       case 'before':
-        cards.push(nowCard({ label: st.state === 'before' ? 'First class' : 'Next', slot: st.next, current: true, foot: 'Starts in ' + minutesText(S.minutesUntil(st.next.start, now)) }));
-        cards.push(st.then
-          ? nowCard({ label: 'After that', slot: st.then })
-          : nowCard({ label: 'After that', title: 'School’s out', icon: 'check' }));
-        highlight = st.next;
+      case 'passing':
+        lead = (st.state === 'before' ? 'First class · ' : 'Next · ') + nameOf(st.next);
+        detail = 'Starts in ' + minutesText(S.minutesUntil(st.next.start, now)) + ' (' + S.timeLabel(st.next.start) + ')';
+        states = (slot) => (slot === st.next ? 'next' : slot.state);
         break;
       case 'setup':
-        cards.push(nowCard({ label: 'Day ' + st.day, title: 'No bell times yet', meta: 'Add them to see your current and next class.', icon: 'clock', action: setup }));
+        lead = 'Day ' + st.day + ' · No bell times yet';
+        detail = 'Add them to see your classes here.';
+        slots = [];
         break;
-      case 'off':
-      case 'after':
       default: {
+        // After school or a day off: the next school day's periods.
+        lead = st.state === 'off' ? 'No school today' : 'School’s out';
         const nd = st.nextDay;
-        cards.push(nowCard({ label: st.state === 'off' ? 'Today' : 'Done for today', title: st.state === 'off' ? 'No school today' : 'School’s out', meta: st.state === 'off' ? 'The day count is paused.' : 'All classes are over.', icon: st.state === 'off' ? 'sun' : 'check' }));
+        slots = [];
         if (nd) {
-          const first = (() => {
-            const classes = S.classesOn(nd.day);
-            const bells = S.bellsFor(nd.date);
-            const b = bells[0];
-            return b ? { id: b.id, label: S.PERIOD_LABEL(b.id), course: classes.get(b.id) || null, start: b.start, end: b.end } : null;
-          })();
-          cards.push(first
-            ? nowCard({ label: weekday(nd.date) + ' · Day ' + nd.day, slot: first, foot: 'First class' })
-            : nowCard({ label: 'Next school day', title: weekday(nd.date) + ' · Day ' + nd.day, icon: 'calendar' }));
+          const classes = S.classesOn(nd.day);
+          slots = S.bellsFor(nd.date).map((b) => ({ id: b.id, label: S.PERIOD_LABEL(b.id), course: classes.get(b.id) || null, start: b.start, end: b.end }));
+          label = weekday(nd.date) + ' · Day ' + nd.day;
+          detail = slots[0] ? 'First class ' + nameOf(slots[0]) + ' at ' + S.timeLabel(slots[0].start) : '';
+          states = () => 'future';
         }
       }
     }
-    nowStrip.classList.toggle('is-single', cards.length === 1);
-    const showLine = st.slots && !['after', 'off', 'setup'].includes(st.state);
-    nowStrip.replaceChildren(...cards.concat(showLine ? [timeline(st.slots, highlight)] : []).filter(Boolean));
+    const blocks = slots.map((slot) => {
+      const state = states(slot);
+      return slotBlock(slot, state, state === 'now' ? S.progress(slot, now) : undefined);
+    });
+    nowStrip.replaceChildren(
+      h('div', { class: 'sgyr-day__head' },
+        h('div', { class: 'sgyr-day__text' },
+          h('p', { class: 'sgyr-day__lead' }, lead),
+          detail ? h('p', { class: 'sgyr-day__detail' }, detail) : null),
+        label ? h('span', { class: 'sgyr-day__label' }, label) : null,
+        scheduleLink),
+      blocks.length ? h('div', { class: 'sgyr-day__slots', style: '--n:' + blocks.length }, blocks) : null);
   }
 
   function startNow() {
     if (!SGYR.schedule || !hero || SGYR.minimal()) return;
-    nowStrip = owned(h('section', { class: 'sgyr-now', 'aria-label': 'Now and next class', 'aria-live': 'off' }));
+    nowStrip = owned(h('section', { class: 'sgyr-card sgyr-day', 'aria-label': 'Today’s classes', 'aria-live': 'off' }));
     hero.after(nowStrip);
     renderNow();
     clearInterval(nowTimer);
@@ -389,20 +380,19 @@
     return el;
   }
 
-  function renderTiles(groups) {
-    return h('ul', { class: 'sgyr-dash-stats', 'aria-label': 'Summary of your To-Do list' },
-      BUCKETS.map((bucket) => {
-        const count = groups.get(bucket.id).length;
-        const inner = [
-          h('span', { class: 'sgyr-stat__top' }, icon(bucket.icon, { size: 16 }), h('span', { class: 'sgyr-stat__label' }, bucket.tile)),
-          h('span', { class: 'sgyr-stat__count' }, String(count))
-        ];
-        const cls = 'sgyr-stat' + (count && bucket.tone !== 'neutral' ? ' sgyr-stat--' + bucket.tone : '') + (count ? '' : ' sgyr-stat--empty');
-        const body = count
-          ? h('a', { class: cls, href: '#sgyr-due-' + bucket.id, 'aria-label': count + ' ' + bucket.tile.toLowerCase() }, inner)
-          : h('div', { class: cls, 'aria-label': 'None ' + bucket.tile.toLowerCase() }, inner);
-        return h('li', null, body);
-      }));
+  /** Filter buttons for the What's due list: All, then each bucket with its count. */
+  function renderFilters(groups, total) {
+    const pick = (id) => () => { dueFilter = id; renderDueSection(); const b = dueSection && dueSection.querySelector('[data-filter="' + id + '"]'); if (b) b.focus({ preventScroll: true }); };
+    const chip = (id, label, count, tone, iconName) => h('button', {
+      type: 'button',
+      class: 'sgyr-due-filter' + (tone ? ' is-' + tone : '') + (count ? '' : ' is-empty'),
+      'data-filter': id,
+      'aria-pressed': String(dueFilter === id),
+      on: { click: pick(id) }
+    }, iconName ? icon(iconName, { size: 14 }) : null, h('span', null, label), h('span', { class: 'sgyr-due-filter__n' }, String(count)));
+    return h('div', { class: 'sgyr-due-filters', role: 'group', 'aria-label': 'Show' },
+      chip('all', 'All', total, null, null),
+      BUCKETS.map((b) => chip(b.id, b.tile, groups.get(b.id).length, groups.get(b.id).length && b.tone !== 'neutral' ? b.tone : null, b.icon)));
   }
 
   function courseNode(item) {
@@ -442,18 +432,6 @@
       h('div', { class: 'sgyr-task__due' }, badge(item, now), time));
   }
 
-  function renderNext(next, now) {
-    if (!next) return null;
-    const when = next.due ? statusLabel(next, now) + ' at ' + T.formatTime(next.due) : statusLabel(next, now);
-    return h('div', { class: 'sgyr-next', role: 'group', 'aria-labelledby': 'sgyr-next-label' },
-      h('span', { class: 'sgyr-next__icon' }, icon('target', { size: 20 })),
-      h('div', { class: 'sgyr-next__body' },
-        h('p', { id: 'sgyr-next-label', class: 'sgyr-eyebrow' }, 'Up next'),
-        h('p', { class: 'sgyr-next__title' }, next.title),
-        h('p', { class: 'sgyr-next__meta' }, [next.course ? SGYR.courseNames.simplify(next.course).name : '', when].filter(Boolean).join(' · '))),
-      h('a', { class: 'sgyr-button sgyr-button--primary sgyr-next__open', href: next.url, 'aria-label': 'Open ' + next.title }, 'Open', icon('arrowRight', { size: 16 })));
-  }
-
   function renderDue() {
     const now = new Date();
     const activeItems = items.filter((item) => !doneItems[item.url]);
@@ -462,7 +440,8 @@
     for (const item of activeItems) groups.get(item.bucket).push(item);
 
     const total = activeItems.length;
-    const next = activeItems.find((item) => item.bucket !== 'overdue') || null;
+    // A filter whose bucket emptied falls back to All.
+    if (dueFilter !== 'all' && !groups.get(dueFilter).length) dueFilter = 'all';
 
     const header = h('div', { class: 'sgyr-due__header' },
       h('div', null,
@@ -477,10 +456,9 @@
         h('p', { class: 'sgyr-due__empty-title' }, doneList.length ? 'All caught up locally' : 'You’re all caught up'),
         h('p', { class: 'sgyr-muted' }, doneList.length ? 'Everything in your Schoology To-Do list is checked off.' : 'Nothing is in your Schoology To-Do list right now.')));
     } else {
-      body.push(renderNext(next, now));
       for (const bucket of BUCKETS) {
         const list = groups.get(bucket.id);
-        if (!list.length) continue;
+        if (!list.length || (dueFilter !== 'all' && dueFilter !== bucket.id)) continue;
         const headingId = 'sgyr-due-' + bucket.id + '-title';
         body.push(h('section', { id: 'sgyr-due-' + bucket.id, class: 'sgyr-due__group', dataset: { bucket: bucket.id }, 'aria-labelledby': headingId, tabindex: '-1' },
           h('h3', { id: headingId, class: 'sgyr-due__group-title' },
@@ -510,9 +488,9 @@
     }, icon('chevronDown', { size: 16 }), showOriginalTodo ? 'Hide Schoology’s original To-Do panel' : 'Show Schoology’s original To-Do panel');
 
     return [
-      renderTiles(groups),
       h('section', { class: 'sgyr-card sgyr-due', 'aria-labelledby': 'sgyr-due-title' },
         header,
+        total ? renderFilters(groups, total) : null,
         h('div', { class: 'sgyr-due__body' }, body),
         h('div', { class: 'sgyr-due__footer' }, toggle))
     ];
@@ -686,6 +664,114 @@
     }, { signal: SGYR.session.signal });
   }
 
+
+  /* Updates feed ----------------------------------------------------------- */
+  /*
+   * Schoology's Recent Activity, as compact cards (styles in home.css): a
+   * course chip on the "posted to" link, text clamped to a few lines (click
+   * to expand), small images, posts new since your last visit marked, and
+   * filter buttons: All · New · each course or group with posts.
+   * Attributes only (restored on stop); the filter bar is owned.
+   */
+  const SEEN_KEY = 'sgyrFeedSeen';
+  let feedBar = null;
+  let feedFilter = 'all';
+  let feedSeen = 0;
+
+  function postsOf(list) {
+    return Array.from(list.querySelectorAll(':scope > li[timestamp]'));
+  }
+
+  function realmOf(li) {
+    const links = li.querySelectorAll('.update-sentence-inner > a');
+    const a = links[links.length - 1];
+    return a && links.length > 1 ? a : null;
+  }
+
+  function decoratePost(li) {
+    if (li.hasAttribute('data-sgyr-post')) return;
+    SGYR.dom.patchAttr(li, 'data-sgyr-post', '');
+    const ts = Number(li.getAttribute('timestamp')) || 0;
+    if (feedSeen && ts > feedSeen) SGYR.dom.patchAttr(li, 'data-sgyr-new', '');
+    const realm = realmOf(li);
+    if (realm) {
+      const text = realm.textContent.trim();
+      const name = SGYR.courseNames.simplify(text).name || text;
+      SGYR.dom.patchAttr(li, 'data-sgyr-realm', name);
+      if (!realm.querySelector('.sgyr-subject-chip')) {
+        const course = SGYR.courseNames.findCourse ? SGYR.courseNames.findCourse(text) : null;
+        const subject = course ? SGYR.courseNames.subjectForId(course.id, course.title) : 'group';
+        realm.prepend(owned(h('span', { class: 'sgyr-subject-chip sgyr-post__chip', 'data-sgyr-subject': subject, 'aria-hidden': 'true' })));
+      }
+      SGYR.dom.patchAttr(realm, 'data-sgyr-realm-link', '');
+    }
+    // Long posts open in place (Schoology's own "Show More" still loads the rest).
+    const body = li.querySelector('.update-body');
+    if (body && !body.hasAttribute('data-sgyr-clamp')) {
+      SGYR.dom.patchAttr(body, 'data-sgyr-clamp', '');
+      body.addEventListener('click', (event) => {
+        if (event.target.closest('a')) return;
+        if (li.hasAttribute('data-sgyr-open')) SGYR.dom.restoreAttr(li, 'data-sgyr-open');
+        else SGYR.dom.patchAttr(li, 'data-sgyr-open', '');
+      }, { signal: SGYR.session.signal });
+    }
+  }
+
+  function applyFeedFilter(list) {
+    for (const li of postsOf(list)) {
+      const show = feedFilter === 'all'
+        || (feedFilter === 'new' ? li.hasAttribute('data-sgyr-new') : li.getAttribute('data-sgyr-realm') === feedFilter);
+      if (show) SGYR.dom.restoreAttr(li, 'data-sgyr-hide');
+      else SGYR.dom.patchAttr(li, 'data-sgyr-hide', '');
+    }
+  }
+
+  function paintFeedBar(list) {
+    if (!feedBar) return;
+    const posts = postsOf(list);
+    const counts = new Map();
+    for (const li of posts) {
+      const r = li.getAttribute('data-sgyr-realm');
+      if (r) counts.set(r, (counts.get(r) || 0) + 1);
+    }
+    const fresh = posts.filter((li) => li.hasAttribute('data-sgyr-new')).length;
+    if (feedFilter !== 'all' && feedFilter !== 'new' && !counts.has(feedFilter)) feedFilter = 'all';
+    const chip = (id, label, n) => h('button', { type: 'button', class: 'sgyr-feed-filter' + (id === 'new' ? ' is-new' : ''), 'aria-pressed': String(feedFilter === id),
+      on: { click: () => { feedFilter = id; applyFeedFilter(list); paintFeedBar(list); } } }, label, n !== undefined ? h('span', { class: 'sgyr-feed-filter__n' }, String(n)) : null);
+    feedBar.replaceChildren(
+      chip('all', 'All'),
+      fresh ? chip('new', 'New', fresh) : null,
+      ...Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).map(([name, n]) => chip(name, name, n)));
+  }
+
+  function startFeed() {
+    const list = document.querySelector('ul.s-edge-feed');
+    if (!list) return;
+    SGYR.settingsStore.kv.get(SEEN_KEY, 0).then((seen) => {
+      if (!list.isConnected) return;
+      feedSeen = Number(seen) || 0;
+      const run = () => {
+        for (const li of postsOf(list)) SGYR.safe('feed post', () => decoratePost(li));
+        applyFeedFilter(list);
+        paintFeedBar(list);
+      };
+      feedBar = owned(h('div', { class: 'sgyr-feed-filters', role: 'group', 'aria-label': 'Show updates from' }));
+      (list.closest('.item-list') || list).before(feedBar);
+      run();
+      // "More" loads more posts into the list.
+      SGYR.observer.watch(list, { childList: true }, () => SGYR.safe('feed more', run));
+      // Everything shown now counts as seen next visit.
+      const newest = Math.max(0, ...postsOf(list).map((li) => Number(li.getAttribute('timestamp')) || 0));
+      if (newest > feedSeen) SGYR.settingsStore.kv.set(SEEN_KEY, newest).catch(() => {});
+    });
+  }
+
+  function stopFeed() {
+    if (feedBar) feedBar.remove();
+    feedBar = null;
+    feedFilter = 'all';
+  }
+
   function start(currentPage) {
     page = currentPage;
     const mainInner = SGYR.sel.q('global.mainInner');
@@ -716,10 +802,11 @@
       SGYR.destinations.ensureFresh();
     }
 
-    if (page.sub === 'activity') startDue();
+    if (page.sub === 'activity') { startDue(); SGYR.safe('feed', startFeed); }
   }
 
   function stop() {
+    stopFeed();
     while (stops.length) stops.pop()();
     clearInterval(nowTimer);
     for (const el of [hero, dueSection, coursesCard, nowStrip]) if (el) el.remove();

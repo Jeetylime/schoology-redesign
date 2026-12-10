@@ -9,6 +9,28 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-10 — 1.0.105 · A modern Home
+
+### Changed
+- **What's due: the counts are now filters.** The five count tiles and the "Up next" card are gone. Inside the What's due card, a row of buttons (All · Overdue · Due today · Due tomorrow · This week · Coming up, each with its count) narrows the list.
+  - Overdue buttons are red and today's are amber. Empty buttons fade, and a filter falls back to All when its group empties.
+- **One school-day card** replaces the Now/Next cards and the unlabeled period strip.
+  - **Top line:** what's happening ("Now · Pre-Calculus · 36 min left · next Cybersecurity at 11:59"), the Day, and a School schedule link.
+  - **Below:** a block per period with its time, course icon and name.
+    - Finished periods fade, the next one is outlined, and the current one fills up as the period goes on.
+    - Each block opens its course.
+  - After school and on days off, it shows the next school day's periods.
+- **Recent Activity is now compact Updates cards:**
+  - A rounded card per post, with a small round photo and a course chip (with subject icon) instead of the green "posted to" arrow.
+  - Long posts show a few lines with a fade; click the text to open them. Images are capped to a small size.
+  - **New since your last visit:** marked with an accent stripe.
+  - **Filter buttons:** All · New · each course or group that posted, with counts. They also apply to posts loaded with "More".
+  - The "Post: Event" bar is hidden, and the Recent Activity / Course Dashboard / Assignments tabs are a pill-style switch.
+
+### Notes
+- Not yet verified in the browser. It needs a reload of the extension.
+- The last-seen time is kept on this device (`sgyrFeedSeen`).
+
 ## 2026-12-10 — 1.0.104 · Tile labels fit
 
 ### Fixed
