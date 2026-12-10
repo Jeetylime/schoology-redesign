@@ -270,12 +270,14 @@
       title: [slot.label, courseName(slot), S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
       style: progress !== undefined ? '--p:' + progress.toFixed(3) : null
     };
+    // Period, start time and the course's icon; the name is in the tooltip
+    // (it never fits in a block this small).
     const inner = [
       h('span', { class: 'sgyr-sday__slot-top' },
         h('span', { class: 'sgyr-sday__slot-id' }, slot.id === 'LL' ? 'L&L' : 'P' + slot.id),
-        h('span', { class: 'sgyr-sday__slot-time' }, S.timeLabel(slot.start))),
-      h('span', { class: 'sgyr-sday__slot-name' }, slot.course ? slotChip(slot) : null, h('span', null, name)),
-      h('span', { class: 'sgyr-visually-hidden' }, state === 'now' ? ', now' : state === 'past' ? ', done' : state === 'next' ? ', next' : '')
+        h('span', { class: 'sgyr-sday__slot-time' }, S.timeLabel(slot.start).replace(/\s?[AP]M$/i, ''))),
+      h('span', { class: 'sgyr-sday__slot-icon' }, slot.course ? slotChip(slot) : icon('clock', { size: 16 })),
+      h('span', { class: 'sgyr-visually-hidden' }, name + (state === 'now' ? ', now' : state === 'past' ? ', done' : state === 'next' ? ', next' : ''))
     ];
     return slot.course ? h('a', Object.assign(attrs, { href: slot.course.url }), inner) : h('div', attrs, inner);
   }

@@ -9,6 +9,15 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-10 — 1.0.107 · Cleaner school-day blocks
+
+### Changed
+- **Period blocks show icons, not cut-off names.** Each block in the school-day card shows the period and start time on one line ("P5 · 11:13"), with the course's icon large and centered below.
+  - The full name, period and time appear when you hover, and screen readers still hear the course name.
+
+### Fixed
+- The What's due filter buttons now line up with the card's heading and list, instead of sticking out past its left edge.
+
 ## 2026-12-10 — 1.0.106 · Home fixes
 
 ### Fixed

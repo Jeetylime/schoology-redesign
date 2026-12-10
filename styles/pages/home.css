@@ -1258,6 +1258,7 @@ html.sgyr .sgyr-sday__slot-top {
   display: flex;
   justify-content: space-between;
   gap: 4px;
+  white-space: nowrap;
   color: var(--sgyr-text-muted);
   font-size: 11px;
   font-weight: var(--sgyr-weight-semibold);
@@ -1265,6 +1266,15 @@ html.sgyr .sgyr-sday__slot-top {
 }
 
 html.sgyr .sgyr-sday__slot.is-now .sgyr-sday__slot-id { color: var(--sgyr-accent); }
+
+html.sgyr .sgyr-sday__slot-icon {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-sday__slot-icon > .sgyr-subject-chip { width: 30px; height: 30px; border-radius: 9px; }
 
 html.sgyr .sgyr-sday__slot-name {
   display: flex;
@@ -1287,7 +1297,8 @@ html.sgyr .sgyr-due-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 4px 0 6px;
+  margin: 4px 0 10px;
+  padding: 0 var(--sgyr-pad-card);
 }
 
 html.sgyr .sgyr-due-filter {
