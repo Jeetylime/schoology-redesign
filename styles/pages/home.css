@@ -1152,37 +1152,112 @@ html.sgyr .sgyr-course-links li.is-offday a:is(:hover, :focus-visible) .sgyr-sub
 /* Updates feed (content/pages/home.js).                                    */
 /* ===================================================================== */
 
-/* School day: one card with every period ------------------------------ */
+/* School day: one slim bar across the page ----------------------------- */
 html.sgyr .sgyr-sday {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0 0 var(--sgyr-gap);
-  padding: 14px 16px;
-}
-
-html.sgyr .sgyr-sday__head {
-  display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
+  margin: 0 0 var(--sgyr-gap);
+  padding: 12px 16px;
 }
 
-html.sgyr .sgyr-sday__text { flex: 1 1 auto; min-width: 0; }
+html.sgyr .sgyr-sday__now {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 34%;
+}
 
-html.sgyr .sgyr-sday__lead {
-  margin: 0 !important;
+html.sgyr .sgyr-sday__icon { display: inline-grid; flex: none; place-items: center; }
+html.sgyr .sgyr-sday__icon > .sgyr-subject-chip { width: 36px; height: 36px; border-radius: 10px; }
+
+html.sgyr .sgyr-sday__icon.is-plain {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-sday__text { display: flex; flex-direction: column; min-width: 0; }
+
+html.sgyr .sgyr-sday__title {
   overflow: hidden;
-  color: var(--sgyr-text);
-  font-size: var(--sgyr-text-lg);
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-md);
   font-weight: var(--sgyr-weight-bold);
+  text-decoration: none !important;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-html.sgyr .sgyr-sday__detail { margin: 2px 0 0 !important; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-sm); }
+html.sgyr .sgyr-sday__sub,
+html.sgyr .sgyr-sday__eyebrow,
+html.sgyr .sgyr-sday__ends,
+html.sgyr .sgyr-sday__next-time {
+  color: var(--sgyr-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* The day: one segment per period, sized by its length. */
+html.sgyr .sgyr-sday__track { flex: 1 1 0; min-width: 160px; }
+
+html.sgyr .sgyr-sday__bar {
+  display: flex;
+  gap: 4px;
+  height: 10px;
+}
+
+html.sgyr .sgyr-sday__seg {
+  --c: hsl(var(--sgyr-subject-hue, 220) 62% 56%);
+  flex: 1 1 0;
+  min-width: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 26%, transparent);
+  transition: transform 120ms ease;
+}
+
+html.sgyr span.sgyr-sday__seg { --c: var(--sgyr-text-muted); }
+html.sgyr .sgyr-sday__seg.is-past { background: var(--c); opacity: 0.55; }
+html.sgyr .sgyr-sday__seg.is-now { background: linear-gradient(90deg, var(--c) calc(var(--p, 0) * 100%), color-mix(in srgb, var(--c) 30%, transparent) 0); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 40%, transparent); }
+html.sgyr .sgyr-sday__seg.is-next { background: color-mix(in srgb, var(--c) 45%, transparent); }
+html.sgyr a.sgyr-sday__seg:hover { transform: scaleY(1.5); }
+
+html.sgyr .sgyr-sday__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+html.sgyr .sgyr-sday__next {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 28%;
+}
+
+html.sgyr .sgyr-sday__next-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+html.sgyr .sgyr-sday__next-row > .sgyr-subject-chip { flex: none; width: 20px; height: 20px; border-radius: 6px; }
+
+html.sgyr .sgyr-sday__next-name {
+  overflow: hidden;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+  text-decoration: none !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-sday__meta { display: flex; flex: none; align-items: center; gap: 4px; }
 
 html.sgyr .sgyr-sday__label {
-  flex: none;
   padding: 3px 10px;
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent-soft);
@@ -1193,103 +1268,25 @@ html.sgyr .sgyr-sday__label {
 }
 
 html.sgyr .sgyr-sday__link {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--sgyr-text-muted);
-  font: inherit;
-  font-size: var(--sgyr-text-xs);
-  font-weight: var(--sgyr-weight-medium);
   cursor: pointer;
 }
 
 html.sgyr .sgyr-sday__link:hover { background: var(--sgyr-surface-3); color: var(--sgyr-text); }
 
-html.sgyr .sgyr-sday__slots {
-  display: grid;
-  grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr));
-  gap: 6px;
-}
-
-html.sgyr .sgyr-sday__slot {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  padding: 8px 9px;
-  overflow: hidden;
-  border: 1px solid var(--sgyr-border);
-  border-radius: 10px;
-  background: var(--sgyr-surface-2, var(--sgyr-surface));
-  color: var(--sgyr-text) !important;
-  text-decoration: none !important;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-
-html.sgyr a.sgyr-sday__slot:hover { border-color: var(--sgyr-border-strong); background: var(--sgyr-surface-3); }
-
-html.sgyr .sgyr-sday__slot.is-past { opacity: 0.5; }
-html.sgyr .sgyr-sday__slot.is-next { border-color: color-mix(in srgb, var(--sgyr-accent) 45%, var(--sgyr-border)); }
-
-html.sgyr .sgyr-sday__slot.is-now {
-  border-color: var(--sgyr-accent);
-  box-shadow: 0 0 0 1px var(--sgyr-accent);
-}
-
-/* The current period fills up as it goes. */
-html.sgyr .sgyr-sday__slot.is-now::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--p, 0) * 100%);
-  background: var(--sgyr-accent-soft);
-  pointer-events: none;
-}
-
-html.sgyr .sgyr-sday__slot > * { position: relative; }
-
-html.sgyr .sgyr-sday__slot-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-  white-space: nowrap;
-  color: var(--sgyr-text-muted);
-  font-size: 11px;
-  font-weight: var(--sgyr-weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-html.sgyr .sgyr-sday__slot.is-now .sgyr-sday__slot-id { color: var(--sgyr-accent); }
-
-html.sgyr .sgyr-sday__slot-icon {
-  display: grid;
-  place-items: center;
-  height: 30px;
-  color: var(--sgyr-text-muted);
-}
-
-html.sgyr .sgyr-sday__slot-icon > .sgyr-subject-chip { width: 30px; height: 30px; border-radius: 9px; }
-
-html.sgyr .sgyr-sday__slot-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 12.5px;
-  font-weight: var(--sgyr-weight-semibold);
-}
-
-html.sgyr .sgyr-sday__slot-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html.sgyr .sgyr-sday__slot-name > .sgyr-subject-chip { flex: none; width: 20px; height: 20px; border-radius: 6px; }
-
 @media (max-width: 900px) {
-  html.sgyr .sgyr-sday__slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.sgyr .sgyr-sday { flex-wrap: wrap; row-gap: 12px; }
+  html.sgyr .sgyr-sday__track { flex-basis: 100%; order: 5; }
+  html.sgyr .sgyr-sday__now,
+  html.sgyr .sgyr-sday__next { max-width: none; }
 }
 
 /* What's due filters ------------------------------------------------------- */
@@ -1506,3 +1503,20 @@ html.sgyr #body ul.s-edge-feed > li[data-sgyr-post]:last-child {
 html.sgyr[data-sgyr-page="home"] #body ul.s-edge-feed {
   clear: both;
 }
+
+/* What's due filters: one row (tighter chips; scrolls sideways if the
+   column is ever too narrow). */
+html.sgyr .sgyr-due-filters {
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html.sgyr .sgyr-due-filter {
+  flex: none;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+html.sgyr .sgyr-due-filter > svg { width: 13px; height: 13px; }

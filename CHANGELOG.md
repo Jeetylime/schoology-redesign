@@ -9,6 +9,23 @@ release is a `##` heading inside its group, newest first.
 
 Home rebuilt: one school-day card, What's due filters, a compact Updates feed, and profile menu tiles whose labels fit.
 
+## 2026-12-10 — 1.0.111 · The school day as one slim bar
+
+### Changed
+- **The school-day card on Home is now one slim bar across the page.**
+  - **Left:** the class on now, with its icon, name and minutes left (the name opens the course).
+  - **Middle:** the whole day as one segment per period, stretching across the page.
+    - Segments are sized by each period's real length and drawn in the course's color, with the first and last bell times at the ends.
+    - Past periods are solid, the current one fills up as it goes, the next is a little stronger, and later ones are faint.
+    - Hover a segment for its course and time; click it to open the course.
+  - **Right:** Up next (class and start time), the Day, and a School schedule button.
+- **Before school and between classes,** the left side counts down to the next class and the right shows the one after.
+- **After school and on days off,** it says "School's out" or "No school today", and the bar shows the next school day with its first class.
+- On narrow windows the segments get their own full-width line.
+
+### Notes
+- Not yet verified in the browser. It needs a reload of the extension.
+
 ## 2026-12-10 — 1.0.109 · Home polish pass
 
 ### Fixed

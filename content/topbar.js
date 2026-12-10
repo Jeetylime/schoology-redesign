@@ -65,7 +65,7 @@
   /* Due --------------------------------------------------------------------- */
 
   const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-  const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+  const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
 
   function whenText(task) {
     if (task.bucket === 'overdue') return 'Overdue';
