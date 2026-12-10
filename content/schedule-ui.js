@@ -79,7 +79,7 @@
     if (!badge) return;
     const text = badgeText();
     badge.replaceChildren(icon('calendar', { size: 15 }), h('span', null, text));
-    badge.setAttribute('aria-label', 'Today: ' + text + '. School schedule');
+    badge.setAttribute('aria-label', 'Today: ' + text + '. Show the next few days');
     badge.dataset.off = String(text === 'No school');
   }
 
@@ -88,8 +88,10 @@
       type: 'button',
       class: 'sgyr-day-badge',
       'aria-haspopup': 'dialog',
-      title: 'School schedule',
-      on: { click: () => open() }
+      'aria-expanded': 'false',
+      title: 'The next few days',
+      // The few-days calendar (content/day-calendar.js); it links to School schedule.
+      on: { click: () => (SGYR.dayCalendar ? SGYR.dayCalendar.open(badge) : open()) }
     });
     badgeWrap = owned(h('div', { id: 'sgyr-day', class: 'sgyr-day' }, badge));
     const header = document.getElementById('header');

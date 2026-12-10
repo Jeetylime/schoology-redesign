@@ -90,6 +90,7 @@
     stopPageModules();
     SGYR.safe('palette stop', () => SGYR.palette.stop());
     SGYR.safe('menubar stop', () => SGYR.menubar.stop());
+    SGYR.safe('day calendar close', () => SGYR.dayCalendar.close());
     SGYR.safe('topbar stop', () => SGYR.topbar.stop());
     SGYR.safe('all settings stop', () => SGYR.allSettings.stop());
     SGYR.safe('notes stop', () => SGYR.notes && SGYR.notes.stop());

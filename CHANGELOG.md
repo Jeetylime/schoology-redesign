@@ -9,6 +9,39 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.102 · Your next few days, with Google Calendar
+
+### Added
+- **The Day badge opens a calendar of the next few days:** 5 days side by side (3 on narrow windows).
+  - ‹ › move a few days at a time, and "Today" jumps back.
+  - Each day shows its weekday and date and its school Day ("Day 3", "No school", "Weekend"). Today is outlined.
+  - Each day lists, all-day items first and then in time order:
+    - your **Google Calendar** events, in each calendar's color
+    - **Schoology events** from your Upcoming list
+    - **due work** in amber ("Due 6:59 PM · Lab")
+  - Clicking an item opens it, and Google events open that day in Google Calendar.
+  - The footer has School schedule (the old click action), Google Calendar, and Open Schoology calendar.
+- **Google Calendar connection** (read-only).
+  - To connect: paste a calendar's **Secret address in iCal format** (Google Calendar → Settings → your calendar → Integrate calendar). The pop-up shows these steps, and you can add several calendars and remove any of them.
+  - Events refresh when the pop-up opens and the saved copy is over 15 minutes old.
+  - Repeating events (daily, weekly by weekday, monthly, yearly), skipped dates, moved single instances, cancelled events and all-day events are handled.
+
+### Privacy
+- The secret address stays in this browser. It isn't included in backups, and it's only sent to calendar.google.com, without cookies.
+- The background worker only fetches `https://calendar.google.com/calendar/ical/…/basic.ics` addresses, and checks that the answer is a calendar that stayed on Google.
+- New permission: read `calendar.google.com`.
+
+### Notes
+- Not yet verified in the browser. It needs a reload of the extension. The iCal reader was tested on sample calendars.
+- Limits:
+  - Schoology events come from the Upcoming list, which shows the next 10.
+  - Google events set in a different time zone show in that zone's clock time.
+
+### For developers
+- New `content/google-calendar.js` (`SGYR.gcal`: feeds, add/remove, refresh, cached; kv `sgyrGcalFeeds`, `sgyrGcalCache`).
+- New `content/day-calendar.js` (`SGYR.dayCalendar.open(anchor) / close`) and `styles/day-calendar.css`.
+- New service worker message `sgyr:ics-fetch`.
+
 ## 2026-12-09 — 1.0.101 · No repeats between the top bar and profile menu
 
 ### Changed
