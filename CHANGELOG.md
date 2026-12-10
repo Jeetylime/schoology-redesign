@@ -9,6 +9,21 @@ release is a `##` heading inside its group, newest first.
 
 Pages appear fully built and open instantly, every setting lives in one searchable pop-up with a live preview, and the profile menu has a visual editor.
 
+## 2026-12-09 — 1.0.103 · iCloud Calendar too
+
+### Added
+- **iCloud calendars** in the Day badge's calendar. In Calendar (Mac, iPhone or icloud.com), share a calendar as a **Public Calendar** and paste its `webcal://p…-caldav.icloud.com/published/…` link into **Connect a calendar**.
+  - You can mix iCloud and Google calendars; each one gets its own color.
+  - Clicking an iCloud event opens iCloud Calendar.
+- The setup panel explains both services ("Connect a calendar"), and error messages cover either one.
+
+### Privacy
+- New permission: read `*.icloud.com`. Only Apple's published-calendar links are fetched, and only from Apple's `p…-caldav.icloud.com` servers.
+- Anyone who has an iCloud public calendar link can view that calendar. The extension keeps the link on your device, leaves it out of backups, and only sends it to Apple.
+
+### Notes
+- Not yet tested with a real iCloud link.
+
 ## 2026-12-09 — 1.0.102 · Your next few days, with Google Calendar
 
 ### Added

@@ -51,12 +51,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'sgyr:ics-fetch') {
     // Google Calendar's secret iCal address (read-only). Only that exact
     // shape of URL is fetched; no cookies are sent.
-    const ok = typeof message.url === 'string' && /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]{3,200}\/(?:private-[a-z0-9]{8,64}|public)\/basic\.ics$/i.test(message.url);
+    // Google's secret iCal address, or an iCloud public calendar link.
+    const ok = typeof message.url === 'string' && (/^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]{3,200}\/(?:private-[a-z0-9]{8,64}|public)\/basic\.ics$/i.test(message.url)
+      || /^https:\/\/p\d{1,3}-caldav\.icloud\.com\/published\/2\/[A-Za-z0-9_-]{20,400}$/.test(message.url));
     if (!ok) { sendResponse({ ok: false, reason: 'bad-url' }); return false; }
     fetch(message.url, { credentials: 'omit', cache: 'no-store', redirect: 'follow' })
       .then(async (r) => {
         if (!r.ok) return { ok: false, reason: r.status === 404 ? 'not-found' : 'http-' + r.status };
-        if (new URL(r.url).origin !== 'https://calendar.google.com') return { ok: false, reason: 'redirect' };
+        const host = new URL(r.url).hostname;
+        if (host !== 'calendar.google.com' && !/^p\d{1,3}-caldav\.icloud\.com$/.test(host)) return { ok: false, reason: 'redirect' };
         const text = await r.text();
         if (!/^BEGIN:VCALENDAR/m.test(text)) return { ok: false, reason: 'not-ics' };
         return { ok: true, text: text.slice(0, 5 * 1024 * 1024) };

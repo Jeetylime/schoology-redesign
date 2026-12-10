@@ -46,7 +46,7 @@
       if (e.allDay ? !(e.s < to && e.e > from) : !(e.s >= from && e.s < to)) continue;
       const feed = data.feeds[e.feed] || {};
       out.push({ kind: 'google', sort: e.allDay ? -1 : e.s, allDay: e.allDay, time: e.allDay ? '' : time.format(new Date(e.s)), title: e.t, sub: e.loc, color: feed.color || '#4285f4',
-        href: 'https://calendar.google.com/calendar/r/day/' + day.getFullYear() + '/' + (day.getMonth() + 1) + '/' + day.getDate() });
+        href: /icloud\.com/.test(feed.url || '') ? 'https://www.icloud.com/calendar/' : 'https://calendar.google.com/calendar/r/day/' + day.getFullYear() + '/' + (day.getMonth() + 1) + '/' + day.getDate() });
     }
     for (const ev of data.upcoming) {
       const d = ev.date ? new Date(ev.date) : null;
@@ -105,13 +105,13 @@
     const first = new Date(today.getTime() + offset * DAY);
     range.textContent = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
     const notes = [];
-    if (!data.feeds.length) notes.push(h('button', { type: 'button', class: 'sgyr-dc__connect', on: { click: () => { setup = true; paint(); } } }, icon('calendar', { size: 14 }), 'Connect Google Calendar'));
+    if (!data.feeds.length) notes.push(h('button', { type: 'button', class: 'sgyr-dc__connect', on: { click: () => { setup = true; paint(); } } }, icon('calendar', { size: 14 }), 'Connect a calendar'));
     if (data.gcal && data.gcal.errors && data.gcal.errors.length) notes.push(h('p', { class: 'sgyr-dc__warn' }, data.gcal.errors.map((e) => e.name + ': ' + e.message).join(' ')));
     body.replaceChildren(h('div', { class: 'sgyr-dc__grid', style: '--cols:' + n }, cols), ...notes);
   }
 
   function setupPanel(feeds) {
-    const input = h('input', { type: 'url', class: 'sgyr-dc__input', placeholder: 'https://calendar.google.com/calendar/ical/…/basic.ics', 'aria-label': 'Secret address in iCal format', autocomplete: 'off', spellcheck: 'false' });
+    const input = h('input', { type: 'url', class: 'sgyr-dc__input', placeholder: 'webcal://p…-caldav.icloud.com/published/… or Google iCal address', 'aria-label': 'Calendar link', autocomplete: 'off', spellcheck: 'false' });
     const msg = h('p', { class: 'sgyr-dc__msg', role: 'status', 'aria-live': 'polite' });
     const add = h('button', { type: 'button', class: 'sgyr-dc__btn is-primary' }, 'Connect');
     const submit = async () => {
@@ -126,17 +126,15 @@
     input.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); submit(); } });
     setTimeout(() => input.focus(), 0);
     return h('div', { class: 'sgyr-dc__setup' },
-      h('h3', null, 'Google Calendar'),
+      h('h3', null, 'Connect a calendar'),
       feeds.length ? h('ul', { class: 'sgyr-dc__feeds' }, feeds.map((f) => h('li', null,
         h('span', { class: 'sgyr-dc__swatch', style: '--dot:' + f.color }), h('span', { class: 'sgyr-dc__feed-name' }, f.name),
         h('button', { type: 'button', class: 'sgyr-dc__btn', on: { click: async () => { await SGYR.gcal.removeFeed(f.url); paint(); } } }, 'Remove')))) : null,
-      h('ol', { class: 'sgyr-dc__steps' },
-        h('li', null, 'Open ', h('a', { href: 'https://calendar.google.com/calendar/r/settings', target: '_blank', rel: 'noopener' }, 'Google Calendar settings'), '.'),
-        h('li', null, 'Under “Settings for my calendars”, pick a calendar, then “Integrate calendar”.'),
-        h('li', null, 'Copy “Secret address in iCal format” and paste it here.')),
+      h('p', { class: 'sgyr-dc__fine' }, h('strong', null, 'iCloud: '), 'in the Calendar app (or icloud.com/calendar), click the share icon next to a calendar, turn on ', h('strong', null, 'Public Calendar'), ', copy the link and paste it here.'),
+      h('p', { class: 'sgyr-dc__fine' }, h('strong', null, 'Google: '), 'open ', h('a', { href: 'https://calendar.google.com/calendar/r/settings', target: '_blank', rel: 'noopener' }, 'Google Calendar settings'), ', pick a calendar → Integrate calendar → copy “Secret address in iCal format”.'),
       h('div', { class: 'sgyr-dc__row' }, SGYR.dom.fieldForm(input), add),
       msg,
-      h('p', { class: 'sgyr-dc__fine' }, 'Read-only. The address stays on this device (not in backups) and is only sent to Google. Add one address per calendar.'),
+      h('p', { class: 'sgyr-dc__fine' }, 'Read-only. Links stay on this device (not in backups) and are only sent to Apple or Google. Add one link per calendar.'),
       h('button', { type: 'button', class: 'sgyr-dc__link', on: { click: () => { setup = false; paint(); } } }, '← Back to calendar'));
   }
 
@@ -152,7 +150,7 @@
       h('div', { class: 'sgyr-dc__body' }),
       h('div', { class: 'sgyr-dc__foot' },
         h('button', { type: 'button', class: 'sgyr-dc__link', on: { click: () => { close(); if (SGYR.scheduleUI) SGYR.scheduleUI.open(); } } }, icon('clock', { size: 13 }), 'School schedule'),
-        h('button', { type: 'button', class: 'sgyr-dc__link', on: { click: () => { setup = true; paint(); } } }, icon('calendar', { size: 13 }), 'Google Calendar'),
+        h('button', { type: 'button', class: 'sgyr-dc__link', on: { click: () => { setup = true; paint(); } } }, icon('calendar', { size: 13 }), 'Calendars'),
         h('a', { class: 'sgyr-dc__link', href: '/calendar' }, 'Open Schoology calendar', icon('arrowRight', { size: 13 })))));
     pop.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }

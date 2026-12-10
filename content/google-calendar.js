@@ -38,18 +38,21 @@
     let url = String(text || '').trim();
     // Google shows the webcal form in some places.
     url = url.replace(/^webcal:\/\//i, 'https://');
-    return /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]{3,200}\/(?:private-[a-z0-9]{8,64}|public)\/basic\.ics$/i.test(url) ? url : '';
+    if (/^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]{3,200}\/(?:private-[a-z0-9]{8,64}|public)\/basic\.ics$/i.test(url)) return url;
+    // iCloud: Calendar → share a calendar → Public Calendar → copy link.
+    if (/^https:\/\/p\d{1,3}-caldav\.icloud\.com\/published\/2\/[A-Za-z0-9_-]{20,400}$/.test(url)) return url;
+    return '';
   }
 
   /** Add a feed; resolves { ok, name } or { ok: false, message }. */
   async function addFeed(text) {
     const url = cleanUrl(text);
-    if (!url) return { ok: false, message: 'That isn’t a Google Calendar iCal address. It should start with https://calendar.google.com/calendar/ical/ and end in basic.ics.' };
+    if (!url) return { ok: false, message: 'That isn’t a calendar link. Use Google’s “Secret address in iCal format” or an iCloud public calendar link (webcal://p…-caldav.icloud.com/published/…).' };
     const list = await feeds();
     if (list.some((f) => f.url === url)) return { ok: false, message: 'That calendar is already connected.' };
     const res = await fetchFeed(url);
     if (!res.ok) return { ok: false, message: failText(res.reason) };
-    const name = calName(res.text) || 'Google Calendar';
+    const name = calName(res.text) || (/icloud/.test(url) ? 'iCloud Calendar' : 'Google Calendar');
     list.push({ url, name, color: COLORS[list.length % COLORS.length] });
     await kv().set(FEEDS_KEY, list);
     await refresh(true);
@@ -64,10 +67,10 @@
 
   function failText(reason) {
     switch (reason) {
-      case 'not-found': return 'Google says that calendar doesn’t exist. Copy the secret address again (it changes if you reset it).';
+      case 'not-found': return 'That calendar wasn’t found. Copy the link again (it changes if sharing is reset or turned off).';
       case 'not-ics': return 'That address didn’t return a calendar.';
-      case 'bad-url': return 'That isn’t a Google Calendar iCal address.';
-      default: return 'Couldn’t reach Google Calendar right now.';
+      case 'bad-url': return 'That isn’t a Google or iCloud calendar link.';
+      default: return 'Couldn’t reach the calendar right now.';
     }
   }
 
