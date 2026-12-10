@@ -9,7 +9,7 @@ release is a `##` heading inside its group, newest first.
 
 Home rebuilt: one school-day card, What's due filters, a compact Updates feed, and profile menu tiles whose labels fit.
 
-## 2026-12-10 — 1.0.108 · Home polish pass
+## 2026-12-10 — 1.0.109 · Home polish pass
 
 ### Fixed
 Found while going through Home in Brave; the styling fixes were previewed on the live page:
