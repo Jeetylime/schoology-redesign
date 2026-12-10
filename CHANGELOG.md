@@ -9,6 +9,16 @@ release is a `##` heading inside its group, newest first.
 
 Home rebuilt: one school-day card, What's due filters, a compact Updates feed, and profile menu tiles whose labels fit.
 
+## 2026-12-10 — 1.0.113 · Tidier Updates header
+
+### Changed
+- **The Updates filters stay on one row.** Too many courses or groups to fit now scroll sideways, with a soft fade at the edge, instead of wrapping onto a second line.
+- **"Most Recent" sits at the right end of that row** instead of floating on its own. It goes back where it was if the redesign stops on the page.
+- The tab switch, filter row and post cards now share one left edge.
+
+### Notes
+- Not yet verified in the browser. It needs a reload of the extension.
+
 ## 2026-12-10 — 1.0.112 · Course icons in the school-day bar
 
 ### Changed

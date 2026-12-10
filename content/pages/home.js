@@ -698,6 +698,8 @@
    */
   const SEEN_KEY = 'sgyrFeedSeen';
   let feedBar = null;
+  let feedChips = null;
+  let sortHome = null;    // where Schoology's "Most Recent" menu came from
   let feedFilter = 'all';
   let feedSeen = 0;
 
@@ -761,7 +763,7 @@
     if (feedFilter !== 'all' && feedFilter !== 'new' && !counts.has(feedFilter)) feedFilter = 'all';
     const chip = (id, label, n) => h('button', { type: 'button', class: 'sgyr-feed-filter' + (id === 'new' ? ' is-new' : ''), 'aria-pressed': String(feedFilter === id),
       on: { click: () => { feedFilter = id; applyFeedFilter(list); paintFeedBar(list); } } }, label, n !== undefined ? h('span', { class: 'sgyr-feed-filter__n' }, String(n)) : null);
-    feedBar.replaceChildren(...[
+    feedChips.replaceChildren(...[
       chip('all', 'All'),
       fresh ? chip('new', 'New', fresh) : null,
       ...Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).map(([name, n]) => chip(name, name, n))
@@ -779,8 +781,12 @@
         applyFeedFilter(list);
         paintFeedBar(list);
       };
-      feedBar = owned(h('div', { class: 'sgyr-feed-filters', role: 'group', 'aria-label': 'Show updates from' }));
+      feedChips = h('div', { class: 'sgyr-feed-filters__chips' });
+      feedBar = owned(h('div', { class: 'sgyr-feed-filters', role: 'group', 'aria-label': 'Show updates from' }, feedChips));
       (list.closest('.item-list') || list).before(feedBar);
+      // Schoology's "Most Recent" menu joins the row, at its right end.
+      const sort = document.getElementById('edge-filters');
+      if (sort) { sortHome = { el: sort, parent: sort.parentNode, next: sort.nextSibling }; feedBar.append(sort); }
       run();
       // "More" loads more posts into the list.
       SGYR.observer.watch(list, { childList: true }, () => SGYR.safe('feed more', run));
@@ -791,6 +797,8 @@
   }
 
   function stopFeed() {
+    if (sortHome && sortHome.parent) sortHome.parent.insertBefore(sortHome.el, sortHome.next);
+    sortHome = null;
     if (feedBar) feedBar.remove();
     feedBar = null;
     feedFilter = 'all';
