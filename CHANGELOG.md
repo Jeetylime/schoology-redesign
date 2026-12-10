@@ -9,6 +9,16 @@ release is a `##` heading inside its group, newest first.
 
 Home rebuilt: one school-day card, What's due filters, a compact Updates feed, and profile menu tiles whose labels fit.
 
+## 2026-12-10 — 1.0.108 · Home polish pass
+
+### Fixed
+Found while going through Home in Brave; the styling fixes were previewed on the live page:
+- **Feed posts are now real cards.** The site-wide feed styling had been overriding the new card style, so the card rules are now more specific.
+- **School-wide posts get a chip too.** The "posted to" link is found after any arrow style (course, school or other), not just the course one, so filter buttons list every school, course and group that posted. All of Schoology's arrows are hidden.
+- **No box around the whole feed.** Each post stands on the page as its own card, like the What's due card.
+- **The first post was narrower** because the "Most Recent" dropdown floated beside it. Posts now start below it at full width.
+- **The Recent Activity / Course Dashboard / Assignments switch** wraps tightly around its tabs instead of stretching across the column.
+
 ## 2026-12-10 — 1.0.107 · Cleaner school-day blocks
 
 ### Changed

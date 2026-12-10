@@ -1355,7 +1355,8 @@ html.sgyr[data-sgyr-page="home"] #smart-box {
 }
 
 html.sgyr[data-sgyr-page="home"] #body ol.sgy-tabbed-navigation:not(.sgyr-s) {
-  display: inline-flex;
+  display: inline-flex !important;
+  width: fit-content;
   gap: 2px;
   margin: 8px 0 12px !important;
   padding: 3px !important;
@@ -1408,9 +1409,9 @@ html.sgyr .sgyr-feed-filter__n { color: var(--sgyr-text-muted); font-size: 11px;
 html.sgyr .sgyr-feed-filter[aria-pressed="true"] { border-color: var(--sgyr-accent); background: var(--sgyr-accent); color: var(--sgyr-text-on-accent); }
 html.sgyr .sgyr-feed-filter[aria-pressed="true"] .sgyr-feed-filter__n { color: inherit; opacity: 0.8; }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-hide] { display: none !important; }
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-hide] { display: none !important; }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] {
   margin: 0 0 10px !important;
   padding: 14px 16px !important;
   border: 1px solid var(--sgyr-border) !important;
@@ -1419,21 +1420,21 @@ html.sgyr ul.s-edge-feed > li[data-sgyr-post] {
   box-shadow: var(--sgyr-shadow-sm);
 }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-new] {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-new] {
   border-color: color-mix(in srgb, var(--sgyr-accent) 55%, var(--sgyr-border)) !important;
   box-shadow: inset 3px 0 0 var(--sgyr-accent), var(--sgyr-shadow-sm);
 }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .edge-item { display: flex; gap: 12px; }
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .edge-left img { width: 36px !important; height: 36px !important; border-radius: 50%; object-fit: cover; }
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .edge-main-wrapper { min-width: 0; flex: 1 1 auto; }
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .edge-item { display: flex; gap: 12px; }
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .edge-left img { width: 36px !important; height: 36px !important; border-radius: 50%; object-fit: cover; }
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .edge-main-wrapper { min-width: 0; flex: 1 1 auto; }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .update-sentence-inner > .long-username a {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .update-sentence-inner > .long-username a {
   color: var(--sgyr-text) !important;
   font-weight: var(--sgyr-weight-semibold);
 }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .green-arrow-right { display: none !important; }
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .update-sentence-inner > span[class*="arrow-right"] { display: none !important; }
 
 html.sgyr ul.s-edge-feed a[data-sgyr-realm-link] {
   display: inline-flex;
@@ -1452,7 +1453,7 @@ html.sgyr ul.s-edge-feed a[data-sgyr-realm-link] {
 
 html.sgyr ul.s-edge-feed .sgyr-post__chip.sgyr-subject-chip { width: 18px; height: 18px; border-radius: 50%; }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .update-body {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .update-body {
   display: block;
   margin-top: 6px;
   color: var(--sgyr-text-2);
@@ -1461,7 +1462,7 @@ html.sgyr ul.s-edge-feed > li[data-sgyr-post] .update-body {
 }
 
 /* A few lines, with a fade; click to open. */
-html.sgyr ul.s-edge-feed > li[data-sgyr-post]:not([data-sgyr-open]) .update-body[data-sgyr-clamp] {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post]:not([data-sgyr-open]) .update-body[data-sgyr-clamp] {
   max-height: 7.6em;
   overflow: hidden;
   cursor: pointer;
@@ -1469,7 +1470,7 @@ html.sgyr ul.s-edge-feed > li[data-sgyr-post]:not([data-sgyr-open]) .update-body
   mask-image: linear-gradient(to bottom, #000 70%, transparent);
 }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .update-body img {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .update-body img {
   max-width: min(100%, 360px) !important;
   max-height: 200px !important;
   height: auto !important;
@@ -1477,14 +1478,31 @@ html.sgyr ul.s-edge-feed > li[data-sgyr-post] .update-body img {
   object-fit: cover;
 }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .show-more-link {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .show-more-link {
   display: inline-block;
   margin-top: 4px;
   font-size: var(--sgyr-text-xs);
 }
 
-html.sgyr ul.s-edge-feed > li[data-sgyr-post] .edge-footer .created {
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .edge-footer .created {
   margin-top: 8px;
   color: var(--sgyr-text-muted);
   font-size: var(--sgyr-text-xs);
+}
+
+/* The feed's posts are their own cards: no outer sheet around them. */
+html.sgyr[data-sgyr-page="home"] #home-feed-container:not(.sgyr-s) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #body ul.s-edge-feed > li[data-sgyr-post]:last-child {
+  border-bottom: 1px solid var(--sgyr-border) !important;
+}
+
+/* "Most Recent" floats right; posts start below it at full width. */
+html.sgyr[data-sgyr-page="home"] #body ul.s-edge-feed {
+  clear: both;
 }

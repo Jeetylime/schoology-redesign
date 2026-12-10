@@ -686,7 +686,8 @@
 
   /** The "posted to" link: right after the arrow, before the post body. */
   function realmOf(li) {
-    return li.querySelector('.update-sentence-inner > .green-arrow-right + a:not(.show-more-link)');
+    // green-arrow-right (course/group), school-arrow-right, arrow-right…
+    return li.querySelector('.update-sentence-inner > span[class*="arrow-right"] + a:not(.show-more-link)');
   }
 
   function decoratePost(li) {
