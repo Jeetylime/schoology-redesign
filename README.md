@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.111-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.112-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)

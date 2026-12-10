@@ -9,6 +9,14 @@ release is a `##` heading inside its group, newest first.
 
 Home rebuilt: one school-day card, What's due filters, a compact Updates feed, and profile menu tiles whose labels fit.
 
+## 2026-12-10 — 1.0.112 · Course icons in the school-day bar
+
+### Changed
+- **The school-day bar's segments now show which class they are.** The segments are taller, and each one shows its course's icon in the course's color (flask, code brackets, sigma, shield and so on).
+  - Past periods dim, the current one is outlined and fills up as it goes, and the next one is a little stronger.
+  - Hover for the full name and times; click to open the course.
+  - Previewed on the live Home page.
+
 ## 2026-12-10 — 1.0.111 · The school day as one slim bar
 
 ### Changed

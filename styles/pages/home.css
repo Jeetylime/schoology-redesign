@@ -1208,23 +1208,55 @@ html.sgyr .sgyr-sday__track { flex: 1 1 0; min-width: 160px; }
 html.sgyr .sgyr-sday__bar {
   display: flex;
   gap: 4px;
-  height: 10px;
+  height: 28px;
 }
 
+/* Each segment shows its course's icon (the subject mask icon). */
 html.sgyr .sgyr-sday__seg {
   --c: hsl(var(--sgyr-subject-hue, 220) 62% 56%);
+  position: relative;
+  display: grid;
   flex: 1 1 0;
-  min-width: 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--c) 26%, transparent);
-  transition: transform 120ms ease;
+  place-items: center;
+  min-width: 18px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  color: var(--c);
+  transition: background 120ms ease, filter 120ms ease;
+}
+
+html.sgyr a.sgyr-sday__seg::before {
+  content: "";
+  position: relative;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--sgyr-subject-icon) center / contain no-repeat;
+  mask: var(--sgyr-subject-icon) center / contain no-repeat;
 }
 
 html.sgyr span.sgyr-sday__seg { --c: var(--sgyr-text-muted); }
-html.sgyr .sgyr-sday__seg.is-past { background: var(--c); opacity: 0.55; }
-html.sgyr .sgyr-sday__seg.is-now { background: linear-gradient(90deg, var(--c) calc(var(--p, 0) * 100%), color-mix(in srgb, var(--c) 30%, transparent) 0); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 40%, transparent); }
-html.sgyr .sgyr-sday__seg.is-next { background: color-mix(in srgb, var(--c) 45%, transparent); }
-html.sgyr a.sgyr-sday__seg:hover { transform: scaleY(1.5); }
+html.sgyr .sgyr-sday__seg.is-past { background: color-mix(in srgb, var(--c) 45%, transparent); color: var(--sgyr-text); opacity: 0.6; }
+html.sgyr .sgyr-sday__seg.is-next { background: color-mix(in srgb, var(--c) 32%, transparent); }
+
+html.sgyr .sgyr-sday__seg.is-now {
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  color: var(--sgyr-text);
+  box-shadow: 0 0 0 2px var(--c);
+}
+
+/* The current period fills up as it goes. */
+html.sgyr .sgyr-sday__seg.is-now::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p, 0) * 100%);
+  background: color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+html.sgyr a.sgyr-sday__seg:hover { filter: brightness(1.25); }
 
 html.sgyr .sgyr-sday__ends {
   display: flex;
