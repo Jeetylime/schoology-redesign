@@ -5,9 +5,18 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
-# Instant everywhere & a modern Grades
+# Instant everywhere & modern pages
 
-Instant pages reach most of Schoology, and the Grade Report gets the new look.
+Instant pages reach most of Schoology, and Grades and Calendar get the new look.
+
+## 2026-12-11 — 1.0.118 · Modern Calendar
+
+### Changed
+- **Calendar matches Home and Grades.** Styles only, so the look is in place before the calendar draws.
+  - **No outer box:** the toolbar sits on the page, and the grid is its own rounded card.
+  - **Toolbar:** ‹ › and Today are small pills, and Month / Week / Day is a segmented switch with the current view raised.
+  - **Days:** weekends are a shade quieter, and today has an accent outline.
+  - **Month events** are one line each: the course's subject icon in its color, then the title. The time is hidden there, because nearly every event says 6:59 pm. Hovering still shows the details, and Week and Day keep their times.
 
 ## 2026-12-11 — 1.0.117 · Instant pages everywhere, modern Grades
 

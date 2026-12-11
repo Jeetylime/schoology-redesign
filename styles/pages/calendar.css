@@ -435,3 +435,129 @@ html.sgyr #fcalendar .fc-agenda-divider {
 html.sgyr #fcalendar .fc-agenda-allday .fc-day-content {
   min-height: 32px;
 }
+
+/* ===================================================================== */
+/* Calendar, modernized (same style as Home and Grades). CSS only, so it   */
+/* is in place before FullCalendar measures anything.                      */
+/* ===================================================================== */
+
+/* No outer sheet: the toolbar sits on the page, the grid is its own card. */
+html.sgyr[data-sgyr-page="calendar"] #center-inner {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none;
+}
+
+html.sgyr[data-sgyr-page="calendar"] #fcalendar .fc-content {
+  border-radius: var(--sgyr-radius-lg);
+  box-shadow: var(--sgyr-shadow-sm);
+}
+
+/* Toolbar: ‹ › and Today as quiet pills, the views as a segmented switch. */
+html.sgyr #fcalendar .fc-header td.fc-header-left { display: flex; align-items: center; gap: 6px; }
+
+html.sgyr #fcalendar #fc-tab-prev.fc-button,
+html.sgyr #fcalendar #fc-tab-next.fc-button,
+html.sgyr #fcalendar #fc-tab-today.fc-button {
+  min-height: 32px;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-pill) !important;
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text-2) !important;
+  box-shadow: none !important;
+}
+
+html.sgyr #fcalendar #fc-tab-prev.fc-button,
+html.sgyr #fcalendar #fc-tab-next.fc-button { width: 32px; min-width: 32px; padding: 0 !important; }
+html.sgyr #fcalendar #fc-tab-today.fc-button { width: auto !important; min-width: 70px; padding: 0 14px !important; font-weight: var(--sgyr-weight-semibold); }
+html.sgyr #fcalendar #fc-tab-today.fc-button .fc-button-inner { overflow: visible !important; width: auto !important; }
+html.sgyr #fcalendar #fc-tab-today.fc-button .fc-button-content { width: auto !important; padding: 0 !important; overflow: visible !important; }
+
+html.sgyr #fcalendar #fc-tab-prev.fc-button:hover,
+html.sgyr #fcalendar #fc-tab-next.fc-button:hover,
+html.sgyr #fcalendar #fc-tab-today.fc-button:hover {
+  background: var(--sgyr-surface-3) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr #fcalendar .fc-header td.fc-header-right {
+  text-align: right;
+}
+
+html.sgyr #fcalendar .fc-header-right .fc-button {
+  min-height: 30px;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--sgyr-text-muted) !important;
+  font-weight: var(--sgyr-weight-semibold);
+  box-shadow: 0 0 0 3px var(--sgyr-surface-3) !important;
+  background-color: var(--sgyr-surface-3) !important;
+}
+
+html.sgyr #fcalendar .fc-header-right .fc-button.fc-state-active,
+html.sgyr #fcalendar .fc-header-right .fc-button.active-tab {
+  background-color: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  box-shadow: 0 0 0 3px var(--sgyr-surface-3), 0 1px 3px rgb(0 0 0 / 0.18) !important;
+}
+
+/* Weekends a shade quieter; today outlined in the accent colour. */
+html.sgyr #fcalendar td.fc-sun,
+html.sgyr #fcalendar td.fc-sat {
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr #fcalendar td:is(.fc-today, .fc-state-highlight) {
+  background: color-mix(in srgb, var(--sgyr-accent) 7%, var(--sgyr-surface)) !important;
+  box-shadow: inset 0 0 0 2px var(--sgyr-accent);
+}
+
+/* Events: one line each, the course's icon, title, then a small time. */
+html.sgyr #fcalendar .fc-event-hori {
+  border-left: 0 !important;
+}
+
+html.sgyr #fcalendar .fc-event-hori .fc-event-inner {
+  display: flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px !important;
+  white-space: nowrap;
+}
+
+html.sgyr #fcalendar .fc-event-hori .fc-event-inner::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--sgyr-ev-edge);
+  -webkit-mask: var(--sgyr-subject-icon, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  mask: var(--sgyr-subject-icon, linear-gradient(transparent, transparent)) center / contain no-repeat;
+}
+
+html.sgyr #fcalendar .fc-event-hori .fc-event-title {
+  display: block !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--sgyr-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-line-clamp: unset;
+}
+
+/* Month events: the time is almost always the same due time (6:59 pm), so
+   it is left out and the title gets the room; hover shows the details. */
+html.sgyr[data-sgyr-page="calendar"] #fcalendar .fc-event-hori .fc-event-time {
+  display: none !important;
+}
+
+html.sgyr #fcalendar .fc-event-hori .fc-event-time {
+  flex: none;
+  opacity: 0.7;
+  font-size: 10.5px !important;
+  font-variant-numeric: tabular-nums;
+}
