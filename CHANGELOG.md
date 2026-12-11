@@ -5,6 +5,36 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Instant everywhere & a modern Grades
+
+Instant pages reach most of Schoology, and the Grade Report gets the new look.
+
+## 2026-12-11 — 1.0.117 · Instant pages everywhere, modern Grades
+
+### Changed
+- **Instant pages now cover most of Schoology**, not just course pages: Home, courses, assignments and materials, My Courses, Grades, Calendar, Messages, Groups and Resources. Search, settings and tests are never saved.
+  - **Limits:** up to 24 pages and 5 MB in total, with the oldest dropped first. That stays well inside the extension's 10 MB of browser storage.
+  - **Hidden parts stay hidden:** each saved copy remembers what the page was hiding (for example Home's original To-Do panel) and hides it again while the copy is on screen.
+  - **Renamed** to "Instant pages" in All settings, the profile menu's settings and Minimal's View menu. The "How instant pages work" explainer lists the pages it covers and notes that clocks and countdowns show their saved time until the real page arrives.
+- **The Grade Report now matches the new Home:**
+  - **No outer box:** each course is its own card.
+  - **A summary card** replaces the "Avg · GPA" pill in the toolbar. It has five tiles:
+    - **Average**, colored by band.
+    - **GPA**, an unweighted 4.0 estimate.
+    - **Missing**, across all courses.
+    - **Biggest change** since the last term, for example "↓ 16% · US History since Q1".
+    - **Synced**, when PowerSchool last updated.
+  - **Course rows** show, after the missing badge:
+    - a **trend chip** (↑/↓ against the previous term)
+    - a **grade meter** colored by band (90+ green, 80s blue, 70s amber, below that red)
+    - the **letter** in the same color
+    - the percent and the term
+  - **Hide grades** also blurs the summary numbers, letters, meters and trends.
+  - Opening a course, Insights, What-if, the filter, the term switch and PowerSchool sync are unchanged.
+
+### Notes
+- Not yet verified in the browser after these changes; that needs a reload of the extension.
+
 # Help in settings
 
 Plain-language explanations of how features work, right next to their settings.

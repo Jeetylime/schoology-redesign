@@ -410,6 +410,10 @@ html.sgyr[data-sgyr-grades-blur="on"] .sgyr-grade-pill,
 html.sgyr[data-sgyr-grades-blur="on"] .gradebook-course-grades td.grade-column,
 html.sgyr[data-sgyr-grades-blur="on"] .summary-course .course-grade-wrapper,
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-head-val,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-gsum__value,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-gletter,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-gmeter,
+html.sgyr[data-sgyr-grades-blur="on"] .sgyr-gtrend,
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-big-grade,
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-ascore,
 html.sgyr[data-sgyr-grades-blur="on"] .sgyr-ps-apct,
@@ -441,4 +445,150 @@ html.sgyr:is([data-sgyr-perf="lite"], [data-sgyr-perf="minimal"])[data-sgyr-grad
   color: transparent !important;
   border-radius: 4px;
   background: var(--sgyr-surface-3) !important;
+}
+
+/* ===================================================================== */
+/* Grades, modernized (content/pages/grades.js): no outer sheet, a summary */
+/* card, and course rows with a grade meter, letter and trend.             */
+/* ===================================================================== */
+
+/* No outer sheet on the Grade Report: each course is its own card. */
+html.sgyr[data-sgyr-page="grades"][data-sgyr-subpage="report"] #center-inner {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none;
+}
+
+/* Summary card ------------------------------------------------------------ */
+html.sgyr .sgyr-gsum {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 0 14px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface);
+  box-shadow: var(--sgyr-shadow-sm);
+  overflow: hidden;
+}
+
+html.sgyr .sgyr-gsum[hidden] { display: none; }
+
+html.sgyr .sgyr-gsum__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+html.sgyr .sgyr-gsum__tile + .sgyr-gsum__tile { border-left: 1px solid var(--sgyr-divider); }
+
+html.sgyr .sgyr-gsum__label {
+  color: var(--sgyr-text-muted);
+  font-size: 11.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-gsum__value {
+  color: var(--sgyr-text);
+  font-size: 24px;
+  font-weight: var(--sgyr-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+html.sgyr .sgyr-gsum__sub {
+  overflow: hidden;
+  color: var(--sgyr-text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-gsum__tile.is-band-a .sgyr-gsum__value { color: var(--sgyr-success); }
+html.sgyr .sgyr-gsum__tile.is-band-c .sgyr-gsum__value { color: var(--sgyr-warning); }
+html.sgyr .sgyr-gsum__tile.is-band-d .sgyr-gsum__value,
+html.sgyr .sgyr-gsum__tile.is-alert .sgyr-gsum__value,
+html.sgyr .sgyr-gsum__tile.is-down .sgyr-gsum__value { color: var(--sgyr-danger); }
+html.sgyr .sgyr-gsum__tile.is-up .sgyr-gsum__value,
+html.sgyr .sgyr-gsum__tile.is-ok .sgyr-gsum__value { color: var(--sgyr-success); }
+
+@media (max-width: 900px) {
+  html.sgyr .sgyr-gsum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.sgyr .sgyr-gsum__tile + .sgyr-gsum__tile { border-left: 0; }
+  html.sgyr .sgyr-gsum__tile { border-top: 1px solid var(--sgyr-divider); }
+}
+
+/* Course rows: trend · meter · letter · percent · term ----------------------- */
+html.sgyr .sgyr-ps-head-pill.sgyr-gmeter-wrap {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+html.sgyr .sgyr-gmeter {
+  --band: var(--sgyr-accent);
+  position: relative;
+  width: 96px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sgyr-surface-3);
+}
+
+html.sgyr .sgyr-gmeter::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: 999px;
+  background: var(--band);
+}
+
+html.sgyr [data-band="a"] { --band: var(--sgyr-success); }
+html.sgyr [data-band="b"] { --band: var(--sgyr-info, var(--sgyr-accent)); }
+html.sgyr [data-band="c"] { --band: var(--sgyr-warning); }
+html.sgyr [data-band="d"] { --band: var(--sgyr-danger); }
+
+html.sgyr .sgyr-gletter {
+  min-width: 30px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--band, var(--sgyr-accent)) 16%, transparent);
+  color: var(--band, var(--sgyr-accent));
+  font-size: 13px;
+  font-weight: var(--sgyr-weight-bold);
+  text-align: center;
+}
+
+html.sgyr .sgyr-gmeter-wrap .sgyr-ps-head-val {
+  min-width: 44px;
+  font-size: 15px;
+  font-weight: var(--sgyr-weight-bold);
+  text-align: right;
+}
+
+html.sgyr .sgyr-gmeter-wrap .sgyr-ps-term {
+  color: var(--sgyr-text-muted);
+  font-size: 11px;
+}
+
+html.sgyr .sgyr-gtrend {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html.sgyr .sgyr-gtrend.is-up { background: var(--sgyr-success-soft); color: var(--sgyr-success); }
+html.sgyr .sgyr-gtrend.is-down { background: var(--sgyr-danger-soft); color: var(--sgyr-danger); }
+
+@media (max-width: 700px) {
+  html.sgyr .sgyr-gmeter { display: none; }
 }

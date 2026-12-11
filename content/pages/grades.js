@@ -28,6 +28,8 @@
   let selectedTerm = '';
   let psUnsub = null;
   let refreshToolbar = null;
+  let summaryEl = null;                 // the summary card (report page)
+  const missingBy = new Map();          // course key → missing assignments
   let applyCurrentFilter = null;
 
   function setExpanded(el, value) {
@@ -160,6 +162,8 @@
     const count = Array.isArray(assignments)
       ? assignments.filter((a) => a.flags && a.flags.includes('missing')).length
       : 0;
+    missingBy.set(link, count);
+    refreshSummary();
     const old = link.querySelector('.sgyr-ps-head-miss');
     if (!count) {
       if (old) old.remove();
@@ -176,6 +180,62 @@
     else link.append(badge);
   }
 
+  /* Grade bands, trends and the summary card ------------------------------- */
+
+  function bandOf(pct) {
+    return pct >= 90 ? 'a' : pct >= 80 ? 'b' : pct >= 70 ? 'c' : 'd';
+  }
+
+  /** The term before the one shown (Q2 → Q1), if the course has a grade in it. */
+  function previousTerm(match, term) {
+    const terms = (psData && psData.terms) || [];
+    const at = terms.indexOf(term);
+    const before = at > 0 ? terms[at - 1] : '';
+    const entry = before && match && match.terms ? match.terms[before] : null;
+    return entry && Number.isFinite(entry.percent) ? Object.assign({ term: before }, entry) : null;
+  }
+
+  function trendOf(cur, prev) {
+    if (!cur || !prev || !Number.isFinite(cur.percent) || !Number.isFinite(prev.percent)) return null;
+    const diff = Math.round((cur.percent - prev.percent) * 10) / 10;
+    if (Math.abs(diff) < 1) return null;
+    return { dir: diff > 0 ? 'up' : 'down', diff, text: Math.abs(diff) + '%' };
+  }
+
+  /** Average, GPA, missing work, biggest change and sync time, on one card. */
+  function refreshSummary() {
+    if (!summaryEl) return;
+    const PS = SGYR.powerschool;
+    if (!PS || !PS.enabled() || !psData || !psData.courses || !psData.courses.length) { summaryEl.hidden = true; return; }
+    const term = activeTermFor();
+    const rows = psData.courses.map((c) => ({ c, cur: termEntry(c, term), prev: previousTerm(c, term) }))
+      .filter((r) => r.cur && Number.isFinite(r.cur.percent));
+    if (!rows.length) { summaryEl.hidden = true; return; }
+    const avg = Math.round((rows.reduce((a, r) => a + r.cur.percent, 0) / rows.length) * 10) / 10;
+    const gpas = rows.map((r) => percentToGpa(r.cur.percent)).filter((g) => g !== null);
+    const gpa = gpas.length ? (gpas.reduce((a, b) => a + b, 0) / gpas.length).toFixed(2) : '—';
+    let missing = 0;
+    for (const n of missingBy.values()) missing += n;
+    let biggest = null;
+    for (const r of rows) {
+      const t = trendOf(r.cur, r.prev);
+      if (t && (!biggest || Math.abs(t.diff) > Math.abs(biggest.t.diff))) biggest = { t, name: SGYR.courseNames.simplify(r.c.name || '').name || r.c.name };
+    }
+    const tile = (label, value, sub, mod) => h('div', { class: 'sgyr-gsum__tile' + (mod ? ' is-' + mod : '') },
+      h('span', { class: 'sgyr-gsum__label' }, label),
+      h('span', { class: 'sgyr-gsum__value' }, value),
+      sub ? h('span', { class: 'sgyr-gsum__sub' }, sub) : null);
+    summaryEl.hidden = false;
+    summaryEl.replaceChildren(
+      tile('Average', avg + '%', term ? term + ' · ' + rows.length + ' courses' : rows.length + ' courses', 'band-' + bandOf(avg)),
+      tile('GPA', gpa, 'Unweighted 4.0 estimate'),
+      tile('Missing', String(missing), missing ? 'Open a course to see them' : 'Nothing missing', missing ? 'alert' : 'ok'),
+      biggest
+        ? tile('Biggest change', (biggest.t.dir === 'up' ? '↑ ' : '↓ ') + biggest.t.text, biggest.name + ' since ' + (rows.find((r) => r.prev) || {}).prev.term, biggest.t.dir)
+        : tile('Biggest change', '—', 'Steady since last term'),
+      tile('Synced', PS.ageText(psData.syncedAt), 'From PowerSchool'));
+  }
+
   function paintReportPowerSchool() {
     const PS = SGYR.powerschool;
     if (!PS || !PS.enabled() || !psData || !psData.courses || !psData.courses.length) return;
@@ -190,12 +250,18 @@
       if (!match) continue;
 
       const cur = termEntry(match, activeTerm);
+      const prev = previousTerm(match, activeTerm);
+      const trend = trendOf(cur, prev);
+      const pct = cur && Number.isFinite(cur.percent) ? cur.percent : null;
       const pill = owned(h('span', {
-        class: 'sgyr-ps-head-pill',
+        class: 'sgyr-ps-head-pill sgyr-gmeter-wrap',
         title: PS.summaryTitle(match)
       },
-        cur && cur.term ? h('span', { class: 'sgyr-ps-term' }, cur.term) : null,
-        h('span', { class: 'sgyr-ps-head-val' }, cur ? cur.display : '—')));
+        trend ? h('span', { class: 'sgyr-gtrend is-' + trend.dir, title: 'Since ' + prev.term + ' (' + prev.display + ')' }, trend.dir === 'up' ? '↑' : '↓', ' ', trend.text) : null,
+        pct !== null ? h('span', { class: 'sgyr-gmeter', 'data-band': bandOf(pct), style: '--p:' + Math.max(0, Math.min(100, pct)) / 100, 'aria-hidden': 'true' }) : null,
+        cur && cur.letter ? h('span', { class: 'sgyr-gletter', 'data-band': pct !== null ? bandOf(pct) : null }, cur.letter) : null,
+        h('span', { class: 'sgyr-ps-head-val' }, cur ? (pct !== null ? pct + '%' : cur.display) : '—'),
+        cur && cur.term ? h('span', { class: 'sgyr-ps-term' }, cur.term) : null));
       link.append(pill);
       patchAttr(link, 'data-sgyr-has-ps', 'on');
       patchAttr(courseEl, 'data-sgyr-ps-course', 'on');
@@ -434,6 +500,7 @@
       }, 'Sign in to PowerSchool', icon('external', { size: 13 }));
 
       refreshToolbar = () => {
+        refreshSummary();
         if (!psGroup) return;
         const on = PS.enabled();
         psGroup.hidden = !on;
@@ -458,7 +525,7 @@
               .map((c) => termEntry(c, term))
               .filter((e) => e && e.percent !== null && Number.isFinite(e.percent))
               .map((e) => e.percent);
-            if (pcts.length) {
+            if (pcts.length && !summaryEl) {
               const avgPct = Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 10) / 10;
               const gpas = pcts.map((p) => percentToGpa(p)).filter((g) => g !== null);
               const avgGpa = gpas.length ? (gpas.reduce((a, b) => a + b, 0) / gpas.length).toFixed(2) : '';
@@ -500,6 +567,11 @@
 
     const bar = owned(h('div', { class: 'sgyr-grades-bar' }, filterWrap, psGroup, blurBtn));
     anchor.before(bar);
+    if (report && PS) {
+      summaryEl = owned(h('section', { class: 'sgyr-gsum', 'aria-label': 'Grades summary', hidden: true }));
+      bar.before(summaryEl);
+      refreshSummary();
+    }
   }
 
   function start() {
@@ -585,6 +657,9 @@
     if (psUnsub) { psUnsub(); psUnsub = null; }
     clearPowerSchoolNodes();
     refreshToolbar = null;
+    if (summaryEl) summaryEl.remove();
+    summaryEl = null;
+    missingBy.clear();
     applyCurrentFilter = null;
     reportEntries = [];
     courseNodes = [];

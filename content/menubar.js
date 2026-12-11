@@ -155,7 +155,7 @@
       sep,
       { label: 'Compact Spacing', checked: s.density === 'compact', run: () => save({ density: s.density === 'compact' ? 'standard' : 'compact' }) },
       { label: 'Full-Width Course Pages', checked: !!s.wideCourses, run: () => save({ wideCourses: !s.wideCourses }) },
-      { label: 'Instant Course Pages', checked: !!s.instantPages, run: () => save({ instantPages: !s.instantPages }) }
+      { label: 'Instant Pages', checked: !!s.instantPages, run: () => save({ instantPages: !s.instantPages }) }
     ];
   }
 

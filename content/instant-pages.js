@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — instant course pages.
+ * Schoology Redesign — instant pages (Home, courses, Grades, Calendar…).
  *
  * Schoology's server takes most of a second (often more) to send a course
  * page, and the page stays hidden until the redesign has built it. To fill
@@ -31,14 +31,18 @@
 
   const PREFIX = 'sgyrSnap:';
   const INDEX_KEY = 'sgyrSnapIndex';
-  const MAX_PAGES = 12;
-  const MAX_BYTES = 300 * 1024;
+  const MAX_PAGES = 24;
+  const MAX_BYTES = 450 * 1024;
+  // All saved pages together stay under this, well inside the browser's
+  // 10 MB storage for the extension (the oldest go first).
+  const BUDGET = 5 * 1024 * 1024;
   const MAX_AGE = 3 * 24 * 60 * 60 * 1000;
   const WIDTH_SLACK = 24;
   const LAYER_ID = 'sgyr-snapshot';
   const DROP = /^(SCRIPT|NOSCRIPT|IFRAME|FRAME|OBJECT|EMBED|TEMPLATE|LINK|META|BASE|STYLE|VIDEO|AUDIO|CANVAS|DIALOG)$/;
 
   let layer = null;
+  let flagsSet = [];        // page markers set for the copy (removed with it)
   let captureStop = null;
   let shownAt = 0;       // when the copy shown on this load was saved
   let announced = false;
@@ -64,8 +68,9 @@
 
   const keyFor = (loc) => PREFIX + loc.pathname + loc.search;
 
-  /** Pages a copy is kept for: course pages (materials, updates, grades…). */
-  const eligible = (page) => !!page && page.type === 'course';
+  /** Pages a copy is kept for: Schoology's everyday pages (not search, settings or tests). */
+  const TYPES = new Set(['home', 'course', 'course-list', 'assignment', 'material', 'grades', 'calendar', 'messages', 'groups', 'resources']);
+  const eligible = (page) => !!page && TYPES.has(page.type);
 
   /* Show ------------------------------------------------------------------- */
 
@@ -133,6 +138,14 @@
     layer.setAttribute('data-sgyr-owned', '');
     layer.append(content);
     html.setAttribute('data-sgyr-snap', '');
+    // The page-state markers the page had when saved (e.g. Home's original
+    // To-Do panel hidden), set only while the copy shows.
+    flagsSet = [];
+    for (const [name, value] of Object.entries(snap.flags || {})) {
+      if (!/^data-sgyr-[a-z-]{1,40}$/.test(name) || html.hasAttribute(name) || typeof value !== 'string' || value.length > 40) continue;
+      html.setAttribute(name, value);
+      flagsSet.push(name);
+    }
     html.append(layer);
     shownAt = snap.at || Date.now();
     mark('sgyr:instant-shown');
@@ -145,7 +158,11 @@
 
   function remove() {
     const html = document.documentElement;
-    if (html) html.removeAttribute('data-sgyr-snap');
+    if (html) {
+      html.removeAttribute('data-sgyr-snap');
+      for (const name of flagsSet) html.removeAttribute(name);
+    }
+    flagsSet = [];
     if (layer) { layer.remove(); layer = null; mark('sgyr:instant-removed'); }
   }
 
@@ -183,6 +200,19 @@
     return clone.outerHTML;
   }
 
+  // Markers that are about this moment, not the page's layout.
+  const SKIP_FLAGS = new Set(['data-sgyr-shown', 'data-sgyr-snap', 'data-sgyr-ready', 'data-sgyr-settings', 'data-sgyr-today', 'data-sgyr-harvest', 'data-sgyr-fold-open']);
+
+  /** The page's own data-sgyr-* markers (appearance ones are restored separately). */
+  function pageFlags() {
+    const out = {};
+    for (const attr of Array.from(document.documentElement.attributes)) {
+      if (!attr.name.startsWith('data-sgyr-') || SKIP_FLAGS.has(attr.name)) continue;
+      out[attr.name] = attr.value;
+    }
+    return out;
+  }
+
   async function capture() {
     const local = area();
     if (!local || window.scrollY !== 0 || document.hidden) return;
@@ -199,12 +229,19 @@
     // Unchanged and recent: no write (every write reaches all open tabs).
     if (prev && prev.h === sum && now - prev.at < MAX_AGE / 3) return;
     const next = index.filter((e) => e && e.k !== key && now - e.at < MAX_AGE);
-    next.unshift({ k: key, at: now, h: sum });
+    next.unshift({ k: key, at: now, h: sum, n: markup.length });
     const evicted = next.splice(MAX_PAGES).map((e) => e.k);
+    // Over the size budget: drop the oldest until it fits.
+    let total = next.reduce((sum2, e) => sum2 + (e.n || 60 * 1024), 0);
+    while (total > BUDGET && next.length > 1) {
+      const old = next.pop();
+      total -= old.n || 60 * 1024;
+      evicted.push(old.k);
+    }
     const stale = index.filter((e) => e && e.k !== key && now - e.at >= MAX_AGE).map((e) => e.k);
     const updated = !!prev;
     await local.set({
-      [key]: { v: 1, at: now, html: markup, bodyClass: document.body.className, width: window.innerWidth, look: SGYR.appearance.signature() },
+      [key]: { v: 1, at: now, html: markup, bodyClass: document.body.className, width: window.innerWidth, look: SGYR.appearance.signature(), flags: pageFlags() },
       [INDEX_KEY]: next
     });
     const gone = evicted.concat(stale);

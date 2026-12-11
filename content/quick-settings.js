@@ -431,7 +431,7 @@
           segmented('sgyr-qs-density', 'density', 'Density', [['comfortable', 'Roomy'], ['standard', 'Standard'], ['compact', 'Compact']]),
           h('div', { class: 'sgyr-qs__switches' },
             toggle('sgyr-qs-wide', 'wideCourses', 'Full-width course pages', 'Course and assignment pages fill the window'),
-            toggle('sgyr-qs-instant', 'instantPages', 'Instant course pages', 'Show the last saved view while a course loads'))),
+            toggle('sgyr-qs-instant', 'instantPages', 'Instant pages', 'Show the last saved view while a page loads'))),
         card('Top bar',
           h('div', { class: 'sgyr-qs__switches' },
             toggle('sgyr-qs-hide-grades', 'hideHeaderGrades', 'Hide Grades', 'It stays in this menu'),
