@@ -153,6 +153,7 @@
       segRow('density', 'Density', [['comfortable', 'Roomy'], ['standard', 'Standard'], ['compact', 'Compact']], 'Spacing in lists and cards.', 'spacing padding compact'),
       switchRow('wideCourses', 'Full-width course pages', 'Course, assignment and material pages fill the window.'),
       switchRow('instantPages', 'Instant course pages', 'Show how a course looked last time while it loads. Saved on this device only (up to 12 pages); turning this off deletes them.', 'snapshot cache fast saved copy'),
+      instantExplainer(),
       switchRow('responsiveNav', 'Responsive navigation', 'On narrow windows, the top links fold into a menu button.', 'mobile hamburger'),
       switchRow('hideHeaderGrades', 'Hide Grades in the header', 'Grades is still in your profile menu.'),
       switchRow('hideHeaderResources', 'Hide Resources in the header', 'Resources is still in your profile menu.')
@@ -164,6 +165,24 @@
     return [
       editor ? h('div', { class: 'sgyr-as__embed', 'data-find': norm('profile menu tiles list pinned custom link reorder avatar add remove') }, editor) : note('Open the profile menu to edit it.')
     ];
+  }
+
+  /** "How instant course pages work", under its switch. */
+  function instantExplainer() {
+    const li = (title, text) => h('li', null, h('strong', null, title), ' ', text);
+    return h('details', { class: 'sgyr-as__explain', 'data-find': norm('how instant course pages work saved copy snapshot cache storage privacy delete') },
+      h('summary', null, 'How instant course pages work'),
+      h('p', null, 'Schoology takes a second or more to send a course page. Instead of a blank screen, the redesign shows you the page as it looked last time while the real one loads.'),
+      h('ol', null,
+        li('Saving.', 'About two seconds after a course page has finished loading, and only if you haven’t clicked, typed or scrolled yet, the redesign saves a copy of what’s on screen. Scripts, videos and embedded frames are left out, so a copy is small, usually 25 to 45 KB.'),
+        li('Showing.', 'The next time you open that page, the saved copy appears straight away. It’s only a picture of the page: you can’t click or type in it, and screen readers skip it.'),
+        li('Swapping.', 'As soon as Schoology’s real page is ready, it replaces the copy in the same frame, usually within a second. Anything new, like a just-posted assignment, appears then.'),
+        li('When it’s skipped.', 'A copy isn’t used if your window is a different width, or your theme, design, font or text size changed since it was saved. You see the normal loading screen instead, so the copy never looks different from the real page.')),
+      h('ul', null,
+        li('Limits:', 'up to 12 pages, each kept for 3 days; the oldest is replaced first. An unchanged page isn’t saved again.'),
+        li('Privacy:', 'copies stay in this browser only. They aren’t in backups and are never sent anywhere.'),
+        li('Pop-outs:', '“Page saved on this device” when a copy is saved, and “Loaded instantly” when one is used.'),
+        li('Turning it off', 'deletes every saved copy right away.')));
   }
 
   function features() {

@@ -5,6 +5,23 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Help in settings
+
+Plain-language explanations of how features work, right next to their settings.
+
+## 2026-12-11 — 1.0.115 · How instant course pages work
+
+### Added
+- **"How instant course pages work"** in All settings → Layout, a collapsible explainer under the Instant course pages switch. It covers:
+  - **Saving:** a copy is saved after the page loads, only if you haven't touched it. Scripts, videos and frames are left out, so copies are usually 25–45 KB.
+  - **Showing:** a picture only, which can't be clicked and which screen readers skip.
+  - **Swapping:** the real page replaces the copy in the same frame.
+  - **When it's skipped:** a different window width, theme, design, font or text size.
+  - **Limits:** 12 pages, kept for 3 days.
+  - **Privacy:** this browser only, not in backups, never sent anywhere.
+  - **Its pop-outs**, and that turning it off deletes every copy.
+- Searching settings for words like "cache", "privacy" or "saved copy" finds it.
+
 # Group icons & a better tour
 
 Every group gets a fitting icon you can change, and the welcome tour covers the newest features and opens what it talks about.
