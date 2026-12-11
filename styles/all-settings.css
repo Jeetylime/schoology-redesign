@@ -1211,3 +1211,16 @@ html.sgyr .sgyr-as__explain ol,
 html.sgyr .sgyr-as__explain ul { margin: 6px 0 0 !important; padding-left: 20px !important; }
 html.sgyr .sgyr-as__explain li { margin: 5px 0; }
 html.sgyr .sgyr-as__explain strong { color: var(--sgyr-text); }
+
+/* Sub-headings inside a merged section (Text, Grades, Performance…). */
+html.sgyr .sgyr-as__sub {
+  padding: 14px 18px 4px;
+  color: var(--sgyr-text-muted);
+  font-size: 11.5px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-as__card > .sgyr-as__sub + * { border-top: 0; }
+html.sgyr .sgyr-as__main.is-searching .sgyr-as__sub { display: none; }

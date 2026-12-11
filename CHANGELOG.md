@@ -9,6 +9,18 @@ release is a `##` heading inside its group, newest first.
 
 Plain-language explanations of how features work, right next to their settings.
 
+## 2026-12-11 — 1.0.116 · All settings, regrouped
+
+### Changed
+- **All settings now has 8 sections instead of 13:**
+  - **Appearance** includes Reading, under a Text sub-heading.
+  - **Layout**, **Features** and **Profile menu** are unchanged.
+  - **School** now includes Grades (PowerSchool sync).
+  - **Accessibility & speed** now includes Performance.
+  - **Shortcuts** is unchanged.
+  - **About & data** brings together What's new, Backup & reset and Privacy & fonts.
+- Every setting is still there. Links that used the old section names (What's new, Backup, Grades, Reading, Performance) jump to where those settings live now, and sub-headings hide while you search.
+
 ## 2026-12-11 — 1.0.115 · How instant course pages work
 
 ### Added

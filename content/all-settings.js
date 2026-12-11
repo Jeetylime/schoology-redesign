@@ -89,6 +89,14 @@
       iconName ? icon(iconName, { size: 14 }) : null, text);
   }
 
+  /** A small heading inside a section's card. */
+  function sub(title) {
+    return h('div', { class: 'sgyr-as__sub' }, title);
+  }
+
+  // Older section names (links, the toolbar popup) → where they live now.
+  const ALIAS = { reading: 'appearance', grades: 'school', performance: 'accessibility', backup: 'about', 'whats-new': 'about' };
+
   function note(text) {
     return h('p', { class: 'sgyr-as__note' }, text);
   }
@@ -550,19 +558,14 @@
   }
 
   const SECTIONS = [
-    { id: 'appearance', title: 'Appearance', icon: 'sun', desc: 'Theme, design and background.', build: appearance },
-    { id: 'reading', title: 'Reading', icon: 'type', desc: 'Text size, font and spacing.', build: reading },
+    { id: 'appearance', title: 'Appearance', icon: 'sun', desc: 'Theme, colors and how text reads.', build: () => [...appearance(), sub('Text'), ...reading()] },
     { id: 'layout', title: 'Layout', icon: 'grid', desc: 'Density, course pages and the top bar.', build: layout },
     { id: 'features', title: 'Features', icon: 'sparkle', desc: 'Today, Quick Notes and pop-outs.', build: features },
     { id: 'menu', title: 'Profile menu', icon: 'user', desc: 'What’s in the menu under your avatar. The preview updates as you go.', build: profileMenu },
-    { id: 'grades', title: 'Grades', icon: 'award', desc: 'Optional PowerSchool sync.', build: grades },
-    { id: 'school', title: 'School & courses', icon: 'calendar', desc: 'Bell schedule, Day rotation and your courses.', build: school },
-    { id: 'accessibility', title: 'Accessibility', icon: 'eye', desc: 'Motion, focus and contrast.', build: accessibility },
-    { id: 'performance', title: 'Performance', icon: 'target', desc: 'How much the redesign does on this device.', build: performanceSection },
+    { id: 'school', title: 'School', icon: 'calendar', desc: 'Bell schedule, courses, groups and grades.', build: () => [...school(), sub('Grades'), ...grades()] },
+    { id: 'accessibility', title: 'Accessibility & speed', icon: 'eye', desc: 'Motion, focus, contrast and how much the redesign does.', build: () => [...accessibility(), sub('Performance'), ...performanceSection()] },
     { id: 'shortcuts', title: 'Shortcuts', icon: 'keyboard', desc: 'Change any keyboard shortcut.', build: shortcuts },
-    { id: 'backup', title: 'Backup & reset', icon: 'download', desc: 'Save, restore or start over.', build: backup },
-    { id: 'whats-new', title: 'What’s new', icon: 'note', desc: 'Release notes.', build: whatsNew },
-    { id: 'about', title: 'Privacy & fonts', icon: 'book', desc: 'What it stores and where it runs.', build: about }
+    { id: 'about', title: 'About & data', icon: 'book', desc: 'What’s new, backups, privacy and fonts.', build: () => [sub('What’s new'), ...whatsNew(), sub('Backup & reset'), ...backup(), sub('Privacy & fonts'), ...about()] }
   ];
 
   /* Preview ------------------------------------------------------------------ */
@@ -697,7 +700,7 @@
     const reduce = document.documentElement.getAttribute('data-sgyr-motion') === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     mainEl.scrollTo({ top: target.offsetTop - 12, behavior: smooth && !reduce ? 'smooth' : 'auto' });
     setActive(id);
-    if (id === 'whats-new') loadChangelog();
+    if (id === 'about') loadChangelog();
   }
 
   function setActive(id) {
@@ -774,7 +777,7 @@
       const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
       if (seen.length) {
         setActive(seen[0].target.dataset.section);
-        if (seen.some((e) => e.target.dataset.section === 'whats-new')) loadChangelog();
+        if (seen.some((e) => e.target.dataset.section === 'about')) loadChangelog();
       }
     }, { root: mainEl, rootMargin: '0px 0px -70% 0px' });
     for (const section of mainEl.querySelectorAll('.sgyr-as__section')) spy.observe(section);
@@ -821,7 +824,8 @@
       document.documentElement.setAttribute('data-sgyr-settings', 'open');
       paintPreview();
     }
-    const target = SECTIONS.some((s) => s.id === section) ? section : null;
+    const wanted = ALIAS[section] || section;
+    const target = SECTIONS.some((s) => s.id === wanted) ? wanted : null;
     requestAnimationFrame(() => {
       if (target) goto(target, false);
       else setActive((mainEl.querySelector('.sgyr-as__section') || { dataset: {} }).dataset.section);
