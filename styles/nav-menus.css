@@ -51,7 +51,7 @@ html.sgyr .sgyr-nm__head {
 html.sgyr .sgyr-nm__title {
   margin: 0 !important;
   color: var(--sgyr-text);
-  font-size: var(--sgyr-text-base) !important;
+  font-size: var(--sgyr-text-md) !important;
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: -0.01em;
   line-height: 1.3;

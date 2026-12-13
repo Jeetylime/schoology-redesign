@@ -782,6 +782,14 @@ html.sgyr #center-top {
   background: transparent !important;
 }
 
+/* Some pages (Resources) have no title, only a search box that is usually
+   hidden: no blank band and rule above the page. */
+html.sgyr #center-top:not(:has(:is(h1, h2))) {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom: 0 !important;
+}
+
 html.sgyr #center-top h1 {
   margin: 0;
   color: var(--sgyr-text);

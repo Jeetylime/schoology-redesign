@@ -446,6 +446,42 @@
 
   /* Notifications view ------------------------------------------------------- */
 
+  // Filter chips: what kind of notification (by Schoology's type string).
+  const NOTE_KINDS = [
+    ['all', 'All', () => true],
+    ['grades', 'Grades', (t) => /grade/.test(t)],
+    ['materials', 'Materials', (t) => /material|assignment|page|document|file|link|event|assessment/.test(t)],
+    ['discussions', 'Discussions', (t) => /discussion|comment|post|update/.test(t)]
+  ];
+  let noteKind = 'all';
+
+  /** Chips above a notifications list that hide the other kinds. */
+  function noteChips(list, ul) {
+    const present = NOTE_KINDS.filter(([id, , test]) => id === 'all' || list.some((n) => test(String(n.type || ''))));
+    if (present.length < 3) return null;
+    const apply = () => {
+      const test = (NOTE_KINDS.find(([id]) => id === noteKind) || NOTE_KINDS[0])[2];
+      for (const li of ul.children) li.hidden = !test(li.dataset.type || '');
+      for (const b of wrap.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.kind === noteKind));
+    };
+    const wrap = h('div', { class: 'sgyr-amv__chips', role: 'group', 'aria-label': 'Show' },
+      present.map(([id, label, test]) => h('button', { type: 'button', class: 'sgyr-amv__chip', 'data-kind': id, 'aria-pressed': String(id === noteKind), on: { click: () => { noteKind = id; apply(); } } },
+        label, id === 'all' ? null : h('span', { class: 'sgyr-amv__chip-n' }, String(list.filter((n) => test(String(n.type || ''))).length)))));
+    if (!present.some(([id]) => id === noteKind)) noteKind = 'all';
+    setTimeout(apply, 0);
+    return wrap;
+  }
+
+  /** A search box above a messages list (matches sender, subject and preview). */
+  function listSearch(ul, placeholder) {
+    const input = h('input', { type: 'search', class: 'sgyr-amv__search', placeholder, 'aria-label': placeholder });
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      for (const li of ul.children) li.hidden = !!q && !li.textContent.toLowerCase().includes(q);
+    });
+    return input;
+  }
+
   /** After a row action: drop or quiet the row and update the view's count. */
   function afterAction(kind, li, badge, body, emptyText) {
     if (kind === 'notifications') {
@@ -479,14 +515,14 @@
       badge.textContent = count > 99 ? '99+' : String(count);
       badge.hidden = count === 0;
       if (!list.length) { body.replaceChildren(failed('You’re all caught up.')); return; }
-      body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((n) => {
+      const noteList = h('ul', { class: 'sgyr-amv__list' }, list.map((n) => {
         const [ic, tone] = NOTE_ICON[n.type] || (/discussion/.test(n.type) ? NOTE_ICON.discussion : ['inbox', 'slate']);
         const text = [];
         n.parts.forEach((part, i) => {
           if (part) text.push(part);
           if (i < n.args.length && i < n.parts.length - 1) text.push(h('strong', null, n.args[i]));
         });
-        const li = h('li', { class: 'sgyr-amv__item', 'data-unread': n.unread ? '1' : '0' }, h('a', { class: 'sgyr-amv__row' + (n.unread ? ' is-unread' : ''), href: n.url },
+        const li = h('li', { class: 'sgyr-amv__item', 'data-unread': n.unread ? '1' : '0', 'data-type': String(n.type || '') }, h('a', { class: 'sgyr-amv__row' + (n.unread ? ' is-unread' : ''), href: n.url },
           h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--' + tone }, icon(ic, { size: 16 })),
           h('span', { class: 'sgyr-amv__lines' },
             h('span', { class: 'sgyr-amv__text' }, text),
@@ -494,7 +530,8 @@
         const action = rowAction('notifications', n, (kind) => afterAction(kind, li, badge, body, 'You’re all caught up.'), { headerCount, name: n.args[0] || '' });
         if (action) li.append(action);
         return li;
-      })));
+      }));
+      body.replaceChildren(...[noteChips(list, noteList), noteList].filter(Boolean));
     }, (err) => body.replaceChildren(failed(failText(err, 'notifications'), () => openOriginal('notifications'))));
     return view;
   }
@@ -524,7 +561,7 @@
       badge.textContent = count > 99 ? '99+' : String(count);
       badge.hidden = count === 0;
       if (!list.length) { body.replaceChildren(failed('No messages yet.')); return; }
-      body.replaceChildren(h('ul', { class: 'sgyr-amv__list' }, list.map((m) => {
+      const msgList = h('ul', { class: 'sgyr-amv__list' }, list.map((m) => {
         const li = h('li', { class: 'sgyr-amv__item', 'data-unread': m.unread ? '1' : '0' },
           h('a', { class: 'sgyr-amv__row' + (m.unread ? ' is-unread' : ''), href: m.url },
             m.avatar ? h('img', { class: 'sgyr-amv__lead sgyr-amv__avatar', src: m.avatar, alt: '' }) : h('span', { class: 'sgyr-amv__lead sgyr-am__icon sgyr-am__icon--teal' }, icon('user', { size: 16 })),
@@ -535,7 +572,8 @@
         const action = rowAction('messages', m, (kind) => afterAction(kind, li, badge, body, 'No messages yet.'), { headerCount, name: m.name });
         if (action) li.append(action);
         return li;
-      })));
+      }));
+      body.replaceChildren(...[list.length > 4 ? listSearch(msgList, 'Search messages') : null, msgList].filter(Boolean));
     }, (err) => body.replaceChildren(failed(failText(err, 'messages'), () => openOriginal('messages'))));
     return view;
   }
@@ -666,7 +704,7 @@
             h('a', { class: 'sgyr-amv__row', href: i.url || '/home' },
               h('span', { class: 'sgyr-amv__lead sgyr-amv__due-dot', 'data-bucket': key, 'aria-hidden': 'true' }),
               h('span', { class: 'sgyr-amv__lines' },
-                h('span', { class: 'sgyr-amv__text is-line' }, i.title),
+                h('span', { class: 'sgyr-amv__text is-line' }, SGYR.features && SGYR.features.isTest(i.title) ? h('span', { class: 'sgyr-test-tag' }, 'Test') : null, i.title),
                 h('span', { class: 'sgyr-amv__meta sgyr-amv__preview' }, [i.course || '', i.due ? time.format(i.due) : i.statusLabel || ''].filter(Boolean).join(' · '))))))));
       }).filter(Boolean);
       body.replaceChildren(...groups);

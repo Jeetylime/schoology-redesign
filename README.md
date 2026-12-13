@@ -6,7 +6,7 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.118-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.119-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -101,6 +101,27 @@ update (opens What's new). Choose **All**, **Important** or **Off**.
 - **Customize courses** — hide courses or set your own period labels.
 - Courses that don't meet today are dimmed; lists follow period order.
 
+### Planning and focus
+- **Tests stand out** everywhere with a red Test tag, plus a "Test tomorrow"
+  pop-out the afternoon before.
+- **Snooze and time estimates** on What's due. The header totals the work due
+  by tomorrow.
+- **Week planner** (`⌥⇧W`): the next five school days with their Day, classes,
+  due work, tests and events.
+- **Tomorrow preview, overdue and Friday recap** pop-outs, a **class timer in
+  the tab title**, and a **break countdown**.
+- **Course pages:** Due in this class, the teacher's contact and attendance
+  (PowerSchool), that class's notes, and "New" on materials added since your
+  last visit.
+- **Grades:** attendance, history sparklines, goals, "New since you looked",
+  all teacher comments, and print / PDF.
+- **Calendar:** course filters, workload heat, event hover cards and an
+  Agenda view.
+- **Focus mode** (`⌥⇧F`), j / k list navigation, **Add to menu** on any
+  material, and **Add to calendar** (`.ics`) on assignments.
+- **Toolbar button:** a due-today badge, a Today card that works without
+  Schoology open, and an optional daily desktop reminder.
+
 ### Comfortable to read and use
 - **Light, dark and high-contrast themes**, designed rather than inverted, plus
   **14 accent colours** and **6 backgrounds** (contrast-checked).
@@ -187,7 +208,8 @@ the extension removes every change from the page immediately.
 ## Privacy and safety
 
 - **One permission:** `storage`. No host permissions beyond the content-script
-  matches, no remote code, no analytics.
+  matches, no remote code, no analytics. Desktop reminders are optional: they
+  ask for `alarms` and `notifications` only when you turn them on.
 - **Talks only to Schoology.** All requests are same-origin `GET`s to the
   Schoology site you're on, the same ones its own pages make: your course list,
   the To-Do / upcoming lists, the header's notifications and messages feeds,

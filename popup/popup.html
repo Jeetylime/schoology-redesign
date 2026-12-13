@@ -19,6 +19,8 @@
       </div>
     </header>
 
+    <section class="popup__card popup__today" id="popup-today" aria-label="Today" hidden></section>
+
     <section class="popup__card" aria-label="Redesign">
       <label class="switch-row" for="opt-enabled">
         <span class="switch-row__text">
@@ -67,6 +69,21 @@
           <span class="switch-row__text"><span class="switch-row__title">Enhanced focus outline</span></span>
           <input type="checkbox" role="switch" id="opt-focus" data-setting="enhancedFocus" data-label="Enhanced focus">
         </label>
+        <label class="switch-row" for="opt-badge">
+          <span class="switch-row__text"><span class="switch-row__title">Badge on this button</span><span class="switch-row__hint">Work due today and overdue</span></span>
+          <input type="checkbox" role="switch" id="opt-badge" data-setting="toolbarBadge" data-label="Toolbar badge">
+        </label>
+        <label class="switch-row" for="opt-tabtimer">
+          <span class="switch-row__text"><span class="switch-row__title">Class timer in the tab title</span><span class="switch-row__hint">“12m · Chemistry” during class</span></span>
+          <input type="checkbox" role="switch" id="opt-tabtimer" data-setting="tabTimer" data-label="Class timer">
+        </label>
+        <div class="switch-row popup__reminders">
+          <label class="switch-row__text" for="opt-reminders"><span class="switch-row__title">Desktop reminder</span><span class="switch-row__hint" id="popup-reminder-hint">What’s due tonight, even with Schoology closed</span></label>
+          <select id="opt-reminder-time" class="popup__select" aria-label="Reminder time">
+            <option value="15:00">3 PM</option><option value="16:00">4 PM</option><option value="17:00">5 PM</option><option value="18:00">6 PM</option><option value="19:00">7 PM</option><option value="20:00">8 PM</option><option value="21:00">9 PM</option>
+          </select>
+          <input type="checkbox" role="switch" id="opt-reminders" aria-describedby="popup-reminder-hint">
+        </div>
         <label class="switch-row" for="opt-shortcuts">
           <span class="switch-row__text">
             <span class="switch-row__title">Keyboard shortcuts</span>

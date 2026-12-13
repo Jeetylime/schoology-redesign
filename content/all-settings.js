@@ -198,7 +198,9 @@
     const minimal = SGYR.minimal && SGYR.minimal();
     return [
       minimal ? null : segRow('popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']], 'The small messages beside your avatar.', 'island toast notifications popup'),
-      switchRow('notesButton', 'Quick Notes button', 'Floating button, bottom right. Notes are also in the profile menu and Alt+Shift+N.', 'fab notes')
+      switchRow('notesButton', 'Quick Notes button', 'Floating button, bottom right. Notes are also in the profile menu and Alt+Shift+N.', 'fab notes'),
+      switchRow('tabTimer', 'Class timer in the tab title', 'During class the tab shows “12m · Chemistry”, so you can see it from any other tab.', 'tab title timer countdown class minutes left'),
+      switchRow('toolbarBadge', 'Badge on the toolbar button', 'The extension’s button shows how much is due today or overdue. Desktop reminders are in that button’s menu (they need permission to show notifications).', 'toolbar badge count icon reminders notifications desktop alert')
     ].concat(minimal ? [] : today()).filter(Boolean);
   }
 
@@ -577,6 +579,10 @@
     return h('span', { class: 'sgyr-am__icon sgyr-am__icon--' + ((opts && opts.tone) || 'slate') + ' sgyr-as-mock__icon' }, AM && opts && opts.icon ? AM.glyph(opts.icon, size || 16) : null);
   }
 
+  // Like the real menu: "Due" is left out of the list while the top bar
+  // shows what's due (content/account-menu.js).
+  const barShowsDue = () => document.documentElement.getAttribute('data-sgyr-topbar') === 'on' && matchMedia('(min-width: 48em)').matches;
+
   function mockMenu() {
     const AM = SGYR.accountMenu;
     const who = AM && AM.profile ? AM.profile() : { name: '', avatar: '' };
@@ -592,7 +598,12 @@
         h('div', { class: 'sgyr-as-mock__who' }, avatar, h('span', null, h('strong', null, name), h('span', null, 'View profile'))),
         h('div', { class: 'sgyr-as-mock__search' }, icon('search', { size: 13 }), 'Search Schoology', h('kbd', null, '⌘K')),
         h('div', { class: 'sgyr-as-mock__tiles' }, lay.tiles.map((key) => { const e = entry(key); return h('div', { class: 'sgyr-as-mock__tile' }, chip(e, 18), h('span', null, e.label)); })),
-        h('div', { class: 'sgyr-as-mock__list' }, lay.list.map((key) => { const e = entry(key); return h('div', { class: 'sgyr-as-mock__item' }, chip(e, 14), h('span', null, e.label), icon('chevronRight', { size: 12 })); }))));
+        h('div', { class: 'sgyr-as-mock__list' }, lay.list.filter((key) => !(key === 'due' && barShowsDue())).map((key) => {
+          const e = entry(key);
+          // Same trailing mark as the real menu: › opens a view, ↗ a new tab.
+          const trail = e.keepOpen && key !== 'theme' ? icon('chevronRight', { size: 12 }) : e.newTab ? icon('external', { size: 12 }) : null;
+          return h('div', { class: 'sgyr-as-mock__item' }, chip(e, 14), h('span', null, e.label), trail);
+        }))));
   }
 
   function mockCourse() {

@@ -58,6 +58,12 @@ html.sgyr :focus-visible {
   box-shadow: var(--sgyr-focus-halo);
 }
 
+/* Schoology outlines any focused link or button, so a mouse click leaves a
+   blue box behind. Only keyboard focus (:focus-visible, above) shows a ring. */
+html.sgyr :is(a, button, [role="button"], summary):focus:not(:focus-visible) {
+  outline: none !important;
+}
+
 /* Elements that are focused programmatically and not keyboard targets. */
 html.sgyr #main:focus:not(:focus-visible),
 html.sgyr #main-inner:focus:not(:focus-visible),

@@ -18,7 +18,7 @@
   'use strict';
 
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
-  const { h, owned, patchAttr, restoreAttr } = SGYR.dom;
+  const { h, owned, icon, patchAttr, restoreAttr } = SGYR.dom;
 
   let current = null;
   let stopWatch = null;
@@ -206,6 +206,244 @@
     }
   }
 
+  /* Feature pack: course filter, workload heat, hover card, agenda ------- */
+
+  const HIDDEN_KEY = 'sgyrCalHidden';
+  let hidden = new Set();
+  let filterBar = null;
+  let filterStyle = null;
+  let heat = new Map();   // ymd → score (tests count double)
+  let dueItems = [];
+  let heated = new Set();
+  let card = null;
+  let cardTimer = 0;
+  let agenda = null;
+  let agendaBtn = null;
+  const extraStops = [];
+
+  const F = () => SGYR.features;
+
+  async function loadExtras(root) {
+    hidden = new Set(await SGYR.settingsStore.kv.get(HIDDEN_KEY, []).catch(() => []) || []);
+    dueItems = SGYR.homePage && SGYR.homePage.cachedDue ? await SGYR.homePage.cachedDue().catch(() => []) : [];
+    heat = new Map();
+    const S = SGYR.schedule;
+    for (const i of dueItems) {
+      if (!i.due || !S) continue;
+      const k = S.ymd(i.due);
+      heat.set(k, (heat.get(k) || 0) + (F() && F().isTest(i.title) ? 2 : 1));
+    }
+    extras(root);
+  }
+
+  function subjectNames() {
+    const dir = SGYR.destinations.snapshot();
+    const names = new Map();
+    for (const c of (dir && dir.courses) || []) {
+      if (SGYR.courseNames.isHidden(c.id)) continue;
+      const subj = SGYR.courseNames.subjectForId(c.id, c.title);
+      if (!names.has(subj)) names.set(subj, SGYR.courseNames.simplify(c.title).name);
+    }
+    return names;
+  }
+
+  function applyHidden() {
+    if (!filterStyle) return;
+    filterStyle.textContent = [...hidden].map((s) => 'html.sgyr #fcalendar .fc-event[data-sgyr-subject="' + CSS.escape(s) + '"]{display:none!important}').join('\n');
+  }
+
+  function paintFilter(root) {
+    const present = new Set(Array.from(root.querySelectorAll('.fc-event[data-sgyr-subject]')).map((e) => e.getAttribute('data-sgyr-subject')));
+    const names = subjectNames();
+    const subjects = [...names.keys()].filter((s) => present.has(s) || hidden.has(s));
+    if (present.has('event')) subjects.push('event');
+    const sig = subjects.join(',') + '|' + [...hidden].join(',');
+    if (filterBar && filterBar.isConnected && filterBar.dataset.sig === sig) return;
+    const header = root.querySelector('table.fc-header');
+    if (!header || subjects.length < 2) { if (filterBar) filterBar.remove(); filterBar = null; return; }
+    const chip = (subj) => {
+      const off = hidden.has(subj);
+      return h('button', {
+        type: 'button', class: 'sgyr-calf__chip' + (off ? ' is-off' : ''), 'aria-pressed': String(!off), 'data-sgyr-subject': subj,
+        title: off ? 'Show this course' : 'Hide this course',
+        on: { click: () => {
+          if (hidden.has(subj)) hidden.delete(subj); else hidden.add(subj);
+          SGYR.settingsStore.kv.set(HIDDEN_KEY, [...hidden]).catch(() => {});
+          applyHidden();
+          paintFilter(root);
+        } }
+      }, h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': subj === 'event' ? null : subj, 'aria-hidden': 'true' }), subj === 'event' ? 'Events' : names.get(subj) || subj);
+    };
+    const next = owned(h('div', { class: 'sgyr-calf', role: 'group', 'aria-label': 'Show courses' },
+      subjects.map(chip),
+      hidden.size ? h('button', { type: 'button', class: 'sgyr-calf__reset', on: { click: () => { hidden.clear(); SGYR.settingsStore.kv.set(HIDDEN_KEY, []).catch(() => {}); applyHidden(); paintFilter(root); } } }, 'Show all') : null));
+    next.dataset.sig = sig;
+    if (filterBar && filterBar.isConnected) filterBar.replaceWith(next);
+    else header.after(next);
+    filterBar = next;
+  }
+
+  function paintHeat(root) {
+    for (const el of heated) if (el.isConnected) restoreAttr(el, 'data-sgyr-heat');
+    heated = new Set();
+    const S = SGYR.schedule;
+    if (!S || !heat.size) return;
+    for (const { el, date } of monthCells(root)) {
+      const n = heat.get(S.ymd(date)) || 0;
+      if (!n) continue;
+      patchAttr(el, 'data-sgyr-heat', String(Math.min(3, n)));
+      heated.add(el);
+    }
+  }
+
+  function eventInfo(ev) {
+    const titleEl = ev.querySelector('.fc-event-title');
+    let title = '';
+    if (titleEl) for (const n of titleEl.childNodes) if (n.nodeType === 3) title += n.textContent;
+    title = title.replace(/\s+/g, ' ').trim() || (titleEl ? titleEl.textContent.trim().split('\n')[0] : '');
+    const realm = ev.querySelector('.realm-title-course, .realm-title-group');
+    const course = realm ? SGYR.courseNames.simplify(realm.textContent.split(':')[0].trim()).name : '';
+    const link = Array.from(ev.querySelectorAll('.calendar-preview a[href]')).map((a) => a.getAttribute('href')).find((u) => /^\/(assignment|event|discussion|page|assessment)\//.test(u || '')) || '';
+    const time = (ev.querySelector('.fc-event-time') || {}).textContent || '';
+    const todo = dueItems.find((i) => i.title === title || (link && i.url === link)) || null;
+    return { title, course, link: link || (todo && todo.url) || '', time: time.trim(), todo };
+  }
+
+  function hideCard() {
+    clearTimeout(cardTimer);
+    if (card) { card.remove(); card = null; }
+  }
+
+  function showCard(ev) {
+    hideCard();
+    const info = eventInfo(ev);
+    if (!info.title) return;
+    const f = F();
+    const test = !!(f && f.isTest(info.title));
+    const due = info.todo && info.todo.due ? info.todo.due : null;
+    const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const status = info.todo ? (f && f.isSnoozed(info.todo.url) ? 'Snoozed' : info.todo.bucket === 'overdue' ? 'Overdue' : 'On your To-Do list') : '';
+    card = owned(h('div', { class: 'sgyr-calcard', role: 'tooltip' },
+      h('div', { class: 'sgyr-calcard__head' },
+        test ? h('span', { class: 'sgyr-test-tag' }, 'Test') : null,
+        h('strong', null, info.title)),
+      h('p', { class: 'sgyr-calcard__meta' }, [info.course, due ? fmt.format(due) : info.time].filter(Boolean).join(' · ')),
+      status ? h('p', { class: 'sgyr-calcard__status is-' + (info.todo.bucket || '') }, status, f && f.estimate(info.todo.url) ? ' · ≈ ' + f.minutesText(f.estimate(info.todo.url)) : '') : null,
+      h('div', { class: 'sgyr-calcard__actions' },
+        info.link ? h('a', { class: 'sgyr-button sgyr-button--ghost', href: info.link }, 'Open', icon('arrowRight', { size: 13 })) : null,
+        due && f ? h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => f.downloadIcs({ title: info.title, due, url: info.link, course: info.course, test }) } }, icon('calendar', { size: 13 }), 'Add to calendar') : null)));
+    card.addEventListener('pointerenter', () => clearTimeout(cardTimer));
+    card.addEventListener('pointerleave', () => { cardTimer = setTimeout(hideCard, 200); });
+    document.body.append(card);
+    const r = ev.getBoundingClientRect();
+    const w = card.offsetWidth;
+    const left = Math.min(window.innerWidth - w - 12, Math.max(12, r.left));
+    const below = r.bottom + 6 + card.offsetHeight < window.innerHeight;
+    card.style.left = Math.round(left + window.scrollX) + 'px';
+    card.style.top = Math.round((below ? r.bottom + 6 : r.top - card.offsetHeight - 6) + window.scrollY) + 'px';
+  }
+
+  function bindCard(root) {
+    if (root.dataset.sgyrCardBound) return;
+    root.dataset.sgyrCardBound = '1';
+    const over = (e) => {
+      const ev = e.target.closest && e.target.closest('.fc-event');
+      if (!ev || !root.contains(ev)) return;
+      clearTimeout(cardTimer);
+      cardTimer = setTimeout(() => showCard(ev), 350);
+    };
+    const out = (e) => {
+      const ev = e.target.closest && e.target.closest('.fc-event');
+      if (!ev) return;
+      clearTimeout(cardTimer);
+      cardTimer = setTimeout(() => { if (card && !card.matches(':hover')) hideCard(); }, 250);
+    };
+    root.addEventListener('mouseover', over);
+    root.addEventListener('mouseout', out);
+    extraStops.push(() => { root.removeEventListener('mouseover', over); root.removeEventListener('mouseout', out); delete root.dataset.sgyrCardBound; hideCard(); });
+  }
+
+  /** Agenda: the next 14 days as a list (To-Do, events, Day numbers). */
+  async function toggleAgenda(root, on) {
+    const showing = on === undefined ? !agenda : on;
+    if (agenda) { agenda.remove(); agenda = null; }
+    restoreAttr(root, 'data-sgyr-agenda');
+    if (agendaBtn) agendaBtn.classList.toggle('fc-state-active', showing);
+    if (!showing) return;
+    patchAttr(root, 'data-sgyr-agenda', 'on');
+    const S = SGYR.schedule;
+    let events = [];
+    try { events = SGYR.accountViews ? await SGYR.accountViews.upcoming() : []; } catch (err) { events = []; }
+    const fmtDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const fmtTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+    const f = F();
+    const start = new Date();
+    const days = [];
+    for (let i = 0; i < 14; i += 1) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 12);
+      const key = S ? S.ymd(d) : d.toDateString();
+      const due = dueItems.filter((x) => x.due && S && S.ymd(x.due) === key && !(f && f.isSnoozed(x.url)));
+      const evs = events.filter((e) => { const p = new Date(e.date); return !Number.isNaN(p.getTime()) && S && S.ymd(p) === key; });
+      const info = S ? S.describeDate(d) : null;
+      if (!due.length && !evs.length && (d.getDay() === 0 || d.getDay() === 6)) continue;
+      days.push(h('section', { class: 'sgyr-agenda__day' + (i === 0 ? ' is-today' : '') },
+        h('h3', { class: 'sgyr-agenda__date' }, i === 0 ? 'Today · ' + fmtDay.format(d) : i === 1 ? 'Tomorrow · ' + fmtDay.format(d) : fmtDay.format(d),
+          info && info.kind === 'school' ? h('span', { class: 'sgyr-plan__badge' }, 'Day ' + info.day) : info && info.kind === 'off' ? h('span', { class: 'sgyr-plan__badge is-off' }, info.reason) : null),
+        due.length || evs.length ? h('ul', { class: 'sgyr-agenda__list' },
+          due.map((x) => h('li', { class: f && f.isTest(x.title) ? 'is-test' : '' },
+            h('span', { class: 'sgyr-agenda__time' }, x.due ? fmtTime.format(x.due) : ''),
+            f && f.isTest(x.title) ? h('span', { class: 'sgyr-test-tag' }, 'Test') : null,
+            h('a', { href: x.url }, x.title),
+            h('span', { class: 'sgyr-agenda__course' }, x.course || ''))),
+          evs.map((e) => h('li', { class: 'is-event' },
+            h('span', { class: 'sgyr-agenda__time' }, icon('calendar', { size: 12 })),
+            h('a', { href: e.url || '/calendar' }, e.title)))) : h('p', { class: 'sgyr-agenda__empty' }, 'Nothing scheduled')));
+    }
+    agenda = owned(h('div', { class: 'sgyr-agenda', role: 'region', 'aria-label': 'Agenda, next 14 days' },
+      h('p', { class: 'sgyr-agenda__note' }, 'Your To-Do list and upcoming events for the next two weeks. Use Month, Week or Day for everything on the calendar.'),
+      days));
+    const content = root.querySelector('.fc-content');
+    if (content) content.before(agenda);
+  }
+
+  function addAgendaButton(root) {
+    if (agendaBtn && agendaBtn.isConnected) return;
+    const right = root.querySelector('td.fc-header-right');
+    if (!right) return;
+    agendaBtn = owned(h('span', { class: 'fc-button fc-state-default fc-corner-right sgyr-agenda-btn', role: 'button', tabindex: '0' },
+      h('span', { class: 'fc-button-inner' }, h('span', { class: 'fc-button-content' }, 'Agenda'))));
+    const go = () => toggleAgenda(root);
+    agendaBtn.addEventListener('click', go);
+    agendaBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    right.append(agendaBtn);
+    // Choosing a real view leaves the agenda.
+    const leave = (e) => { if (agenda && e.target.closest('.fc-button') && !e.target.closest('.sgyr-agenda-btn')) toggleAgenda(root, false); };
+    right.addEventListener('click', leave);
+    extraStops.push(() => { right.removeEventListener('click', leave); if (agendaBtn) agendaBtn.remove(); agendaBtn = null; });
+  }
+
+  function extras(root) {
+    if (SGYR.minimal()) return;
+    if (!filterStyle) { filterStyle = owned(h('style', { id: 'sgyr-calf-style' })); document.head.append(filterStyle); }
+    applyHidden();
+    SGYR.safe('calendar filter', () => paintFilter(root));
+    SGYR.safe('calendar heat', () => paintHeat(root));
+    SGYR.safe('calendar card', () => bindCard(root));
+    SGYR.safe('calendar agenda', () => addAgendaButton(root));
+  }
+
+  function stopExtras() {
+    while (extraStops.length) SGYR.safe('calendar extras stop', extraStops.pop());
+    if (filterBar) filterBar.remove();
+    filterBar = null;
+    if (filterStyle) filterStyle.remove();
+    filterStyle = null;
+    for (const el of heated) if (el.isConnected) restoreAttr(el, 'data-sgyr-heat');
+    heated = new Set();
+    if (agenda) agenda.remove();
+    agenda = null;
+  }
+
   let attachedRoot = null;
 
   function attach(root) {
@@ -215,11 +453,13 @@
     colourEvents(root);
     revealEarliest(root);
     if (!SGYR.minimal()) SGYR.safe('calendar days', () => markDays(root));
+    loadExtras(root).catch(() => {});
     stopWatch = SGYR.observer.watch(root, { childList: true, subtree: true, characterData: true }, () => {
       markToday(root);
       colourEvents(root);
       revealEarliest(root);
       if (!SGYR.minimal()) SGYR.safe('calendar days', () => markDays(root));
+      extras(root);
     }, { debounce: 60 });
   }
 
@@ -232,7 +472,8 @@
   function stop() {
     if (stopWatch) stopWatch();
     stopWatch = null;
-    if (attachedRoot) clearMarks(attachedRoot);
+    if (attachedRoot) { clearMarks(attachedRoot); restoreAttr(attachedRoot, 'data-sgyr-agenda'); }
+    stopExtras();
     attachedRoot = null;
     markedSig = '';
     labelled = [];

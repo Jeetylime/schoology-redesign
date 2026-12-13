@@ -460,6 +460,18 @@ html.sgyr[data-sgyr-page="grades"][data-sgyr-subpage="report"] #center-inner {
   box-shadow: none;
 }
 
+/* Without the sheet's padding: the download button sits level with the
+   title, and the Current / Past switch keeps clear of the summary card. */
+html.sgyr[data-sgyr-page="grades"][data-sgyr-subpage="report"] #main-inner .download-grade-wrapper {
+  top: 0 !important;
+  right: 0 !important;
+}
+
+html.sgyr[data-sgyr-page="grades"][data-sgyr-subpage="report"] #past-selector {
+  height: auto !important;
+  margin: 0 0 14px !important;
+}
+
 /* Summary card ------------------------------------------------------------ */
 html.sgyr .sgyr-gsum {
   display: grid;

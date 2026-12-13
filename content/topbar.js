@@ -68,6 +68,12 @@
   const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
 
   function whenText(task) {
+    const test = SGYR.features && SGYR.features.isTest(task.title);
+    const base = whenBase(task);
+    return test ? base.replace(/^Due\b/, 'Test') : base;
+  }
+
+  function whenBase(task) {
     if (task.bucket === 'overdue') return 'Overdue';
     if (!task.due) return task.bucket === 'today' ? 'Due today' : 'Due soon';
     if (task.bucket === 'today') return 'Due ' + timeFmt.format(task.due);
@@ -90,6 +96,8 @@
     const more = tasks.length - (top ? 1 : 0);
     const tone = overdue.length ? 'overdue' : !top ? 'clear' : top.bucket === 'today' ? 'today' : 'later';
     dueChip.dataset.tone = tone;
+    if (top && SGYR.features && SGYR.features.isTest(top.title)) dueChip.dataset.test = 'true';
+    else delete dueChip.dataset.test;
     if (!top) {
       dueChip.replaceChildren(icon('checkCircle', { size: 14 }), h('span', { class: 'sgyr-tb-chip__text' }, 'All caught up'));
       dueChip.setAttribute('aria-label', 'Nothing due. Open What’s due');

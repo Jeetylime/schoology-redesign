@@ -5,6 +5,80 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Feature pack & polish
+
+A full bug-fix pass, then every idea from the feature review: a study hall priorities screen, tests that stand out, snooze and time estimates, a week planner, grade history and goals, calendar filters and an agenda, a toolbar badge and reminders.
+
+## 2026-12-13 — 1.0.119 · Feature pack and a bug-fix pass
+
+### Added
+- **Study hall screen.** When your current class is a study hall, a pop-out offers your plan, and Home shows your top three priorities with the minutes left.
+  - **The plan:** a countdown to the bell, then a ranked list of what to do. Overdue and PowerSchool-missing work comes first, then tests within two days, work due tonight, and the rest by due date.
+  - **Each item** gives its reason ("Test tomorrow · study for it") and your time estimate. "Fits now" marks what fits in the minutes left.
+  - **Buttons:** check items off, **Start** the top one, or jump to focus mode or the week planner.
+  - **Other times:** the same list opens from the command palette ("Priorities") or Minimal's Tools menu.
+- **Tests stand out everywhere.** Titles with test, quiz, exam or assessment get a red Test tag in What's due, the due chip ("Test Tuesday"), the menu's due list, the Day pop-over, the week planner, the calendar and assignment pages. A **"Test tomorrow"** pop-out comes the afternoon before.
+- **What's due on Home:**
+  - **Snooze:** "Snooze" on a row hides it from every count until tomorrow morning. Snoozed rows are kept in their own list, and one click brings them back.
+  - **Time estimates:** "Add time" on a row sets roughly how long it takes. The header then shows "About 1 h 20 m of work due by tomorrow".
+- **Week planner** (`Alt+Shift+W`, the Day pop-over, the command palette or Minimal's Tools menu): the next five school days side by side. Each day shows its rotation Day and half or delay days, what's due (tests marked), events and your classes in order, plus overdue work and the next break.
+- **More pop-outs:**
+  - **Tomorrow preview** after the last bell, e.g. "Tomorrow: Day 4 · Chemistry first · 2 due · 1 test".
+  - **Overdue**, once a day.
+  - **Friday recap:** what you checked off, and what's due next week.
+- **Class timer in the tab title**, e.g. "◷ 12m · Chemistry", during class and passing time. It can be turned off.
+- **Break countdown** on Home after school and on days off ("Winter break in 6 school days"), and in the planner.
+- **Course pages** get a column of cards:
+  - **Due in this class**, including Missing from PowerSchool.
+  - **Teacher:** name, room, absences and an Email button (PowerSchool).
+  - **Notes:** that class's Quick Notes and open to-dos.
+  - **"New"** on materials added since your last visit.
+- **Assignment pages:** an **Add to calendar** button (an `.ics` file with a 2-hour alert). When PowerSchool has the item, its **Missing / Late / Collected** status and **score** are shown too.
+- **Add to menu** on assignments and materials pins the page to your profile menu, and clicking again removes it.
+- **Grades:**
+  - **Attendance** per course and in the summary.
+  - A **history sparkline** per course, from every sync.
+  - **Goals:** pick one in an expanded course, and it shows as a tick on the grade bar. The summary then says "3 of 7 on goal".
+  - **"New since you looked"**, listing newly graded work, with a dot on those courses.
+  - All **teacher comments** in one list.
+  - A **print / PDF** button with a clean print layout.
+- **Calendar:**
+  - **Course filter** chips (remembered between visits).
+  - **Workload heat** along the bottom of busy days, where tests count double.
+  - A **hover card** on events with the course, due time, To-Do status and Add to calendar.
+  - An **Agenda** view listing the next 14 days.
+- **Messages:**
+  - **/messages** has a filter box.
+  - **The menu's Messages view** has a search box.
+  - **The menu's Notifications view** has All / Grades / Materials / Discussions chips.
+- **Focus mode** (`Alt+Shift+F`, the palette, or Minimal's View menu) hides the side columns, course cards, pop-outs and Today button.
+- **j / k** move through the page's main list in every mode, and **x** checks off the focused To-Do item.
+- **Command palette:** Open next class, Week planner, Focus mode, Print grades, Share school schedule.
+- **Share a school schedule:** under School schedule → Share, save your bells, rotation and days off as a file, or load a friend's.
+- **Toolbar button:**
+  - **A badge** with work due today and overdue.
+  - **A Today card** in its menu: the current or next class and what's due, without Schoology open.
+  - **An optional daily desktop reminder** at a time you pick. It asks for the notifications permission only when turned on.
+- **PowerSchool sync** now keeps each teacher's email and room and each course's absences and tardies.
+
+### Fixed
+- **Mouse clicks** no longer leave Schoology's blue focus box on links and buttons. Keyboard focus still shows the ring.
+- **Grades:** the Current / Past switch no longer overlaps the summary, and Download Student Report lines up with the title.
+- **Calendar:** Month / Week / Day is one track without seams.
+- **My Courses:** every card's title is the same size, Honors / AP sit on their own line, and the period rows line up.
+- **Course pages:** the stray "⋅" in "Upcoming" is gone, and "Complete" is a small pill.
+- **Messages:** the sender line lines up with the subject, and the select-all box lines up with New Message.
+- **Groups:** a managed group's options are a "⋯" in the corner instead of a blank gap.
+- **Resources:** no empty band at the top.
+- **Assignment pages:** the Fullscreen button has its icon again, and Prev / Next have themed arrows.
+- **Settings:** "Instead of Home" fits its button, and the All settings preview matches the real menu.
+- **Minimal:** What's due no longer has a double edge.
+- **Nav menus:** the title had no defined text size.
+
+### Notes
+- Two ideas weren't built. Restoring drafts would mean writing into Schoology's forms, which the extension never does. A weighted GPA calculator isn't built because weighting differs by district.
+- "What do I need?" and the category breakdown already existed in Grade Insights.
+
 # Instant everywhere & modern pages
 
 Instant pages reach most of Schoology, and Grades and Calendar get the new look.

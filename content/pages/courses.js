@@ -614,7 +614,8 @@
         // Name + Honors/AP only; each section row below shows its period.
         const simple = SGYR.courseNames.simplify(title);
         const tags = [simple.ap ? 'Advanced Placement' : '', simple.honors ? 'Honors' : ''].filter(Boolean).join(' · ');
-        if (simple.name !== title || tags) {
+        // Always labelled, so every card's title has the same size and weight.
+        if (simple.name) {
           patchAttr(titleEl, 'data-sgyr-label', '');
           patchAttr(titleEl, 'data-sgyr-name', simple.name);
           if (tags) patchAttr(titleEl, 'data-sgyr-meta', tags);

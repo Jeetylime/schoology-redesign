@@ -31,7 +31,9 @@
     { id: 'toggleTheme', label: 'Switch between light and dark theme', defaultCombo: 'Alt+Shift+KeyD' },
     { id: 'help', label: 'Show keyboard shortcuts', defaultCombo: 'Alt+Shift+Slash' },
     { id: 'today', label: 'Open Today', defaultCombo: 'Alt+Shift+KeyT' },
-    { id: 'notes', label: 'Open Quick Notes', defaultCombo: 'Alt+Shift+KeyN' }
+    { id: 'notes', label: 'Open Quick Notes', defaultCombo: 'Alt+Shift+KeyN' },
+    { id: 'planner', label: 'Open the week planner', defaultCombo: 'Alt+Shift+KeyW' },
+    { id: 'focus', label: 'Turn focus mode on or off', defaultCombo: 'Alt+Shift+KeyF' }
   ]);
 
   /* ------------------------------------------------------------------ */
@@ -71,6 +73,13 @@
     hideHeaderResources: { type: 'boolean', default: false },
     // Pop-outs beside the account menu (content/island.js).
     popouts: { type: 'enum', values: ['all', 'important', 'off'], default: 'all' },
+    // Feature pack (content/features.js): class timer in the tab title, the
+    // toolbar badge, and optional desktop reminders (the popup asks for the
+    // alarms / notifications permissions when these are turned on).
+    tabTimer: { type: 'boolean', default: true },
+    toolbarBadge: { type: 'boolean', default: true },
+    reminders: { type: 'boolean', default: false },
+    reminderTime: { type: 'enum', values: ['15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'], default: '20:00' },
     // Today widget dashboard (content/today.js): completely off, its own
     // view, or shown in place of Home; top-bar button; open on start.
     todayMode: { type: 'enum', values: ['off', 'separate', 'home'], default: 'separate' },

@@ -231,6 +231,27 @@
     return false;
   }
 
+  /**
+   * Outside Minimal: j / k move through the page's main list (Home's due
+   * list, Materials, messages…) and x checks off the focused To-Do item.
+   */
+  function handleListKey(event, target) {
+    if (SGYR.minimal() || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+    if (isEditable(target) || hasOpenOverlay()) return false;
+    const k = event.key.toLowerCase();
+    if (k === 'j' || k === 'k') {
+      event.preventDefault();
+      moveFocusInList(k === 'j' ? 1 : -1);
+      return true;
+    }
+    if (k === 'x') {
+      const task = document.activeElement && document.activeElement.closest && document.activeElement.closest('.sgyr-task');
+      const check = task && task.querySelector('.sgyr-task__check');
+      if (check) { event.preventDefault(); check.click(); return true; }
+    }
+    return false;
+  }
+
   async function toggleTheme() {
     const s = SGYR.state.settings || (await SGYR.settingsStore.load());
     const next = SGYR.appearance.effectiveScheme(s) === 'dark' ? 'light' : 'dark';
@@ -246,6 +267,8 @@
     if (action.id === 'toggleTheme') return toggleTheme();
     if (action.id === 'today') return SGYR.todayEnabled() ? (SGYR.today && SGYR.today.toggle()) : undefined;
     if (action.id === 'notes') return SGYR.notes && SGYR.notes.toggle();
+    if (action.id === 'planner') return SGYR.features && SGYR.features.openPlanner();
+    if (action.id === 'focus') return SGYR.features && SGYR.features.toggleFocus();
     if (SGYR.safeUrl(action.url)) location.assign(SGYR.safeUrl(action.url));
     return undefined;
   }
@@ -258,7 +281,7 @@
     const combo = SGYR.settingsStore.shortcuts.eventToCombo(event);
     const entry = combo ? Object.entries(settings.shortcuts).find(([, value]) => value === combo) : null;
     if (!entry) {
-      handleMinimalKey(event, target);
+      if (!handleMinimalKey(event, target)) handleListKey(event, target);
       return;
     }
     clearChord();

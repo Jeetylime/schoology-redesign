@@ -400,11 +400,25 @@
       result);
   }
 
+  /** Share bells, rotation and days off with a friend as a file. */
+  function shareSection() {
+    const F = SGYR.features;
+    if (!F) return null;
+    const result = h('p', { class: 'sgyr-sched__hint', 'aria-live': 'polite' });
+    return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-share' },
+      h('h3', { id: 'sgyr-sched-share', class: 'sgyr-sched__heading' }, 'Share this schedule'),
+      h('p', { class: 'sgyr-sched__hint' }, 'Save your bell times, Day rotation and days off as a file a friend can load, so a school without a built-in calendar is set up in one step. No classes or grades are included.'),
+      h('div', { class: 'sgyr-sched__row' },
+        h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { F.exportSchedule(); result.textContent = 'Downloaded school-schedule.json.'; } } }, icon('download', { size: 16 }), 'Save file'),
+        h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => F.importSchedule().then((ok) => { result.textContent = ok ? 'Schedule loaded.' : 'That file isn’t a shared school schedule.'; if (ok) render(); }) } }, icon('restore', { size: 16 }), 'Load file…')),
+      result);
+  }
+
   function render() {
     if (!body) return;
     const focused = document.activeElement && body.contains(document.activeElement) ? document.activeElement : null;
     const focusKey = focused ? (focused.id || focused.getAttribute('aria-label')) : '';
-    body.replaceChildren(todaySection(), daysOffSection(), bellsSection(), exportSection());
+    body.replaceChildren(...[todaySection(), daysOffSection(), bellsSection(), exportSection(), shareSection()].filter(Boolean));
     if (focusKey) {
       const again = body.querySelector('#' + CSS.escape(focusKey)) || body.querySelector('[aria-label="' + CSS.escape(focusKey) + '"]');
       if (again) again.focus();

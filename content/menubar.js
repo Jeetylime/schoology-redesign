@@ -155,7 +155,10 @@
       sep,
       { label: 'Compact Spacing', checked: s.density === 'compact', run: () => save({ density: s.density === 'compact' ? 'standard' : 'compact' }) },
       { label: 'Full-Width Course Pages', checked: !!s.wideCourses, run: () => save({ wideCourses: !s.wideCourses }) },
-      { label: 'Instant Pages', checked: !!s.instantPages, run: () => save({ instantPages: !s.instantPages }) }
+      { label: 'Instant Pages', checked: !!s.instantPages, run: () => save({ instantPages: !s.instantPages }) },
+      { label: 'Class Timer in Tab', checked: s.tabTimer !== false, run: () => save({ tabTimer: s.tabTimer === false }) },
+      sep,
+      { label: 'Focus Mode', checked: !!(SGYR.features && SGYR.features.isFocus()), shortcut: combo('focus'), run: () => SGYR.features && SGYR.features.toggleFocus() }
     ];
   }
 
@@ -164,6 +167,8 @@
       { label: 'Search…', icon: 'search', run: () => SGYR.palette && SGYR.palette.open(), shortcut: combo('palette') },
       { label: 'Quick Notes', icon: 'note', run: () => SGYR.notes && SGYR.notes.toggle(), shortcut: combo('notes') },
       sep,
+      { label: 'Priorities…', icon: 'target', run: () => SGYR.features && SGYR.features.openStudyHall() },
+      { label: 'Week Planner…', icon: 'grid', run: () => SGYR.features && SGYR.features.openPlanner(), shortcut: combo('planner') },
       { label: 'School Schedule…', icon: 'clock', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() },
       { label: 'Customize Courses…', icon: 'book', run: () => SGYR.courseEditor && SGYR.courseEditor.open() },
       sep,

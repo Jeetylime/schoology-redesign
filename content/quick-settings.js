@@ -444,7 +444,9 @@
           todayExtras),
         card('Helpers',
           h('div', { class: 'sgyr-qs__switches' },
-            toggle('sgyr-qs-notes-btn', 'notesButton', 'Quick Notes button', 'Floating button, bottom right (also Alt+Shift+N)')),
+            toggle('sgyr-qs-notes-btn', 'notesButton', 'Quick Notes button', 'Floating button, bottom right (also Alt+Shift+N)'),
+            toggle('sgyr-qs-tab-timer', 'tabTimer', 'Class timer in the tab', '“12m · Chemistry” during class'),
+            toggle('sgyr-qs-badge', 'toolbarBadge', 'Toolbar badge', 'Count of work due today on the extension button')),
           minimal ? null : segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
         powerschoolSection()
       ].filter(Boolean),

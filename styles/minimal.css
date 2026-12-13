@@ -159,7 +159,9 @@ html.sgyr[data-sgyr-perf="minimal"] #right-column {
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-card,
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-side-card,
-html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-due,
+/* The due wrapper only gets a card of its own when it doesn't already hold
+   one (the What's due card): otherwise two edges showed. */
+html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-due:not(:has(> .sgyr-card)),
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-courses-card {
   border: 1px solid var(--sgyr-border) !important;
   border-radius: var(--sgyr-radius-lg) !important;

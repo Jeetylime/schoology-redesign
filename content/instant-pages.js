@@ -201,7 +201,7 @@
   }
 
   // Markers that are about this moment, not the page's layout.
-  const SKIP_FLAGS = new Set(['data-sgyr-shown', 'data-sgyr-snap', 'data-sgyr-ready', 'data-sgyr-settings', 'data-sgyr-today', 'data-sgyr-harvest', 'data-sgyr-fold-open']);
+  const SKIP_FLAGS = new Set(['data-sgyr-shown', 'data-sgyr-snap', 'data-sgyr-ready', 'data-sgyr-settings', 'data-sgyr-today', 'data-sgyr-harvest', 'data-sgyr-fold-open', 'data-sgyr-focus-mode']);
 
   /** The page's own data-sgyr-* markers (appearance ones are restored separately). */
   function pageFlags() {

@@ -486,23 +486,33 @@ html.sgyr #fcalendar .fc-header td.fc-header-right {
 }
 
 html.sgyr #fcalendar .fc-header-right .fc-button {
-  min-height: 30px;
+  position: relative;
+  min-height: 34px;
   margin: 0 !important;
   border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
+  border-radius: 0 !important;
+  background: var(--sgyr-surface-3) !important;
   color: var(--sgyr-text-muted) !important;
   font-weight: var(--sgyr-weight-semibold);
-  box-shadow: 0 0 0 3px var(--sgyr-surface-3) !important;
-  background-color: var(--sgyr-surface-3) !important;
+  box-shadow: none !important;
 }
 
-html.sgyr #fcalendar .fc-header-right .fc-button.fc-state-active,
-html.sgyr #fcalendar .fc-header-right .fc-button.active-tab {
-  background-color: var(--sgyr-surface) !important;
-  color: var(--sgyr-text) !important;
-  box-shadow: 0 0 0 3px var(--sgyr-surface-3), 0 1px 3px rgb(0 0 0 / 0.18) !important;
+html.sgyr #fcalendar .fc-header-right .fc-button:first-child { border-radius: 10px 0 0 10px !important; }
+html.sgyr #fcalendar .fc-header-right .fc-button:last-child { border-radius: 0 10px 10px 0 !important; }
+html.sgyr #fcalendar .fc-header-right .fc-button:hover { color: var(--sgyr-text) !important; }
+
+/* The current view: a raised pill inside the track. */
+html.sgyr #fcalendar .fc-header-right .fc-button:is(.fc-state-active, .active-tab)::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 7px;
+  background: var(--sgyr-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
 }
+
+html.sgyr #fcalendar .fc-header-right .fc-button:is(.fc-state-active, .active-tab) { color: var(--sgyr-text) !important; }
+html.sgyr #fcalendar .fc-header-right .fc-button .fc-button-inner { position: relative; }
 
 /* Weekends a shade quieter; today outlined in the accent colour. */
 html.sgyr #fcalendar td.fc-sun,

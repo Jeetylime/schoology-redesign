@@ -183,6 +183,13 @@ html.sgyr table.privatemsg-list td.privatemsg-list-subject .wrapper {
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
+  /* Schoology pads these 60px to clear the avatar, but the wrapper already
+     sits beside it, so the text started a second avatar-width in. */
+  padding-left: 0 !important;
+}
+
+html.sgyr table.privatemsg-list td.privatemsg-list-subject .wrapper p.names-date {
+  padding-left: 0 !important;
 }
 
 html.sgyr table.privatemsg-list td.privatemsg-list-subject a.subject-link {
@@ -284,4 +291,17 @@ html.sgyr #message-search-box:focus-visible {
 html.sgyr[data-sgyr-page="messages"] .search-box-container {
   background: transparent !important;
   border: 0 !important;
+}
+
+/* Select-all box: Schoology places it from the page top, so it sat below
+   New Message. Anchored to the actions row and centred on the button,
+   over the column of row checkboxes. */
+html.sgyr form#privatemsg-list > div:has(> #more-actions) {
+  position: relative !important;
+}
+
+html.sgyr form#privatemsg-list #edit-selector-wrapper {
+  top: 30px !important;
+  left: 21px !important;
+  margin-top: 0 !important;
 }

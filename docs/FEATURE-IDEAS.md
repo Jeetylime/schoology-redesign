@@ -1,98 +1,131 @@
 # New feature opportunities
 
-A review of every part of the extension (as of 1.0.44) against what
-Schoology already gives us, to find where new features would help most.
-Each idea names the data it would use — almost all of it is already being
-read today. **Effort:** S = an hour or two, M = an afternoon, L = a day or
-more. Ideas already in [IMPROVEMENTS.md](IMPROVEMENTS.md) are referenced, not
-repeated.
+A second feature pass, at 1.0.118, after the bug-fix run. It covers every part of the extension, the Schoology pages it touches (and the ones it
+doesn't), and the PowerSchool data it already downloads. Each idea names its
+data source; almost all of it is already being read. **Effort:** S = an hour
+or two, M = an afternoon, L = a day or more.
 
-## What the review found
+## Shipped since the first pass (1.0.44)
 
-- **The Grade Report is the richest source we barely use.** The extension
-  already downloads it for the Grades view but keeps only each course's total.
-  The same page has quarter grades with their weights (e.g. Q1 97.71%,
-  Q2 90%, 25% each), category grades and weights, and every graded item —
-  262 on this account — with score, due date, teacher comment (169 with text)
-  and markers such as **Missing** (7) and **Collected**.
-- **Page modules are mostly visual.** Assignment pages add a due card;
-  Calendar adds colours; course pages add an icon and labels. None of them
-  use the schedule, To-Do or grade data the rest of the extension has.
-- **The Day rotation can drift.** It pauses only on days off you mark
-  yourself; one forgotten holiday shifts every Day number after it.
-- **Nothing works outside an open Schoology tab** — no badge, no reminder.
+Next class on course pages (R3) · district days off (R5) · Day numbers on the
+calendar (D1) · quarter grades (G1) and the What-if simulator (G3) via
+PowerSchool · mark as done locally (P1) · due countdown on assignment pages
+(P4, partly) · missing work in Grades · summary card, meters and trends on
+the Grade Report · instant pages · few-days calendar with Google / iCloud.
 
-## Recommended first (best value for the effort)
+## Status (1.0.119)
+
+**Built:** everything below except the two "Needs a decision" items about
+drafts and the "Not recommended" list. Desktop reminders shipped as an opt-in
+in the toolbar menu, using optional permissions. A4 ("What do I need?") and G4
+(category breakdown) were already in Grade Insights.
+
+## What this pass found
+
+- **PowerSchool gives more than grades.** The home page the sync already reads
+  has absences and tardies per course and each teacher's name and email,
+  and the extension discards all of it.
+- **Grades has no memory.** Each sync overwrites the last, so trends compare
+  only against the previous term, never last week.
+- **Tests are only flagged inside Today widgets.** What's due, the due chip,
+  search and the calendar treat a test like any other assignment.
+- **Course pages don't know what's due in them.** The To-Do data is loaded
+  everywhere except where it's most useful.
+- **Nothing works with Schoology closed.** There's no toolbar badge, and the
+  popup has only settings.
+- **The calendar can't be filtered** and has no list view, so busy weeks are hard
+  to read.
+
+## Recommended first
 
 | # | Feature | What it does | Data | Effort |
 | --- | --- | --- | --- | --- |
-| R1 | **Missing work** | A "Missing" group at the top of What's due and the Due view, a count on the Due tile, and a once-a-day pop-out ("2 missing assignments"). | Grade Report `Missing` markers | M |
-| R2 | **Grade posted — with the item** | Today's pop-out only says a course changed. Name the assignment ("Unit 3 Assessment · Cybersecurity"), score still hidden until Show. A "Recent grades" list in the Grades view. | Grade Report items, compared with the last read | M |
-| R3 | **Next class on course pages** | Under the course title: "Next class: Monday · Period 3 · Day 4 · 9:07 AM", or "In class now · 12 min left". | Schedule + course periods | S |
-| R4 | **Tests stand out** | Items that look like tests (Assessment, Quiz, Test, Exam in the title or type) get a Test badge in What's due and search, and a "Test tomorrow" pop-out the evening before. | To-Do list | S |
-| R5 | **District days off built in** — **done 1.0.45** | Ship the school year's no-school, delay and half days for each built-in school, so the Day number never drifts. You can still add your own. | WCASD 2026–27 calendar | M |
-| R6 | **Grades detail (IMPROVEMENTS 4.2)** | Tap a course in the Grades view: quarter grades, categories with weights, recent items and teacher comments, all blurred until Show. | Grade Report | L |
+| A1 | **Tests stand out everywhere** | A Test badge in What's due, the due chip, search and calendar events, and a "Test tomorrow" pop-out the evening before. | To-Do titles / types (the `isTest` rule from Today) | S |
+| A2 | **Due in this class** | A card on each course page: that course's overdue, due-soon and upcoming work, with Missing from PowerSchool. | To-Do cache + PowerSchool flags | S |
+| A3 | **Grade history** | Store a dated grade at each sync. Show a sparkline per course on Grades and "↓ 3% this week" trends instead of only term-to-term. | PowerSchool sync, kept as a dated series | M |
+| A4 | **What do I need?** | In a course's expanded grades: pick a target (A / 90%) and see the score needed on the next assignment, using the What-if engine. | What-if math + category weights | M |
+| A5 | **Toolbar badge + Today popup** | A number on the toolbar icon for work due today (red if missing). The popup shows now / next class and tonight's work, with no Schoology tab open. | Saved schedule + To-Do cache, via the service worker | M |
+| A6 | **Week planner** | Mon–Fri on one screen: each day's rotation Day, classes, what's due, tests and events. It opens from the Day badge pop-over. | Schedule + To-Do + events | L |
 
 ## Grades
 
 | # | Feature | What it does | Data | Effort |
 | --- | --- | --- | --- | --- |
-| G1 | **Quarter grade** | Show the current quarter next to the course total in the Grades view and on Home ("Q2 90% · Year 93.85%"). | Grade Report period rows | S |
-| G2 | **Teacher comments** | One list of every comment on your work, newest first, linked to the assignment. Unread ones get a dot. | Grade Report comment column | M |
-| G3 | **What-if calculator** | On a course's grades page: change a score or add an upcoming assignment and see the new course and quarter grade, using the real category weights. Nothing is saved to Schoology. | Grade Report weights + items | L |
-| G4 | **Grade history** | A small sparkline per course from the totals we already store for trend arrows, so you see the direction over weeks, not just since the last change. | `sgyrGradeTrend`, extended to keep dated values | M |
+| G1 | **Attendance** | Absences and tardies per course in the Grades rows, plus a total on the summary card. | PowerSchool home page (already fetched) | S |
+| G2 | **Teacher contact** | Teacher name and an email button on Grades rows and course pages. | PowerSchool home page (already fetched) | S |
+| G3 | **New since you looked** | A dot on courses with newly graded work and a "Recently graded" strip at the top of Grades. Scores stay hidden while Hide grades is on. | PowerSchool assignment lists, compared with the last visit | M |
+| G4 | **Category breakdown** | A small bar per category (Tests 40% · 86%) in each expanded course, showing where points are lost. | PowerSchool categories + weights | S |
+| G5 | **Grade goals** | Set a target letter per course. The meter shows a goal tick, and the summary counts "3 of 7 on target". | Local setting | S |
+| G6 | **Teacher comments feed** | Every comment on your work, newest first, linked to the assignment. | Grade Report comment column | M |
+| G7 | **Printable report** | A clean one-page print or PDF of the summary and course grades. | Current page | S |
 
 ## Due work and planning
 
 | # | Feature | What it does | Data | Effort |
 | --- | --- | --- | --- | --- |
-| P1 | **Mark as done (locally)** | Check off To-Do items you've handed in on paper or elsewhere; they fade and drop out of counts. Only stored on your device — Schoology isn't changed. | To-Do list + local list | S |
-| P2 | **Due in this class** | On a course page, a small card of that course's upcoming and overdue work. | To-Do cache filtered by course | S |
-| P3 | **Week planner** | A Mon–Fri view: each day's rotation Day and classes, what's due, and events, in one screen. Opens from the menu (a new tile option). | Schedule + To-Do + upcoming events | L |
-| P4 | **Assignment page status (IMPROVEMENTS 4.3)** | "Due in 3 h 12 min" countdown, plus Missing / Collected / graded score taken from the Grade Report (the page loads its own submission box too late to read). | Grade Report + due date | M |
-| P5 | **Overdue pop-out (IMPROVEMENTS 4.4)** | Once a day, respecting Important / Off. | To-Do list | S |
+| P1 | **Workload heat on the calendar** | Month cells tinted by how much is due that day, with tests weighted heavier. | To-Do + events | S |
+| P2 | **Snooze** | "Remind me tomorrow" on a due item: it hides from counts until then, stored locally. | Local list (like mark as done) | S |
+| P3 | **Time estimates** | Optional minutes per assignment. What's due shows "≈ 1 h 20 m tonight". | Local per-assignment note | M |
+| P4 | **Overdue pop-out** | Once a day, with the Important / Off setting respected. | To-Do list | S |
+| P5 | **Submission status on assignment pages** | A Missing, Late or Collected tag with the score (hidden while Hide grades is on), next to the due card. | PowerSchool assignment flags | M |
+| P6 | **Add one item to my calendar** | Save a single assignment or test as an `.ics` file from its page or the due list. | Assignment title + due date | S |
 
 ## School day
 
 | # | Feature | What it does | Data | Effort |
 | --- | --- | --- | --- | --- |
-| D1 | **Day numbers on the calendar** — **done 1.0.46** | Month and week views label each school day "Day 3", grey out days off and tag delay / half days. | Schedule | S |
-| D2 | **Share a school schedule** | Export / import just the school schedule (bells, rotation, days off) as a file, so a friend at another school can set up in one step — and new schools can be added without code. | Schedule + backup format | M |
-| D3 | **Tomorrow preview** | After the last bell, a pop-out: "Tomorrow is Day 4 · first class Chemistry · 2 things due". | Schedule + To-Do | S |
+| D1 | **Tomorrow preview** | After the last bell, a pop-out: "Tomorrow: Day 4 · Chemistry first · 2 due · 1 test". | Schedule + To-Do | S |
+| D2 | **Class timer in the tab** | During class, the tab title shows "12m · Chemistry", visible from any other tab. It can be turned off. | Schedule | S |
+| D3 | **Break countdown** | "Winter break in 6 school days" on the Home day strip and in the Day pop-over. | District calendar | S |
+| D4 | **Share a school schedule** | Export and import just the bells, rotation and days off as a file, so another school can be set up without code. | Schedule + backup format | M |
 
-## Menu, search and toolbar
+## Calendar
 
 | # | Feature | What it does | Data | Effort |
 | --- | --- | --- | --- | --- |
-| M1 | **Toolbar "Today" card** | The extension popup shows the current or next class and what's due tonight, from the saved copies — no Schoology tab needed. | Saved schedule + To-Do cache | M |
-| M2 | **Toolbar badge** | A number on the toolbar icon for work due today (or missing), updated whenever Schoology is visited. No new permission. | To-Do cache, via the service worker | S |
-| M3 | **Pin a material** | An "Add to menu" button on material and folder pages creates a custom link with a fitting icon. | Current page + custom links | S |
-| M4 | **Search grades and events** | Typing a course in search also offers "Grade: 93.85%" (blurred until revealed) and upcoming events. | Grade Report + upcoming events | M |
-| M5 | **Notification filters** | Chips in the Notifications view: All · Grades · Materials · Discussions. | Notifications feed `type` | S |
+| C1 | **Filter by course** | Subject-icon chips above the grid toggle each course's events on and off. | Event `data-sgyr-subject` | S |
+| C2 | **Agenda view** | A fourth view: the next 14 days as a list grouped by day, with Day numbers. | FullCalendar events + schedule | M |
+| C3 | **Event hover card** | Course, due time, status (done locally / missing) and an Open button, with no click-through needed. | Event + To-Do + PowerSchool flags | S |
 
-## Reminders outside Schoology (needs a decision)
+## Courses, materials and messages
 
-| # | Feature | What it does | Trade-off | Effort |
+| # | Feature | What it does | Data | Effort |
 | --- | --- | --- | --- | --- |
-| N1 | **Desktop reminders** | An optional "Remind me" at a time you pick (e.g. 8 PM) for work due tonight, even with Schoology closed. | Needs the `alarms` and `notifications` permissions, asked for only when you turn it on (optional permissions). The README's "storage only" promise would become "storage, plus reminders if you enable them". | M |
+| M1 | **Pin a material** | An "Add to menu" button on material and folder pages creates a custom link with a fitting icon. | Current page + custom links | S |
+| M2 | **New since last visit** | A "New" dot on materials and folders added since you last opened the course. | Materials index (already read daily) | M |
+| M3 | **Course notes** | Quick Notes tagged to a course appear in a card on that course's page. | Quick Notes | M |
+| M4 | **Notification filters** | Chips in the Notifications view: All · Grades · Materials · Discussions · Events. | Notifications feed type | S |
+| M5 | **Message search** | A filter box in the Messages view and on /messages, matching sender, subject and preview. | Loaded list (client-side) | S |
+
+## Everywhere
+
+| # | Feature | What it does | Data | Effort |
+| --- | --- | --- | --- | --- |
+| E1 | **More command-palette actions** | "Open next class", "Grades for …", "What's due tomorrow", "Toggle Hide grades", "Open course notes". | Existing data | S |
+| E2 | **j / k through lists** | Keyboard moves through the feed, What's due and Messages; Enter opens and x marks done. | DOM | S |
+| E3 | **Focus mode** | One key hides the side columns, feed and pop-outs, leaving only the material or assignment. | Layout | S |
+| E4 | **Weekly recap** | A Friday-afternoon card: work done, grade changes, what's coming next week. | To-Do + grade history (A3) | M |
+
+## Needs a decision
+
+- **Desktop reminders** (an 8 PM "due tonight" alert with Schoology closed)
+  need the optional `alarms` and `notifications` permissions. They would only be
+  requested when turned on.
+- **Restoring drafts** (saving a message or post you're typing): saving is
+  harmless, but putting the text back means writing into Schoology's forms,
+  which breaks the "never modifies forms" promise.
 
 ## Not recommended
 
-- **Writing to Schoology** (marking notifications read through private
-  endpoints, replying to messages, submitting): the extension is read-only by
-  design, and that's a big part of why it's safe to use.
-- **GPA calculator**: weighting rules for Honors / AP differ by district and
-  change; a wrong GPA is worse than none. A plain "average of course
-  percentages" could be added inside G1 if wanted.
-- **Study timers, to-do apps, notes**: plenty of good tools exist; they'd
-  add weight without using anything Schoology-specific.
+- **Writing to Schoology** (submitting, replying, marking read via private
+  endpoints): the extension being read-only is a big part of why it's safe.
+- **A weighted GPA calculator**: Honors / AP weighting differs by district,
+  and a wrong GPA is worse than the plain estimate already shown.
 
 ## Suggested order
 
-1. **R3, R4, D1, M2** — small, visible, and use data already loaded.
-2. **R1, R2** — the biggest everyday win, both from one Grade Report parser
-   upgrade (do them together).
-3. ~~**R5**~~ — done in 1.0.45.
-4. **R6, G1, G2** — grow the Grades view on the same parser.
-5. **P1, P2, M1**, then the larger **P3** and **G3**.
-6. **N1** only if you want reminders outside Schoology.
+1. **A1, A2, G1, G2, D1**: small, visible, and the data is already loaded.
+2. **A3** with **G3**: one storage change powers history, trends and "new
+   since you looked".
+3. **A4, G4, C1, P1**: make Grades and Calendar more useful.
+4. **A5**, then **A6**: the bigger outside-the-tab and planning features.

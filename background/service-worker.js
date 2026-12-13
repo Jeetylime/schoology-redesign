@@ -94,3 +94,96 @@ async function openSettingsTab(section) {
   const base = /^https:\/\/([a-z0-9-]+\.)*(schoology\.com|schoology\.wcasd\.net)$/.test(origin) ? origin : 'https://schoology.wcasd.net';
   await chrome.tabs.create({ url: base + '/home#sgyr-open=settings' + section });
 }
+
+/* Toolbar badge and reminders (feature pack) ------------------------------------
+ * Content scripts save a small summary of what's due (sgyrBadgeSummary) each
+ * time Schoology is open. The badge shows today's + overdue count. Reminders
+ * use the optional alarms / notifications permissions, only once the popup
+ * has asked for them; without them this part does nothing. */
+
+const BADGE_KEY = 'sgyrBadgeSummary';
+const REMINDER_ALARM = 'sgyr-reminder';
+const SCHOOLOGY_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)*(schoology\.com|schoology\.wcasd\.net)$/;
+
+async function readSummary() {
+  const got = await chrome.storage.local.get(BADGE_KEY).catch(() => ({}));
+  const s = got && got[BADGE_KEY];
+  return s && typeof s === 'object' ? s : null;
+}
+
+async function updateBadge() {
+  if (!chrome.action || !chrome.action.setBadgeText) return;
+  const [summary, settings] = await Promise.all([readSummary(), settingsStore.load().catch(() => null)]);
+  const fresh = summary && Date.now() - (summary.at || 0) < 36 * 3600 * 1000;
+  const n = fresh ? (summary.today || 0) + (summary.overdue || 0) : 0;
+  const on = settings && settings.enabled && settings.toolbarBadge !== false;
+  await chrome.action.setBadgeText({ text: on && n ? String(Math.min(n, 99)) : '' });
+  if (on && n) await chrome.action.setBadgeBackgroundColor({ color: summary.overdue ? '#dc2626' : '#d97706' });
+}
+
+function nextAt(hhmm) {
+  const [h, m] = String(hhmm || '20:00').split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m || 0, 0, 0);
+  if (d.getTime() <= Date.now() + 60000) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
+async function scheduleReminder() {
+  if (!chrome.alarms) return;
+  const settings = await settingsStore.load().catch(() => null);
+  await chrome.alarms.clear(REMINDER_ALARM);
+  if (!settings || !settings.enabled || !settings.reminders) return;
+  chrome.alarms.create(REMINDER_ALARM, { when: nextAt(settings.reminderTime), periodInMinutes: 24 * 60 });
+}
+
+async function remind() {
+  if (!chrome.notifications) return;
+  const summary = await readSummary();
+  if (!summary || Date.now() - (summary.at || 0) > 48 * 3600 * 1000) return;
+  const now = Date.now();
+  const tonight = (summary.items || []).filter((i) => i.bucket === 'today' && i.due > now);
+  const tests = (summary.items || []).filter((i) => i.test && i.bucket === 'tomorrow');
+  const overdue = summary.overdue || 0;
+  if (!tonight.length && !tests.length && !overdue) return;
+  const title = tonight.length ? tonight.length + (tonight.length === 1 ? ' thing due tonight' : ' things due tonight')
+    : tests.length ? (tests.length === 1 ? 'Test tomorrow' : tests.length + ' tests tomorrow') : overdue + ' overdue';
+  const lines = tonight.concat(tests).slice(0, 4).map((i) => (i.test ? 'Test · ' : '') + i.title + (i.course ? ' — ' + i.course : ''));
+  chrome.notifications.create('sgyr-due', {
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('assets/icons/icon-128.png'),
+    title,
+    message: lines.join('\n') || 'Open Schoology to see what’s due.',
+    priority: 1
+  });
+}
+
+// The optional APIs appear only once granted: attach their listeners then.
+let reminderListeners = false;
+function attachReminderListeners() {
+  if (reminderListeners || !chrome.alarms || !chrome.notifications) return;
+  reminderListeners = true;
+  chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === REMINDER_ALARM) remind(); });
+  chrome.notifications.onClicked.addListener(async (id) => {
+    if (id !== 'sgyr-due') return;
+    const summary = await readSummary();
+    const origin = summary && SCHOOLOGY_ORIGIN_RE.test(summary.origin || '') ? summary.origin : 'https://schoology.wcasd.net';
+    chrome.tabs.create({ url: origin + '/home' });
+    chrome.notifications.clear(id);
+  });
+}
+attachReminderListeners();
+if (chrome.permissions && chrome.permissions.onAdded) chrome.permissions.onAdded.addListener(() => { attachReminderListeners(); scheduleReminder(); });
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes[BADGE_KEY] || changes[settingsStore.STORAGE_KEY]) updateBadge();
+  if (changes[settingsStore.STORAGE_KEY]) {
+    const prev = changes[settingsStore.STORAGE_KEY].oldValue || {};
+    const next = changes[settingsStore.STORAGE_KEY].newValue || {};
+    if (prev.reminders !== next.reminders || prev.reminderTime !== next.reminderTime || prev.enabled !== next.enabled) scheduleReminder();
+  }
+});
+
+chrome.runtime.onInstalled.addListener(() => { updateBadge(); scheduleReminder(); });
+if (chrome.runtime.onStartup) chrome.runtime.onStartup.addListener(() => { updateBadge(); scheduleReminder(); });

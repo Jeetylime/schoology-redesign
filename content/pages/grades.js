@@ -145,7 +145,7 @@
 
   function clearPowerSchoolNodes() {
     SGYR.appearance.setFlag('ps-primary', null);
-    for (const el of document.querySelectorAll('.sgyr-ps-head-pill, .sgyr-ps-head-miss, .sgyr-ps-card, .sgyr-ps-assignments, .sgyr-ps-compare')) el.remove();
+    for (const el of document.querySelectorAll('.sgyr-ps-head-pill, .sgyr-ps-head-miss, .sgyr-ps-card, .sgyr-ps-assignments, .sgyr-ps-compare, .sgyr-gatt, .sgyr-gnew-dot, .sgyr-ggoal')) el.remove();
     for (const entry of reportEntries) {
       restoreAttr(entry.link, 'data-sgyr-has-ps');
       restoreAttr(entry.courseEl, 'data-sgyr-ps-course');
@@ -221,19 +221,122 @@
       const t = trendOf(r.cur, r.prev);
       if (t && (!biggest || Math.abs(t.diff) > Math.abs(biggest.t.diff))) biggest = { t, name: SGYR.courseNames.simplify(r.c.name || '').name || r.c.name };
     }
+    const F = SGYR.features;
+    const withGoal = F ? rows.filter((r) => F.goalFor(r.c.name)) : [];
+    const onGoal = withGoal.filter((r) => r.cur.percent >= F.goalFor(r.c.name)).length;
+    const absences = psData.courses.reduce((n, c) => n + (c.absences || 0), 0);
+    const tardies = psData.courses.reduce((n, c) => n + (c.tardies || 0), 0);
     const tile = (label, value, sub, mod) => h('div', { class: 'sgyr-gsum__tile' + (mod ? ' is-' + mod : '') },
       h('span', { class: 'sgyr-gsum__label' }, label),
       h('span', { class: 'sgyr-gsum__value' }, value),
       sub ? h('span', { class: 'sgyr-gsum__sub' }, sub) : null);
     summaryEl.hidden = false;
     summaryEl.replaceChildren(
-      tile('Average', avg + '%', term ? term + ' · ' + rows.length + ' courses' : rows.length + ' courses', 'band-' + bandOf(avg)),
+      tile('Average', avg + '%', withGoal.length ? onGoal + ' of ' + withGoal.length + ' on goal' : term ? term + ' · ' + rows.length + ' courses' : rows.length + ' courses', 'band-' + bandOf(avg)),
       tile('GPA', gpa, 'Unweighted 4.0 estimate'),
       tile('Missing', String(missing), missing ? 'Open a course to see them' : 'Nothing missing', missing ? 'alert' : 'ok'),
       biggest
         ? tile('Biggest change', (biggest.t.dir === 'up' ? '↑ ' : '↓ ') + biggest.t.text, biggest.name + ' since ' + (rows.find((r) => r.prev) || {}).prev.term, biggest.t.dir)
         : tile('Biggest change', '—', 'Steady since last term'),
-      tile('Synced', PS.ageText(psData.syncedAt), 'From PowerSchool'));
+      tile('Synced', PS.ageText(psData.syncedAt), absences || tardies ? [absences ? absences + (absences === 1 ? ' absence' : ' absences') : '', tardies ? tardies + (tardies === 1 ? ' tardy' : ' tardies') : ''].filter(Boolean).join(' · ') : 'From PowerSchool'));
+  }
+
+  /** A 56×16 line of synced grades (oldest → newest). */
+  function sparkline(points) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const vals = points.map((p) => p.p);
+    const lo = Math.min(...vals);
+    const hi = Math.max(...vals);
+    const span = Math.max(2, hi - lo);
+    const W = 56;
+    const H = 16;
+    const xy = vals.map((v, i) => [Math.round((i / (vals.length - 1)) * (W - 2) + 1), Math.round((1 - (v - lo) / span) * (H - 4) + 2)]);
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('class', 'sgyr-gspark' + (vals[vals.length - 1] < vals[0] ? ' is-down' : ''));
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Grade history: ' + vals[0] + '% to ' + vals[vals.length - 1] + '%');
+    const line = document.createElementNS(NS, 'polyline');
+    line.setAttribute('points', xy.map((c) => c.join(',')).join(' '));
+    svg.append(line);
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', xy[xy.length - 1][0]);
+    dot.setAttribute('cy', xy[xy.length - 1][1]);
+    dot.setAttribute('r', '1.8');
+    svg.append(dot);
+    return owned(svg);
+  }
+
+  /** "Goal" picker shown at the top of an expanded course. */
+  function goalRow(match) {
+    const F = SGYR.features;
+    const cur = F.goalFor(match.name);
+    const opts = [[0, 'No goal'], [93, 'A (93%)'], [90, 'A− (90%)'], [87, 'B+ (87%)'], [83, 'B (83%)'], [80, 'B− (80%)'], [77, 'C+ (77%)'], [70, 'C (70%)']];
+    const sel = h('select', { class: 'sgyr-ggoal__select', 'aria-label': 'Grade goal for this course' },
+      opts.map(([v, label]) => h('option', { value: String(v), selected: v === cur ? true : null }, label)));
+    if (cur && !opts.some(([v]) => v === cur)) sel.append(h('option', { value: String(cur), selected: true }, cur + '%'));
+    sel.addEventListener('change', () => { F.setGoal(match.name, Number(sel.value)); paintPowerSchool(); });
+    return owned(h('div', { class: 'sgyr-ggoal' }, icon('target', { size: 14 }), h('span', null, 'Goal'), sel,
+      h('span', { class: 'sgyr-ggoal__hint' }, cur ? 'Marked on the grade bar. Insights shows the score you need.' : 'Set a target to see it on the grade bar.')));
+  }
+
+  /** Recently graded work and teacher comments, from saved PowerSchool lists. */
+  async function paintRecent() {
+    const F = SGYR.features;
+    if (!F || !summaryEl || !summaryEl.isConnected) return;
+    const old = document.querySelector('.sgyr-gnew');
+    if (old) old.remove();
+    const term = activeTermFor();
+    const lists = (await F.psAssignmentLists()).filter((l) => !term || l.term === term);
+    if (!lists.length || !summaryEl.isConnected) return;
+    const key = (l, a) => F.normTitle(l.course.name) + '|' + F.normTitle(a.title) + '|' + (a.score || '');
+    const seen = (await SGYR.settingsStore.kv.get('sgyrGradesSeen', null).catch(() => null));
+    const graded = [];
+    const comments = [];
+    for (const l of lists) {
+      for (const a of l.assignments) {
+        const name = SGYR.courseNames.simplify(l.course.name).name || l.course.name;
+        if (a.comment) comments.push({ a, name });
+        if (a.score && /\d/.test(a.score) && !(a.flags || []).includes('missing')) graded.push({ a, name, k: key(l, a) });
+      }
+    }
+    // First visit: everything so far counts as seen.
+    if (!seen || typeof seen !== 'object') {
+      const all = {};
+      for (const g of graded) all[g.k] = 1;
+      SGYR.settingsStore.kv.set('sgyrGradesSeen', all).catch(() => {});
+      if (!comments.length) return;
+    }
+    const fresh = seen ? graded.filter((g) => !seen[g.k]) : [];
+    if (!fresh.length && !comments.length) return;
+    const markSeen = () => {
+      const next = Object.assign({}, seen || {});
+      for (const g of graded) next[g.k] = 1;
+      const keys = Object.keys(next);
+      if (keys.length > 1500) for (const k of keys.slice(0, keys.length - 1500)) delete next[k];
+      SGYR.settingsStore.kv.set('sgyrGradesSeen', next).then(paintRecent).catch(() => {});
+    };
+    const freshNames = new Set(fresh.map((g) => g.name));
+    for (const entry of reportEntries) {
+      if (!entry.ps) continue;
+      const name = SGYR.courseNames.simplify(entry.ps.name).name || entry.ps.name;
+      if (freshNames.has(name) && !entry.link.querySelector('.sgyr-gnew-dot')) entry.link.querySelector('.sgyr-ps-head-pill')?.prepend(owned(h('span', { class: 'sgyr-gnew-dot', title: 'Newly graded work' })));
+    }
+    const section = owned(h('section', { class: 'sgyr-gnew', 'aria-label': 'Recently graded and comments' },
+      fresh.length ? h('div', { class: 'sgyr-gnew__head' },
+        h('strong', null, icon('award', { size: 15 }), 'New since you looked', h('span', { class: 'sgyr-gnew__n' }, String(fresh.length))),
+        h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: markSeen } }, icon('check', { size: 14 }), 'Mark all seen')) : null,
+      fresh.length ? h('ul', { class: 'sgyr-gnew__list' }, fresh.slice(0, 8).map((g) => h('li', null,
+        h('span', { class: 'sgyr-gnew__course' }, g.name),
+        h('span', { class: 'sgyr-gnew__title' }, g.a.title),
+        h('span', { class: 'sgyr-gnew__score sgyr-ps-ascore' }, g.a.score + (g.a.percent !== null && g.a.percent !== undefined && g.a.percent !== '' ? ' · ' + g.a.percent + '%' : ''))))) : null,
+      comments.length ? h('details', { class: 'sgyr-gnew__comments' },
+        h('summary', null, icon('inbox', { size: 14 }), 'Teacher comments (' + comments.length + ')'),
+        h('ul', { class: 'sgyr-gnew__list' }, comments.slice(0, 30).map((c) => h('li', null,
+          h('span', { class: 'sgyr-gnew__course' }, c.name),
+          h('span', { class: 'sgyr-gnew__title' }, c.a.title, h('q', { class: 'sgyr-gnew__quote' }, c.a.comment)))))) : null));
+    const bar = document.querySelector('.sgyr-grades-bar');
+    if (bar) bar.before(section);
   }
 
   function paintReportPowerSchool() {
@@ -242,12 +345,15 @@
     SGYR.appearance.setFlag('ps-primary', 'on');
     const activeTerm = activeTermFor();
 
+    const F = SGYR.features;
+    const histP = PS.loadHistory ? PS.loadHistory().catch(() => ({})) : Promise.resolve({});
     for (const entry of reportEntries) {
       const { courseEl, link, id, title, section, grade } = entry;
       const headWrap = link.parentElement;
       if (!headWrap || !courseEl.isConnected) continue;
       const match = PS.matchCourse({ id, title, section }, psData);
       if (!match) continue;
+      entry.ps = match;
 
       const cur = termEntry(match, activeTerm);
       const prev = previousTerm(match, activeTerm);
@@ -258,11 +364,23 @@
         title: PS.summaryTitle(match)
       },
         trend ? h('span', { class: 'sgyr-gtrend is-' + trend.dir, title: 'Since ' + prev.term + ' (' + prev.display + ')' }, trend.dir === 'up' ? '↑' : '↓', ' ', trend.text) : null,
-        pct !== null ? h('span', { class: 'sgyr-gmeter', 'data-band': bandOf(pct), style: '--p:' + Math.max(0, Math.min(100, pct)) / 100, 'aria-hidden': 'true' }) : null,
+        pct !== null ? h('span', { class: 'sgyr-gmeter' + (F && F.goalFor(match.name) ? ' has-goal' : ''), 'data-band': bandOf(pct), style: '--p:' + Math.max(0, Math.min(100, pct)) / 100 + (F && F.goalFor(match.name) ? ';--goal:' + Math.min(100, F.goalFor(match.name)) / 100 : ''), 'aria-hidden': 'true', title: F && F.goalFor(match.name) ? 'Goal ' + F.goalFor(match.name) + '%' : null }) : null,
         cur && cur.letter ? h('span', { class: 'sgyr-gletter', 'data-band': pct !== null ? bandOf(pct) : null }, cur.letter) : null,
         h('span', { class: 'sgyr-ps-head-val' }, cur ? (pct !== null ? pct + '%' : cur.display) : '—'),
         cur && cur.term ? h('span', { class: 'sgyr-ps-term' }, cur.term) : null));
       link.append(pill);
+      // Attendance from PowerSchool (absences / tardies this year).
+      if ((match.absences || match.tardies) && pill.firstChild) {
+        const bits = [match.absences ? match.absences + (match.absences === 1 ? ' absence' : ' absences') : '', match.tardies ? match.tardies + (match.tardies === 1 ? ' tardy' : ' tardies') : ''].filter(Boolean);
+        pill.prepend(owned(h('span', { class: 'sgyr-gatt', title: bits.join(' · ') + ' (PowerSchool)' }, icon('user', { size: 11 }), String((match.absences || 0) + (match.tardies || 0)))));
+      }
+      // Grade history: a small line of every synced value this year.
+      histP.then((hist) => {
+        const arr = hist && hist[String(match.id || match.name || '')];
+        const meter = pill.querySelector('.sgyr-gmeter');
+        if (!Array.isArray(arr) || arr.length < 3 || !meter || !pill.isConnected) return;
+        meter.before(sparkline(arr.slice(-20)));
+      });
       patchAttr(link, 'data-sgyr-has-ps', 'on');
       patchAttr(courseEl, 'data-sgyr-ps-course', 'on');
 
@@ -276,9 +394,11 @@
         if (loadedTerm === activeTerm) setHeadMissing(link, assignments);
       });
       panel._loadPs = load;
+      if (F) panel.prepend(goalRow(match));
       headWrap.after(panel);
       setExpanded(link, false);
     }
+    paintRecent().catch(() => {});
   }
 
   function paintCoursePowerSchool() {
@@ -565,7 +685,8 @@
       refreshToolbar();
     }
 
-    const bar = owned(h('div', { class: 'sgyr-grades-bar' }, filterWrap, psGroup, blurBtn));
+    const printBtn = h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-grades-print', title: 'Print or save as PDF', 'aria-label': 'Print grades', on: { click: () => window.print() } }, icon('download', { size: 15 }));
+    const bar = owned(h('div', { class: 'sgyr-grades-bar' }, filterWrap, psGroup, blurBtn, report ? printBtn : null));
     anchor.before(bar);
     if (report && PS) {
       summaryEl = owned(h('section', { class: 'sgyr-gsum', 'aria-label': 'Grades summary', hidden: true }));
@@ -582,6 +703,8 @@
     }
     courseNodes = courses;
     reportEntries = [];
+    // "Print grades" from another page lands here with #print.
+    if (location.hash === '#print') setTimeout(() => { history.replaceState(null, '', location.pathname + location.search); window.print(); }, 1800);
     selectedTerm = '';
     isReport = !!document.querySelector('ul.s-grades-course-list');
     SGYR.safe('grades toolbar', () => setupGradesBar(courses, isReport));
@@ -658,6 +781,7 @@
     clearPowerSchoolNodes();
     refreshToolbar = null;
     if (summaryEl) summaryEl.remove();
+    for (const el of document.querySelectorAll('.sgyr-gnew')) el.remove();
     summaryEl = null;
     missingBy.clear();
     applyCurrentFilter = null;

@@ -231,14 +231,19 @@
     name = name.replace(/\b(Details about|Email|Rm:).*$/i, '').trim();
 
     let teacher = '';
+    let email = '';
     const mail = cell.querySelector('a[href^="mailto:"]');
     if (mail) {
       teacher = cleanSpace(mail.textContent).replace(/^(Details about|Email)\s+/i, '');
+      // Only a plain address: no extra mailto parameters are kept.
+      const addr = decodeURIComponent((mail.getAttribute('href') || '').slice(7).split('?')[0]).trim();
+      if (/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(addr)) email = addr;
     } else {
       const m = /Details about\s+([^\n]+)/i.exec(cellText(cell));
       if (m) teacher = cleanSpace(m[1]).replace(/\bRm:.*$/i, '').trim();
     }
-    return { name, teacher };
+    const room = (/\bRm:\s*([A-Za-z0-9-]{1,12})/i.exec(cellText(cell)) || [])[1] || '';
+    return { name, teacher, email, room };
   }
 
   function parseTermCell(cell, headerLabel, baseUrl) {
@@ -313,8 +318,18 @@
       if (cells.length <= courseCol) continue;
 
       const exp = expCol >= 0 && cells[expCol] ? cellText(cells[expCol]) : '';
-      const { name, teacher } = parseCourseCell(cells[courseCol]);
+      const { name, teacher, email, room } = parseCourseCell(cells[courseCol]);
       if (!name || /^attendance\s+totals/i.test(name)) continue;
+      // Absences and tardies: the columns headed that way (whole numbers).
+      let absences = null;
+      let tardies = null;
+      for (let i = 0; i < cells.length; i += 1) {
+        const head = headers[i] || '';
+        const n = /^\s*(\d{1,3})\s*$/.exec(cellText(cells[i]));
+        if (!n) continue;
+        if (/absen/i.test(head)) absences = Number(n[1]);
+        else if (/tard/i.test(head)) tardies = Number(n[1]);
+      }
 
       const terms = {};
       const termOrder = [];
@@ -325,7 +340,7 @@
         if (!termOrder.includes(parsed.term)) termOrder.push(parsed.term);
         if (!seenTerms.includes(parsed.term)) seenTerms.push(parsed.term);
       }
-      courses.push({ exp, name, teacher, terms, termOrder, current: null });
+      courses.push({ exp, name, teacher, email, room, absences, tardies, terms, termOrder, current: null });
     }
 
     if (!courses.length) return null;

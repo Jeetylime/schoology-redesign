@@ -90,3 +90,76 @@ html.sgyr .popup__footer {
 html.sgyr .popup__footer .button {
   flex: 1;
 }
+
+/* Today card (from the summary saved by Schoology tabs). */
+html.sgyr .popup__today[hidden] { display: none; }
+html.sgyr .popup__today { padding-block: var(--sgyr-space-3); }
+
+html.sgyr .popup__today-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr .popup__today-head strong { font-size: var(--sgyr-text-md); }
+
+html.sgyr .popup__today-now {
+  overflow: hidden;
+  color: var(--sgyr-text-2);
+  font-size: var(--sgyr-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .popup__today-list {
+  margin: var(--sgyr-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.sgyr .popup__today-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sgyr-space-2);
+  padding: 5px 0;
+  border-top: 1px solid var(--sgyr-divider);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .popup__today-list a {
+  overflow: hidden;
+  color: var(--sgyr-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.sgyr .popup__today-list a:hover { text-decoration: underline; }
+html.sgyr .popup__today-list span { flex: none; color: var(--sgyr-text-muted); }
+html.sgyr .popup__today-list li.is-overdue span { color: var(--sgyr-danger); }
+
+html.sgyr .popup__today-empty,
+html.sgyr .popup__today-age {
+  margin: var(--sgyr-space-2) 0 0;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .popup__reminders {
+  display: flex;
+  align-items: center;
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr .popup__reminders .switch-row__text { flex: 1; }
+
+html.sgyr .popup__select {
+  padding: 3px 6px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: 6px;
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+}

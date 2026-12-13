@@ -55,7 +55,7 @@
     }
     for (const t of data.due) {
       if (!t.due || t.due.getTime() < from || t.due.getTime() >= to) continue;
-      out.push({ kind: 'due', sort: t.due.getTime(), allDay: false, time: 'Due ' + time.format(t.due), title: t.title, sub: t.course, href: t.url });
+      out.push({ kind: SGYR.features && SGYR.features.isTest(t.title) ? 'test' : 'due', sort: t.due.getTime(), allDay: false, time: (SGYR.features && SGYR.features.isTest(t.title) ? 'Test ' : 'Due ') + time.format(t.due), title: t.title, sub: t.course, href: t.url });
     }
     return out.sort((a, b) => a.sort - b.sort);
   }
@@ -151,6 +151,7 @@
       h('div', { class: 'sgyr-dc__foot' },
         h('button', { type: 'button', class: 'sgyr-dc__link', on: { click: () => { close(); if (SGYR.scheduleUI) SGYR.scheduleUI.open(); } } }, icon('clock', { size: 13 }), 'School schedule'),
         h('button', { type: 'button', class: 'sgyr-dc__link', on: { click: () => { setup = true; paint(); } } }, icon('calendar', { size: 13 }), 'Calendars'),
+        SGYR.features ? h('button', { type: 'button', class: 'sgyr-dc__link', on: { click: () => { close(); SGYR.features.openPlanner(); } } }, icon('grid', { size: 13 }), 'Week planner') : null,
         h('a', { class: 'sgyr-dc__link', href: '/calendar' }, 'Open Schoology calendar', icon('arrowRight', { size: 13 })))));
     pop.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }

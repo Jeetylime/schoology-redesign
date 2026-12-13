@@ -66,6 +66,27 @@
     return s.shortcuts[actionId] || '';
   }
 
+  /** Feature pack actions (content/features.js). */
+  function featureActions() {
+    const F = SGYR.features;
+    const S = SGYR.schedule;
+    if (!F) return [];
+    const out = [
+      { id: 'action-study', group: 'Actions', title: F.studyHallNow() ? 'Study hall plan' : 'Priorities', subtitle: 'What to work on next, most important first', icon: 'target', keywords: 'study hall priorities plan todo what next focus homework free period', run: () => F.openStudyHall() },
+      { id: 'action-planner', group: 'Actions', title: 'Week planner', subtitle: 'The next five school days: classes, due work and tests', icon: 'grid', keywords: 'week planner plan agenda tomorrow due tests schedule', shortcutId: 'planner', run: () => F.openPlanner() },
+      { id: 'action-focus', group: 'Actions', title: F.isFocus() ? 'Leave focus mode' : 'Focus mode', subtitle: 'Hide side columns, feeds and pop-outs', icon: 'eye', keywords: 'focus mode distraction free zen hide', shortcutId: 'focus', run: () => F.toggleFocus() },
+      { id: 'action-print-grades', group: 'Actions', title: 'Print grades', subtitle: 'A clean copy of the Grade Report (or save it as a PDF)', icon: 'download', keywords: 'print pdf grades report export', run: () => { if (/^\/grades/.test(location.pathname)) window.print(); else location.assign('/grades/grades#print'); } },
+      { id: 'action-share-schedule', group: 'Actions', title: 'Share school schedule', subtitle: 'Save bells, rotation and days off as a file', icon: 'download', keywords: 'share export school schedule bells rotation file friend', run: () => F.exportSchedule() }
+    ];
+    try {
+      const st = S && S.status(new Date());
+      const slot = (st && st.next) || null;
+      const course = slot && slot.course;
+      if (course) out.unshift({ id: 'action-next-class', group: 'Actions', title: 'Open next class', subtitle: SGYR.courseNames.simplify(course.title).name + ' · ' + slot.label + ' · ' + S.timeLabel(slot.start), icon: 'arrowRight', keywords: 'next class period go open course now', url: '/course/' + course.id + '/materials' });
+    } catch (err) { /* no schedule */ }
+    return out;
+  }
+
   function actionItems() {
     const s = settings();
     const scheme = SGYR.appearance.effectiveScheme(s);
@@ -188,7 +209,8 @@
         icon: 'restore',
         keywords: 'disable turn off original classic',
         run: () => SGYR.settingsStore.save({ enabled: false })
-      }
+      },
+      ...featureActions()
     ].filter(Boolean);
     return items;
   }

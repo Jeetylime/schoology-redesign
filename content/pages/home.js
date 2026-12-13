@@ -46,7 +46,10 @@
   let lastDueSig = '';
   const stops = [];
 
+  const snoozed = (url) => !!(SGYR.features && SGYR.features.isSnoozed(url));
+
   async function loadDoneItems() {
+    if (SGYR.features) await SGYR.features.ready();
     const saved = await SGYR.settingsStore.kv.get(DONE_KEY, {}).catch(() => ({}));
     const cutoff = Date.now() - 30 * T.DAY;
     const clean = {};
@@ -329,7 +332,8 @@
         slots = [];
         break;
       default: {
-        left = nowBlock(big(null, st.state === 'off' ? 'sun' : 'check'), st.state === 'off' ? 'No school today' : 'School’s out', st.nextDay ? 'Next: ' + weekday(st.nextDay.date) + ' · Day ' + st.nextDay.day : '');
+        const brk = SGYR.features ? SGYR.features.breakText(now) : '';
+        left = nowBlock(big(null, st.state === 'off' ? 'sun' : 'check'), st.state === 'off' ? 'No school today' : 'School’s out', brk || (st.nextDay ? 'Next: ' + weekday(st.nextDay.date) + ' · Day ' + st.nextDay.day : ''));
         slots = [];
         const nd = st.nextDay;
         if (nd) {
@@ -444,21 +448,51 @@
         toggleDone(item.url);
       } }
     }, icon('check', { size: 13 }));
-    return h('li', { class: 'sgyr-task' + (isDone ? ' is-done' : ''), dataset: { state: item.bucket } },
+    const F = SGYR.features;
+    const test = !!(F && F.isTest(item.title));
+    const isSnoozed = !isDone && snoozed(item.url);
+    const tools = F && !isDone ? h('div', { class: 'sgyr-task__tools' },
+      estimateSelect(item),
+      h('button', {
+        type: 'button',
+        class: 'sgyr-task__snooze' + (isSnoozed ? ' is-on' : ''),
+        'aria-pressed': String(isSnoozed),
+        title: isSnoozed ? 'Snoozed until ' + new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(F.snoozedUntil(item.url))) + ' · click to bring back' : 'Snooze until tomorrow morning',
+        'aria-label': (isSnoozed ? 'Bring back ' : 'Snooze ') + item.title,
+        on: { click: (event) => { event.preventDefault(); F.snooze(item.url, isSnoozed ? 0 : F.nextMorning()); } }
+      }, icon('clock', { size: 13 }), isSnoozed ? 'Snoozed' : 'Snooze')) : null;
+    return h('li', { class: 'sgyr-task' + (isDone ? ' is-done' : '') + (test ? ' is-test' : '') + (isSnoozed ? ' is-snoozed' : ''), dataset: { state: item.bucket } },
       check,
-      h('span', { class: 'sgyr-task__icon' }, icon(item.kind.icon, { size: 18 })),
+      h('span', { class: 'sgyr-task__icon' }, icon(test ? 'target' : item.kind.icon, { size: 18 })),
       h('div', { class: 'sgyr-task__body' },
         h('a', { class: 'sgyr-task__title', href: item.url }, item.title),
         h('div', { class: 'sgyr-task__meta' },
+          test ? h('span', { class: 'sgyr-test-tag' }, 'Test') : null,
           courseNode(item),
-          h('span', { class: 'sgyr-task__kind' }, item.kind.label))),
+          h('span', { class: 'sgyr-task__kind' }, item.kind.label)),
+        tools),
       h('div', { class: 'sgyr-task__due' }, badge(item, now), time));
+  }
+
+  /** Time estimate picker: "Add time" or "≈ 45 m". */
+  function estimateSelect(item) {
+    const F = SGYR.features;
+    const cur = F.estimate(item.url);
+    const sel = h('select', { class: 'sgyr-task__est' + (cur ? ' is-set' : ''), 'aria-label': 'Time estimate for ' + item.title, title: 'How long it will take (saved on this device)' },
+      h('option', { value: '0' }, cur ? 'No estimate' : 'Add time'),
+      F.ESTIMATES.map((m) => h('option', { value: String(m), selected: m === cur ? true : null }, '≈ ' + F.minutesText(m))));
+    if (cur && !F.ESTIMATES.includes(cur)) sel.append(h('option', { value: String(cur), selected: true }, '≈ ' + F.minutesText(cur)));
+    sel.addEventListener('change', () => F.setEstimate(item.url, Number(sel.value)));
+    return sel;
   }
 
   function renderDue() {
     const now = new Date();
-    const activeItems = items.filter((item) => !doneItems[item.url]);
+    const activeItems = items.filter((item) => !doneItems[item.url] && !snoozed(item.url));
     const doneList = items.filter((item) => !!doneItems[item.url]);
+    const snoozedList = items.filter((item) => !doneItems[item.url] && snoozed(item.url));
+    const F = SGYR.features;
+    const soonMins = F ? activeItems.filter((i) => ['overdue', 'today', 'tomorrow'].includes(i.bucket)).reduce((n, i) => n + F.estimate(i.url), 0) : 0;
     const groups = new Map(BUCKETS.map((b) => [b.id, []]));
     for (const item of activeItems) groups.get(item.bucket).push(item);
 
@@ -469,7 +503,7 @@
     const header = h('div', { class: 'sgyr-due__header' },
       h('div', null,
         h('h2', { id: 'sgyr-due-title', class: 'sgyr-section-title' }, 'What’s due'),
-        h('p', { class: 'sgyr-due__source' }, 'From your Schoology To-Do list')),
+        h('p', { class: 'sgyr-due__source' }, soonMins ? 'About ' + F.minutesText(soonMins) + ' of work due by tomorrow' : 'From your Schoology To-Do list')),
       h('a', { class: 'sgyr-button sgyr-button--ghost', href: '/home/assignments' }, 'All assignments', icon('arrowRight', { size: 16 })));
 
     const body = [];
@@ -491,6 +525,12 @@
             h('span', { class: 'sgyr-due__count' }, String(list.length), SGYR.dom.visuallyHidden(list.length === 1 ? ' item' : ' items'))),
           h('ul', { class: 'sgyr-task-list' }, list.map((item) => renderTask(item, now, false)))));
       }
+    }
+
+    if (snoozedList.length) {
+      body.push(h('details', { class: 'sgyr-due__done sgyr-due__snoozed' },
+        h('summary', { class: 'sgyr-due__done-summary' }, 'Snoozed (' + snoozedList.length + ')'),
+        h('ul', { class: 'sgyr-task-list' }, snoozedList.map((item) => renderTask(item, now, false)))));
     }
 
     if (doneList.length) {
@@ -822,6 +862,8 @@
       renderCoursesCard();
       renderNow();
     });
+    // Snoozes and time estimates redraw the due list.
+    if (SGYR.features) stops.push(SGYR.features.onChange((k) => { if ((k === 'snooze' || k === 'est') && dueSection) renderDueSection(); }));
     stops.push(SGYR.destinations.onUpdate((dir) => {
       directory = dir;
       if (dueSection) renderDueSection();
@@ -870,7 +912,7 @@
     if (!items.length) return [];
     const now = new Date();
     return items
-      .filter((item) => !doneItems[item.url])
+      .filter((item) => !doneItems[item.url] && !snoozed(item.url))
       .slice()
       .sort((a, b) => RANK[a.bucket] - RANK[b.bucket])
       .slice(0, limit || 5)
@@ -886,7 +928,7 @@
     if (!cache || !Array.isArray(cache.items) || Date.now() - cache.savedAt > 7 * 24 * 3600 * 1000) return [];
     const now = new Date();
     return cache.items
-      .filter((raw) => !doneItems[raw.url])
+      .filter((raw) => !doneItems[raw.url] && !snoozed(raw.url))
       .map((raw) => {
         const item = Object.assign({}, raw, { due: raw.due ? new Date(raw.due) : null });
         item.bucket = bucketOf(item, now);
