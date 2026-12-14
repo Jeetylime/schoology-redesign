@@ -156,6 +156,103 @@
     t.eq(sch.status(at(bells[bells.length - 1].end, 10)).state, 'after', 'after the last bell');
   });
 
+  /* Plain-language search (content/search-brain.js) --------------------- */
+
+  const COURSES = [
+    { id: '1', title: 'Organic Chemistry and Forensics Hon', section: '2(A-E)' },
+    { id: '2', title: 'AP Computer Science A', section: '4(A-E)' },
+    { id: '3', title: 'Eng 11 Hon', section: '5(A-E)' },
+    { id: '4', title: 'Pre-Calc Hon', section: '6(A-E)' },
+    { id: '5', title: 'US History-20th Century Hon', section: '9(A-E)' },
+    { id: '6', title: 'AP Cybersecurity', section: '7(A-E)' },
+    { id: '7', title: 'Lunch Semester', section: '8(A-E)' }
+  ];
+  const MON = new Date(2026, 11, 14, 9, 30); // a Monday
+
+  test('ask: what each question means', (t) => {
+    const A = S().ask;
+    const intent = (q) => A.parse(q, MON, COURSES).intent;
+    const cases = {
+      '?': 'help', 'what can I search': 'help', 'what can i search for?': 'help', 'how do I use this': 'help',
+      'next class': 'next', "what's next": 'next', 'what do i have next': 'next',
+      'what period is it': 'now', 'where should I be': 'now',
+      'how long until the bell': 'left', 'how much time is left': 'left',
+      'when does school end': 'end', 'when can i go home': 'end',
+      'when does school start tomorrow': 'start',
+      'when is lunch': 'lunch',
+      'what day is it': 'day', 'what day is tomorrow': 'day',
+      'is there school friday': 'schoolOn', 'do we have school tmrw': 'schoolOn',
+      'when is winter break': 'break', 'how long until break': 'break',
+      "what's due tomorrow": 'due', 'homework this week': 'due', 'overdue': 'due', 'hw': 'due',
+      'tests this week': 'tests', 'any quizzes friday': 'tests',
+      'missing work': 'missing',
+      'my grade in chem': 'grade', 'my grades': 'grade', 'how am i doing in english': 'grade',
+      'who teaches history': 'teacher', 'email my english teacher': 'teacher',
+      'what room is cs in': 'room',
+      'my schedule tomorrow': 'schedule',
+      'english grades page': 'coursePage', 'chem updates': 'coursePage',
+      '45/50': 'calc', '12*8+1': 'calc', '38 out of 42': 'calc',
+      'what time is it': 'time',
+      'chemistry': null, 'calendar': null, 'grade report': 'grade', 'ap': null
+    };
+    for (const [q, want] of Object.entries(cases)) t.eq(intent(q), want, '“' + q + '”');
+  });
+
+  test('ask: finds the course you mean', (t) => {
+    const A = S().ask;
+    const id = (q) => ((A.findCourseIn(q, COURSES) || {}).course || {}).id || null;
+    t.eq(id('my grade in chem'), '1', 'chem');
+    t.eq(id('chemestry homework'), '1', 'a typo');
+    t.eq(id('what room is cs in'), '2', 'cs');
+    t.eq(id('comp sci'), '2', 'comp sci');
+    t.eq(id('email my english teacher'), '3', 'english');
+    t.eq(id('pre-calc tests'), '4', 'pre-calc');
+    t.eq(id('math grade'), '4', 'math → Pre-Calculus');
+    t.eq(id('who teaches history'), '5', 'history');
+    t.eq(id('cyber'), '6', 'cyber');
+    t.eq(id('next class'), null, '“class” is not a course');
+    t.eq(id('calendar'), null, '“calendar” is not a course');
+  });
+
+  test('ask: reads dates', (t) => {
+    const A = S().ask;
+    const ymd = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const w = (q) => A.parseWhen(q, MON);
+    t.eq(ymd(w('due today').from), '2026-12-14', 'today');
+    t.eq(ymd(w('due tmrw').from), '2026-12-15', 'tomorrow (spelling)');
+    t.eq(ymd(w('friday').from), '2026-12-18', 'friday');
+    t.eq(ymd(w('monday').from), '2026-12-14', 'monday is today');
+    t.eq(ymd(w('next monday').from), '2026-12-21', 'next monday');
+    t.eq(ymd(w('next week').from) + '..' + ymd(w('next week').to), '2026-12-21..2026-12-27', 'next week');
+    t.eq(ymd(w('this week').to), '2026-12-20', 'this week ends Sunday');
+    t.eq(ymd(w('dec 23').from), '2026-12-23', 'dec 23');
+    t.eq(ymd(w('jan 5th').from), '2027-1-5', 'jan 5th is next year');
+    t.eq(ymd(w('in 3 days').from), '2026-12-17', 'in 3 days');
+    t.eq(w('chemistry'), null, 'no date');
+  });
+
+  test('ask: calculator', (t) => {
+    const c = S().ask.calc;
+    t.eq(c('2+3*4'), 14, 'precedence');
+    t.eq(c('(88 + 92 + 79) / 3'), 86.333333, 'average');
+    t.eq(c('2^10'), 1024, 'power');
+    t.eq(c('50% * 80'), 40, 'percent');
+    t.eq(c('-4+10'), 6, 'leading minus');
+    t.eq(c('12x3'), 36, 'x as times');
+    t.eq(c('45'), null, 'a number alone is not a sum');
+    t.eq(c('alert(1)'), null, 'no code');
+    t.eq(c('2+'), null, 'incomplete');
+  });
+
+  test('ask: typo distance', (t) => {
+    const A = S().ask;
+    t.eq(A.distance('chemestry', 'chemistry', 2), 1, 'one letter');
+    t.eq(A.distance('teh', 'the', 2), 1, 'swapped letters');
+    t.ok(A.closeTo('grdaes', 'grades'), 'swap in a word');
+    t.ok(!A.closeTo('cat', 'car'), 'short words need exact');
+    t.ok(!A.closeTo('history', 'chemistry'), 'different words');
+  });
+
   /* Recent Activity feed (needs DOMParser) ----------------------------- */
 
   const FEED = '<div class="item-list"><ul class="s-edge-feed">'

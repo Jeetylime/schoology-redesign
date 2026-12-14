@@ -271,6 +271,51 @@ html.sgyr .sgyr-help__note {
   font-size: var(--sgyr-text-sm);
 }
 
+/* Answers (content/search-brain.js): the first one reads as the reply. */
+html.sgyr .sgyr-palette__option.is-lead { min-height: 56px; }
+html.sgyr .sgyr-palette__option.is-lead .sgyr-palette__title { font-size: var(--sgyr-text-md); font-weight: var(--sgyr-weight-semibold); }
+
+/* Search guide ----------------------------------------------------------- */
+html.sgyr .sgyr-guide__lead { margin: 0 0 var(--sgyr-space-2); font-size: var(--sgyr-text-sm); }
+
+html.sgyr .sgyr-guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0 var(--sgyr-space-5);
+}
+
+html.sgyr .sgyr-guide__section .sgyr-help__subtitle { display: flex; align-items: center; gap: 6px; margin-top: var(--sgyr-space-4); }
+html.sgyr .sgyr-guide__examples { display: flex; flex-wrap: wrap; gap: 6px; }
+
+html.sgyr .sgyr-guide__example {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-xs);
+  cursor: pointer;
+}
+
+html.sgyr .sgyr-guide__example:hover,
+html.sgyr .sgyr-guide__example:focus-visible { border-color: var(--sgyr-accent); background: var(--sgyr-accent-soft); color: var(--sgyr-accent-soft-text, var(--sgyr-accent)); }
+
+html.sgyr .sgyr-help__row dd.sgyr-guide__tip { flex: 1 1 auto; justify-content: flex-end; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-sm); text-align: right; }
+
+html.sgyr .sgyr-guide__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sgyr-accent-text, var(--sgyr-accent));
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 @media (max-width: 47.99em) {
   html.sgyr .sgyr-palette {
     width: calc(100vw - 16px);

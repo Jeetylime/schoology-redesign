@@ -5,6 +5,35 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Smarter search
+
+Search understands plain questions and answers them from your schedule, To-Do list and PowerSchool, with a guide to everything you can type.
+
+## 2026-12-14 — 1.0.125 · Ask search anything
+
+### Added
+- **Answers in search.** Ask in your own words, and the reply shows above the results.
+  - **Your day:**
+    - "next class" → which class, when, and how long until it starts.
+    - "what period is it", "how long until the bell", "when does school end", "when is lunch", "my schedule tomorrow".
+  - **Days and breaks:** "what day is it", "is there school friday", "when is winter break" (with the school days left and the day you're back), "what time is it".
+  - **Work:** "what's due tomorrow", "homework this week", "tests this week", "english homework" and "overdue" give a count, then each assignment to open. "Missing work" lists what PowerSchool has as missing.
+  - **Classes:**
+    - "my grade in chem" and "my grades" give PowerSchool grades and your average.
+    - "who teaches history" and "email my english teacher" give the teacher, room and email, and Enter starts an email.
+    - "what room is cs in" gives the room.
+    - "chem updates" and "english grades page" open that page of the class.
+  - **Quick math:** "45/50" → 90%, "38 out of 42", "(88 + 92 + 79) / 3". Enter copies the result.
+- **The search guide.** Type `?` or "what can I search" for every kind of question, as clickable examples, plus tips. It's also under Actions as "Search guide".
+- **Understanding your wording:**
+  - **Spellings:** "what's", "tmrw", "hw" and "tonite" work.
+  - **Dates:** today, tonight, tomorrow, friday, next monday, this week, next week, dec 15 and "in 3 days".
+  - **Course nicknames:** chem, cs, comp sci, pre-calc, math, ela, history, cyber, gym and more, plus initials and your short names.
+- **Typos are fine everywhere in search:** "chemestry", "calender" and "grdaes" still find the right thing. Filler words are skipped, so "open my english class" finds English.
+
+### Fixed
+- **The top-bar due chip** on a page opened in a background tab stayed empty for up to a minute. It now fills in as soon as you look at the tab.
+
 # Speed & consistency
 
 Measured every page and fixed the slow spots, then put sizes, corners and chips on the design tokens so everything matches and follows your settings.

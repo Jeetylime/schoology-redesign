@@ -590,8 +590,8 @@
     const field = h('input', {
       type: 'search',
       class: 'sgyr-am__search-input',
-      placeholder: 'Search courses, pages…',
-      'aria-label': 'Search courses, pages and actions',
+      placeholder: 'Search or ask…',
+      'aria-label': 'Search courses, pages and actions, or ask a question',
       autocomplete: 'off',
       spellcheck: 'false'
     });
@@ -789,8 +789,8 @@
     const field = h('input', {
       type: 'search',
       class: 'sgyr-am-search__input',
-      'aria-label': 'Search courses, pages and actions',
-      placeholder: 'Search courses, pages, materials…',
+      'aria-label': 'Search courses, pages and actions, or ask a question',
+      placeholder: 'Search or ask… try “next class” (? for ideas)',
       autocomplete: 'off',
       autocapitalize: 'off',
       spellcheck: 'false'

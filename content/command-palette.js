@@ -22,10 +22,11 @@
   if (SGYR.palette) return;
 
   const { h, owned, icon } = SGYR.dom;
-  const GROUP_ORDER = ['Recent', 'Due soon', 'Go to', 'Courses', 'Materials', 'Groups', 'Actions'];
+  // Answer: replies to questions ("next class", "what's due friday"), from content/search-brain.js.
+  const GROUP_ORDER = ['Answer', 'Recent', 'Due soon', 'Go to', 'Courses', 'Materials', 'Groups', 'Actions'];
   // Materials only show for a typed search (there can be hundreds).
-  const GROUP_LIMIT = { Recent: 5, 'Due soon': 5, 'Go to': 12, Courses: 40, Materials: 0, Groups: 12, Actions: 8 };
-  const GROUP_LIMIT_QUERY = { Recent: 4, 'Due soon': 5, 'Go to': 6, Courses: 8, Materials: 8, Groups: 5, Actions: 5 };
+  const GROUP_LIMIT = { Answer: 0, Recent: 5, 'Due soon': 5, 'Go to': 12, Courses: 40, Materials: 0, Groups: 12, Actions: 8 };
+  const GROUP_LIMIT_QUERY = { Answer: 9, Recent: 4, 'Due soon': 5, 'Go to': 6, Courses: 8, Materials: 8, Groups: 5, Actions: 5 };
   const PREFIX_GROUPS = { '>': ['Actions'], '@': ['Courses', 'Groups'], '!': ['Due soon'] };
   const KIND_ICON = { folder: 'folder', link: 'link', discussion: 'discussion' };
   const KIND_LABEL = { folder: 'Folder', link: 'Link', discussion: 'Discussion', assignment: 'Assignment', test: 'Test or quiz', page: 'Page', file: 'File' };
@@ -69,7 +70,6 @@
   /** Feature pack actions (content/features.js). */
   function featureActions() {
     const F = SGYR.features;
-    const S = SGYR.schedule;
     if (!F) return [];
     const out = [
       { id: 'action-study', group: 'Actions', title: F.studyHallNow() ? 'Study hall plan' : 'Priorities', subtitle: 'What to work on next, most important first', icon: 'target', keywords: 'study hall priorities plan todo what next focus homework free period', run: () => F.openStudyHall() },
@@ -78,12 +78,7 @@
       { id: 'action-print-grades', group: 'Actions', title: 'Print grades', subtitle: 'A clean copy of the Grade Report (or save it as a PDF)', icon: 'download', keywords: 'print pdf grades report export', run: () => { if (/^\/grades/.test(location.pathname)) window.print(); else location.assign('/grades/grades#print'); } },
       { id: 'action-share-schedule', group: 'Actions', title: 'Share school schedule', subtitle: 'Save bells, rotation and days off as a file', icon: 'download', keywords: 'share export school schedule bells rotation file friend', run: () => F.exportSchedule() }
     ];
-    try {
-      const st = S && S.status(new Date());
-      const slot = (st && st.next) || null;
-      const course = slot && slot.course;
-      if (course) out.unshift({ id: 'action-next-class', group: 'Actions', title: 'Open next class', subtitle: SGYR.courseNames.simplify(course.title).name + ' · ' + slot.label + ' · ' + S.timeLabel(slot.start), icon: 'arrowRight', keywords: 'next class period go open course now', url: '/course/' + course.id + '/materials' });
-    } catch (err) { /* no schedule */ }
+    // "next class" is answered by content/search-brain.js.
     return out;
   }
 
@@ -138,6 +133,16 @@
         icon: 'contrast',
         keywords: 'accessibility contrast vision',
         run: () => SGYR.settingsStore.save(s.theme === 'contrast' ? { theme: s.baseTheme } : { theme: 'contrast', baseTheme: s.theme === 'contrast' ? s.baseTheme : s.theme })
+      },
+      {
+        id: 'action-guide',
+        group: 'Actions',
+        title: 'Search guide',
+        subtitle: 'What you can type here, with examples',
+        icon: 'sparkle',
+        keywords: 'help guide what can i search ask questions examples tips commands natural language',
+        guide: true,
+        keepOpen: true
       },
       {
         id: 'action-shortcuts',
@@ -221,6 +226,12 @@
     if (u.startsWith(location.origin)) u = u.slice(location.origin.length);
     return u.replace(/[?#].*$/, '').replace(/\/info\/?$/, '').replace(/\/$/, '');
   };
+
+  /** The To-Do list: live on Home, else the copy saved on the last Home visit. */
+  function dueItems() {
+    const live = SGYR.homePage && SGYR.homePage.dueSoon ? SGYR.homePage.dueSoon(Infinity) : [];
+    return live.length ? live : cachedDue;
+  }
 
   function allItems(query) {
     const items = [];
@@ -311,7 +322,16 @@
       initials: name.split(/[\s\-–:·()/&]+/).filter(Boolean).map((w) => w[0]).join('')
     }));
     item._words = [item.subtitle || '', item.keywords || ''].join(' ').toLowerCase().split(WORD_SPLIT);
+    // Words a typo can match ("calender" → Calendar): title and aliases first.
+    item._fuzzy = Array.from(new Set(item._names.flatMap((n) => n.words).concat(item._words).filter((w) => w.length >= 4)));
     return item;
+  }
+
+  const closeTo = (a, b) => !!(SGYR.ask && SGYR.ask.closeTo(a, b));
+
+  /** A token found exactly, or as a typo of a word (multi-word searches). */
+  function hasToken(item, t) {
+    return item._hay.includes(t) || (t.length >= 4 && item._fuzzy.some((w) => closeTo(t, w)));
   }
 
   function score(item, query, tokens) {
@@ -319,8 +339,8 @@
     const title = item._t;
     if (tokens.length > 1) {
       if (title.startsWith(query) || title.includes(' ' + query)) return 95;
-      if (!tokens.every((t) => item._hay.includes(t))) return 0;
-      return 60 + (title.startsWith(tokens[0]) ? 10 : 0);
+      if (tokens.every((t) => item._hay.includes(t))) return 60 + (title.startsWith(tokens[0]) ? 10 : 0);
+      return tokens.every((t) => hasToken(item, t)) ? 40 : 0;
     }
     const q = tokens[0];
     // Courses also match their official name ("AP Computer Science A").
@@ -338,7 +358,16 @@
     // Other fields (official name, course, keywords): whole-word starts only,
     // so "chem" no longer matches "theme" or "Lunch Semester".
     if (item._words.some((word) => word.startsWith(q))) return 50;
+    // A typo ("calender", "chemestry", "grdaes").
+    if (q.length >= 4 && item._fuzzy.some((w) => closeTo(q, w))) return 35;
     return 0;
+  }
+
+  /** score(), then again without filler words ("open my english class" → "english"). */
+  function scoreQuery(item, query, tokens, plain) {
+    const s = score(item, query, tokens);
+    if (s || !plain) return s;
+    return Math.max(0, score(item, plain.query, plain.tokens) - 5);
   }
 
   function highlight(title, query) {
@@ -357,13 +386,13 @@
     const meta = h('span', { class: 'sgyr-palette__meta' });
     if (combo) {
       meta.append(...SGYR.settingsStore.shortcuts.comboKeys(combo).map((k) => h('kbd', { class: 'sgyr-kbd' }, k)));
-    } else if (item.url) {
+    } else if (item.url || item.guide) {
       meta.append(icon('arrowRight', { size: 16 }));
     }
     const el = h('div', {
       role: 'option',
       id: 'sgyr-palette-option-' + index,
-      class: 'sgyr-palette__option',
+      class: 'sgyr-palette__option' + (item.lead ? ' is-lead' : ''),
       'aria-selected': 'false',
       dataset: { index: String(index) }
     },
@@ -403,11 +432,21 @@
     }
     const grouped = new Map(GROUP_ORDER.map((g) => [g, []]));
     const tokens = query.split(/\s+/).filter(Boolean);
+    const stop = SGYR.ask ? SGYR.ask.STOP : null;
+    const kept = stop ? tokens.filter((t) => !stop.has(t.replace(/'s$/, ''))) : tokens;
+    const plain = kept.length && kept.length < tokens.length ? { query: kept.join(' '), tokens: kept } : null;
     for (const item of items) {
       if (!query && !prefix && item.group === 'Materials') continue;
       if (allowed && !allowed.includes(item.group)) continue;
-      const s = query ? score(item, query, tokens) : 1;
+      const s = query ? scoreQuery(item, query, tokens, plain) : 1;
       if (s > 0) grouped.get(item.group).push({ item, s });
+    }
+    // Questions get answers first ("next class", "what's due friday", "45/50").
+    if (query && !prefix && SGYR.ask) {
+      const answers = SGYR.safe('search: answer', () => SGYR.ask.answer(raw, { due: dueItems(), courses: directory.courses })) || [];
+      answers.forEach((item, i) => grouped.get('Answer').push({ item: Object.assign(item, { lead: i === 0 }), s: 1000 - i }));
+      // Shown once: the answer replaces the same entry under Actions.
+      if (answers.some((a) => a.guide)) grouped.set('Actions', grouped.get('Actions').filter((e) => !e.item.guide));
     }
     if (query && !prefix) {
       // Always offer Schoology's own material search for the typed text,
@@ -454,7 +493,9 @@
     if (empty) {
       emptyState.replaceChildren(
         h('strong', null, 'No matches for “' + input.value.trim() + '”.'),
-        ' Try a course name, “grades”, “calendar” or “messages”.');
+        ' Try a course name or a question like “next class”. Type ',
+        h('kbd', { class: 'sgyr-kbd' }, '?'),
+        ' to see everything you can search.');
       announce('No results.');
     } else {
       announce(options.length + (options.length === 1 ? ' result.' : ' results.'));
@@ -515,6 +556,10 @@
     const entry = options[index];
     if (!entry) return;
     const { item } = entry;
+    if (item.guide) {
+      showGuide();
+      return;
+    }
     if (item.url) {
       close();
       const url = SGYR.safeUrl(item.url);
@@ -594,6 +639,41 @@
     if (back) back.focus();
   }
 
+  /** The search guide: what you can type, as examples that run when clicked. */
+  function showGuide() {
+    if (!dialog) build();
+    if (embedded) close();
+    if (!dialog.open) open(true);
+    mode = 'help';
+    const A = SGYR.ask;
+    const tryIt = (text) => {
+      input.value = text;
+      showSearch(true);
+      input.setSelectionRange(text.length, text.length);
+    };
+    helpView.replaceChildren(
+      h('div', { class: 'sgyr-help__header' },
+        h('h3', { id: 'sgyr-help-title', class: 'sgyr-help__title' }, 'What you can search'),
+        h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => showSearch(true) } }, 'Back to search')),
+      h('p', { class: 'sgyr-muted sgyr-guide__lead' }, 'Type a name to jump to it, or ask a question in your own words. Click any example to try it.'),
+      h('div', { class: 'sgyr-guide' }, (A ? A.GUIDE : []).map((section) => h('section', { class: 'sgyr-guide__section' },
+        h('h4', { class: 'sgyr-help__subtitle' }, icon(section.icon, { size: 14 }), section.title),
+        h('div', { class: 'sgyr-guide__examples' }, section.examples.map((ex) => h('button', { type: 'button', class: 'sgyr-guide__example', on: { click: () => tryIt(ex) } }, ex)))))),
+      h('h4', { class: 'sgyr-help__subtitle' }, 'Good to know'),
+      h('dl', { class: 'sgyr-help__list' }, (A ? A.GUIDE_TIPS : []).map(([label, text]) => h('div', { class: 'sgyr-help__row' }, h('dt', null, label), h('dd', { class: 'sgyr-guide__tip' }, text)))),
+      h('p', { class: 'sgyr-muted sgyr-help__note' },
+        h('button', { type: 'button', class: 'sgyr-guide__link', on: { click: () => showHelp() } }, 'Keyboard shortcuts'),
+        ' · answers use your school schedule, To-Do list and PowerSchool sync, all saved on this device.'));
+    helpView.hidden = false;
+    listbox.hidden = true;
+    emptyState.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    announce('Search guide shown.');
+    const first = helpView.querySelector('.sgyr-guide__example');
+    if (first) first.focus();
+  }
+
   function showSearch(focusInput) {
     mode = 'search';
     helpView.hidden = true;
@@ -614,12 +694,12 @@
       'aria-expanded': 'true',
       'aria-controls': 'sgyr-palette-list',
       'aria-autocomplete': 'list',
-      'aria-label': 'Search courses, pages and actions',
+      'aria-label': 'Search courses, pages and actions, or ask a question',
       'aria-describedby': 'sgyr-palette-hint',
       autocomplete: 'off',
       autocapitalize: 'off',
       spellcheck: 'false',
-      placeholder: 'Search courses, pages, actions… (> @ ! to filter)'
+      placeholder: 'Search or ask… try “next class” or “due friday” (? for ideas)'
     });
     listbox = h('div', { id: 'sgyr-palette-list', role: 'listbox', 'aria-label': 'Results', class: 'sgyr-palette__list' });
     emptyState = h('p', { class: 'sgyr-palette__empty', hidden: true });
@@ -835,6 +915,8 @@
 
   function loadExtras() {
     SGYR.destinations.ensureFresh();
+    // PowerSchool grades and missing work for answers; redraw once read.
+    if (SGYR.ask) SGYR.ask.warm(() => { if (showing() && input && input.value.trim()) { renderedFor = null; render(); } });
     const before = cachedPool;
     warm().then(() => {
       // Repaint only when the warm-up changed the list (first open on a page).
@@ -934,5 +1016,5 @@
     poolAt = 0;
   }
 
-  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, stop, embed, unembed, warm, get isOpen() { return !!(dialog && dialog.open); } });
+  SGYR.palette = Object.freeze({ open, close, toggle, openHelp, openGuide: showGuide, stop, embed, unembed, warm, get isOpen() { return !!(dialog && dialog.open); } });
 })();

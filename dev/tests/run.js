@@ -19,6 +19,7 @@ const FILES = [
   'content/course-names.js',
   'content/schedule.js',
   'shared/feed-parse.js',
+  'content/search-brain.js',
   'dev/tests/specs.js'
 ];
 

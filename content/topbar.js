@@ -137,6 +137,9 @@
     SGYR.session.onCleanup(SGYR.idle(refresh, 1500, 'top bar'));
     timer = SGYR.ticker.every(60 * 1000, refresh);
     SGYR.clock.onChange(refresh);
+    // refresh() skips hidden tabs: a page opened in the background paints
+    // its chip when it's shown (not up to a minute later on the next tick).
+    document.addEventListener('visibilitychange', refresh, { signal: SGYR.session.signal });
   }
 
   function stop() {
