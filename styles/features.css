@@ -111,6 +111,7 @@ html.sgyr .sgyr-focus-exit {
 
 /* Week planner ---------------------------------------------------------------------- */
 html.sgyr dialog.sgyr-plan {
+  margin: auto;
   width: min(1180px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   padding: 0;
@@ -574,6 +575,7 @@ html.sgyr .sgyr-agenda__empty { margin: 0; color: var(--sgyr-text-muted); font-s
 
 /* Study hall: priorities screen ------------------------------------------------------- */
 html.sgyr dialog.sgyr-study {
+  margin: auto;
   width: min(640px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   padding: 0;

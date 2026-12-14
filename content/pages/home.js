@@ -148,7 +148,7 @@
   }
 
   function parseTodo(todo) {
-    const now = new Date();
+    const now = SGYR.clock.now();
     const result = [];
     const sections = [
       ['overdue', todo.querySelector(SGYR.sel.get('home.overdueSection'))],
@@ -271,14 +271,20 @@
   function segment(slot, state, progress) {
     const S = SGYR.schedule;
     const name = courseName(slot) || slot.label;
+    const time = S.timeLabel(slot.start);
     const attrs = {
       class: 'sgyr-sday__seg is-' + state,
-      title: [name, slot.label, S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
-      'aria-label': name + ', ' + S.timeLabel(slot.start) + (state === 'now' ? ', now' : state === 'past' ? ', done' : ''),
+      title: [name, slot.label, time + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
+      'aria-label': name + ', ' + time + (state === 'now' ? ', now' : state === 'past' ? ', done' : ''),
       style: 'flex-grow:' + Math.max(10, toMin(slot.end) - toMin(slot.start)) + (progress !== undefined ? ';--p:' + progress.toFixed(3) : ''),
       'data-sgyr-subject': slot.course ? SGYR.courseNames.subjectForId(slot.course.id, slot.course.title) : null
     };
-    return slot.course ? h('a', Object.assign(attrs, { href: slot.course.url })) : h('span', attrs);
+    const body = h('span', { class: 'sgyr-sday__seg-body', 'aria-hidden': 'true' },
+      slot.course ? h('span', { class: 'sgyr-sday__seg-icon' }) : null,
+      h('span', { class: 'sgyr-sday__seg-text' },
+        h('span', { class: 'sgyr-sday__seg-name' }, name),
+        h('span', { class: 'sgyr-sday__seg-time' }, state === 'now' ? 'Now' : time)));
+    return slot.course ? h('a', Object.assign(attrs, { href: slot.course.url }), body) : h('span', attrs, body);
   }
 
   function nowBlock(iconEl, title, sub, href) {
@@ -301,11 +307,10 @@
   function renderNow() {
     if (!nowStrip || !SGYR.schedule) return;
     const S = SGYR.schedule;
-    const now = new Date();
+    const now = SGYR.clock.now();
     const st = S.status(now);
     const dateEl = document.getElementById('sgyr-dash-date');
     if (dateEl) dateEl.textContent = dateLine(now);
-    const weekday = (d) => new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(d);
     const nameOf = (slot) => (slot ? courseName(slot) || slot.label : '');
     const big = (slot, iconName) => (slot && slot.course
       ? h('span', { class: 'sgyr-sday__icon' }, slotChip(slot))
@@ -333,14 +338,14 @@
         break;
       default: {
         const brk = SGYR.features ? SGYR.features.breakText(now) : '';
-        left = nowBlock(big(null, st.state === 'off' ? 'sun' : 'check'), st.state === 'off' ? 'No school today' : 'School’s out', brk || (st.nextDay ? 'Next: ' + weekday(st.nextDay.date) + ' · Day ' + st.nextDay.day : ''));
+        left = nowBlock(big(null, st.state === 'off' ? 'sun' : 'check'), st.state === 'off' ? 'No school today' : 'School’s out', brk || (st.state !== 'off' ? 'Done for today' : 'Enjoy the day off'));
         slots = [];
         const nd = st.nextDay;
         if (nd) {
           const classes = S.classesOn(nd.day);
           slots = S.bellsFor(nd.date).map((b) => ({ id: b.id, label: S.PERIOD_LABEL(b.id), course: classes.get(b.id) || null, start: b.start, end: b.end }));
-          label = weekday(nd.date) + ' · Day ' + nd.day;
-          right = nextBlock('First class', slots[0], '');
+          label = 'Day ' + nd.day;
+          right = nextBlock('Next school day', null, new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(nd.date));
           stateOf = () => 'future';
         }
       }
@@ -352,11 +357,8 @@
           const seg = segment(slot, state, state === 'now' ? S.progress(slot, now) : undefined);
           seg.setAttribute('role', 'listitem');
           return seg;
-        })),
-        h('div', { class: 'sgyr-sday__ends' },
-          h('span', null, S.timeLabel(slots[0].start)),
-          h('span', null, S.timeLabel(slots[slots.length - 1].end))))
-      : h('div', { class: 'sgyr-sday__track is-empty' });
+        })))
+      : null;
     nowStrip.replaceChildren(...[
       left,
       track,
@@ -372,6 +374,7 @@
     nowStrip = owned(h('section', { class: 'sgyr-card sgyr-sday', 'aria-label': 'Today’s classes', 'aria-live': 'off' }));
     hero.after(nowStrip);
     renderNow();
+    SGYR.clock.onChange(renderNow);
     clearInterval(nowTimer);
     nowTimer = setInterval(() => { if (!document.hidden) renderNow(); }, (SGYR.lite() ? 60 : 30) * 1000);
     document.addEventListener('visibilitychange', () => {
@@ -380,7 +383,7 @@
   }
 
   function renderHero() {
-    const now = new Date();
+    const now = SGYR.clock.now();
     const name = firstName();
     // Search lives in the top bar (and Minimal's menu bar), not here.
     const title = h('h1', { id: 'sgyr-dash-title', class: 'sgyr-dash-hero__title' }, T.greeting(now) + (name ? ', ' + name : ''));
@@ -388,13 +391,13 @@
     // wider layouts and fall back to it.
     if (name) SGYR.settingsStore.kv.set('sgyrFirstName', name).catch(() => {});
     else SGYR.settingsStore.kv.get('sgyrFirstName', '').then((saved) => {
-      if (saved && title.isConnected && !title.textContent.includes(',')) title.textContent = T.greeting(new Date()) + ', ' + saved;
+      if (saved && title.isConnected && !title.textContent.includes(',')) title.textContent = T.greeting(SGYR.clock.now()) + ', ' + saved;
     });
     if (!name) {
       // The React header may render after this page; add the name once it does.
       SGYR.observer.waitFor(SGYR.sel.get('global.headerProfileButton'), { timeout: 6000 }).then((button) => {
         const later = button ? firstName() : '';
-        if (later && title.isConnected) title.textContent = T.greeting(new Date()) + ', ' + later;
+        if (later && title.isConnected) title.textContent = T.greeting(SGYR.clock.now()) + ', ' + later;
       });
     }
     const el = owned(h('header', { id: 'sgyr-dash-hero', class: 'sgyr-dash-hero' },
@@ -487,7 +490,7 @@
   }
 
   function renderDue() {
-    const now = new Date();
+    const now = SGYR.clock.now();
     const activeItems = items.filter((item) => !doneItems[item.url] && !snoozed(item.url));
     const doneList = items.filter((item) => !!doneItems[item.url]);
     const snoozedList = items.filter((item) => !doneItems[item.url] && snoozed(item.url));
@@ -605,7 +608,7 @@
       h('h2', { id: 'sgyr-courses-title', class: 'sgyr-side-title' }, 'Your courses'),
       h('ul', { class: 'sgyr-course-links' }, courses.map((course) => {
         const shown = SGYR.courseNames.display(course.title, course.section, course.id);
-        const meets = SGYR.schedule ? SGYR.schedule.meetsOn(SGYR.schedule.dayOf(new Date()), course.section, course.id) : null;
+        const meets = SGYR.schedule ? SGYR.schedule.meetsOn(SGYR.schedule.dayOf(SGYR.clock.now()), course.section, course.id) : null;
         return h('li', { class: meets === false ? 'is-offday' : null },
           h('a', { href: course.url },
             h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(course.id, course.title), 'aria-hidden': 'true' }),
@@ -675,7 +678,7 @@
   async function savedItems() {
     const cache = await SGYR.settingsStore.kv.get(DUE_CACHE_KEY, null).catch(() => null);
     if (!cache || !Array.isArray(cache.items) || Date.now() - cache.savedAt > 3 * T.DAY) return [];
-    const now = new Date();
+    const now = SGYR.clock.now();
     return cache.items.map((raw) => {
       const item = Object.assign({}, raw, {
         due: raw.due ? new Date(raw.due) : null,
@@ -910,7 +913,7 @@
   /** To-Do items, most urgent first. limit defaults to 5. */
   function dueSoon(limit) {
     if (!items.length) return [];
-    const now = new Date();
+    const now = SGYR.clock.now();
     return items
       .filter((item) => !doneItems[item.url] && !snoozed(item.url))
       .slice()
@@ -926,7 +929,7 @@
       loadDoneItems()
     ]);
     if (!cache || !Array.isArray(cache.items) || Date.now() - cache.savedAt > 7 * 24 * 3600 * 1000) return [];
-    const now = new Date();
+    const now = SGYR.clock.now();
     return cache.items
       .filter((raw) => !doneItems[raw.url] && !snoozed(raw.url))
       .map((raw) => {

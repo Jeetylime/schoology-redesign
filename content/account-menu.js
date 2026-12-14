@@ -662,7 +662,7 @@
     builtAt = Date.now();
     layoutDirty = false;
     const { name, avatar } = profileInfo();
-    const now = new Date();
+    const now = SGYR.clock.now();
     const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
     const shortDate = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now);
     const fullDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(now);
@@ -821,7 +821,7 @@
       settingsView.replaceChildren(SGYR.quickSettings.render(() => showView('main'), { tab: initial, onResize: fitHeight }));
       focusTarget = settingsView.querySelector('.sgyr-qs__tab[aria-selected="true"], input:checked, input, button');
     } else if (currentView === 'dev' && SGYR.devTools) {
-      settingsView.replaceChildren(SGYR.devTools.render(() => showView('main')));
+      settingsView.replaceChildren(SGYR.devTools.render(() => showView('main'), { onResize: fitHeight }));
       focusTarget = settingsView.querySelector('.sgyr-qs__back');
     } else if (V && currentView === 'notifications') {
       settingsView.replaceChildren(V.notificationsView({ onBack: back, openOriginal: (k) => { close(false); openOriginal(k); }, headerCount: rawUnread }));

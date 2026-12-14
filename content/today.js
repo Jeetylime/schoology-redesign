@@ -187,7 +187,7 @@
 
   /** The class running now, or what's next today; tomorrow after school. */
   function nowWidget(size) {
-    const st = S().status(new Date());
+    const st = S().status(SGYR.clock.now());
     const out = [];
     const slotLine = (slot) => [slot.label, timeOf(new Date('2000-01-01T' + slot.start)) + '–' + timeOf(new Date('2000-01-01T' + slot.end))].join(' · ');
     if (st.state === 'class') {
@@ -238,7 +238,7 @@
    * else the next school day's first — with its assignments and materials.
    */
   function currentClass() {
-    const st = S().status(new Date());
+    const st = S().status(SGYR.clock.now());
     if (st.state === 'class' && st.now.course) return { course: st.now.course, slot: st.now, label: 'Now · ' + S().minutesUntil(st.now.end) + ' min left', live: true };
     if ((st.state === 'before' || st.state === 'passing') && st.next && st.next.course) return { course: st.next.course, slot: st.next, label: 'Next · ' + timeOf(new Date('2000-01-01T' + st.next.start)) };
     const next = st.nextDay;
@@ -299,7 +299,7 @@
   }
 
   function tonightWidget(size, items) {
-    const now = new Date();
+    const now = SGYR.clock.now();
     const today = items.filter((t) => t.bucket === 'today' && (!t.due || t.due > now));
     const tomorrow = items.filter((t) => t.bucket === 'tomorrow');
     if (size === 's') return [big(today.length), muted(today.length === 1 ? 'due tonight' : 'due tonight'), tomorrow.length ? h('p', { class: 'sgyr-tw__foot' }, tomorrow.length + ' tomorrow') : null];
@@ -312,7 +312,7 @@
   }
 
   function upNextWidget(size, items) {
-    const now = new Date();
+    const now = SGYR.clock.now();
     const next = items.filter((t) => t.due && t.due > now).sort((a, b) => a.due - b.due)[0];
     if (!next) return [h('div', { class: 'sgyr-tw__clear' }, icon('checkCircle', { size: 28 }), h('p', null, 'Nothing coming up'))];
     return [h('a', { class: 'sgyr-tw__feature', href: next.url },
@@ -324,7 +324,7 @@
   /** The next five school days: Day, what's due, tests, days off. */
   function weekWidget(size, items) {
     const days = [];
-    let d = S().fromYmd(S().ymd(new Date()));
+    let d = S().fromYmd(S().ymd(SGYR.clock.now()));
     for (let i = 0; i < 14 && days.length < 5; i += 1, d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12)) {
       if (d.getDay() === 0 || d.getDay() === 6) continue;
       const info = S().describeDate(d) || { kind: 'school', day: S().dayOf(d), type: 'regular' };
@@ -332,8 +332,8 @@
       const due = items.filter((t) => t.due && S().ymd(t.due) === key);
       days.push({ d, info, due });
     }
-    return [h('div', { class: 'sgyr-tw__week is-' + size }, days.map(({ d, info, due }) => h('div', { class: 'sgyr-tw__day' + (S().ymd(d) === S().ymd(new Date()) ? ' is-today' : '') + (info.kind === 'off' ? ' is-off' : '') },
-      h('p', { class: 'sgyr-tw__day-name' }, S().ymd(d) === S().ymd(new Date()) ? 'Today' : dayShort(d), h('span', null, String(d.getDate()))),
+    return [h('div', { class: 'sgyr-tw__week is-' + size }, days.map(({ d, info, due }) => h('div', { class: 'sgyr-tw__day' + (S().ymd(d) === S().ymd(SGYR.clock.now()) ? ' is-today' : '') + (info.kind === 'off' ? ' is-off' : '') },
+      h('p', { class: 'sgyr-tw__day-name' }, S().ymd(d) === S().ymd(SGYR.clock.now()) ? 'Today' : dayShort(d), h('span', null, String(d.getDate()))),
       h('p', { class: 'sgyr-tw__day-tag' + (info.type === 'half' ? ' is-half' : '') }, info.kind === 'off' ? (info.reason || 'No school') : 'Day ' + info.day + (info.type === 'half' ? ' · Half' : info.type === 'delay' ? ' · Delay' : '')),
       due.length
         ? h('ul', { class: 'sgyr-tw__day-list' }, due.slice(0, size === 'xl' ? 3 : 2).map((t) => h('li', { class: isTest(t.title) ? 'is-test' : '' }, h('a', { href: t.url, title: t.title }, t.title))))
@@ -427,7 +427,7 @@
   }
 
   function coursesWidget(size) {
-    const st = S().status(new Date());
+    const st = S().status(SGYR.clock.now());
     let slots = (st.slots || []).filter((s) => s.course);
     let lead = null;
     // No school (or school's out): the next school day's classes.
@@ -447,11 +447,11 @@
   function schoolWidget(size) {
     const next = S().upcomingBuiltIn(size === 's' ? 1 : 3);
     if (!next.length) return [empty('No days off coming up.')];
-    const days = Math.round((next[0].from - S().fromYmd(S().ymd(new Date()))) / 864e5);
+    const days = Math.round((next[0].from - S().fromYmd(S().ymd(SGYR.clock.now()))) / 864e5);
     if (size === 's') return [h('p', { class: 'sgyr-tw__kicker' }, next[0].label), big(days, days === 1 ? 'day' : 'days'), muted(fmt({ weekday: 'short', month: 'short', day: 'numeric' }, next[0].from))];
     return [h('ul', { class: 'sgyr-tw__list is-tight' }, next.map((u) => rowLink(null, h('span', { class: 'sgyr-tw__date' }, fmt({ month: 'short', day: 'numeric' }, u.from)), u.label,
       u.to > u.from ? 'through ' + fmt({ weekday: 'short', month: 'short', day: 'numeric' }, u.to) : fmt({ weekday: 'long' }, u.from),
-      Math.round((u.from - new Date()) / 864e5) <= 0 ? 'today' : 'in ' + Math.max(1, Math.round((u.from - new Date()) / 864e5)) + 'd')))];
+      Math.round((u.from - SGYR.clock.now()) / 864e5) <= 0 ? 'today' : 'in ' + Math.max(1, Math.round((u.from - SGYR.clock.now()) / 864e5)) + 'd')))];
   }
 
   function countdownWidget(size, _d, w) {
@@ -465,7 +465,7 @@
       return [label, date];
     }
     if (!o.date) return [empty('Edit to pick a date to count down to.')];
-    const days = Math.round((S().fromYmd(o.date) - S().fromYmd(S().ymd(new Date()))) / 864e5);
+    const days = Math.round((S().fromYmd(o.date) - S().fromYmd(S().ymd(SGYR.clock.now()))) / 864e5);
     return [h('p', { class: 'sgyr-tw__kicker' }, o.label || 'Countdown'), big(Math.abs(days), Math.abs(days) === 1 ? 'day' : 'days'), muted(days < 0 ? 'ago' : days === 0 ? 'today!' : fmt({ month: 'short', day: 'numeric' }, S().fromYmd(o.date)))];
   }
 
@@ -645,7 +645,7 @@
 
   function renderHead() {
     if (!headEl) return;
-    const now = new Date();
+    const now = SGYR.clock.now();
     const day = S() && S().dayOf(now);
     const hr = now.getHours();
     const hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';

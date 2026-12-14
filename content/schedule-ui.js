@@ -31,7 +31,7 @@
 
   function badgeText() {
     const S = SGYR.schedule;
-    const now = new Date();
+    const now = SGYR.clock.now();
     const day = S.dayOf(now);
     if (!day) return 'No school';
     const kind = S.kindOf(now);
@@ -136,7 +136,7 @@
 
   function todaySection() {
     const S = SGYR.schedule;
-    const now = new Date();
+    const now = SGYR.clock.now();
     const cfg = S.config();
     const weekday = now.getDay() !== 0 && now.getDay() !== 6;
     const day = S.dayOf(now);
@@ -181,7 +181,7 @@
   function daysOffSection() {
     const S = SGYR.schedule;
     const cfg = S.config();
-    const today = S.ymd(new Date());
+    const today = S.ymd(SGYR.clock.now());
     const upcoming = cfg.noSchool.filter((d) => d >= today);
     const date = h('input', { type: 'date', id: 'sgyr-sched-add', class: 'sgyr-sched__input', min: today });
     const add = h('button', {
@@ -229,7 +229,7 @@
     const S = SGYR.schedule;
     const all = S.allBuiltIn();
     if (!all.length) return null;
-    const today = S.fromYmd(S.ymd(new Date()));
+    const today = S.fromYmd(S.ymd(SGYR.clock.now()));
     const count = (kind) => all.filter((u) => u.kind === kind).reduce((n, u) => {
       let days = 0;
       for (let d = new Date(u.from); d <= u.to; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) days += 1;

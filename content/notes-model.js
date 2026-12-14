@@ -74,7 +74,7 @@
 
     if (page.type === 'assignment' && page.id) {
       const heading = document.querySelector('#center-top h1.page-title, #center-top h2.page-title, #main h1, .assignment-header h2');
-      const title = cleanTitle(heading ? text(heading) : document.title) || ('Assignment ' + page.id);
+      const title = cleanTitle(heading ? text(heading) : document.title.replace(/^◷ [^—]{1,60} — /, '')) || ('Assignment ' + page.id);
       scopes.push({
         key: 'assignment:' + page.id,
         scope: 'assignment',
@@ -86,7 +86,7 @@
       });
     } else if (page.type === 'material' && page.id) {
       const heading = document.querySelector('#center-top h1.page-title, #center-top h2.page-title, #main h1, #main h2');
-      const title = cleanTitle(heading ? text(heading) : document.title) || ('Material ' + page.id);
+      const title = cleanTitle(heading ? text(heading) : document.title.replace(/^◷ [^—]{1,60} — /, '')) || ('Material ' + page.id);
       const sub = page.sub || 'item';
       scopes.push({
         key: 'material:' + sub + '-' + page.id,

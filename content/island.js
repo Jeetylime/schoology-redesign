@@ -45,8 +45,8 @@
   const gradeChanges = [];
   const gradeDrops = [];
   // Dev tools: pretend clock, keep chips open, ignore once-only memory.
-  const dev = { offset: 0, hold: false, ignoreOnce: false, log: [] };
-  const now = () => new Date(Date.now() + dev.offset);
+  const dev = { hold: false, ignoreOnce: false, log: [] };
+  const now = () => SGYR.clock.now();
 
   /* Showing ----------------------------------------------------------------- */
 
@@ -402,8 +402,8 @@
   }
 
   const devApi = Object.freeze({
-    get offset() { return dev.offset; },
-    setTime(date) { dev.offset = date ? date.getTime() - Date.now() : 0; },
+    get offset() { return SGYR.clock.offset; },
+    setTime(date) { SGYR.clock.set(date); },
     now,
     setHold(on) { dev.hold = !!on; if (!on) armHide(); },
     get hold() { return dev.hold; },

@@ -134,6 +134,7 @@
     // Glance info: now, every minute, and whenever the tab comes back.
     SGYR.session.onCleanup(SGYR.idle(refresh, 1500));
     timer = setInterval(refresh, 60 * 1000);
+    SGYR.clock.onChange(refresh);
     document.addEventListener('visibilitychange', refresh, { signal: SGYR.session.signal });
   }
 

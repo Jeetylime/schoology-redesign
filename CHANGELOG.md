@@ -5,6 +5,33 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Developer mode & Home polish
+
+Developer mode rebuilt around a time override that actually works, a cleaner school-day bar on Home, and fixes found reviewing the feature pack.
+
+## 2026-12-13 — 1.0.120 · Developer mode redesign, new school-day bar
+
+### Changed
+- **Developer mode** (account menu → Developer) is reorganized:
+  - A **live clock header** shows the time the extension thinks it is, the school day and the period. It turns amber while you're pretending.
+  - **Four tabs:** Time, Pop-outs, Health and Data.
+  - **Time:** a date and time box, nudges (−1 h, −15 m, +15 m, +1 h, +1 day), and jumps built from your bell schedule: Before school, In class, Class ends in 4 min, Passing, Study hall, After school, 7:30 PM and Day off.
+  - **Pop-outs:** pop-outs are listed by name ("New grade", not `grade`), and the switches explain what they do.
+- **The school-day bar on Home** has two rows.
+  - **Top row:** now and up next, plus the Day pill.
+  - **Bottom row:** a full-width line of period tiles in each course's color, sized by period length. Wide tiles show icon, name and start time; narrow ones show the name, and short periods just the icon.
+  - **During school:** finished periods fade, and the current one is outlined and fills up as class goes on.
+- **On days off** the bar shows "Next school day" with the date, instead of repeating the first class beside the tiles.
+
+### Fixed
+- **"Pretend it's…" now works everywhere.** It used to move only the pop-outs' own clock, so nothing on the page changed.
+  - The time is now shared by Home, the top-bar chip, the tab timer, study hall, the planner, Today and pop-outs, and they update the moment it changes.
+  - It lasts across pages in that tab, and a corner pill reminds you, with a Real time button. The toolbar badge always keeps the real day.
+- **"Run time checks"** now fires even for pop-outs that normally show once.
+- The **Email teacher** button on course pages had no link.
+- The **week planner** and **Priorities** open with the lighter pop-up, so the page no longer stalls, and double-clicking can't open two.
+- **Quick Notes and "Add to menu"** no longer pick up the class-timer prefix ("◷ 12m · …") as a page title.
+
 # Feature pack & polish
 
 A full bug-fix pass, then every idea from the feature review: a study hall priorities screen, tests that stand out, snooze and time estimates, a week planner, grade history and goals, calendar filters and an agenda, a toolbar badge and reminders.

@@ -81,7 +81,7 @@
     if (!pop) return;
     const body = pop.querySelector('.sgyr-dc__body');
     if (setup) { body.replaceChildren(setupPanel(data.feeds)); return; }
-    const today = startOf(new Date());
+    const today = startOf(SGYR.clock.now());
     const n = days();
     const cols = [];
     for (let i = 0; i < n; i += 1) {

@@ -387,6 +387,40 @@
 
   const DAY = 24 * 60 * 60 * 1000;
 
+  /**
+   * The extension's idea of "now". Developer mode can pretend it's another
+   * time (Account menu → Developer → Pretend it's): the offset lives in
+   * sessionStorage, so it follows this tab across pages and is gone when
+   * the tab closes. Views that depend on the time of day (the school-day
+   * bar, the top-bar chip, the tab timer, study hall, pop-outs) read it
+   * through SGYR.clock.now() and re-render on SGYR.clock.onChange.
+   * Timestamps (cache ages, "saved at") keep using the real clock.
+   */
+  const CLOCK_KEY = 'sgyrDevClock';
+  let clockOffset = 0;
+  try { clockOffset = Number(sessionStorage.getItem(CLOCK_KEY)) || 0; } catch (err) { /* storage blocked */ }
+
+  SGYR.clock = Object.freeze({
+    now: () => new Date(Date.now() + clockOffset),
+    get offset() { return clockOffset; },
+    get pretending() { return clockOffset !== 0; },
+    /** Pretend it's `date` (a Date), or back to real time with null. */
+    set(date) {
+      clockOffset = date ? date.getTime() - Date.now() : 0;
+      try {
+        if (clockOffset) sessionStorage.setItem(CLOCK_KEY, String(clockOffset));
+        else sessionStorage.removeItem(CLOCK_KEY);
+      } catch (err) { /* storage blocked */ }
+      document.documentElement.toggleAttribute('data-sgyr-pretend', !!clockOffset);
+      document.dispatchEvent(new CustomEvent('sgyr:clock'));
+    },
+    /** Run fn whenever the pretend time changes (until the session ends). */
+    onChange(fn) {
+      document.addEventListener('sgyr:clock', () => SGYR.safe('clock change', fn), SGYR.session ? { signal: SGYR.session.signal } : undefined);
+    }
+  });
+  if (clockOffset) document.documentElement.setAttribute('data-sgyr-pretend', '');
+
   function startOfDay(date) {
     const d = new Date(date.getTime());
     d.setHours(0, 0, 0, 0);
@@ -395,7 +429,7 @@
 
   /** Whole calendar days from `now` to `date` in local time (negative = past). */
   function dayDiff(date, now) {
-    return Math.round((startOfDay(date) - startOfDay(now || new Date())) / DAY);
+    return Math.round((startOfDay(date) - startOfDay(now || SGYR.clock.now())) / DAY);
   }
 
   const fmtDay = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -433,7 +467,7 @@
   }
 
   function greeting(now) {
-    const hour = (now || new Date()).getHours();
+    const hour = (now || SGYR.clock.now()).getHours();
     if (hour < 5) return 'Good evening';
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';

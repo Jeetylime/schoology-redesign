@@ -200,7 +200,7 @@
   function nextBreak(at) {
     const sched = S();
     if (!sched || !sched.upcomingBuiltIn) return null;
-    const now = at || new Date();
+    const now = at || SGYR.clock.now();
     let list = [];
     try { list = sched.upcomingBuiltIn(6, now); } catch (err) { return null; }
     const today = sched.ymd(now);
@@ -288,7 +288,7 @@
     if (!SGYR.island || SGYR.minimal()) return;
     await ready();
     const sched = S();
-    const now = new Date();
+    const now = SGYR.clock.now();
     const today = sched ? sched.ymd(now) : now.toDateString();
     const items = (await dueList()).filter((i) => !isSnoozed(i.url));
     const st = sched ? sched.status(now) : null;
@@ -346,8 +346,9 @@
 
   async function writeSummary() {
     await ready();
+    if (SGYR.clock.pretending) return; // the toolbar badge always shows the real day
     const items = (await dueList()).filter((i) => !isSnoozed(i.url));
-    const now = new Date();
+    const now = SGYR.clock.now();
     const sched = S();
     const st = sched ? sched.status(now) : null;
     const slotOut = (slot) => (slot ? { label: slot.label, course: slot.course ? courseName(slot.course) : '', start: slot.start, end: slot.end } : null);
@@ -378,7 +379,7 @@
     let prefix = '';
     const sched = S();
     if (settings().tabTimer !== false && sched) {
-      const st = sched.status(new Date());
+      const st = sched.status(SGYR.clock.now());
       if (st.state === 'class' && st.now) {
         const left = Math.max(0, sched.minutesUntil(st.now.end));
         prefix = '◷ ' + left + 'm · ' + (courseName(st.now.course) || st.now.label) + ' — ';
@@ -434,14 +435,46 @@
 
   const toggleFocus = () => setFocus(!focusOn());
 
+  /* Light modals (no showModal(): see SGYR.dom.lightModal) ---------------------------------- */
+
+  /** Show a dialog over its own backdrop; returns a close function. */
+  function openModal(dialog, onClosed) {
+    const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      modal.hide();
+      const backdrop = dialog.previousElementSibling;
+      if (backdrop && backdrop.classList.contains('sgyr-light-backdrop')) backdrop.remove();
+      dialog.remove();
+      if (onClosed) onClosed();
+      if (back && back.isConnected) back.focus({ preventScroll: true });
+    };
+    const modal = SGYR.dom.lightModal(dialog, close);
+    document.body.append(dialog);
+    modal.show();
+    const first = dialog.querySelector('a[href], button:not([disabled])');
+    if (first) first.focus({ preventScroll: true });
+    return close;
+  }
+
   /* Week planner ----------------------------------------------------------------------------- */
 
   let planner = null;
+  let closePlannerFn = null;
+
+  let plannerOpening = false;
 
   async function openPlanner() {
     const sched = S();
-    if (!sched) return;
+    if (!sched || plannerOpening) return;
     closePlanner();
+    plannerOpening = true;
+    try { await buildPlanner(sched); } finally { plannerOpening = false; }
+  }
+
+  async function buildPlanner(sched) {
     await ready();
     const items = (await dueList()).filter((i) => !isSnoozed(i.url));
     let events = [];
@@ -449,7 +482,7 @@
     const fmtDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     const fmtTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
     const days = [];
-    let d = new Date();
+    let d = SGYR.clock.now();
     d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     for (let i = 0; i < 14 && days.length < 5; i += 1, d = new Date(d.getTime() + DAY)) {
       const dow = d.getDay();
@@ -467,7 +500,7 @@
       const due = items.filter((i) => i.due && sched.ymd(i.due) === key);
       const evs = events.filter((e) => { const p = new Date(e.date); return !Number.isNaN(p.getTime()) && sched.ymd(p) === key; });
       const mins = due.reduce((n, i) => n + estimate(i.url), 0);
-      return h('section', { class: 'sgyr-plan__day' + (key === sched.ymd(new Date()) ? ' is-today' : '') + (off ? ' is-off' : '') },
+      return h('section', { class: 'sgyr-plan__day' + (key === sched.ymd(SGYR.clock.now()) ? ' is-today' : '') + (off ? ' is-off' : '') },
         h('header', { class: 'sgyr-plan__head' },
           h('strong', null, fmtDay.format(date)),
           day ? h('span', { class: 'sgyr-plan__badge' }, 'Day ' + day) : h('span', { class: 'sgyr-plan__badge is-off' }, off),
@@ -490,14 +523,11 @@
         h('button', { type: 'button', class: 'sgyr-icon-button', 'aria-label': 'Close', on: { click: closePlanner } }, icon('close', { size: 16 }))),
       overdue.length ? h('div', { class: 'sgyr-plan__overdue' }, icon('alert', { size: 14 }), h('span', null, 'Overdue: '), overdue.slice(0, 3).map((i, n) => h('a', { href: i.url }, (n ? ', ' : '') + i.title))) : null,
       h('div', { class: 'sgyr-plan__grid' }, days.map(col))));
-    planner.addEventListener('close', () => { if (planner) { planner.remove(); planner = null; } });
-    planner.addEventListener('click', (e) => { if (e.target === planner) closePlanner(); });
-    document.body.append(planner);
-    planner.showModal();
+    closePlannerFn = openModal(planner, () => { planner = null; closePlannerFn = null; });
   }
 
   function closePlanner() {
-    if (planner) { if (planner.open) planner.close(); if (planner) planner.remove(); planner = null; }
+    if (closePlannerFn) closePlannerFn();
   }
 
   /* Study hall: a priorities screen ---------------------------------------------------------------- */
@@ -510,7 +540,7 @@
     const sched = S();
     if (!sched) return null;
     let st;
-    try { st = sched.status(at || new Date()); } catch (err) { return null; }
+    try { st = sched.status(at || SGYR.clock.now()); } catch (err) { return null; }
     if (st.state !== 'class' || !st.now || !isStudyHall(st.now.course)) return null;
     return { slot: st.now, left: Math.max(0, sched.minutesUntil(st.now.end, at)), progress: sched.progress(st.now, at) };
   }
@@ -521,7 +551,7 @@
    */
   async function priorities() {
     await ready();
-    const now = new Date();
+    const now = SGYR.clock.now();
     const items = (await dueList()).filter((i) => !isSnoozed(i.url));
     const out = [];
     const hoursLeft = (d) => (d - now) / 3600000;
@@ -570,13 +600,22 @@
 
   let studyDialog = null;
   let studyTimer = 0;
+  let closeStudyFn = null;
 
   function closeStudyHall() {
     clearInterval(studyTimer);
-    if (studyDialog) { if (studyDialog.open) studyDialog.close(); if (studyDialog) studyDialog.remove(); studyDialog = null; }
+    if (closeStudyFn) closeStudyFn();
   }
 
+  let studyOpening = false;
+
   async function openStudyHall() {
+    if (studyOpening) return;
+    studyOpening = true;
+    try { await buildStudyHall(); } finally { studyOpening = false; }
+  }
+
+  async function buildStudyHall() {
     closeStudyHall();
     const list = await priorities();
     const sh = studyHallNow();
@@ -624,10 +663,7 @@
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { closeStudyHall(); toggleFocusOn(); } } }, icon('eye', { size: 15 }), 'Focus mode'),
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { closeStudyHall(); openPlanner(); } } }, icon('grid', { size: 15 }), 'Week planner'),
         sh && !fitMarked && list.some((p) => p.kind === 'todo') ? h('span', { class: 'sgyr-study__tip' }, 'Tip: add time estimates on Home to see what fits.') : null)));
-    studyDialog.addEventListener('close', () => { clearInterval(studyTimer); if (studyDialog) { studyDialog.remove(); studyDialog = null; } });
-    studyDialog.addEventListener('click', (e) => { if (e.target === studyDialog) closeStudyHall(); });
-    document.body.append(studyDialog);
-    studyDialog.showModal();
+    closeStudyFn = openModal(studyDialog, () => { clearInterval(studyTimer); studyDialog = null; closeStudyFn = null; });
     studyTimer = setInterval(paintClock, 30 * 1000);
   }
 
@@ -661,7 +697,7 @@
     const sh = studyHallNow();
     paintStudyCard().catch(() => {});
     if (!sh || SGYR.minimal()) return;
-    const key = 'study:' + S().ymd(new Date()) + ':' + sh.slot.id;
+    const key = 'study:' + S().ymd(SGYR.clock.now()) + ':' + sh.slot.id;
     if (!once(key)) return;
     const top = (await priorities())[0];
     pop({ id: 'study', icon: 'target', tone: 'accent', priority: 2, duration: 9000, run: () => openStudyHall(), text: 'Study hall · ' + sh.left + ' min', sub: top ? 'Start with: ' + top.title : 'Nothing due — open your plan' });
@@ -755,7 +791,7 @@
           h('div', { class: 'sgyr-cx-teacher__text' },
             h('strong', null, m.teacher),
             h('span', null, [m.room ? 'Room ' + m.room : '', absent !== null ? absent + (absent === 1 ? ' absence' : ' absences') : '', tardy ? tardy + (tardy === 1 ? ' tardy' : ' tardies') : ''].filter(Boolean).join(' · ') || 'Teacher')),
-          m.email ? h('a', { class: 'sgyr-button sgyr-button--ghost sgyr-cx-mail', href: 'mailto:' + m.email, title: m.email }, icon('mail', { size: 14 }), 'Email') : null)));
+          m.email ? mailButton(m.email) : null)));
     }
 
     // Course notes (Quick Notes for this course).
@@ -769,6 +805,13 @@
       h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-cx-open', on: { click: () => SGYR.notes && SGYR.notes.openKey ? SGYR.notes.openKey('course:' + id) : null } }, icon('note', { size: 14 }), courseEntry ? 'Open notes' : 'Add a note')));
 
     if (page.sub === 'materials') markNew(id);
+  }
+
+  /** h() only allows web links in href, so the (already validated) mailto: is set here. */
+  function mailButton(email) {
+    const a = h('a', { class: 'sgyr-button sgyr-button--ghost sgyr-cx-mail', title: 'Email ' + email }, icon('mail', { size: 14 }), 'Email');
+    if (/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(email)) a.setAttribute('href', 'mailto:' + email);
+    return a;
   }
 
   /** "New" dots on Materials rows added since the last visit to this course. */
@@ -810,7 +853,7 @@
 
   function pageTitle() {
     const el = document.querySelector('#center-top h1.page-title, #center-top h2.page-title, #main h1');
-    return el ? (el.getAttribute('data-sgyr-name') || text(el)).replace(/\s+/g, ' ').trim() : document.title.split('|')[0].trim();
+    return el ? (el.getAttribute('data-sgyr-name') || text(el)).replace(/\s+/g, ' ').trim() : document.title.replace(TITLE_MARK, '').split('|')[0].trim();
   }
 
   function pinButton(page) {
@@ -929,6 +972,7 @@
     ready().then(() => {
       if (focusOn()) setFocus(true);
       startTitle();
+      SGYR.clock.onChange(() => { paintTitle(); checkStudyHall().catch(() => {}); });
       setTimeout(() => checkStudyHall().catch(() => {}), 1800);
       clearInterval(studyTick);
       studyTick = setInterval(() => { if (!document.hidden) checkStudyHall().catch(() => {}); }, 60 * 1000);

@@ -174,7 +174,7 @@
    *    day, now?, next?, nextDay? }  (now/next: { id, label, course, start, end })
    */
   function status(at) {
-    const when = at || new Date();
+    const when = at || (SGYR.clock ? SGYR.clock.now() : new Date());
     const c = config();
     const day = dayOf(when, c);
     if (!day) return { state: 'off', day: null, nextDay: nextSchoolDay(when, c) };
@@ -205,7 +205,7 @@
 
   /** 0–1: how far through a slot we are. */
   function progress(slot, at) {
-    const when = at || new Date();
+    const when = at || (SGYR.clock ? SGYR.clock.now() : new Date());
     const t = when.getHours() * 60 + when.getMinutes() + when.getSeconds() / 60;
     const a = minutes(slot.start);
     const b = minutes(slot.end);
@@ -213,7 +213,7 @@
   }
 
   function minutesUntil(hhmm, at) {
-    const when = at || new Date();
+    const when = at || (SGYR.clock ? SGYR.clock.now() : new Date());
     return minutes(hhmm) - (when.getHours() * 60 + when.getMinutes());
   }
 
@@ -221,7 +221,7 @@
 
   /** "Today is Day n": re-anchors the rotation on today (a school day). */
   function setToday(day, at) {
-    const when = at || new Date();
+    const when = at || (SGYR.clock ? SGYR.clock.now() : new Date());
     const c = config();
     const key = ymd(when);
     const noSchool = c.noSchool.filter((d) => d !== key);
@@ -277,7 +277,7 @@
     const c = config();
     const max = limit || 4;
     const out = [];
-    let d = fromYmd(ymd(at || new Date()));
+    let d = fromYmd(ymd(at || (SGYR.clock ? SGYR.clock.now() : new Date())));
     for (let i = 0; i < 240 && out.length < max; i += 1, d = addDays(d, 1)) {
       const dow = d.getDay();
       if (dow === 0 || dow === 6) continue;
