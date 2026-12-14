@@ -7,7 +7,18 @@ release is a `##` heading inside its group, newest first.
 
 # Developer mode & Home polish
 
-Developer mode rebuilt around a time override that actually works, a cleaner school-day bar on Home, and fixes found reviewing the feature pack.
+Developer mode rebuilt around a time override that actually works, a redesigned school-day card on Home, and fixes found reviewing the feature pack.
+
+## 2026-12-13 — 1.0.121 · School-day card, redesigned again
+
+### Changed
+- **Home's school-day card** has a new design, and all of its text stays on one line.
+  - **Left:** a ring in the course's color counts down to the next bell, with the minutes in the middle. Beside it are the class, when it ends and what's next.
+  - **Before school and between classes:** the ring counts down to the start of the next class.
+  - **Days off and after school:** a sun or check mark in the ring, with the break countdown.
+  - **Right:** the day as a list, with each period's start time, a stripe in the course's color and its name. More than six periods run into a second column. Finished classes fade, the current one is highlighted, and clicking a row opens the course.
+  - **Days off:** the list shows the next school day, headed with its date and Day.
+- The welcome tour describes the new card.
 
 ## 2026-12-13 — 1.0.120 · Developer mode redesign, new school-day bar
 

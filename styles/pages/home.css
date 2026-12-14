@@ -1152,98 +1152,114 @@ html.sgyr .sgyr-course-links li.is-offday a:is(:hover, :focus-visible) .sgyr-sub
 /* Updates feed (content/pages/home.js).                                    */
 /* ===================================================================== */
 
-/* School day: a header row (now · next · day), then the day as a row of
-   period tiles, each sized by its length. ------------------------------- */
+/* School day: a countdown ring on the left, the day as an agenda on the
+   right (content/pages/home.js, renderNow). --------------------------- */
 html.sgyr .sgyr-sday {
   display: grid;
-  grid-template-areas: "now next meta" "track track track";
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 14px 22px;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1.3fr);
   margin: 0 0 var(--sgyr-gap);
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Left: ring + what's happening. */
+html.sgyr .sgyr-sday__hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
   padding: 16px 18px;
+  border-right: 1px solid var(--sgyr-divider);
 }
 
-html.sgyr .sgyr-sday__now { grid-area: now; display: flex; align-items: center; gap: 12px; min-width: 0; }
-html.sgyr .sgyr-sday__icon { display: inline-grid; flex: none; place-items: center; }
-html.sgyr .sgyr-sday__icon > .sgyr-subject-chip { width: 38px; height: 38px; border-radius: 11px; }
+html.sgyr .sgyr-sday__ring {
+  --c: hsl(var(--sgyr-subject-hue, 220) 62% 58%);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p, 0) * 1turn), color-mix(in srgb, var(--c) 16%, transparent) 0);
+}
 
-html.sgyr .sgyr-sday__icon.is-plain {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: var(--sgyr-surface-3);
+html.sgyr .sgyr-sday__ring:not([data-sgyr-subject]) { --c: var(--sgyr-accent); }
+
+html.sgyr .sgyr-sday__ring::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--sgyr-surface);
+}
+
+html.sgyr .sgyr-sday__ring-num,
+html.sgyr .sgyr-sday__ring-icon { position: relative; display: grid; place-items: center; }
+html.sgyr .sgyr-sday__ring-icon { color: var(--c); }
+
+html.sgyr .sgyr-sday__ring-num {
+  color: var(--sgyr-text);
+  font-size: 17px;
+  font-weight: var(--sgyr-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+html.sgyr .sgyr-sday__ring-num small {
+  margin-top: 2px;
   color: var(--sgyr-text-muted);
+  font-size: 10px;
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-html.sgyr .sgyr-sday__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+html.sgyr .sgyr-sday__hero-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+html.sgyr .sgyr-sday__title,
+html.sgyr .sgyr-sday__sub,
+html.sgyr .sgyr-sday__foot {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 html.sgyr .sgyr-sday__title {
-  overflow: hidden;
   color: var(--sgyr-text) !important;
   font-size: var(--sgyr-text-md);
   font-weight: var(--sgyr-weight-bold);
   line-height: 1.25;
   text-decoration: none !important;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-html.sgyr .sgyr-sday__sub,
-html.sgyr .sgyr-sday__eyebrow,
-html.sgyr .sgyr-sday__next-time {
+html.sgyr a.sgyr-sday__title:hover { text-decoration: underline !important; }
+html.sgyr .sgyr-sday__sub { color: var(--sgyr-text-muted); font-size: var(--sgyr-text-sm); }
+html.sgyr .sgyr-sday__foot { color: var(--sgyr-text-muted); font-size: var(--sgyr-text-xs); }
+
+/* Right: the day as an agenda. */
+html.sgyr .sgyr-sday__plan { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px 14px; }
+
+html.sgyr .sgyr-sday__plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 8px; }
+
+html.sgyr .sgyr-sday__heading {
   overflow: hidden;
   color: var(--sgyr-text-muted);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Up next: a quiet column, set off by a hairline. */
-html.sgyr .sgyr-sday__next {
-  grid-area: next;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  max-width: 300px;
-  padding-left: 18px;
-  border-left: 1px solid var(--sgyr-border);
-}
-
-html.sgyr .sgyr-sday__eyebrow { font-size: 11px; font-weight: var(--sgyr-weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
-html.sgyr .sgyr-sday__next-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
-html.sgyr .sgyr-sday__next-row > .sgyr-subject-chip { flex: none; width: 18px; height: 18px; border-radius: 5px; }
-
-html.sgyr .sgyr-sday__next-name {
-  overflow: hidden;
-  color: var(--sgyr-text) !important;
-  font-size: var(--sgyr-text-sm);
+  font-size: 11px;
   font-weight: var(--sgyr-weight-semibold);
-  text-decoration: none !important;
+  letter-spacing: 0.06em;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.sgyr .sgyr-sday__next-time { flex: none; }
-
-html.sgyr .sgyr-sday__meta { grid-area: meta; display: flex; align-items: center; gap: 4px; }
-
-html.sgyr .sgyr-sday__label {
-  padding: 4px 11px;
-  border-radius: var(--sgyr-radius-pill);
-  background: var(--sgyr-accent-soft);
-  color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
-  font-size: var(--sgyr-text-xs);
-  font-weight: var(--sgyr-weight-semibold);
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 html.sgyr .sgyr-sday__link {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
+  margin: -4px 0;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -1254,96 +1270,70 @@ html.sgyr .sgyr-sday__link {
 
 html.sgyr .sgyr-sday__link:hover { background: var(--sgyr-surface-3); color: var(--sgyr-text); }
 
-/* The day: one tile per period. Each tile is a size container, so a short
-   period drops its time, then its name, and keeps just the icon. */
-html.sgyr .sgyr-sday__track { grid-area: track; min-width: 0; }
-html.sgyr .sgyr-sday__bar { display: flex; gap: 6px; }
-
-html.sgyr .sgyr-sday__seg {
-  --c: hsl(var(--sgyr-subject-hue, 220) 62% 56%);
-  position: relative;
-  display: block;
-  flex: 1 1 0;
-  min-width: 26px;
-  height: 46px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--c) 11%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, transparent);
-  color: var(--sgyr-text) !important;
-  text-decoration: none !important;
-  container-type: inline-size;
-  transition: background 120ms ease, opacity 120ms ease;
+/* Rows flow down, then into a second column. */
+html.sgyr .sgyr-sday__list {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows, 5), auto);
+  gap: 1px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-html.sgyr span.sgyr-sday__seg { --c: var(--sgyr-text-muted); background: transparent; box-shadow: inset 0 0 0 1px var(--sgyr-border); }
-html.sgyr a.sgyr-sday__seg:hover { background: color-mix(in srgb, var(--c) 20%, transparent); }
-html.sgyr .sgyr-sday__seg.is-past { opacity: 0.42; }
-html.sgyr .sgyr-sday__seg.is-next { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent); }
-html.sgyr .sgyr-sday__seg.is-now { box-shadow: inset 0 0 0 2px var(--c); }
+html.sgyr .sgyr-sday__list > li { min-width: 0; margin: 0; }
 
-/* The current period fills up as it goes. */
-html.sgyr .sgyr-sday__seg.is-now::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--p, 0) * 100%);
-  background: color-mix(in srgb, var(--c) 22%, transparent);
-}
-
-html.sgyr .sgyr-sday__seg-body {
-  position: relative;
+html.sgyr .sgyr-sday__row {
+  --c: hsl(var(--sgyr-subject-hue, 220) 62% 58%);
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 100%;
-  padding: 0 10px;
+  gap: 10px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--sgyr-text) !important;
+  font-size: var(--sgyr-text-sm);
+  text-decoration: none !important;
 }
 
-html.sgyr .sgyr-sday__seg-icon {
+html.sgyr .sgyr-sday__row.is-break { --c: var(--sgyr-border-strong); color: var(--sgyr-text-muted) !important; }
+html.sgyr a.sgyr-sday__row:hover { background: var(--sgyr-surface-3); }
+
+html.sgyr .sgyr-sday__time {
   flex: none;
-  width: 16px;
-  height: 16px;
-  background: var(--c);
-  -webkit-mask: var(--sgyr-subject-icon) center / contain no-repeat;
-  mask: var(--sgyr-subject-icon) center / contain no-repeat;
+  width: 38px;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
-html.sgyr .sgyr-sday__seg-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-
-html.sgyr .sgyr-sday__seg-name,
-html.sgyr .sgyr-sday__seg-time { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html.sgyr .sgyr-sday__seg-name { font-size: 12px; font-weight: var(--sgyr-weight-semibold); }
-html.sgyr .sgyr-sday__seg-time { color: var(--sgyr-text-muted); font-size: 11px; }
-html.sgyr .sgyr-sday__seg.is-now .sgyr-sday__seg-time { color: var(--c); font-weight: var(--sgyr-weight-semibold); }
-
-/* Narrow tiles: drop the icon and time, let the name take two lines. */
-@container (max-width: 110px) {
-  html.sgyr .sgyr-sday__seg-time,
-  html.sgyr .sgyr-sday__seg-icon { display: none; }
-  html.sgyr .sgyr-sday__seg-body { padding: 0 7px; }
-
-  html.sgyr .sgyr-sday__seg-name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    font-size: 11px;
-    line-height: 1.2;
-    white-space: normal;
-    hyphens: auto;
-  }
+/* The course color, as a short stripe before the name. */
+html.sgyr .sgyr-sday__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 10px;
+  border-left: 3px solid var(--c);
+  font-weight: var(--sgyr-weight-medium);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Tiny tiles (short periods): just the icon. */
-@container (max-width: 62px) {
-  html.sgyr .sgyr-sday__seg-text { display: none; }
-  html.sgyr .sgyr-sday__seg-icon { display: block; }
-  html.sgyr .sgyr-sday__seg-body { justify-content: center; padding: 0; }
-}
+html.sgyr .sgyr-sday__row.is-past { opacity: 0.45; }
+html.sgyr .sgyr-sday__row.is-now { background: color-mix(in srgb, var(--c) 14%, transparent); }
+html.sgyr .sgyr-sday__row.is-now .sgyr-sday__name { font-weight: var(--sgyr-weight-semibold); }
+
+html.sgyr .sgyr-sday__empty { margin: 0; padding: 4px 8px; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-sm); }
 
 @media (max-width: 760px) {
-  html.sgyr .sgyr-sday { grid-template-areas: "now meta" "next next" "track track"; grid-template-columns: minmax(0, 1fr) auto; }
-  html.sgyr .sgyr-sday__next { max-width: none; padding-left: 0; border-left: 0; }
+  html.sgyr .sgyr-sday { grid-template-columns: minmax(0, 1fr); }
+  html.sgyr .sgyr-sday__hero { border-right: 0; border-bottom: 1px solid var(--sgyr-divider); }
+  html.sgyr .sgyr-sday__list { grid-auto-flow: row; grid-template-rows: none; }
 }
 
 /* What's due filters ------------------------------------------------------- */

@@ -241,67 +241,57 @@
   let nowStrip = null;
   let nowTimer = 0;
 
-  function minutesText(n) {
-    if (n <= 0) return 'now';
-    if (n < 60) return n + ' min';
-    const hrs = Math.floor(n / 60);
-    const min = n % 60;
-    return hrs + ' hr' + (min ? ' ' + min + ' min' : '');
-  }
-
   function courseName(slot) {
     return slot && slot.course ? SGYR.courseNames.simplify(slot.course.title).name : '';
   }
 
-  function slotChip(slot) {
-    return slot.course
-      ? h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(slot.course.id, slot.course.title), 'aria-hidden': 'true' })
-      : h('span', { class: 'sgyr-now__dot', 'aria-hidden': 'true' }, icon('clock', { size: 18 }));
+  /**
+   * The school day card:
+   *   [ ring ]  title            |  TODAY · DAY 3                 (clock)
+   *   12 min   Period 3 · …      |  7:30  ▍ Organic Chemistry   9:12 ▍ English 11
+   *            Next: English 11  |  8:20  ▍ Study Hall  · now   …
+   * Left: a ring counting down to the next bell. Right: the day as an
+   * agenda, one single-line row per period, flowing down then across.
+   * After school and on days off the agenda shows the next school day.
+   */
+  const fmtWeekday = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+
+  function ring(progress, big, small, iconName, slot) {
+    const hue = slot && slot.course ? SGYR.courseNames.subjectForId(slot.course.id, slot.course.title) : null;
+    return h('div', { class: 'sgyr-sday__ring', style: '--p:' + (progress || 0).toFixed(3), 'data-sgyr-subject': hue, 'aria-hidden': 'true' },
+      iconName
+        ? h('span', { class: 'sgyr-sday__ring-icon' }, icon(iconName, { size: 22 }))
+        : h('span', { class: 'sgyr-sday__ring-num' }, big, h('small', null, small)));
   }
 
-  /**
-   * The school day as one slim bar across the page:
-   *   [ Now: icon · class · time left ]  [ the whole day, one segment per
-   *   period sized by its length, in each course's color; the current one
-   *   fills up ]  [ Up next · class · time ]  [ Day ]  [ schedule ]
-   * After school and on days off the bar shows the next school day.
-   */
-  const toMin = (hhmm) => { const [a, b] = String(hhmm).split(':').map(Number); return a * 60 + b; };
+  /** 47 → ['47', 'min'];  95 → ['1:35', 'hr']. */
+  function ringText(n) {
+    const m = Math.max(0, n);
+    return m < 60 ? [String(m), 'min'] : [Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'), 'hr'];
+  }
 
-  function segment(slot, state, progress) {
+  function heroBlock(ringEl, title, sub, foot, href) {
+    return h('div', { class: 'sgyr-sday__hero' },
+      ringEl,
+      h('div', { class: 'sgyr-sday__hero-text' },
+        href ? h('a', { class: 'sgyr-sday__title', href }, title) : h('span', { class: 'sgyr-sday__title' }, title),
+        sub ? h('span', { class: 'sgyr-sday__sub' }, sub) : null,
+        foot ? h('span', { class: 'sgyr-sday__foot' }, foot) : null));
+  }
+
+  function agendaRow(slot, state) {
     const S = SGYR.schedule;
     const name = courseName(slot) || slot.label;
-    const time = S.timeLabel(slot.start);
+    const kids = [
+      h('span', { class: 'sgyr-sday__time' }, S.timeLabel(slot.start).replace(/\s?[AP]M$/i, '')),
+      h('span', { class: 'sgyr-sday__name' }, name)
+    ];
     const attrs = {
-      class: 'sgyr-sday__seg is-' + state,
-      title: [name, slot.label, time + ' – ' + S.timeLabel(slot.end)].filter(Boolean).join(' · '),
-      'aria-label': name + ', ' + time + (state === 'now' ? ', now' : state === 'past' ? ', done' : ''),
-      style: 'flex-grow:' + Math.max(10, toMin(slot.end) - toMin(slot.start)) + (progress !== undefined ? ';--p:' + progress.toFixed(3) : ''),
+      class: 'sgyr-sday__row is-' + state + (slot.course ? '' : ' is-break'),
+      title: name + ' · ' + slot.label + ' · ' + S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end),
       'data-sgyr-subject': slot.course ? SGYR.courseNames.subjectForId(slot.course.id, slot.course.title) : null
     };
-    const body = h('span', { class: 'sgyr-sday__seg-body', 'aria-hidden': 'true' },
-      slot.course ? h('span', { class: 'sgyr-sday__seg-icon' }) : null,
-      h('span', { class: 'sgyr-sday__seg-text' },
-        h('span', { class: 'sgyr-sday__seg-name' }, name),
-        h('span', { class: 'sgyr-sday__seg-time' }, state === 'now' ? 'Now' : time)));
-    return slot.course ? h('a', Object.assign(attrs, { href: slot.course.url }), body) : h('span', attrs, body);
-  }
-
-  function nowBlock(iconEl, title, sub, href) {
-    const name = href ? h('a', { class: 'sgyr-sday__title', href }, title) : h('span', { class: 'sgyr-sday__title' }, title);
-    return h('div', { class: 'sgyr-sday__now' }, iconEl, h('div', { class: 'sgyr-sday__text' }, name, sub ? h('span', { class: 'sgyr-sday__sub' }, sub) : null));
-  }
-
-  function nextBlock(label, slot, fallback) {
-    const S = SGYR.schedule;
-    if (!slot) return fallback ? h('div', { class: 'sgyr-sday__next' }, h('span', { class: 'sgyr-sday__eyebrow' }, label), h('span', { class: 'sgyr-sday__next-name' }, fallback)) : null;
-    const name = courseName(slot) || slot.label;
-    return h('div', { class: 'sgyr-sday__next' },
-      h('span', { class: 'sgyr-sday__eyebrow' }, label),
-      h('span', { class: 'sgyr-sday__next-row' },
-        slot.course ? slotChip(slot) : null,
-        slot.course ? h('a', { class: 'sgyr-sday__next-name', href: slot.course.url }, name) : h('span', { class: 'sgyr-sday__next-name' }, name),
-        h('span', { class: 'sgyr-sday__next-time' }, S.timeLabel(slot.start))));
+    return h('li', null, slot.course ? h('a', Object.assign(attrs, { href: slot.course.url }), kids) : h('span', attrs, kids));
   }
 
   function renderNow() {
@@ -312,61 +302,59 @@
     const dateEl = document.getElementById('sgyr-dash-date');
     if (dateEl) dateEl.textContent = dateLine(now);
     const nameOf = (slot) => (slot ? courseName(slot) || slot.label : '');
-    const big = (slot, iconName) => (slot && slot.course
-      ? h('span', { class: 'sgyr-sday__icon' }, slotChip(slot))
-      : h('span', { class: 'sgyr-sday__icon is-plain' }, icon(iconName || 'clock', { size: 18 })));
-    let left = null;
-    let right = null;
-    let label = st.day ? 'Day ' + st.day : '';
+    const kindText = (kind) => (kind && kind !== 'regular' ? ' · ' + S.KIND_LABEL[kind] : '');
+    let left;
+    let heading = st.day ? 'Today · Day ' + st.day + kindText(st.kind) : '';
     let slots = st.slots || [];
     let stateOf = (slot) => slot.state;
     switch (st.state) {
-      case 'class':
-        left = nowBlock(big(st.now), nameOf(st.now), st.now.label + ' · ' + minutesText(S.minutesUntil(st.now.end, now)) + ' left', st.now.course ? st.now.course.url : null);
-        right = nextBlock('Up next', st.next, 'Last class today');
+      case 'class': {
+        const [big, small] = ringText(S.minutesUntil(st.now.end, now));
+        left = heroBlock(ring(S.progress(st.now, now), big, small, null, st.now), nameOf(st.now),
+          st.now.label + ' · ends ' + S.timeLabel(st.now.end),
+          st.next ? 'Next: ' + nameOf(st.next) : 'Last class today',
+          st.now.course ? st.now.course.url : null);
         stateOf = (slot) => (slot === st.next ? 'next' : slot.state);
         break;
+      }
       case 'before':
-      case 'passing':
-        left = nowBlock(big(st.next), nameOf(st.next), (st.state === 'before' ? 'First class' : 'Next') + ' · starts in ' + minutesText(S.minutesUntil(st.next.start, now)), st.next.course ? st.next.course.url : null);
-        right = nextBlock('After that', st.then, 'School’s out');
+      case 'passing': {
+        const [big, small] = ringText(S.minutesUntil(st.next.start, now));
+        left = heroBlock(ring(0, big, small, null, st.next), nameOf(st.next),
+          (st.state === 'before' ? 'First class' : st.next.label) + ' · starts ' + S.timeLabel(st.next.start),
+          st.then ? 'Then: ' + nameOf(st.then) : 'Last class today',
+          st.next.course ? st.next.course.url : null);
         stateOf = (slot) => (slot === st.next ? 'next' : slot.state);
         break;
+      }
       case 'setup':
-        left = nowBlock(big(null, 'clock'), 'No bell times yet', 'Add them to see your day here');
+        left = heroBlock(ring(0, '', '', 'clock'), 'No bell times yet', 'Add them to see your day here', null, null);
         slots = [];
         break;
       default: {
         const brk = SGYR.features ? SGYR.features.breakText(now) : '';
-        left = nowBlock(big(null, st.state === 'off' ? 'sun' : 'check'), st.state === 'off' ? 'No school today' : 'School’s out', brk || (st.state !== 'off' ? 'Done for today' : 'Enjoy the day off'));
+        const off = st.state === 'off';
+        left = heroBlock(ring(off ? 0 : 1, '', '', off ? 'sun' : 'check'), off ? 'No school today' : 'School’s out',
+          brk || (off ? 'Enjoy the day off' : 'Done for today'), null, null);
         slots = [];
+        heading = '';
         const nd = st.nextDay;
         if (nd) {
           const classes = S.classesOn(nd.day);
           slots = S.bellsFor(nd.date).map((b) => ({ id: b.id, label: S.PERIOD_LABEL(b.id), course: classes.get(b.id) || null, start: b.start, end: b.end }));
-          label = 'Day ' + nd.day;
-          right = nextBlock('Next school day', null, new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(nd.date));
+          heading = fmtWeekday.format(nd.date) + ' · Day ' + nd.day + kindText(S.kindOf(nd.date));
           stateOf = () => 'future';
         }
       }
     }
-    const track = slots.length
-      ? h('div', { class: 'sgyr-sday__track' },
-        h('div', { class: 'sgyr-sday__bar', role: 'list', 'aria-label': 'Periods' }, slots.map((slot) => {
-          const state = stateOf(slot);
-          const seg = segment(slot, state, state === 'now' ? S.progress(slot, now) : undefined);
-          seg.setAttribute('role', 'listitem');
-          return seg;
-        })))
-      : null;
-    nowStrip.replaceChildren(...[
-      left,
-      track,
-      right,
-      h('div', { class: 'sgyr-sday__meta' },
-        label ? h('span', { class: 'sgyr-sday__label' }, label) : null,
-        h('button', { type: 'button', class: 'sgyr-sday__link', 'aria-label': 'School schedule', title: 'School schedule', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 15 })))
-    ].filter(Boolean));
+    const scheduleBtn = h('button', { type: 'button', class: 'sgyr-sday__link', 'aria-label': 'School schedule', title: 'School schedule', on: { click: () => SGYR.scheduleUI && SGYR.scheduleUI.open() } }, icon('clock', { size: 15 }));
+    const plan = h('div', { class: 'sgyr-sday__plan' },
+      h('div', { class: 'sgyr-sday__plan-head' }, h('span', { class: 'sgyr-sday__heading' }, heading || 'Schedule'), scheduleBtn),
+      slots.length
+        ? h('ol', { class: 'sgyr-sday__list', 'aria-label': 'Periods', style: '--rows:' + Math.ceil(slots.length / (slots.length > 6 ? 2 : 1)) }, slots.map((slot) => agendaRow(slot, stateOf(slot))))
+        : h('p', { class: 'sgyr-sday__empty' }, st.state === 'setup' ? 'Open the schedule to add bell times.' : 'Nothing scheduled.'));
+    nowStrip.classList.toggle('is-class', st.state === 'class');
+    nowStrip.replaceChildren(left, plan);
   }
 
   function startNow() {
