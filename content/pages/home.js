@@ -809,8 +809,14 @@
     SGYR.settingsStore.kv.get(SEEN_KEY, 0).then((seen) => {
       if (!list.isConnected) return;
       feedSeen = Number(seen) || 0;
+      // From the new-posts pop-out (content/features.js): show just the new ones.
+      if (location.hash === '#sgyr-new') {
+        feedFilter = 'new';
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
       const run = () => {
         for (const li of postsOf(list)) SGYR.safe('feed post', () => decoratePost(li));
+        if (feedFilter === 'new' && !postsOf(list).some((li) => li.hasAttribute('data-sgyr-new'))) feedFilter = 'all';
         applyFeedFilter(list);
         paintFeedBar(list);
       };

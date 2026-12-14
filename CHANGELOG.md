@@ -5,6 +5,20 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Recent Activity alerts
+
+A pop-out when teachers or groups post something new.
+
+## 2026-12-13 — 1.0.122 · New post alerts
+
+### Added
+- **A pop-out for new posts in Recent Activity**, e.g. "New post · Pre-Calc Hon" with who posted and the first line, or "3 new posts in Recent Activity".
+  - **Clicking it** opens Home showing just the new posts. If you're already on Home, the page reloads with them.
+  - **Checks** run about every 4 minutes and when you come back to a tab. All open tabs share one check, and the same posts never alert twice.
+  - **Seen posts:** posts you've already seen on Home don't count.
+  - **Turning it off:** use the "New posts in Recent Activity" switch in All settings, quick settings or Minimal's View menu. It's also off in Minimal mode and when pop-outs are off.
+- **Developer → Health** lists the Recent Activity feed.
+
 # Developer mode & Home polish
 
 Developer mode rebuilt around a time override that actually works, a redesigned school-day card on Home, and fixes found reviewing the feature pack.

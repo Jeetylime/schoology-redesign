@@ -198,6 +198,7 @@
     const minimal = SGYR.minimal && SGYR.minimal();
     return [
       minimal ? null : segRow('popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']], 'The small messages beside your avatar.', 'island toast notifications popup'),
+      minimal ? null : switchRow('feedAlerts', 'New posts in Recent Activity', 'A pop-out when teachers or groups post something you haven’t seen on Home yet. Click it to see just the new posts.', 'recent activity feed posts updates announcements notification alert'),
       switchRow('notesButton', 'Quick Notes button', 'Floating button, bottom right. Notes are also in the profile menu and Alt+Shift+N.', 'fab notes'),
       switchRow('tabTimer', 'Class timer in the tab title', 'During class the tab shows “12m · Chemistry”, so you can see it from any other tab.', 'tab title timer countdown class minutes left'),
       switchRow('toolbarBadge', 'Badge on the toolbar button', 'The extension’s button shows how much is due today or overdue. Desktop reminders are in that button’s menu (they need permission to show notifications).', 'toolbar badge count icon reminders notifications desktop alert')

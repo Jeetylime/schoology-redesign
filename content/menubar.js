@@ -157,6 +157,7 @@
       { label: 'Full-Width Course Pages', checked: !!s.wideCourses, run: () => save({ wideCourses: !s.wideCourses }) },
       { label: 'Instant Pages', checked: !!s.instantPages, run: () => save({ instantPages: !s.instantPages }) },
       { label: 'Class Timer in Tab', checked: s.tabTimer !== false, run: () => save({ tabTimer: s.tabTimer === false }) },
+      { label: 'New Post Alerts', checked: s.feedAlerts !== false, run: () => save({ feedAlerts: s.feedAlerts === false }) },
       sep,
       { label: 'Focus Mode', checked: !!(SGYR.features && SGYR.features.isFocus()), shortcut: combo('focus'), run: () => SGYR.features && SGYR.features.toggleFocus() }
     ];

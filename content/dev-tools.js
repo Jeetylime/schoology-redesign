@@ -39,7 +39,7 @@
 
   const READ_LABEL = {
     grades: 'Grade Report', notifications: 'Notifications feed', messages: 'Messages feed',
-    upcoming: 'Upcoming events', todo: 'To-Do list (Home)', courses: 'My Courses', materials: 'Course materials'
+    upcoming: 'Upcoming events', recentActivity: 'Recent Activity', todo: 'To-Do list (Home)', courses: 'My Courses', materials: 'Course materials'
   };
 
   // run(event, button): the button is passed along because event.currentTarget

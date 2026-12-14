@@ -77,6 +77,8 @@
     // toolbar badge, and optional desktop reminders (the popup asks for the
     // alarms / notifications permissions when these are turned on).
     tabTimer: { type: 'boolean', default: true },
+    // A pop-out when Recent Activity has posts you haven't seen on Home.
+    feedAlerts: { type: 'boolean', default: true },
     toolbarBadge: { type: 'boolean', default: true },
     reminders: { type: 'boolean', default: false },
     reminderTime: { type: 'enum', values: ['15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'], default: '20:00' },

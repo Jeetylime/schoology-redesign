@@ -340,6 +340,70 @@
     }
   }
 
+  /* New posts in Recent Activity ------------------------------------------------------------ */
+
+  // Home records the newest post you've seen (kv sgyrFeedSeen, content/pages/home.js).
+  // Every few minutes (one check shared by all tabs) Schoology's feed is read,
+  // and posts newer than that and than the last alert get one pop-out, which
+  // opens Home showing just the new posts.
+  const FEED_SEEN_KEY = 'sgyrFeedSeen';
+  const FEED_ALERT_KEY = 'sgyrFeedAlert'; // { at: last check, ts: newest post announced }
+  const FEED_GAP = 4 * 60 * 1000;
+
+  function feedPosts(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return Array.from(doc.querySelectorAll('ul.s-edge-feed > li[timestamp]')).map((li) => {
+      const inner = li.querySelector('.update-sentence-inner');
+      const pick = (sel) => { const el = inner && inner.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
+      return {
+        ts: Number(li.getAttribute('timestamp')) || 0,
+        author: pick(':scope > .long-username'),
+        realm: pick(':scope > span[class*="arrow-right"] + a'),
+        text: pick('.update-body')
+      };
+    }).filter((p) => p.ts);
+  }
+
+  /** Newest post already on screen (Home's own feed), or 0. */
+  function shownFeedTs() {
+    const list = document.querySelector('ul.s-edge-feed');
+    if (!list) return 0;
+    return Math.max(0, ...Array.from(list.querySelectorAll(':scope > li[timestamp]'), (li) => Number(li.getAttribute('timestamp')) || 0));
+  }
+
+  async function checkFeed() {
+    const s = SGYR.state.settings;
+    if (!SGYR.island || SGYR.minimal() || !s || s.feedAlerts === false || s.popouts === 'off') return;
+    const kv = SGYR.settingsStore.kv;
+    const [seen, saved] = await Promise.all([kv.get(FEED_SEEN_KEY, 0).catch(() => 0), kv.get(FEED_ALERT_KEY, null).catch(() => null)]);
+    const last = saved && typeof saved === 'object' ? saved : { at: 0, ts: 0 };
+    if (Date.now() - (Number(last.at) || 0) < FEED_GAP) return;
+    // Claim this round first so other open tabs skip it.
+    await kv.set(FEED_ALERT_KEY, { at: Date.now(), ts: Number(last.ts) || 0 }).catch(() => {});
+    const response = await fetch('/home/feed?page=0', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!response.ok) return;
+    const data = await response.json().catch(() => null);
+    const posts = feedPosts((data && data.output) || '');
+    if (SGYR.reads) SGYR.reads.note('recentActivity', posts.length > 0 || /s-edge-feed/.test((data && data.output) || ''), posts.length);
+    if (!posts.length) return;
+    const newest = Math.max(...posts.map((p) => p.ts));
+    const floor = Math.max(Number(seen) || 0, Number(last.ts) || 0, shownFeedTs());
+    await kv.set(FEED_ALERT_KEY, { at: Date.now(), ts: Math.max(newest, Number(last.ts) || 0) }).catch(() => {});
+    if (!floor) return; // first check ever: just remember where the feed is
+    const fresh = posts.filter((p) => p.ts > floor).sort((a, b) => b.ts - a.ts);
+    if (!fresh.length) return;
+    const first = fresh[0];
+    const where = first.realm ? SGYR.courseNames.simplify(first.realm).name || first.realm : '';
+    const onHome = (SGYR.state.page || {}).type === 'home';
+    pop({
+      id: 'feed-new', icon: 'inbox', tone: 'blue', priority: 2, duration: 7500,
+      text: fresh.length === 1 ? 'New post' + (where ? ' · ' + where : '') : fresh.length + ' new posts in Recent Activity',
+      sub: fresh.length === 1 ? [first.author, first.text].filter(Boolean).join(': ') : 'Latest: ' + [first.author, where].filter(Boolean).join(' in '),
+      // On Home they aren't in the list yet: reload it, showing just the new ones.
+      run: () => { if (onHome) { location.hash = 'sgyr-new'; location.reload(); } else location.href = '/home#sgyr-new'; }
+    });
+  }
+
   /* Toolbar badge summary (background/service-worker.js reads it) ------------------- */
 
   const BADGE_KEY = 'sgyrBadgeSummary';
@@ -967,6 +1031,7 @@
 
   let tick = 0;
   let studyTick = 0;
+  let feedTick = 0;
 
   function startGlobal() {
     ready().then(() => {
@@ -977,6 +1042,9 @@
       clearInterval(studyTick);
       studyTick = setInterval(() => { if (!document.hidden) checkStudyHall().catch(() => {}); }, 60 * 1000);
       setTimeout(() => { checkPopouts().catch(() => {}); writeSummary().catch(() => {}); }, 2600);
+      setTimeout(() => checkFeed().catch(() => {}), 4000);
+      feedTick = setInterval(() => { if (!document.hidden) checkFeed().catch(() => {}); }, 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkFeed().catch(() => {}); }, { signal: SGYR.session.signal });
       clearInterval(tick);
       tick = setInterval(() => {
         if (document.hidden) return;
@@ -988,6 +1056,7 @@
 
   function stopGlobal() {
     clearInterval(tick);
+    clearInterval(feedTick);
     clearInterval(studyTick);
     if (studyCard) { studyCard.remove(); studyCard = null; }
     closeStudyHall();
