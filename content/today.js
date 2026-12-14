@@ -22,6 +22,8 @@
  */
 (() => {
   'use strict';
+  /** Stops a SGYR.ticker job (or nothing); always returns 0. */
+  const stopTick = (stop) => { if (typeof stop === 'function') stop(); return 0; };
 
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.today) return;
@@ -760,16 +762,16 @@
       if (focus) focus.focus({ preventScroll: true });
     }
     // Time-based widgets refresh while open.
-    clearInterval(tick);
-    tick = setInterval(() => {
-      if (document.hidden || !root || editing || gallery) return;
+    tick = stopTick(tick);
+    tick = SGYR.ticker.every((SGYR.lite() ? 60 : 30) * 1000, () => {
+      if (!root || editing || gallery) return;
       for (const w of layout) {
         if (!WIDGETS[w.type] || !WIDGETS[w.type].live) continue;
         const tile = grid.querySelector('[data-id="' + w.id + '"] .sgyr-tw__body');
         if (tile && !tile.contains(document.activeElement)) paint(w, tile);
       }
       renderHead();
-    }, (SGYR.lite() ? 60 : 30) * 1000);
+    });
     if (button) button.setAttribute('aria-expanded', 'true');
   }
 
@@ -777,7 +779,7 @@
     if (!root) return;
     // Classic Home for the rest of this session (the Today button brings it back).
     if (homeMode) { try { sessionStorage.setItem('sgyrTodayClassic', '1'); } catch (err) { /* blocked */ } }
-    clearInterval(tick);
+    tick = stopTick(tick);
     const el = root;
     root = null;
     grid = null;
@@ -885,8 +887,7 @@
 
   function clearInline() {
     if (!root) return;
-    clearInterval(tick);
-    tick = 0;
+    tick = stopTick(tick);
     root.remove();
     root = null;
     grid = null;
@@ -916,8 +917,7 @@
     placeTimer = 0;
     clearTimeout(openTimer);
     openTimer = 0;
-    clearInterval(tick);
-    tick = 0;
+    tick = stopTick(tick);
     if (root) root.remove();
     root = null;
     grid = null;

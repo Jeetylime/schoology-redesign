@@ -179,6 +179,7 @@
       const entry = {};
       if (pref.hidden === true) entry.hidden = true;
       if (typeof pref.period === 'string' && pref.period.trim()) entry.period = pref.period.trim().slice(0, 60);
+      if (typeof pref.short === 'string' && pref.short.trim()) entry.short = pref.short.trim().slice(0, 24);
       if (Object.keys(entry).length) out[id] = entry;
     }
     return out;

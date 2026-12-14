@@ -17,6 +17,8 @@
  */
 (() => {
   'use strict';
+  /** Stops a SGYR.ticker job (or nothing); always returns 0. */
+  const stopTick = (stop) => { if (typeof stop === 'function') stop(); return 0; };
 
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.topbar) return;
@@ -133,14 +135,12 @@
     window.addEventListener('resize', schedulePlace, { signal: SGYR.session.signal });
     // Glance info: now, every minute, and whenever the tab comes back.
     SGYR.session.onCleanup(SGYR.idle(refresh, 1500));
-    timer = setInterval(refresh, 60 * 1000);
+    timer = SGYR.ticker.every(60 * 1000, refresh);
     SGYR.clock.onChange(refresh);
-    document.addEventListener('visibilitychange', refresh, { signal: SGYR.session.signal });
   }
 
   function stop() {
-    clearInterval(timer);
-    timer = 0;
+    timer = stopTick(timer);
     dueChip = null;
     cancelAnimationFrame(raf);
     raf = 0;

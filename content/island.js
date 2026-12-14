@@ -20,6 +20,8 @@
  */
 (() => {
   'use strict';
+  /** Stops a SGYR.ticker job (or nothing); always returns 0. */
+  const stopTick = (stop) => { if (typeof stop === 'function') stop(); return 0; };
 
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.island) return;
@@ -455,11 +457,11 @@
       psUnsub = SGYR.powerschool.onChange(checkPsGrades);
       ready.then(() => SGYR.powerschool.load().then(checkPsGrades).catch(() => {}));
     }
-    tick = setInterval(() => { if (!document.hidden) ready.then(run); }, (SGYR.lite() ? 60 : 30) * 1000);
+    tick = SGYR.ticker.every((SGYR.lite() ? 60 : 30) * 1000, () => ready.then(run));
   }
 
   function stop() {
-    clearInterval(tick);
+    tick = stopTick(tick);
     clearTimeout(hideTimer);
     clearTimeout(gradeTimer);
     if (psUnsub) { psUnsub(); psUnsub = null; }

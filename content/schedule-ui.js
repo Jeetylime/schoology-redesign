@@ -39,7 +39,7 @@
     // What's happening now: the class and time left, or the next class.
     try {
       const st = S.status(now);
-      const name = (slot) => (slot.course ? SGYR.courseNames.simplify(slot.course.title || slot.course.name || '').name : '') || slot.label;
+      const name = (slot) => (slot.course ? SGYR.courseNames.short(slot.course.title || slot.course.name || '', slot.course.id) : '') || slot.label;
       if (st.state === 'class' && st.now) {
         const left = S.minutesUntil(st.now.end, now);
         text += ' · ' + name(st.now) + ' · ' + (left <= 1 ? 'ending' : left + ' min left');
@@ -107,12 +107,10 @@
     if (navList) resizeObserver.observe(navList);
     window.addEventListener('resize', schedulePlace, { signal: SGYR.session.signal });
     // The date can change while a tab stays open.
-    const timer = setInterval(() => { if (!document.hidden) renderBadge(); }, 60 * 1000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) renderBadge();
-    }, { signal: SGYR.session.signal });
+    const stopTimer = SGYR.ticker.every(60 * 1000, renderBadge);
+    SGYR.clock.onChange(renderBadge);
     SGYR.session.onCleanup(() => {
-      clearInterval(timer);
+      stopTimer();
       cancelAnimationFrame(badgeRaf);
       badgeRaf = 0;
       lastLeft = '';

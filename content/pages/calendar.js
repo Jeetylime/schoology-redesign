@@ -298,9 +298,10 @@
 
   function eventInfo(ev) {
     const titleEl = ev.querySelector('.fc-event-title');
-    let title = '';
-    if (titleEl) for (const n of titleEl.childNodes) if (n.nodeType === 3) title += n.textContent;
-    title = title.replace(/\s+/g, ' ').trim() || (titleEl ? titleEl.textContent.trim().split('\n')[0] : '');
+    // The visible title is a bare text node, in the title or in its .infotip
+    // (whose hidden preview holds the type and course: not part of the title).
+    const own = (el) => (el ? Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('') : '');
+    const title = (own(titleEl) || own(titleEl && titleEl.querySelector(':scope > .infotip'))).replace(/\s+/g, ' ').trim();
     const realm = ev.querySelector('.realm-title-course, .realm-title-group');
     const course = realm ? SGYR.courseNames.simplify(realm.textContent.split(':')[0].trim()).name : '';
     const link = Array.from(ev.querySelectorAll('.calendar-preview a[href]')).map((a) => a.getAttribute('href')).find((u) => /^\/(assignment|event|discussion|page|assessment)\//.test(u || '')) || '';
@@ -358,9 +359,10 @@
       clearTimeout(cardTimer);
       cardTimer = setTimeout(() => { if (card && !card.matches(':hover')) hideCard(); }, 250);
     };
-    root.addEventListener('mouseover', over);
-    root.addEventListener('mouseout', out);
-    extraStops.push(() => { root.removeEventListener('mouseover', over); root.removeEventListener('mouseout', out); delete root.dataset.sgyrCardBound; hideCard(); });
+    // Capture phase: FullCalendar's own event handlers stop these from bubbling.
+    root.addEventListener('mouseover', over, true);
+    root.addEventListener('mouseout', out, true);
+    extraStops.push(() => { root.removeEventListener('mouseover', over, true); root.removeEventListener('mouseout', out, true); delete root.dataset.sgyrCardBound; hideCard(); });
   }
 
   /** Agenda: the next 14 days as a list (To-Do, events, Day numbers). */
@@ -377,7 +379,7 @@
     const fmtDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     const fmtTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
     const f = F();
-    const start = new Date();
+    const start = SGYR.clock.now();
     const days = [];
     for (let i = 0; i < 14; i += 1) {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 12);
@@ -385,7 +387,8 @@
       const due = dueItems.filter((x) => x.due && S && S.ymd(x.due) === key && !(f && f.isSnoozed(x.url)));
       const evs = events.filter((e) => { const p = new Date(e.date); return !Number.isNaN(p.getTime()) && S && S.ymd(p) === key; });
       const info = S ? S.describeDate(d) : null;
-      if (!due.length && !evs.length && (d.getDay() === 0 || d.getDay() === 6)) continue;
+      // Empty days are left out, except today and tomorrow.
+      if (!due.length && !evs.length && i > 1) continue;
       days.push(h('section', { class: 'sgyr-agenda__day' + (i === 0 ? ' is-today' : '') },
         h('h3', { class: 'sgyr-agenda__date' }, i === 0 ? 'Today · ' + fmtDay.format(d) : i === 1 ? 'Tomorrow · ' + fmtDay.format(d) : fmtDay.format(d),
           info && info.kind === 'school' ? h('span', { class: 'sgyr-plan__badge' }, 'Day ' + info.day) : info && info.kind === 'off' ? h('span', { class: 'sgyr-plan__badge is-off' }, info.reason) : null),
@@ -401,7 +404,8 @@
     }
     agenda = owned(h('div', { class: 'sgyr-agenda', role: 'region', 'aria-label': 'Agenda, next 14 days' },
       h('p', { class: 'sgyr-agenda__note' }, 'Your To-Do list and upcoming events for the next two weeks. Use Month, Week or Day for everything on the calendar.'),
-      days));
+      days,
+      days.length <= 2 && days.every((d) => d.querySelector('.sgyr-agenda__empty')) ? h('p', { class: 'sgyr-agenda__empty' }, 'Nothing else in the next two weeks.') : null));
     const content = root.querySelector('.fc-content');
     if (content) content.before(agenda);
   }

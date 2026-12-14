@@ -5,6 +5,41 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Short names, tests & polish
+
+A live test of every page after the feature pack, with the fixes it found. Also short course names, one shared timer and an automated test suite.
+
+## 2026-12-13 — 1.0.123 · Short names, fixes from a live test, tests
+
+### Added
+- **Short course names** where space is tight: your day on Home, the week planner, the tab timer, the top-bar chip and the toolbar popup.
+  - **Automatic:** long names get short, e.g. "Organic Chemistry & Forensics" → "Organic Chem", "US History: 20th Century" → "US History", "Computer Science A" → "Comp Sci A".
+  - **Your own:** set one in the new "Short name" field in Customize courses.
+- **Developer → Pop-outs → "Test the new-post alert"** reads your real feed and shows the alert as if your two newest posts were new. Nothing is marked as seen.
+- **Automated tests** (`dev/tests/`) for course names, settings, safe links, the pretend clock, the school schedule and feed reading.
+  - Run `node dev/tests/run.js`, or open `dev/tests/index.html` in a browser for the two tests that need one.
+
+### Changed
+- **One shared timer** replaces about a dozen separate ones.
+  - It ticks every 15 seconds on the clock, so countdowns change right on the minute.
+  - Background tabs pause everything except the tab-title timer, and catch up when you come back.
+
+### Fixed
+- **What's due rows on Home** no longer leave a blank strip under each assignment. Add time and Snooze sit on the course line, and Add time shows its text instead of dots.
+- **The calendar hover card** never appeared, because Schoology's calendar swallowed the mouse events. It now shows, in place of Schoology's gray tooltip.
+- **Course pages** hide Schoology's "Upcoming" list when it only repeats "Due in this class".
+- **Assignment pages:**
+  - "Add to menu" sits next to "Copy link".
+  - "Add to calendar" is a proper button.
+- **Grades:** the history line is neutral grey, with the change in its tooltip, so it can't contradict the quarter-change chip beside it.
+- **Calendar Agenda** leaves out empty days.
+- **Messages:**
+  - The select-all checkbox no longer overlaps New Message.
+  - The filter box is a compact pill.
+- **The pretend clock** now also moves the greeting and the top-bar Day chip, and the countdown ring takes the course's color.
+- **Priorities:** "Start" on work missing in PowerSchool opens that class instead of the Grades page.
+- **Link safety:** links like `//other-site.com/…` were allowed through; only ones back to Schoology are now. The new tests caught this.
+
 # Recent Activity alerts
 
 A pop-out when teachers or groups post something new.

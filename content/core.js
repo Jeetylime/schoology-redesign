@@ -65,6 +65,8 @@
     if (/^[/?#](?![/\\])/.test(u)) return u;
     try {
       const parsed = new URL(u, location.href);
+      // "//host/…" borrows this page's protocol: only allowed back to this site.
+      if (/^[/\\]{2}/.test(u) && parsed.origin !== location.origin) return '';
       return /^(https?|blob):$/.test(parsed.protocol) ? u : '';
     } catch (err) {
       return '';
@@ -420,6 +422,53 @@
     }
   });
   if (clockOffset) document.documentElement.setAttribute('data-sgyr-pretend', '');
+
+  /**
+   * One shared timer for everything that repeats (the school-day card, tab
+   * timer, top-bar chip, pop-out checks…), instead of a setInterval each.
+   * It ticks every 15 s on the wall clock (:00, :15, :30, :45), so minute
+   * countdowns change on the minute. While the tab is hidden only jobs
+   * marked { background: true } run (the tab-title timer); when it shows
+   * again, every job that came due runs at once.
+   *   const stop = SGYR.ticker.every(30000, fn, { background: false });
+   */
+  const TICK = 15000;
+  const jobs = new Set();
+  let tickTimer = 0;
+
+  function runJobs(force) {
+    const now = Date.now();
+    for (const job of Array.from(jobs)) {
+      if (!jobs.has(job)) continue;
+      if (document.hidden && !job.background) continue;
+      if (!force && now - job.last < job.ms - 1000) continue;
+      job.last = now;
+      SGYR.safe('tick', job.fn);
+    }
+  }
+
+  function armTicker() {
+    clearTimeout(tickTimer);
+    if (!jobs.size) { tickTimer = 0; return; }
+    tickTimer = setTimeout(() => { runJobs(false); armTicker(); }, TICK - (Date.now() % TICK) + 20);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !jobs.size) return;
+    const now = Date.now();
+    for (const job of jobs) if (!job.background && now - job.last >= job.ms - 1000) { job.last = now; SGYR.safe('tick', job.fn); }
+  });
+
+  SGYR.ticker = Object.freeze({
+    /** Run fn about every ms (rounded to 15 s ticks). Returns stop(). */
+    every(ms, fn, opts) {
+      const job = { ms: Math.max(TICK, ms), fn, last: Date.now(), background: !!(opts && opts.background) };
+      jobs.add(job);
+      if (!tickTimer) armTicker();
+      return () => { jobs.delete(job); if (!jobs.size) armTicker(); };
+    },
+    get count() { return jobs.size; }
+  });
 
   function startOfDay(date) {
     const d = new Date(date.getTime());

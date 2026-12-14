@@ -28,11 +28,12 @@ html.sgyr .sgyr-test-tag.is-big { font-size: 12px; line-height: 24px; padding: 0
 /* Home: What's due rows -------------------------------------------------------- */
 html.sgyr .sgyr-task.is-test .sgyr-task__icon { background: var(--sgyr-danger-soft); color: var(--sgyr-danger); }
 
+/* On the course · type line, so they add no height; shown on hover. */
 html.sgyr .sgyr-task__tools {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
+  margin-left: 4px;
   opacity: 0;
   transition: opacity 0.15s ease;
 }
@@ -52,7 +53,10 @@ html.sgyr .sgyr-task__snooze {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  box-sizing: border-box;
   height: 22px;
+  min-height: 0 !important;
+  margin: 0;
   padding: 0 8px;
   border: 1px solid var(--sgyr-border);
   border-radius: 999px;
@@ -290,11 +294,10 @@ html.sgyr .sgyr-new-dot {
 }
 
 /* Materials and assignments: Add to menu, status, calendar --------------------------------- */
-html.sgyr .sgyr-pin-btn { min-height: 28px; margin-left: 8px; padding: 0 10px; font-size: 12px; }
 html.sgyr .sgyr-pin-btn[aria-pressed="true"] { border-color: var(--sgyr-accent); color: var(--sgyr-accent-soft-text); }
 
 html.sgyr .sgyr-assign-extras { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 8px; vertical-align: middle; }
-html.sgyr .sgyr-assign-ics { min-height: 28px; padding: 0 10px; font-size: 12px; }
+html.sgyr .sgyr-assign-ics { margin-left: 4px; }
 
 html.sgyr .sgyr-status-tag {
   padding: 2px 9px;
@@ -310,14 +313,17 @@ html.sgyr .sgyr-status-tag.is-late { background: var(--sgyr-warning-soft); color
 html.sgyr .sgyr-status-tag.is-collected,
 html.sgyr .sgyr-status-tag.is-score { background: var(--sgyr-success-soft); color: var(--sgyr-success); }
 
-/* Messages page filter. */
+/* Messages page filter (beats the page-wide form-control rule in base.css). */
+html.sgyr #body #main-content-wrapper input.sgyr-msg-filter,
 html.sgyr .sgyr-msg-filter {
-  flex: 1;
+  box-sizing: border-box;
+  flex: 0 1 300px;
   min-width: 180px;
   max-width: 320px;
   height: 34px;
+  min-height: 0;
   margin-left: auto;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid var(--sgyr-control-border, var(--sgyr-border));
   border-radius: 999px;
   background: var(--sgyr-surface);
@@ -380,10 +386,9 @@ html.sgyr .sgyr-gatt {
 }
 
 html.sgyr svg.sgyr-gspark { width: 56px; height: 16px; overflow: visible; }
-html.sgyr svg.sgyr-gspark polyline { fill: none; stroke: var(--sgyr-success); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-html.sgyr svg.sgyr-gspark circle { fill: var(--sgyr-success); }
-html.sgyr svg.sgyr-gspark.is-down polyline { stroke: var(--sgyr-danger); }
-html.sgyr svg.sgyr-gspark.is-down circle { fill: var(--sgyr-danger); }
+/* Neutral: the green/red change chip beside it compares quarters, which can disagree. */
+html.sgyr svg.sgyr-gspark polyline { fill: none; stroke: var(--sgyr-text-muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+html.sgyr svg.sgyr-gspark circle { fill: var(--sgyr-text); }
 
 html.sgyr .sgyr-gmeter.has-goal { overflow: visible; }
 html.sgyr .sgyr-gmeter.has-goal::before {
@@ -514,6 +519,9 @@ html.sgyr #fcalendar td[data-sgyr-heat="1"] { --sgyr-heat-color: color-mix(in sr
 html.sgyr #fcalendar td[data-sgyr-heat="2"] { --sgyr-heat-color: color-mix(in srgb, var(--sgyr-warning) 70%, transparent); }
 html.sgyr #fcalendar td[data-sgyr-heat="3"] { --sgyr-heat-color: var(--sgyr-danger); }
 html.sgyr #fcalendar td.fc-today[data-sgyr-heat] { box-shadow: inset 0 0 0 2px var(--sgyr-accent), inset 0 -5px 0 var(--sgyr-heat-color); }
+
+/* Our card replaces Schoology's gray event tooltip (not in Minimal, which has no card). */
+html.sgyr:not([data-sgyr-perf="minimal"]) .tipsy:has(.calendar-preview) { display: none !important; }
 
 html.sgyr .sgyr-calcard {
   position: absolute;

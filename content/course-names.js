@@ -199,6 +199,60 @@
   }
 
   /** Display pieces for a course title + Schoology section string. */
+  /*
+   * Short names for tight spots (the day card, week planner, tab title,
+   * top-bar chip): your own from Customize courses, else an automatic one
+   * for names longer than SHORT_MAX: drop the part after a colon, then an
+   * "& …" tail, then abbreviate common words.
+   *   "Organic Chemistry & Forensics" → "Organic Chem"
+   *   "US History: 20th Century"      → "US History"
+   *   "Computer Science A"            → "Comp Sci A"
+   */
+  const SHORT_MAX = 16;
+  const SHORTEN = [
+    [/\bComputer Science\b/g, 'Comp Sci'],
+    [/\bChemistry\b/g, 'Chem'],
+    [/\bBiology\b/g, 'Bio'],
+    [/\bPre-Calculus\b/g, 'Pre-Calc'],
+    [/\bCalculus\b/g, 'Calc'],
+    [/\bMathematics\b/g, 'Math'],
+    [/\bStatistics\b/g, 'Stats'],
+    [/\bGovernment\b/g, 'Gov'],
+    [/\bPsychology\b/g, 'Psych'],
+    [/\bLiterature\b/g, 'Lit'],
+    [/\bEnvironmental\b/g, 'Env'],
+    [/\bRecreational\b/g, 'Rec'],
+    [/\bIntroduction to\b/gi, 'Intro'],
+    [/\bAdvanced\b/g, 'Adv'],
+    [/\bPhysical Education\b/g, 'Phys Ed'],
+    [/\bInternational\b/g, 'Intl'],
+    [/\bTechnology\b/g, 'Tech'],
+    [/\bEngineering\b/g, 'Eng'],
+    [/\bLanguage\b/g, 'Lang'],
+    [/\bComposition\b/g, 'Comp'],
+    [/\bEconomics\b/g, 'Econ'],
+    [/\bAnatomy & Physiology\b/g, 'Anatomy']
+  ];
+  const shortCache = new Map();
+
+  function autoShort(name) {
+    if (shortCache.has(name)) return shortCache.get(name);
+    let s = name;
+    if (s.length > SHORT_MAX) s = s.replace(/\s*:.*$/, '') || s;
+    if (s.length > SHORT_MAX) s = s.replace(/\s+&\s+.*$/, '') || s;
+    if (s.length > SHORT_MAX) for (const [re, to] of SHORTEN) s = s.replace(re, to);
+    s = s.replace(/\s{2,}/g, ' ').trim() || name;
+    shortCache.set(name, s);
+    return s;
+  }
+
+  /** The short name for a course title (and id, for your own short name). */
+  function short(title, id) {
+    const custom = overrideFor(id);
+    if (custom && custom.short) return custom.short;
+    return autoShort(simplify(title).name);
+  }
+
   function display(title, section, id) {
     const s = simplify(title);
     const when = schedule(section, id);
@@ -359,5 +413,5 @@
     return { course: simplify(title).name, rest: m[2] };
   }
 
-  SGYR.courseNames = Object.freeze({ SCHEDULE, meetings, simplify, period, schedule, display, isHidden, sortCourses, label, subjectOf, assignSubjects, findCourse, subjectForId, splitCoursePrefix });
+  SGYR.courseNames = Object.freeze({ SCHEDULE, meetings, simplify, period, schedule, display, isHidden, sortCourses, label, subjectOf, assignSubjects, findCourse, subjectForId, splitCoursePrefix, short, autoShort, SHORT_MAX });
 })();

@@ -66,6 +66,24 @@
       save(course.id, { period: period.value.trim() }, period.value.trim() ? 'Period label saved for ' + shown.name + '.' : 'Automatic period restored for ' + shown.name + '.');
     }, { signal: SGYR.session.signal });
 
+    // Short name for tight spots (day card, planner, tab title); empty = automatic.
+    const shortId = 'sgyr-ce-short-' + course.id;
+    const autoShort = SGYR.courseNames.autoShort(shown.name);
+    const shortField = h('input', {
+      type: 'text',
+      id: shortId,
+      class: 'sgyr-ce__period sgyr-ce__short',
+      placeholder: autoShort === shown.name ? 'Short name' : 'Auto: ' + autoShort,
+      maxlength: '24',
+      autocomplete: 'off',
+      'aria-describedby': 'sgyr-ce-short-hint'
+    });
+    shortField.value = (prefs()[course.id] && prefs()[course.id].short) || '';
+    shortField.addEventListener('change', () => {
+      const v = shortField.value.trim();
+      save(course.id, { short: v }, v ? 'Short name saved for ' + shown.name + '.' : 'Automatic short name restored for ' + shown.name + '.');
+    }, { signal: SGYR.session.signal });
+
     return h('li', { class: 'sgyr-ce__row' + (visible ? '' : ' is-hidden'), dataset: { id: course.id } },
       h('label', { class: 'sgyr-ce__show', for: switchId },
         toggle,
@@ -76,6 +94,8 @@
           shown.name,
           copy ? h('span', { class: 'sgyr-ce__copy' }, 'Copy ' + copy) : null),
         h('span', { class: 'sgyr-ce__meta' }, [shown.meta, course.section ? 'Schoology: ' + course.section : ''].filter(Boolean).join(' · '))),
+      h('label', { class: 'sgyr-visually-hidden', for: shortId }, 'Short name for ' + shown.name),
+      shortField,
       h('label', { class: 'sgyr-visually-hidden', for: periodId }, 'Period label for ' + shown.name),
       period);
   }
@@ -138,7 +158,8 @@
         h('h2', { id: 'sgyr-ce-title', class: 'sgyr-ce__title' }, 'Customize courses'),
         h('button', { type: 'button', class: 'sgyr-icon-button', 'aria-label': 'Close', on: { click: () => close() } }, icon('close', { size: 18 }))),
       h('p', { id: 'sgyr-ce-desc', class: 'sgyr-ce__desc' },
-        'Turn a course off to hide it from the Courses menu and your course lists (search still finds it). Type a period to replace the automatic one.'),
+        'Turn a course off to hide it from the Courses menu and your course lists (search still finds it). A short name is used where space is tight, like your day on Home and the tab timer. Type a period to replace the automatic one.'),
+      h('p', { id: 'sgyr-ce-short-hint', class: 'sgyr-visually-hidden' }, 'Leave empty to use the automatic short name.'),
       h('p', { id: 'sgyr-ce-period-hint', class: 'sgyr-visually-hidden' }, 'Leave empty to use the automatic period. A number such as 3 shows as Period 3.'),
       SGYR.dom.fieldForm(list),
       h('div', { class: 'sgyr-ce__foot' },

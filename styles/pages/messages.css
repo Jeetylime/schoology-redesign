@@ -301,7 +301,12 @@ html.sgyr form#privatemsg-list > div:has(> #more-actions) {
 }
 
 html.sgyr form#privatemsg-list #edit-selector-wrapper {
-  top: 30px !important;
-  left: 21px !important;
+  top: 33px !important;
+  left: -4px !important; /* lines up with the row checkboxes below */
   margin-top: 0 !important;
 }
+
+html.sgyr form#privatemsg-list #edit-selector-wrapper label { display: block; margin: 0 !important; padding: 0 !important; }
+
+/* Room for the select-all checkbox before New Message. */
+html.sgyr form#privatemsg-list #more-actions { padding-left: 56px !important; }

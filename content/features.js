@@ -235,6 +235,10 @@
   }
 
   const courseName = (c) => (c ? SGYR.courseNames.simplify(c.title).name : '');
+  // Where space is tight (tab title, planner, popup): "Organic Chem", or your own short name.
+  const shortName = (c) => (c ? SGYR.courseNames.short(c.title, c.id) : '');
+  /** Stops a SGYR.ticker job (or nothing); always returns 0. */
+  const stopTick = (stop) => { if (typeof stop === 'function') stop(); return 0; };
 
   /** The PowerSchool course for a Schoology course (or null). */
   async function psCourseFor(course) {
@@ -275,8 +279,9 @@
 
   /* Pop-outs ---------------------------------------------------------------------------- */
 
-  function pop(item) {
-    if (SGYR.island && SGYR.island.show) SGYR.safe('feature pop-out', () => SGYR.island.show(item));
+  /** force: show even when pop-outs are set to fewer (Developer tests). */
+  function pop(item, force) {
+    if (SGYR.island && SGYR.island.show) SGYR.safe('feature pop-out', () => SGYR.island.show(item, force));
   }
 
   async function dueList() {
@@ -313,7 +318,7 @@
         const classes = sched.classesOn(nd.day);
         const bells = sched.bellsFor(nd.date);
         const slot = bells.find((b) => classes.get(b.id));
-        return slot ? courseName(classes.get(slot.id)) : '';
+        return slot ? shortName(classes.get(slot.id)) : '';
       })();
       const ymdNext = sched.ymd(nd.date);
       const dueNext = items.filter((i) => i.due && sched.ymd(i.due) === ymdNext);
@@ -350,19 +355,7 @@
   const FEED_ALERT_KEY = 'sgyrFeedAlert'; // { at: last check, ts: newest post announced }
   const FEED_GAP = 4 * 60 * 1000;
 
-  function feedPosts(html) {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    return Array.from(doc.querySelectorAll('ul.s-edge-feed > li[timestamp]')).map((li) => {
-      const inner = li.querySelector('.update-sentence-inner');
-      const pick = (sel) => { const el = inner && inner.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
-      return {
-        ts: Number(li.getAttribute('timestamp')) || 0,
-        author: pick(':scope > .long-username'),
-        realm: pick(':scope > span[class*="arrow-right"] + a'),
-        text: pick('.update-body')
-      };
-    }).filter((p) => p.ts);
-  }
+  const feedPosts = (html) => (SGYR.feedParse ? SGYR.feedParse.posts(html) : []);
 
   /** Newest post already on screen (Home's own feed), or 0. */
   function shownFeedTs() {
@@ -371,27 +364,36 @@
     return Math.max(0, ...Array.from(list.querySelectorAll(':scope > li[timestamp]'), (li) => Number(li.getAttribute('timestamp')) || 0));
   }
 
-  async function checkFeed() {
+  /**
+   * test (Developer → Pop-outs): read the feed now and treat the two newest
+   * posts as unseen, without touching what's remembered. Returns a short
+   * result for the button.
+   */
+  async function checkFeed(test) {
     const s = SGYR.state.settings;
-    if (!SGYR.island || SGYR.minimal() || !s || s.feedAlerts === false || s.popouts === 'off') return;
+    if (!SGYR.island || !s) return 'Pop-outs aren’t running here';
+    if (!test && (SGYR.minimal() || s.feedAlerts === false || s.popouts === 'off')) return 'Off';
     const kv = SGYR.settingsStore.kv;
     const [seen, saved] = await Promise.all([kv.get(FEED_SEEN_KEY, 0).catch(() => 0), kv.get(FEED_ALERT_KEY, null).catch(() => null)]);
     const last = saved && typeof saved === 'object' ? saved : { at: 0, ts: 0 };
-    if (Date.now() - (Number(last.at) || 0) < FEED_GAP) return;
-    // Claim this round first so other open tabs skip it.
-    await kv.set(FEED_ALERT_KEY, { at: Date.now(), ts: Number(last.ts) || 0 }).catch(() => {});
+    if (!test) {
+      if (Date.now() - (Number(last.at) || 0) < FEED_GAP) return 'Checked recently';
+      // Claim this round first so other open tabs skip it.
+      await kv.set(FEED_ALERT_KEY, { at: Date.now(), ts: Number(last.ts) || 0 }).catch(() => {});
+    }
     const response = await fetch('/home/feed?page=0', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    if (!response.ok) return;
+    if (!response.ok) return 'Schoology answered ' + response.status;
     const data = await response.json().catch(() => null);
     const posts = feedPosts((data && data.output) || '');
     if (SGYR.reads) SGYR.reads.note('recentActivity', posts.length > 0 || /s-edge-feed/.test((data && data.output) || ''), posts.length);
-    if (!posts.length) return;
+    if (!posts.length) return 'No posts found';
     const newest = Math.max(...posts.map((p) => p.ts));
-    const floor = Math.max(Number(seen) || 0, Number(last.ts) || 0, shownFeedTs());
-    await kv.set(FEED_ALERT_KEY, { at: Date.now(), ts: Math.max(newest, Number(last.ts) || 0) }).catch(() => {});
-    if (!floor) return; // first check ever: just remember where the feed is
-    const fresh = posts.filter((p) => p.ts > floor).sort((a, b) => b.ts - a.ts);
-    if (!fresh.length) return;
+    const byAge = posts.map((p) => p.ts).sort((a, b) => b - a);
+    const floor = test ? (byAge[2] || 1) : Math.max(Number(seen) || 0, Number(last.ts) || 0, shownFeedTs());
+    if (!test) await kv.set(FEED_ALERT_KEY, { at: Date.now(), ts: Math.max(newest, Number(last.ts) || 0) }).catch(() => {});
+    if (!floor) return 'First check: remembered'; // first check ever: just remember where the feed is
+    const fresh = SGYR.feedParse.newerThan(posts, floor);
+    if (!fresh.length) return 'No new posts';
     const first = fresh[0];
     const where = first.realm ? SGYR.courseNames.simplify(first.realm).name || first.realm : '';
     const onHome = (SGYR.state.page || {}).type === 'home';
@@ -401,7 +403,8 @@
       sub: fresh.length === 1 ? [first.author, first.text].filter(Boolean).join(': ') : 'Latest: ' + [first.author, where].filter(Boolean).join(' in '),
       // On Home they aren't in the list yet: reload it, showing just the new ones.
       run: () => { if (onHome) { location.hash = 'sgyr-new'; location.reload(); } else location.href = '/home#sgyr-new'; }
-    });
+    }, test);
+    return fresh.length + ' new';
   }
 
   /* Toolbar badge summary (background/service-worker.js reads it) ------------------- */
@@ -415,7 +418,7 @@
     const now = SGYR.clock.now();
     const sched = S();
     const st = sched ? sched.status(now) : null;
-    const slotOut = (slot) => (slot ? { label: slot.label, course: slot.course ? courseName(slot.course) : '', start: slot.start, end: slot.end } : null);
+    const slotOut = (slot) => (slot ? { label: slot.label, course: slot.course ? shortName(slot.course) : '', start: slot.start, end: slot.end } : null);
     const summary = {
       at: Date.now(),
       day: st && st.day ? st.day : null,
@@ -446,9 +449,9 @@
       const st = sched.status(SGYR.clock.now());
       if (st.state === 'class' && st.now) {
         const left = Math.max(0, sched.minutesUntil(st.now.end));
-        prefix = '◷ ' + left + 'm · ' + (courseName(st.now.course) || st.now.label) + ' — ';
+        prefix = '◷ ' + left + 'm · ' + (shortName(st.now.course) || st.now.label) + ' — ';
       } else if (st.state === 'passing' && st.next) {
-        prefix = '◷ Next in ' + Math.max(0, sched.minutesUntil(st.next.start)) + 'm · ' + (courseName(st.next.course) || st.next.label) + ' — ';
+        prefix = '◷ Next in ' + Math.max(0, sched.minutesUntil(st.next.start)) + 'm · ' + (shortName(st.next.course) || st.next.label) + ' — ';
       }
     }
     const next = prefix + base;
@@ -456,9 +459,10 @@
   }
 
   function startTitle() {
-    clearInterval(titleTimer);
+    titleTimer = stopTick(titleTimer);
     paintTitle();
-    titleTimer = setInterval(paintTitle, 30 * 1000);
+    // Runs in background tabs too: the title is read from other tabs.
+    titleTimer = SGYR.ticker.every(30 * 1000, paintTitle, { background: true });
     // Schoology (and names.js) rewrite the title: put the prefix back.
     const el = document.querySelector('head > title');
     if (el && !titleObserver) {
@@ -468,8 +472,7 @@
   }
 
   function stopTitle() {
-    clearInterval(titleTimer);
-    titleTimer = 0;
+    titleTimer = stopTick(titleTimer);
     if (titleObserver) { titleObserver.disconnect(); titleObserver = null; }
     if (TITLE_MARK.test(document.title)) document.title = document.title.replace(TITLE_MARK, '');
   }
@@ -576,7 +579,7 @@
         evs.length ? h('ul', { class: 'sgyr-plan__events' }, evs.map((e) => h('li', null, icon('calendar', { size: 12 }), h('a', { href: e.url || '/calendar' }, e.title)))) : null,
         bells.length ? h('ol', { class: 'sgyr-plan__classes' }, bells.map((b) => {
           const c = classes.get(b.id);
-          return c ? h('li', null, h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(c.id, c.title), 'aria-hidden': 'true' }), h('a', { href: '/course/' + c.id + '/materials' }, courseName(c)), h('span', { class: 'sgyr-plan__time' }, sched.timeLabel(b.start))) : null;
+          return c ? h('li', null, h('span', { class: 'sgyr-subject-chip', 'data-sgyr-subject': SGYR.courseNames.subjectForId(c.id, c.title), 'aria-hidden': 'true' }), h('a', { href: '/course/' + c.id + '/materials' }, shortName(c)), h('span', { class: 'sgyr-plan__time' }, sched.timeLabel(b.start))) : null;
         }).filter(Boolean)) : null);
     };
     planner = owned(h('dialog', { class: 'sgyr-plan', 'aria-labelledby': 'sgyr-plan-title' },
@@ -649,7 +652,12 @@
       for (const a of l.assignments) {
         if (!(a.flags || []).includes('missing') || seen.has(normTitle(a.title))) continue;
         seen.add(normTitle(a.title));
-        out.push({ kind: 'missing', title: a.title, course: SGYR.courseNames.simplify(l.course.name).name || l.course.name, url: '/grades/grades', due: null, test: false, score: 96, why: 'Missing in PowerSchool', est: 0 });
+        // Open the class in Schoology (where the work is), else the Grades page.
+        const short = SGYR.courseNames.simplify(l.course.name).name;
+        const dir = SGYR.destinations && SGYR.destinations.snapshot();
+        const sc = (SGYR.courseNames.findCourse && SGYR.courseNames.findCourse(l.course.name))
+          || (dir && short ? dir.courses.find((c) => SGYR.courseNames.simplify(c.title).name === short) : null);
+        out.push({ kind: 'missing', title: a.title, course: SGYR.courseNames.simplify(l.course.name).name || l.course.name, url: sc && sc.id ? '/course/' + sc.id + '/materials' : '/grades/grades', due: null, test: false, score: 96, why: 'Missing in PowerSchool', est: 0 });
       }
     }
     return out.sort((a, b) => b.score - a.score);
@@ -667,7 +675,7 @@
   let closeStudyFn = null;
 
   function closeStudyHall() {
-    clearInterval(studyTimer);
+    studyTimer = stopTick(studyTimer);
     if (closeStudyFn) closeStudyFn();
   }
 
@@ -727,8 +735,8 @@
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { closeStudyHall(); toggleFocusOn(); } } }, icon('eye', { size: 15 }), 'Focus mode'),
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { closeStudyHall(); openPlanner(); } } }, icon('grid', { size: 15 }), 'Week planner'),
         sh && !fitMarked && list.some((p) => p.kind === 'todo') ? h('span', { class: 'sgyr-study__tip' }, 'Tip: add time estimates on Home to see what fits.') : null)));
-    closeStudyFn = openModal(studyDialog, () => { clearInterval(studyTimer); studyDialog = null; closeStudyFn = null; });
-    studyTimer = setInterval(paintClock, 30 * 1000);
+    closeStudyFn = openModal(studyDialog, () => { studyTimer = stopTick(studyTimer); studyDialog = null; closeStudyFn = null; });
+    studyTimer = SGYR.ticker.every(30 * 1000, paintClock);
   }
 
   function toggleFocusOn() { if (!focusOn()) setFocus(true); }
@@ -765,6 +773,33 @@
     if (!once(key)) return;
     const top = (await priorities())[0];
     pop({ id: 'study', icon: 'target', tone: 'accent', priority: 2, duration: 9000, run: () => openStudyHall(), text: 'Study hall · ' + sh.left + ' min', sub: top ? 'Start with: ' + top.title : 'Nothing due — open your plan' });
+  }
+
+  /** Schoology's own "Upcoming" list under our cards: hidden when it only repeats "Due in this class". */
+  function hideRepeatedUpcoming(box, items) {
+    const wrap = box.parentElement;
+    const list = wrap && wrap.querySelector(':scope > .upcoming-list');
+    if (!list || !items.length) return;
+    const path = (u) => { try { return new URL(u, location.origin).pathname; } catch (err) { return ''; } };
+    const ours = new Set(items.map((i) => path(i.url)));
+    const decide = () => {
+      const links = Array.from(list.querySelectorAll('a[href]')).map((a) => path(a.getAttribute('href'))).filter((p) => /^\/(assignment|event|discussion|assessment|page|node)\//.test(p));
+      if (!links.length) return false; // not loaded yet
+      if (links.every((p) => ours.has(p))) {
+        const heading = wrap.querySelector(':scope > h3');
+        for (const el of [heading, list].filter(Boolean)) {
+          patchAttr(el, 'hidden', '');
+          courseStops.push(() => restoreAttr(el, 'hidden'));
+        }
+      }
+      return true;
+    };
+    if (decide()) return;
+    // Schoology fills the list in after the page loads.
+    const mo = new MutationObserver(() => { if (decide()) { mo.disconnect(); clearTimeout(giveUp); } });
+    mo.observe(list, { childList: true, subtree: true });
+    const giveUp = setTimeout(() => mo.disconnect(), 10000);
+    courseStops.push(() => { mo.disconnect(); clearTimeout(giveUp); });
   }
 
   /* School schedule sharing ----------------------------------------------------------------- */
@@ -843,6 +878,7 @@
             h('span', { class: 'sgyr-cx-when' }, i.bucket === 'overdue' ? 'Overdue' : i.due ? fmt.format(i.due) : ''))))
         : h('p', { class: 'sgyr-cx-empty' }, 'Nothing due from this class'));
     box.append(dueCard);
+    hideRepeatedUpcoming(box, items);
 
     // Teacher (PowerSchool).
     if (psInfo && psInfo.match.teacher) {
@@ -928,10 +964,10 @@
     const iconName = (AM.LINK_ICONS || []).includes(kind) ? kind : 'link';
     const url = location.pathname;
     const pinned = () => AM.layout().list.some((k) => k.startsWith('link:') && AM.parseLink(k).url === url);
-    const btn = owned(h('button', { type: 'button', class: 'sgyr-pin-btn sgyr-button sgyr-button--ghost' }));
+    const btn = owned(h('button', { type: 'button', class: 'sgyr-copy-link sgyr-pin-btn' }));
     const paint = () => {
       const on = pinned();
-      btn.replaceChildren(icon(on ? 'check' : 'pin', { size: 14 }), on ? 'In your menu' : 'Add to menu');
+      btn.replaceChildren(icon(on ? 'check' : 'pin', { size: 13 }), h('span', null, on ? 'In your menu' : 'Add to menu'));
       btn.setAttribute('aria-pressed', String(on));
       btn.title = on ? 'Remove from your profile menu' : 'Add this page to your profile menu';
     };
@@ -945,8 +981,23 @@
       if (SGYR.island) SGYR.island.show({ id: 'pin', icon: 'pin', tone: 'accent', text: pinned() ? 'Added to your menu' : 'Removed from your menu', sub: pageTitle().slice(0, 50), duration: 2400 }, true);
     });
     paint();
-    const anchor = top.querySelector('.content-top-upper-wrapper, .content-top-wrapper') || top;
-    anchor.append(btn);
+    // Beside "Copy link" under the title (content/pages/courses.js adds it).
+    const place = () => {
+      if (btn.isConnected) return true;
+      const copy = top.querySelector('.sgyr-copy-link:not(.sgyr-pin-btn)');
+      if (copy) copy.after(btn);
+      return !!copy;
+    };
+    if (!place()) {
+      let tries = 0;
+      const timer = setInterval(() => {
+        if (place() || ++tries > 20) {
+          clearInterval(timer);
+          if (!btn.isConnected) (top.querySelector('.content-top-upper-wrapper, .content-top-wrapper') || top).append(btn);
+        }
+      }, 100);
+      itemStops.push(() => clearInterval(timer));
+    }
     itemStops.push(() => btn.remove());
   }
 
@@ -960,7 +1011,7 @@
     const row = owned(h('div', { class: 'sgyr-assign-extras' }));
     if (isTest(title)) row.append(h('span', { class: 'sgyr-test-tag is-big' }, 'Test'));
     if (due) {
-      row.append(h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-assign-ics', on: { click: () => downloadIcs({ title, due, url: location.pathname, course: courseName(course), test: isTest(title) }) } }, icon('calendar', { size: 14 }), 'Add to calendar'));
+      row.append(h('button', { type: 'button', class: 'sgyr-copy-link sgyr-assign-ics', on: { click: () => downloadIcs({ title, due, url: location.pathname, course: courseName(course), test: isTest(title) }) } }, icon('calendar', { size: 13 }), h('span', null, 'Add to calendar')));
     }
     if (dueEl) {
       const holder = dueEl.parentElement || dueEl;
@@ -1003,7 +1054,7 @@
     const table = document.querySelector('table.privatemsg-list');
     const bar = document.querySelector('form#privatemsg-list #more-actions');
     if (!table || !bar) return;
-    const input = owned(h('input', { type: 'search', class: 'sgyr-msg-filter sgyr-filter-input', placeholder: 'Filter messages…', 'aria-label': 'Filter messages on this page' }));
+    const input = owned(h('input', { type: 'search', class: 'sgyr-s sgyr-msg-filter', placeholder: 'Filter messages…', 'aria-label': 'Filter messages on this page' }));
     const empty = owned(h('p', { class: 'sgyr-msg-filter__empty', hidden: true }, 'No messages on this page match.'));
     input.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase();
@@ -1039,25 +1090,24 @@
       startTitle();
       SGYR.clock.onChange(() => { paintTitle(); checkStudyHall().catch(() => {}); });
       setTimeout(() => checkStudyHall().catch(() => {}), 1800);
-      clearInterval(studyTick);
-      studyTick = setInterval(() => { if (!document.hidden) checkStudyHall().catch(() => {}); }, 60 * 1000);
+      studyTick = stopTick(studyTick);
+      studyTick = SGYR.ticker.every(60 * 1000, () => checkStudyHall().catch(() => {}));
       setTimeout(() => { checkPopouts().catch(() => {}); writeSummary().catch(() => {}); }, 2600);
       setTimeout(() => checkFeed().catch(() => {}), 4000);
-      feedTick = setInterval(() => { if (!document.hidden) checkFeed().catch(() => {}); }, 60 * 1000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkFeed().catch(() => {}); }, { signal: SGYR.session.signal });
-      clearInterval(tick);
-      tick = setInterval(() => {
-        if (document.hidden) return;
+      // checkFeed keeps its own 4-minute gap, shared by every open tab.
+      feedTick = SGYR.ticker.every(60 * 1000, () => checkFeed().catch(() => {}));
+      tick = stopTick(tick);
+      tick = SGYR.ticker.every(5 * 60 * 1000, () => {
         checkPopouts().catch(() => {});
         writeSummary().catch(() => {});
-      }, 5 * 60 * 1000);
+      });
     });
   }
 
   function stopGlobal() {
-    clearInterval(tick);
-    clearInterval(feedTick);
-    clearInterval(studyTick);
+    tick = stopTick(tick);
+    feedTick = stopTick(feedTick);
+    studyTick = stopTick(studyTick);
     if (studyCard) { studyCard.remove(); studyCard = null; }
     closeStudyHall();
     stopTitle();
@@ -1101,6 +1151,6 @@
     openPlanner, closePlanner, toggleFocus, isFocus: focusOn,
     openStudyHall, studyHallNow, priorities,
     exportSchedule, importSchedule,
-    writeSummary, checkPopouts
+    writeSummary, checkPopouts, checkFeed
   });
 })();

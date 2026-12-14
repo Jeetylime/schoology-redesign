@@ -105,6 +105,7 @@ def main():
         "section",              # course-dashboard cards
         ".fc-event",            # calendar events
         ".profile-picture",     # the course page's icon tile
+        ".sgyr-sday__ring",     # Home: the countdown ring
     ]
     for sid, (hue, path) in SUBJECTS.items():
         if sid == "course":

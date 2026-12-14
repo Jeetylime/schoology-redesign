@@ -19,6 +19,8 @@
  */
 (() => {
   'use strict';
+  /** Stops a SGYR.ticker job (or nothing); always returns 0. */
+  const stopTick = (stop) => { if (typeof stop === 'function') stop(); return 0; };
 
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.accountMenu) return;
@@ -995,13 +997,13 @@
     requestAnimationFrame(() => panel.classList.remove('is-instant'));
     refreshExtras();
     // Keep the Today strip current while the menu stays open.
-    clearInterval(todayTimer);
-    todayTimer = setInterval(() => {
-      if (document.hidden || !isOpen() || currentView !== 'main') return;
+    todayTimer = stopTick(todayTimer);
+    todayTimer = SGYR.ticker.every(30000, () => {
+      if (!isOpen() || currentView !== 'main') return;
       const old = mainView.querySelector('.sgyr-am__today');
       const fresh = todayStrip();
       if (old && fresh) old.replaceWith(fresh);
-    }, 30000);
+    });
   }
 
   function close(restoreFocus) {
@@ -1013,7 +1015,7 @@
     fitRaf = 0;
     lastMax = '';
     lastHeight = '';
-    clearInterval(todayTimer);
+    todayTimer = stopTick(todayTimer);
     trigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) trigger.focus();
     // Play the closing animation, then hide (instantly with reduced motion).
@@ -1105,15 +1107,15 @@
     resizeObserver.observe(header);
     // Unread counts and the avatar come from Schoology's header, which can
     // render or update after us.
-    timer = setInterval(() => { if (!document.hidden) renderTrigger(); }, SGYR.lite() ? 30000 : 15000);
+    timer = SGYR.ticker.every(SGYR.lite() ? 30000 : 15000, renderTrigger);
     SGYR.observer.waitFor('#header nav[aria-label="Header Navigation"] > ul:last-child img', { timeout: 8000 }).then(() => { renderTrigger(); place(); });
   }
 
   function stop() {
     if (stopCounts) { stopCounts(); stopCounts = null; }
     try { chrome.storage.onChanged.removeListener(onStorage); } catch (err) { /* context gone */ }
-    clearInterval(timer);
-    clearInterval(todayTimer);
+    timer = stopTick(timer);
+    todayTimer = stopTick(todayTimer);
     clearTimeout(closingTimer);
     cancelAnimationFrame(placeRaf);
     placeRaf = 0;

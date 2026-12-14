@@ -256,6 +256,9 @@
     svg.setAttribute('class', 'sgyr-gspark' + (vals[vals.length - 1] < vals[0] ? ' is-down' : ''));
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Grade history: ' + vals[0] + '% to ' + vals[vals.length - 1] + '%');
+    const tip = document.createElementNS(NS, 'title');
+    tip.textContent = 'Since you started syncing: ' + vals[0] + '% → ' + vals[vals.length - 1] + '%';
+    svg.append(tip);
     const line = document.createElementNS(NS, 'polyline');
     line.setAttribute('points', xy.map((c) => c.join(',')).join(' '));
     svg.append(line);
@@ -272,7 +275,7 @@
     const F = SGYR.features;
     const cur = F.goalFor(match.name);
     const opts = [[0, 'No goal'], [93, 'A (93%)'], [90, 'A− (90%)'], [87, 'B+ (87%)'], [83, 'B (83%)'], [80, 'B− (80%)'], [77, 'C+ (77%)'], [70, 'C (70%)']];
-    const sel = h('select', { class: 'sgyr-ggoal__select', 'aria-label': 'Grade goal for this course' },
+    const sel = h('select', { class: 'sgyr-s sgyr-ggoal__select', 'aria-label': 'Grade goal for this course' },
       opts.map(([v, label]) => h('option', { value: String(v), selected: v === cur ? true : null }, label)));
     if (cur && !opts.some(([v]) => v === cur)) sel.append(h('option', { value: String(cur), selected: true }, cur + '%'));
     sel.addEventListener('change', () => { F.setGoal(match.name, Number(sel.value)); paintPowerSchool(); });

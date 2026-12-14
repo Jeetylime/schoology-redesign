@@ -240,9 +240,16 @@
 
   let nowStrip = null;
   let nowTimer = 0;
+  /** Stops a SGYR.ticker job (or nothing); always returns 0. */
+  const stopTick = (stop) => { if (typeof stop === 'function') stop(); return 0; };
 
   function courseName(slot) {
     return slot && slot.course ? SGYR.courseNames.simplify(slot.course.title).name : '';
+  }
+
+  /** "Organic Chem" (or your own short name) for the agenda and "Next:". */
+  function shortName(slot) {
+    return slot && slot.course ? SGYR.courseNames.short(slot.course.title, slot.course.id) : '';
   }
 
   /**
@@ -281,14 +288,14 @@
 
   function agendaRow(slot, state) {
     const S = SGYR.schedule;
-    const name = courseName(slot) || slot.label;
+    const name = shortName(slot) || slot.label;
     const kids = [
       h('span', { class: 'sgyr-sday__time' }, S.timeLabel(slot.start).replace(/\s?[AP]M$/i, '')),
       h('span', { class: 'sgyr-sday__name' }, name)
     ];
     const attrs = {
       class: 'sgyr-sday__row is-' + state + (slot.course ? '' : ' is-break'),
-      title: name + ' · ' + slot.label + ' · ' + S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end),
+      title: (courseName(slot) || slot.label) + ' · ' + slot.label + ' · ' + S.timeLabel(slot.start) + ' – ' + S.timeLabel(slot.end),
       'data-sgyr-subject': slot.course ? SGYR.courseNames.subjectForId(slot.course.id, slot.course.title) : null
     };
     return h('li', null, slot.course ? h('a', Object.assign(attrs, { href: slot.course.url }), kids) : h('span', attrs, kids));
@@ -312,7 +319,7 @@
         const [big, small] = ringText(S.minutesUntil(st.now.end, now));
         left = heroBlock(ring(S.progress(st.now, now), big, small, null, st.now), nameOf(st.now),
           st.now.label + ' · ends ' + S.timeLabel(st.now.end),
-          st.next ? 'Next: ' + nameOf(st.next) : 'Last class today',
+          st.next ? 'Next: ' + (shortName(st.next) || st.next.label) : 'Last class today',
           st.now.course ? st.now.course.url : null);
         stateOf = (slot) => (slot === st.next ? 'next' : slot.state);
         break;
@@ -322,7 +329,7 @@
         const [big, small] = ringText(S.minutesUntil(st.next.start, now));
         left = heroBlock(ring(0, big, small, null, st.next), nameOf(st.next),
           (st.state === 'before' ? 'First class' : st.next.label) + ' · starts ' + S.timeLabel(st.next.start),
-          st.then ? 'Then: ' + nameOf(st.then) : 'Last class today',
+          st.then ? 'Then: ' + (shortName(st.then) || st.then.label) : 'Last class today',
           st.next.course ? st.next.course.url : null);
         stateOf = (slot) => (slot === st.next ? 'next' : slot.state);
         break;
@@ -362,12 +369,15 @@
     nowStrip = owned(h('section', { class: 'sgyr-card sgyr-sday', 'aria-label': 'Today’s classes', 'aria-live': 'off' }));
     hero.after(nowStrip);
     renderNow();
-    SGYR.clock.onChange(renderNow);
-    clearInterval(nowTimer);
-    nowTimer = setInterval(() => { if (!document.hidden) renderNow(); }, (SGYR.lite() ? 60 : 30) * 1000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) renderNow();
-    }, { signal: SGYR.session.signal });
+    SGYR.clock.onChange(() => {
+      renderNow();
+      // "Good evening, Jettison" follows a pretend time too.
+      const title = document.getElementById('sgyr-dash-title');
+      if (title) title.textContent = T.greeting(SGYR.clock.now()) + title.textContent.replace(/^[^,]*/, '');
+    });
+    nowTimer = stopTick(nowTimer);
+    // The shared ticker also catches up when the tab is shown again.
+    nowTimer = SGYR.ticker.every((SGYR.lite() ? 60 : 30) * 1000, renderNow);
   }
 
   function renderHero() {
@@ -460,8 +470,8 @@
         h('div', { class: 'sgyr-task__meta' },
           test ? h('span', { class: 'sgyr-test-tag' }, 'Test') : null,
           courseNode(item),
-          h('span', { class: 'sgyr-task__kind' }, item.kind.label)),
-        tools),
+          h('span', { class: 'sgyr-task__kind' }, item.kind.label),
+          tools)),
       h('div', { class: 'sgyr-task__due' }, badge(item, now), time));
   }
 
@@ -469,7 +479,7 @@
   function estimateSelect(item) {
     const F = SGYR.features;
     const cur = F.estimate(item.url);
-    const sel = h('select', { class: 'sgyr-task__est' + (cur ? ' is-set' : ''), 'aria-label': 'Time estimate for ' + item.title, title: 'How long it will take (saved on this device)' },
+    const sel = h('select', { class: 'sgyr-s sgyr-task__est' + (cur ? ' is-set' : ''), 'aria-label': 'Time estimate for ' + item.title, title: 'How long it will take (saved on this device)' },
       h('option', { value: '0' }, cur ? 'No estimate' : 'Add time'),
       F.ESTIMATES.map((m) => h('option', { value: String(m), selected: m === cur ? true : null }, '≈ ' + F.minutesText(m))));
     if (cur && !F.ESTIMATES.includes(cur)) sel.append(h('option', { value: String(cur), selected: true }, '≈ ' + F.minutesText(cur)));
@@ -881,7 +891,7 @@
   function stop() {
     stopFeed();
     while (stops.length) stops.pop()();
-    clearInterval(nowTimer);
+    nowTimer = stopTick(nowTimer);
     for (const el of [hero, dueSection, coursesCard, nowStrip]) if (el) el.remove();
     nowStrip = null;
     hero = null;

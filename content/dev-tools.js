@@ -21,6 +21,8 @@
  */
 (() => {
   'use strict';
+  /** Stops a SGYR.ticker job (or nothing); always returns 0. */
+  const stopTick = (stop) => { if (typeof stop === 'function') stop(); return 0; };
 
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.devTools) return;
@@ -206,6 +208,15 @@
       : h('div', { class: 'sgyr-devv__panel' },
         group('Show one', chips(...I.DEMO_KINDS.map((k) => btn(DEMO_LABEL[k] || k, () => I.demo(k)))),
           row(btn('Queue all', () => D.queueAll()), btn('Clear queue', () => D.clearQueue()), queueLine)),
+        group('New posts in Recent Activity',
+          row(btn('Test the new-post alert', (e, b) => {
+            if (!SGYR.features) return;
+            const label = b.textContent;
+            b.textContent = 'Reading the feed…';
+            const done = (text) => { b.textContent = label; flash(b, text); };
+            SGYR.features.checkFeed(true).then((r) => done(r || 'Done'), () => done('Couldn’t read the feed'));
+          }, 'is-primary')),
+          note('Reads your real feed and shows the alert as if your two newest posts were new. Nothing is marked as seen.')),
         group('Real checks at the current time',
           row(btn('Run time checks', (e, b) => {
             const was = D.ignoreOnce;
@@ -325,7 +336,7 @@
 
   function paintPill() {
     const C = SGYR.clock;
-    if (!C || !C.pretending) { if (pill) { pill.remove(); pill = null; } clearInterval(pillTimer); pillTimer = 0; return; }
+    if (!C || !C.pretending) { if (pill) { pill.remove(); pill = null; } pillTimer = stopTick(pillTimer); return; }
     if (!pill || !pill.isConnected) {
       pill = SGYR.dom.owned(h('div', { class: 'sgyr-devpill', role: 'status' },
         icon('clock', { size: 14 }),
@@ -334,7 +345,7 @@
       document.body.append(pill);
     }
     pill.querySelector('.sgyr-devpill__text').textContent = 'Pretending it’s ' + fmtShort(C.now());
-    if (!pillTimer) pillTimer = setInterval(paintPill, 30 * 1000);
+    if (!pillTimer) pillTimer = SGYR.ticker.every(30 * 1000, paintPill);
   }
 
   (SGYR.pages ||= []).push({
@@ -345,8 +356,7 @@
       SGYR.clock.onChange(paintPill);
     },
     stop() {
-      clearInterval(pillTimer);
-      pillTimer = 0;
+      pillTimer = stopTick(pillTimer);
       if (pill) { pill.remove(); pill = null; }
     }
   });

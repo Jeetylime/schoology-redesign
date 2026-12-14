@@ -292,7 +292,7 @@ html.sgyr dialog.sgyr-light-modal {
 /* Customize courses dialog (extension-owned: dialog#sgyr-ce). */
 html.sgyr .sgyr-ce {
   box-sizing: border-box;
-  width: min(720px, calc(100vw - 24px));
+  width: min(800px, calc(100vw - 24px));
   max-height: min(720px, calc(100vh - 32px));
   margin: auto;
   padding: 0;
@@ -348,7 +348,7 @@ html.sgyr .sgyr-ce__list {
 
 html.sgyr .sgyr-ce__row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(150px, 250px);
+  grid-template-columns: auto minmax(0, 1fr) minmax(110px, 170px) minmax(110px, 170px);
   align-items: center;
   gap: var(--sgyr-space-3);
   min-height: 56px;
