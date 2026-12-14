@@ -120,7 +120,7 @@ html.sgyr .sgyr-nm__group {
   margin: var(--sgyr-space-2) 0 2px !important;
   padding: 0 var(--sgyr-space-2);
   color: var(--sgyr-text-muted);
-  font-size: 11px !important;
+  font-size: var(--sgyr-text-3xs) !important;
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -162,14 +162,14 @@ html.sgyr .sgyr-nm__row .sgyr-am__sub-label {
   font-weight: var(--sgyr-weight-regular, 400);
 }
 
-html.sgyr .sgyr-nm__row .sgyr-subject-chip { --sgyr-chip-size: 34px; border-radius: 10px; }
+html.sgyr .sgyr-nm__row .sgyr-subject-chip { --sgyr-chip-size: 34px; border-radius: var(--sgyr-radius-md); }
 
 /* Group logos sit in the same 34px tile as the icons. */
 html.sgyr .sgyr-nm__logo {
   flex: 0 0 auto;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: #fff;
   object-fit: cover;
   box-shadow: inset 0 0 0 1px var(--sgyr-border);

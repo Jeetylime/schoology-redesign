@@ -37,6 +37,8 @@
   // 10 MB storage for the extension (the oldest go first).
   const BUDGET = 5 * 1024 * 1024;
   const MAX_AGE = 3 * 24 * 60 * 60 * 1000;
+  // A copy this recent is reused as is (see capture()).
+  const FRESH_MS = 15 * 60 * 1000;
   const WIDTH_SLACK = 24;
   const LAYER_ID = 'sgyr-snapshot';
   const DROP = /^(SCRIPT|NOSCRIPT|IFRAME|FRAME|OBJECT|EMBED|TEMPLATE|LINK|META|BASE|STYLE|VIDEO|AUDIO|CANVAS|DIALOG)$/;
@@ -219,13 +221,19 @@
     const html = document.documentElement;
     if (!html.hasAttribute('data-sgyr-shown') || html.getAttribute('data-sgyr-today') === 'open') return;
     if (document.querySelector('dialog[open]')) return;
-    const markup = serialize();
-    if (!markup || markup.length > MAX_BYTES) return;
     const key = keyFor(location);
-    const sum = hash(markup + '\u0000' + document.body.className + '\u0000' + SGYR.appearance.signature() + '\u0000' + window.innerWidth);
     const index = await local.get(INDEX_KEY).then((r) => (Array.isArray(r && r[INDEX_KEY]) ? r[INDEX_KEY] : [])).catch(() => []);
     const now = Date.now();
     const prev = index.find((e) => e && e.k === key);
+    // Saved in the last few minutes: skip turning the whole page into text
+    // (~40 ms on Home) just to find it hasn't changed.
+    if (prev && now - prev.at < FRESH_MS) return;
+    // Back to an idle moment for the heavy part (the storage read was async).
+    await new Promise((resolve) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(resolve, { timeout: 3000 }) : setTimeout(resolve, 50)));
+    if (document.hidden || window.scrollY !== 0) return;
+    const markup = SGYR.safe('instant: serialize', serialize);
+    if (!markup || markup.length > MAX_BYTES) return;
+    const sum = hash(markup + '\u0000' + document.body.className + '\u0000' + SGYR.appearance.signature() + '\u0000' + window.innerWidth);
     // Unchanged and recent: no write (every write reaches all open tabs).
     if (prev && prev.h === sum && now - prev.at < MAX_AGE / 3) return;
     const next = index.filter((e) => e && e.k !== key && now - e.at < MAX_AGE);
@@ -286,7 +294,7 @@
       cancelIdle = SGYR.idle(() => {
         if (cancelled) return;
         capture().catch((err) => SGYR.log.debug('Instant page not saved', err));
-      }, 3000);
+      }, 3000, 'save instant copy');
     }, 1500);
     captureStop = () => {
       clearTimeout(timer);

@@ -5,6 +5,27 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Speed & consistency
+
+Measured every page and fixed the slow spots, then put sizes, corners and chips on the design tokens so everything matches and follows your settings.
+
+## 2026-12-14 — 1.0.124 · Speed and consistency pass
+
+### Changed
+- **Text sizes:** every hard-coded text size now uses the type scale (283 of them, 20 different sizes before), so all text follows your text-size setting. Two small steps, 11 and 12px, were added to the scale.
+- **Corners:** every hard-coded corner radius now uses the theme's (196 of them). Themes like Frosted Glass and Developer Mono now apply everywhere.
+- **Filter chips:** What's due, Recent Activity, Calendar and the account menu's notification filters share one size, one selected look and one count badge. Schoology's "Most Recent" button matches the chips beside it.
+- **Section labels** ("TODAY · DAY 4", "JUMP TO", …) share one letter spacing, and font weights use the weight tokens.
+
+### Performance
+- **Saved copies:** the instant-page copy is no longer re-made after every visit when it's under 15 minutes old. This saves 40–60 ms per page on Home and Grades, and the work now waits for an idle moment.
+- **Course lookups** use a table built once instead of scanning the course list for every course link (26 ms on Grades).
+
+### Added
+- **Developer → Health → Speed on this page:** how soon after Schoology finished building the page the redesign was ready, and every job that took over 8 ms.
+  - Slow jobs also show in the browser's performance timeline as "sgyr: …".
+  - Idle jobs are labeled.
+
 # Short names, tests & polish
 
 A live test of every page after the feature pack, with the fixes it found. Also short course names, one shared timer and an automated test suite.

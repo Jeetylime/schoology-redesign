@@ -29,12 +29,13 @@
    * Returns a cancel function. Used for warm-ups that must never compete
    * with the first paint or a click.
    */
-  SGYR.idle = function idle(fn, timeout) {
+  SGYR.idle = function idle(fn, timeout, label) {
+    const name = 'idle: ' + (label || fn.name || 'task');
     if (typeof globalThis.requestIdleCallback === 'function') {
-      const id = globalThis.requestIdleCallback(() => SGYR.safe('idle task', fn), { timeout: timeout || 2000 });
+      const id = globalThis.requestIdleCallback(() => SGYR.safe(name, fn), { timeout: timeout || 2000 });
       return () => globalThis.cancelIdleCallback(id);
     }
-    const id = setTimeout(() => SGYR.safe('idle task', fn), Math.min(timeout || 2000, 300));
+    const id = setTimeout(() => SGYR.safe(name, fn), Math.min(timeout || 2000, 300));
     return () => clearTimeout(id);
   };
 
@@ -106,12 +107,36 @@
     return !!(SGYR.settingsStore && SGYR.settingsStore.isTodayEnabled(SGYR.state.settings));
   };
 
+  /*
+   * Speed: every job run through SGYR.safe is timed (its synchronous part).
+   * Jobs over SLOW_MS are kept in SGYR.diagnostics.slow (Developer →
+   * Health) and the slowest also go on the browser's performance timeline
+   * as "sgyr: <label>" (DevTools → Performance, or
+   * performance.getEntriesByType('measure')). Nested jobs count inside
+   * their parent too.
+   */
+  const SLOW_MS = 8;
+  const MEASURE_MS = 16;
+  SGYR.diagnostics.bootAt = typeof performance !== 'undefined' ? performance.now() : 0;
+  SGYR.diagnostics.slow = SGYR.diagnostics.slow || [];
+
+  function noteSlow(label, start, ms) {
+    const list = SGYR.diagnostics.slow;
+    list.push({ label, ms: Math.round(ms * 10) / 10, at: Math.round(start) });
+    if (list.length > 60) { list.sort((a, b) => b.ms - a.ms); list.length = 40; }
+    if (ms >= MEASURE_MS) { try { performance.measure('sgyr: ' + label, { start, duration: ms }); } catch (err) { /* no user timing */ } }
+  }
+
   SGYR.safe = function safe(label, fn) {
+    const start = performance.now();
     try {
       return fn();
     } catch (err) {
       SGYR.log.error(label + ' failed:', err);
       return undefined;
+    } finally {
+      const ms = performance.now() - start;
+      if (ms >= SLOW_MS) noteSlow(label, start, ms);
     }
   };
 

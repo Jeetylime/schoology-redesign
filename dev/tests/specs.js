@@ -55,6 +55,20 @@
     useSettings();
   });
 
+  test('findCourse: by full name or title, any case, list changes picked up', (t) => {
+    const G = S();
+    const before = G.destinations;
+    const dir = { courses: [{ id: '1', title: 'Eng 11 Hon', section: '5(A-E)' }, { id: '2', title: 'Pre-Calc Hon', section: '6(A-E)' }] };
+    G.destinations = { snapshot: () => dir };
+    try {
+      t.eq((G.courseNames.findCourse('Eng 11 Hon: 5(A-E)') || {}).id, '1', 'full name');
+      t.eq((G.courseNames.findCourse('  pre-calc   hon ') || {}).id, '2', 'title, spacing and case');
+      t.eq(G.courseNames.findCourse('Biology'), null, 'unknown');
+      dir.courses.push({ id: '3', title: 'Biology', section: '' });
+      t.eq((G.courseNames.findCourse('Biology') || {}).id, '3', 'new course found');
+    } finally { G.destinations = before; }
+  });
+
   /* Settings ------------------------------------------------------------- */
 
   test('settings: defaults and bad values', (t) => {

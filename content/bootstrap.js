@@ -193,6 +193,8 @@
     }
     SGYR.observer.onUrlChange(onUrlChange);
     SGYR.appearance.setFlag('ready', 'true');
+    SGYR.diagnostics.readyAt = performance.now();
+    try { performance.measure('sgyr: start-up', { start: SGYR.diagnostics.bootAt, end: SGYR.diagnostics.readyAt }); } catch (err) { /* no user timing */ }
     // Reveal once this frame's deferred placement (rAF) has run too.
     requestAnimationFrame(reveal);
     // Saved copies the menus, Today and search paint from: read them into
@@ -202,7 +204,7 @@
       SGYR.settingsStore.kv.prefetch(WARM_KEYS).then(() => {
         if (running && SGYR.palette && SGYR.palette.warm) SGYR.palette.warm();
       });
-    }, 2500));
+    }, 2500, 'warm saved copies'));
 
     // A test player could be injected after load: re-check once everything settled.
     window.addEventListener('load', () => {

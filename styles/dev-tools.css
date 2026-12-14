@@ -12,7 +12,7 @@ html.sgyr .sgyr-am__view--settings .sgyr-devv {
 html.sgyr .sgyr-devv__ver {
   margin-left: auto;
   color: var(--sgyr-text-muted);
-  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: var(--sgyr-text-3xs)/1 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Clock header ------------------------------------------------------------ */
@@ -23,7 +23,7 @@ html.sgyr .sgyr-devv__now {
   margin: 2px 12px 8px;
   padding: 10px 12px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 12px;
+  border-radius: var(--sgyr-radius-lg);
   background: var(--sgyr-surface-2);
 }
 
@@ -66,7 +66,7 @@ html.sgyr .sgyr-devv__group { display: grid; gap: 7px; }
 html.sgyr .sgyr-devv__h {
   margin: 0 !important;
   color: var(--sgyr-text-muted);
-  font-size: 11px !important;
+  font-size: var(--sgyr-text-3xs) !important;
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -131,7 +131,7 @@ html.sgyr .sgyr-devv__input {
   min-height: 32px;
   padding: 4px 9px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font: inherit;

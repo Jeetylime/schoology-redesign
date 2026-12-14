@@ -28,7 +28,7 @@ const stub = () => ({
 });
 const session = new Map();
 const sandbox = {
-  console, setTimeout, clearTimeout, setInterval, clearInterval, Intl, URL, AbortController,
+  console, setTimeout, clearTimeout, setInterval, clearInterval, Intl, URL, AbortController, performance,
   sessionStorage: { getItem: (k) => (session.has(k) ? session.get(k) : null), setItem: (k, v) => session.set(k, String(v)), removeItem: (k) => session.delete(k) },
   document: {
     hidden: false, addEventListener() {}, removeEventListener() {}, dispatchEvent() {},

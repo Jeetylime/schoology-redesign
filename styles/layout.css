@@ -73,7 +73,7 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul > li > div > button {
   border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: var(--sgyr-text-2);
-  font-size: 16px;
+  font-size: var(--sgyr-text-md);
   font-weight: var(--sgyr-weight-medium);
   text-decoration: none;
   transition: background-color var(--sgyr-dur-fast) var(--sgyr-ease), color var(--sgyr-dur-fast) var(--sgyr-ease);
@@ -175,7 +175,7 @@ html.sgyr #header a[href="/home"]::before {
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--sgyr-radius-sm);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.3 3.3L17.2 8.8'/%3E%3C/svg%3E") center / 16px no-repeat,
     linear-gradient(145deg, color-mix(in srgb, var(--sgyr-accent) 82%, white), var(--sgyr-accent));
@@ -184,7 +184,7 @@ html.sgyr #header a[href="/home"]::before {
 
 html.sgyr #header a[href="/home"]::after {
   content: "Schoology";
-  font-size: 15px;
+  font-size: var(--sgyr-text-md);
   font-weight: var(--sgyr-weight-bold);
   letter-spacing: -0.015em;
   line-height: 1;
@@ -238,7 +238,7 @@ html.sgyr #header nav[aria-label="Header Navigation"] > ul:first-of-type > li > 
   padding: 0 10px;
   border-radius: var(--sgyr-radius-pill);
   color: var(--sgyr-text-2);
-  font-size: 13.5px !important;
+  font-size: var(--sgyr-text-xs) !important;
   font-weight: var(--sgyr-weight-medium);
 }
 
@@ -300,7 +300,7 @@ html.sgyr .sgyr-tb-chip {
   background: var(--sgyr-surface-2);
   color: var(--sgyr-text-2);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -316,9 +316,9 @@ html.sgyr .sgyr-tb-chip__when + .sgyr-tb-chip__text::before { content: "· "; co
 html.sgyr .sgyr-tb-chip__more {
   flex: none;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: var(--sgyr-radius-pill);
   background: color-mix(in srgb, var(--sgyr-text) 10%, transparent);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
 }
 
@@ -343,7 +343,7 @@ html.sgyr .sgyr-tb-chip[data-tone="clear"] { color: var(--sgyr-success); }
 html.sgyr .sgyr-tb .sgyr-day-badge {
   min-height: 28px;
   padding: 0 11px;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
 }
 
 html.sgyr .sgyr-tb .sgyr-day-badge > span {
@@ -976,7 +976,7 @@ html.sgyr #header nav[role="navigation"]:not([aria-label="Header Navigation"]) >
   background: transparent !important;
   box-shadow: none !important;
   color: var(--sgyr-text-2) !important;
-  font-size: 15px !important;
+  font-size: var(--sgyr-text-md) !important;
   font-weight: var(--sgyr-weight-medium) !important;
 }
 

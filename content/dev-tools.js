@@ -236,7 +236,23 @@
     const healthPanel = () => {
       const box = h('div', null, note('Loading…'));
       renderHealth(box).catch(() => {});
+      const D0 = SGYR.diagnostics || {};
+      const slow = (D0.slow || []).slice().sort((a, b) => b.ms - a.ms).slice(0, 8);
+      const speed = group('Speed on this page',
+        note((() => {
+          if (!D0.readyAt) return 'Still starting.';
+          const nav = performance.getEntriesByType('navigation')[0];
+          const built = nav ? nav.domInteractive : 0;
+          return 'Ready at ' + Math.round(D0.readyAt) + ' ms' + (built ? ', ' + Math.max(0, Math.round(D0.readyAt - built)) + ' ms after Schoology finished building the page (' + Math.round(built) + ' ms)' : '') + '. Jobs over 8 ms:';
+        })()),
+        slow.length
+          ? h('ul', { class: 'sgyr-devv__list' }, slow.map((s) => h('li', { class: 'sgyr-devv__health' + (s.ms >= 50 ? ' is-bad' : s.ms >= 16 ? '' : ' is-ok') },
+            h('span', { class: 'sgyr-devv__dot', 'aria-hidden': 'true' }),
+            h('span', null, s.label),
+            h('span', { class: 'sgyr-devv__t' }, s.ms + ' ms'))))
+          : note('Nothing took longer than 8 ms.'));
       return h('div', { class: 'sgyr-devv__panel' },
+        speed,
         group(null, box,
           row(btn('Check now', (e, b) => { b.textContent = 'Checking…'; checkReads().then(() => renderHealth(box)).finally(() => { b.textContent = 'Check now'; }); }, 'is-primary'))),
         note('Red means a Schoology page or feed no longer looks the way the redesign expects; that feature falls back to Schoology’s own.'));

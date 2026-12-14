@@ -177,7 +177,7 @@ html.sgyr .sgyr-am__badge {
   border-radius: var(--sgyr-radius-pill);
   background: color-mix(in srgb, var(--tone) 18%, transparent);
   color: var(--tone);
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -226,7 +226,7 @@ html.sgyr .sgyr-am__panel {
   padding: 0;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--sgyr-border-strong) 72%, transparent);
-  border-radius: 14px;
+  border-radius: var(--sgyr-radius-lg);
   background: color-mix(in srgb, var(--sgyr-surface-raised) 88%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.35);
   backdrop-filter: blur(16px) saturate(1.35);
@@ -336,7 +336,7 @@ html.sgyr button.sgyr-am__head-text {
   margin: -4px 0 -4px -4px;
   padding: 5px 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -403,7 +403,7 @@ html.sgyr .sgyr-am__theme {
   height: 32px;
   padding: 0;
   border: 1px solid var(--sgyr-border);
-  border-radius: 9px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface-2, var(--sgyr-surface));
   color: var(--sgyr-text-2);
   cursor: pointer;
@@ -434,7 +434,7 @@ html.sgyr .sgyr-am__today {
   padding: 8px 10px;
   overflow: hidden;
   border: 1px solid var(--sgyr-border);
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface-2, var(--sgyr-surface));
   color: var(--sgyr-text);
   font: inherit;
@@ -574,7 +574,7 @@ html.sgyr .sgyr-am__section-head {
 
 html.sgyr .sgyr-am__section-label {
   color: var(--sgyr-text-muted);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -583,11 +583,11 @@ html.sgyr .sgyr-am__section-label {
 html.sgyr .sgyr-am__edit-btn {
   padding: 2px 7px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
   background: transparent;
   color: var(--sgyr-text-muted);
   font: inherit;
-  font-size: 11.5px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-medium);
   cursor: pointer;
   transition: background 140ms ease, color 140ms ease;
@@ -621,7 +621,7 @@ html.sgyr .sgyr-am__item {
   min-height: 36px;
   padding: 5px 8px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: var(--sgyr-text) !important;
   font: inherit;
@@ -647,7 +647,7 @@ html.sgyr .sgyr-am__grid > .sgyr-am__item {
   min-height: 52px;
   padding: 8px 9px;
   border-color: var(--sgyr-border);
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface-2, var(--sgyr-surface));
 }
 
@@ -663,7 +663,7 @@ html.sgyr .sgyr-am__icon {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: hsl(var(--tone) 85% 94%);
   color: hsl(var(--tone) 60% 38%);
 }
@@ -696,19 +696,19 @@ html.sgyr .sgyr-am__list .sgyr-am__icon,
 html.sgyr .sgyr-amv__row--link > .sgyr-amv__lead.sgyr-am__icon {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 /* Subject chips inside menu icon slots: flex, or the icon collapses to 0px */
 html.sgyr .sgyr-am__icon.sgyr-subject-chip {
   display: inline-flex !important;
   --sgyr-chip-size: 32px;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
 }
 
 html.sgyr .sgyr-am__list .sgyr-am__icon.sgyr-subject-chip {
   --sgyr-chip-size: 28px;
-  border-radius: 7px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr .sgyr-am__label {
@@ -727,14 +727,14 @@ html.sgyr .sgyr-am__label-text {
 }
 
 html.sgyr .sgyr-am__grid > .sgyr-am__item .sgyr-am__label-text {
-  font-size: 13px;
+  font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-semibold);
 }
 
 html.sgyr .sgyr-am__sub-label {
   overflow: hidden;
   color: var(--sgyr-text-muted);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-regular, 400);
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -749,7 +749,7 @@ html.sgyr .sgyr-am__count {
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent);
   color: var(--sgyr-text-on-accent);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-bold, 700);
   font-variant-numeric: tabular-nums;
   line-height: 18px;
@@ -760,10 +760,10 @@ html.sgyr .sgyr-am__hint {
   flex: 0 0 auto;
   padding: 1px 6px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
   color: var(--sgyr-text-muted);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
 }
 
 html.sgyr .sgyr-am__trail {
@@ -815,7 +815,7 @@ html.sgyr .sgyr-am__picker {
 html.sgyr .sgyr-am__pick-h {
   margin: 4px 4px 6px;
   color: var(--sgyr-text-muted);
-  font-size: 10.5px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -837,7 +837,7 @@ html.sgyr .sgyr-am__pick-reset {
   padding: 6px 8px;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: var(--sgyr-text);
   font: inherit;
@@ -1017,7 +1017,7 @@ html.sgyr .sgyr-am__grid > .sgyr-am__item > .sgyr-am__count {
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  font-size: 10.5px;
+  font-size: var(--sgyr-text-3xs);
   line-height: 17px;
   box-shadow: 0 0 0 2px var(--sgyr-surface-2, var(--sgyr-surface));
 }

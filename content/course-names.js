@@ -378,12 +378,26 @@
   }
 
   /** Course record from the preloaded course list by its full name ("AP Cybersecurity: 7(A-E)"). */
+  // Lookup tables for findCourse, rebuilt only when the course list changes
+  // (it runs for every course link on a page).
+  let findIndex = { dir: null, count: -1, full: new Map(), title: new Map() };
+
   function findCourse(fullName) {
     const dir = SGYR.destinations && SGYR.destinations.snapshot();
     if (!dir) return null;
+    if (findIndex.dir !== dir || findIndex.count !== dir.courses.length) {
+      const full = new Map();
+      const title = new Map();
+      for (const c of dir.courses) {
+        const f = (c.title + (c.section ? ': ' + c.section : '')).toLowerCase();
+        if (!full.has(f)) full.set(f, c);
+        const t = c.title.toLowerCase();
+        if (!title.has(t)) title.set(t, c);
+      }
+      findIndex = { dir, count: dir.courses.length, full, title };
+    }
     const key = String(fullName || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    return dir.courses.find((c) => (c.title + (c.section ? ': ' + c.section : '')).toLowerCase() === key)
-      || dir.courses.find((c) => c.title.toLowerCase() === key) || null;
+    return findIndex.full.get(key) || findIndex.title.get(key) || null;
   }
 
   let subjectCache = { dir: null, updatedAt: -1, count: -1, overrides: null, map: new Map() };

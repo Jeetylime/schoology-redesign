@@ -122,7 +122,7 @@ html.sgyr .sgyr-qs__seg {
   justify-content: center;
   min-height: 34px;
   padding: 0 var(--sgyr-space-2);
-  border-radius: 7px;
+  border-radius: var(--sgyr-radius-sm);
   color: var(--sgyr-text-2);
   font-size: var(--sgyr-text-sm);
   font-weight: var(--sgyr-weight-medium);
@@ -166,7 +166,7 @@ html.sgyr .sgyr-qs__stepper button {
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font: inherit;
-  font-size: 18px;
+  font-size: var(--sgyr-text-lg);
   cursor: pointer;
 }
 

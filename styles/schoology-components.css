@@ -148,7 +148,7 @@ html.sgyr #body .courses-tabs-wrapper li {
 html.sgyr #body #main-content-wrapper #past-selector .link-btn:not(.view-info) {
   min-height: 34px;
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: var(--sgyr-radius-sm) !important;
   background: transparent !important;
   color: var(--sgyr-text-2) !important;
   box-shadow: none !important;
@@ -408,7 +408,7 @@ html.sgyr #body ul.tabs.secondary a {
   min-height: 34px;
   padding: 0 var(--sgyr-space-4) !important;
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: var(--sgyr-radius-sm) !important;
   background: transparent !important;
   color: var(--sgyr-text-2) !important;
   font-size: var(--sgyr-text-sm) !important;
@@ -445,7 +445,7 @@ html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper {
 
 html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper a:not(.sgyr-s),
 html.sgyr[data-sgyr-page="resources"] #resources-left-menu-wrapper .item-wrapper-no-link {
-  font-size: 12px !important;
+  font-size: var(--sgyr-text-2xs) !important;
   text-align: center;
 }
 
@@ -774,7 +774,7 @@ html.sgyr .sgyr-tour__shade {
 /* The spotlight: a hole whose giant shadow dims everything else. */
 html.sgyr .sgyr-tour__spot {
   position: fixed;
-  border-radius: 14px;
+  border-radius: var(--sgyr-radius-lg);
   box-shadow: 0 0 0 2px var(--sgyr-accent), 0 0 0 9999px rgba(8, 10, 16, 0.62);
   pointer-events: none;
   transition: left 300ms var(--sgyr-ease), top 300ms var(--sgyr-ease), width 300ms var(--sgyr-ease), height 300ms var(--sgyr-ease);
@@ -815,7 +815,7 @@ html.sgyr .sgyr-tour__icon {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-accent-soft);
   color: var(--sgyr-accent-soft-text);
 }
@@ -926,7 +926,7 @@ html.sgyr .sgyr-tour__dots {
 html.sgyr .sgyr-tour__dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-border-strong);
   transition: width 200ms var(--sgyr-ease), background 200ms var(--sgyr-ease);
 }

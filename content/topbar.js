@@ -134,7 +134,7 @@
     ro.observe(header);
     window.addEventListener('resize', schedulePlace, { signal: SGYR.session.signal });
     // Glance info: now, every minute, and whenever the tab comes back.
-    SGYR.session.onCleanup(SGYR.idle(refresh, 1500));
+    SGYR.session.onCleanup(SGYR.idle(refresh, 1500, 'top bar'));
     timer = SGYR.ticker.every(60 * 1000, refresh);
     SGYR.clock.onChange(refresh);
   }

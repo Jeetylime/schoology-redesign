@@ -172,9 +172,9 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-courses-card {
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-button {
   min-height: 26px;
   padding: 3px 11px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 500;
+  border-radius: var(--sgyr-radius-sm);
+  font-size: var(--sgyr-text-2xs);
+  font-weight: var(--sgyr-weight-medium);
   box-shadow: var(--sgyr-shadow-sm);
 }
 
@@ -201,7 +201,7 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-hero {
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-dash-hero__title {
-  font-size: 19px !important;
+  font-size: var(--sgyr-text-xl) !important;
   letter-spacing: -0.01em;
 }
 
@@ -236,11 +236,11 @@ html.sgyr[data-sgyr-perf="minimal"] a.sgyr-stat:hover {
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__top {
   gap: 5px;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-stat__count {
-  font-size: 13px;
+  font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-bold);
 }
 
@@ -308,12 +308,12 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__title {
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__meta,
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-task__when {
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-task .sgyr-badge {
   padding: 1px 6px;
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
 }
 
 html.sgyr[data-sgyr-perf="minimal"][data-sgyr-page="home"] #right-column-inner > #todo,
@@ -333,7 +333,7 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-course-links a {
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-course-links .sgyr-subject-chip {
   --sgyr-chip-size: 20px;
-  border-radius: 4px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] ul.s-edge-feed > li {
@@ -358,7 +358,7 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__search {
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__input {
   height: 42px;
-  font-size: 15px;
+  font-size: var(--sgyr-text-md);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__body {
@@ -367,25 +367,25 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__body {
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__group-label {
   padding: 5px 8px 3px;
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__option {
   min-height: 34px;
   gap: 10px;
   padding: 4px 10px;
-  border-radius: 5px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__icon {
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__icon.sgyr-subject-chip {
   --sgyr-chip-size: 24px;
-  border-radius: 4px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__icon svg {
@@ -398,13 +398,13 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__title {
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__subtitle {
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-palette__footer {
   gap: 6px 14px;
   padding: 7px 12px;
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
 }
 
 /* Account menu & header menus (compact with scaled icons) ---------------- */
@@ -432,13 +432,13 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__grid > .sgyr-am__item {
   min-height: 44px;
   gap: 8px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon {
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon svg {
@@ -448,14 +448,14 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon svg {
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__icon.sgyr-subject-chip {
   --sgyr-chip-size: 26px;
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-am__list .sgyr-am__item,
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row {
   min-height: 32px;
   padding: 4px 8px;
-  border-radius: 5px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__row .sgyr-subject-chip,
@@ -463,7 +463,7 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-nm__logo {
   --sgyr-chip-size: 26px;
   width: 26px;
   height: 26px;
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
 }
 
 html.sgyr[data-sgyr-perf="minimal"] .sgyr-qs__foot {
@@ -527,7 +527,7 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-chord-hud {
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font-family: var(--sgyr-font-mono);
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   line-height: 1.3;
   box-shadow: var(--sgyr-shadow-md);
   pointer-events: none;
@@ -549,7 +549,7 @@ html.sgyr[data-sgyr-perf="minimal"] .sgyr-chord-hud .sgyr-kbd {
   min-width: 18px;
   padding: 1px 5px;
   font-family: var(--sgyr-font-mono);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
 }
 
 @media (max-width: 47.99em) {

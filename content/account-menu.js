@@ -1040,7 +1040,7 @@
     // Dismissed notifications stop counting; read at idle, not at start-up.
     SGYR.session.onCleanup(SGYR.idle(() => {
       if (!stopCounts && SGYR.accountViews && SGYR.accountViews.onCounts) stopCounts = SGYR.accountViews.onCounts(onCountsChange);
-    }, 2000));
+    }, 2000, 'menu counts'));
     // A mouse opens the menu on press (~100 ms sooner than on release); the
     // click that follows is swallowed. Keyboard and touch use the click.
     let pressedAt = 0;

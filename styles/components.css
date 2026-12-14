@@ -114,11 +114,11 @@ html.sgyr .sgyr-kbd {
   padding: 0 5px;
   border: 1px solid var(--sgyr-border-strong);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: var(--sgyr-radius-sm);
   background: var(--sgyr-surface);
   color: var(--sgyr-text-2);
   font-family: var(--sgyr-font-sans);
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-semibold);
   line-height: 1;
   letter-spacing: 0;

@@ -62,6 +62,9 @@ html.sgyr {
   --sgyr-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --sgyr-font-body: var(--sgyr-font-sans);
 
+  /* 2xs / 3xs: captions, chips and eyebrows (they scale with text size too). */
+  --sgyr-text-3xs: calc(11px * var(--sgyr-text-scale));
+  --sgyr-text-2xs: calc(12px * var(--sgyr-text-scale));
   --sgyr-text-xs: calc(13px * var(--sgyr-text-scale));
   --sgyr-text-sm: calc(14px * var(--sgyr-text-scale));
   --sgyr-text-md: calc(16px * var(--sgyr-text-scale));

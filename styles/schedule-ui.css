@@ -221,7 +221,7 @@ html.sgyr .sgyr-sched__sub {
   font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 html.sgyr .sgyr-sched__bells {

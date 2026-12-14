@@ -111,7 +111,7 @@ html.sgyr .sgyr-ps-label {
   color: var(--sgyr-accent-text, var(--sgyr-accent));
   font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-semibold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -138,7 +138,7 @@ html.sgyr .sgyr-ps-term {
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent-soft);
   color: var(--sgyr-accent-soft-text);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0.03em;
 }
@@ -217,7 +217,7 @@ html.sgyr .sgyr-ps-atable th {
   color: var(--sgyr-text-muted);
   font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-semibold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-align: left;
   text-transform: uppercase;
 }
@@ -281,7 +281,7 @@ html.sgyr .sgyr-ps-flag {
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-surface-3);
   color: var(--sgyr-text-2);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
 }
 
@@ -350,7 +350,7 @@ html.sgyr .sgyr-ps-sgy-toggle {
   gap: 6px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
   background: transparent;
   color: var(--sgyr-text-muted);
   font: inherit;
@@ -528,7 +528,7 @@ html.sgyr .sgyr-ps-wi-title {
   height: 26px;
   padding: 2px 6px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font: inherit;
@@ -567,11 +567,11 @@ html.sgyr .sgyr-ps-wi-remove {
   height: 22px;
   padding: 0;
   border: 1px solid var(--sgyr-border);
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
   background: transparent;
   color: var(--sgyr-text-muted);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--sgyr-text-sm);
   line-height: 1;
   cursor: pointer;
 }
@@ -609,7 +609,7 @@ html.sgyr .sgyr-ps-head-miss {
   border-radius: var(--sgyr-radius-pill);
   background: color-mix(in srgb, var(--sgyr-danger, #d64545) 16%, transparent);
   color: var(--sgyr-danger, #d64545);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   white-space: nowrap;
 }

@@ -46,8 +46,8 @@ html.sgyr .sgyr-notes-fab__badge {
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent);
   color: var(--sgyr-text-on-accent, #ffffff);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--sgyr-text-3xs);
+  font-weight: var(--sgyr-weight-bold);
   line-height: 1;
 }
 
@@ -101,8 +101,8 @@ html.sgyr .sgyr-note-pin__content {
 }
 
 html.sgyr .sgyr-note-pin__scope {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--sgyr-text-3xs);
+  font-weight: var(--sgyr-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
@@ -117,7 +117,7 @@ html.sgyr .sgyr-note-pin__edit {
   flex-shrink: 0;
   min-height: 28px !important;
   padding: 0 10px !important;
-  font-size: 12px !important;
+  font-size: var(--sgyr-text-2xs) !important;
 }
 
 /* Slide-over drawer ------------------------------------------------------- */
@@ -191,7 +191,7 @@ html.sgyr .sgyr-notes__head-text {
 html.sgyr .sgyr-notes__title {
   margin: 0;
   font-size: var(--sgyr-text-md);
-  font-weight: 700;
+  font-weight: var(--sgyr-weight-bold);
   line-height: 1.25;
   color: var(--sgyr-text);
   overflow: hidden;
@@ -201,7 +201,7 @@ html.sgyr .sgyr-notes__title {
 
 html.sgyr .sgyr-notes__subtitle {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   color: var(--sgyr-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -239,7 +239,7 @@ html.sgyr .sgyr-notes__tab {
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-surface);
   color: var(--sgyr-text-muted);
-  font: 600 12px / 1.2 var(--sgyr-font-body);
+  font: var(--sgyr-weight-semibold) var(--sgyr-text-2xs) / 1.2 var(--sgyr-font-body);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -270,8 +270,8 @@ html.sgyr .sgyr-notes__section-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--sgyr-text-2xs);
+  font-weight: var(--sgyr-weight-bold);
   color: var(--sgyr-text-muted);
 }
 
@@ -330,7 +330,7 @@ html.sgyr .sgyr-notes__text-btn {
   border: 0;
   background: transparent;
   color: var(--sgyr-accent);
-  font: 600 12px / 1.2 var(--sgyr-font-body);
+  font: var(--sgyr-weight-semibold) var(--sgyr-text-2xs) / 1.2 var(--sgyr-font-body);
   cursor: pointer;
 }
 
@@ -444,7 +444,7 @@ html.sgyr .sgyr-notes__chip {
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-surface-2);
   color: var(--sgyr-text-muted);
-  font: 600 11px / 1.2 var(--sgyr-font-body);
+  font: var(--sgyr-weight-semibold) var(--sgyr-text-3xs) / 1.2 var(--sgyr-font-body);
   cursor: pointer;
 }
 
@@ -469,7 +469,7 @@ html.sgyr .sgyr-notes__foot {
 }
 
 html.sgyr .sgyr-notes__meta-text {
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   color: var(--sgyr-text-muted);
 }
 
@@ -508,7 +508,7 @@ html.sgyr .sgyr-notes__undo {
   border: 1px solid var(--sgyr-border);
   border-radius: var(--sgyr-radius-sm);
   background: var(--sgyr-surface-2);
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
 }
 
 html.sgyr .sgyr-notes__undo[hidden] {
@@ -563,8 +563,8 @@ html.sgyr .sgyr-notes__scope-badge {
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent-soft);
   color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--sgyr-text-3xs);
+  font-weight: var(--sgyr-weight-bold);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -581,7 +581,7 @@ html.sgyr .sgyr-notes__card-open:hover .sgyr-notes__card-title {
 }
 
 html.sgyr .sgyr-notes__card-course {
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   color: var(--sgyr-text-muted);
 }
 
@@ -601,13 +601,13 @@ html.sgyr .sgyr-notes__card-pin {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
 }
 
 html.sgyr .sgyr-notes__card-preview {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   line-height: 1.4;
   color: var(--sgyr-text-muted);
   word-break: break-word;
@@ -615,7 +615,7 @@ html.sgyr .sgyr-notes__card-preview {
 
 html.sgyr .sgyr-notes__card-meta {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   color: var(--sgyr-text-muted);
 }
 

@@ -137,7 +137,7 @@ html.sgyr #fcalendar th.fc-widget-header {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-xs) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -190,7 +190,7 @@ html.sgyr .sgyr-cal-day {
   align-items: center;
   gap: 4px;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0;
   line-height: 1;
@@ -412,14 +412,14 @@ html.sgyr .fcalendar-filter-menu-wrapper .realm-title-wrapper {
 html.sgyr .fcalendar-filter-menu-wrapper .realm-title {
   width: auto !important;
   color: var(--sgyr-text) !important;
-  font-size: 13px !important;
+  font-size: var(--sgyr-text-xs) !important;
   font-weight: var(--sgyr-weight-semibold);
 }
 
 html.sgyr .fcalendar-filter-menu-wrapper .realm-subtitle,
 html.sgyr .fcalendar-filter-menu-wrapper .realm-subtitle * {
   color: var(--sgyr-text-muted) !important;
-  font-size: 12px !important;
+  font-size: var(--sgyr-text-2xs) !important;
 }
 
 /* Week / Day: divider under the all-day row was a bright #eee bar. */
@@ -506,7 +506,7 @@ html.sgyr #fcalendar .fc-header-right .fc-button:is(.fc-state-active, .active-ta
   content: "";
   position: absolute;
   inset: 3px;
-  border-radius: 7px;
+  border-radius: var(--sgyr-radius-sm);
   background: var(--sgyr-surface);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
 }
@@ -568,6 +568,6 @@ html.sgyr[data-sgyr-page="calendar"] #fcalendar .fc-event-hori .fc-event-time {
 html.sgyr #fcalendar .fc-event-hori .fc-event-time {
   flex: none;
   opacity: 0.7;
-  font-size: 10.5px !important;
+  font-size: var(--sgyr-text-3xs) !important;
   font-variant-numeric: tabular-nums;
 }

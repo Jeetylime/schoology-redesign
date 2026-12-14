@@ -9,7 +9,7 @@ html.sgyr .sgyr-me {
   flex-direction: column;
   gap: 18px;
   color: var(--sgyr-text);
-  font-size: 13.5px;
+  font-size: var(--sgyr-text-xs);
 }
 
 html.sgyr .sgyr-me *,
@@ -23,7 +23,7 @@ html.sgyr .sgyr-me__head h4 {
   padding: 0 !important;
   border: 0 !important;
   color: var(--sgyr-text) !important;
-  font-size: 14px !important;
+  font-size: var(--sgyr-text-sm) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
   line-height: 1.3 !important;
 }
@@ -31,16 +31,16 @@ html.sgyr .sgyr-me__head h4 {
 html.sgyr .sgyr-me__head p {
   margin: 2px 0 0 !important;
   color: var(--sgyr-text-muted) !important;
-  font-size: 12.5px !important;
+  font-size: var(--sgyr-text-2xs) !important;
   line-height: 1.4 !important;
 }
 
-html.sgyr .sgyr-me.is-compact .sgyr-me__head p { font-size: 12px !important; }
+html.sgyr .sgyr-me.is-compact .sgyr-me__head p { font-size: var(--sgyr-text-2xs) !important; }
 
-html.sgyr .sgyr-me__chip.sgyr-am__icon { width: 30px; height: 30px; border-radius: 8px; }
+html.sgyr .sgyr-me__chip.sgyr-am__icon { width: 30px; height: 30px; border-radius: var(--sgyr-radius-md); }
 html.sgyr .sgyr-me__chip.sgyr-subject-chip { width: 30px; height: 30px; flex: 0 0 auto; }
 html.sgyr .sgyr-me__row .sgyr-me__chip.sgyr-am__icon,
-html.sgyr .sgyr-me__row .sgyr-me__chip.sgyr-subject-chip { width: 26px; height: 26px; border-radius: 7px; }
+html.sgyr .sgyr-me__row .sgyr-me__chip.sgyr-subject-chip { width: 26px; height: 26px; border-radius: var(--sgyr-radius-sm); }
 
 /* Tiles ------------------------------------------------------------------------ */
 
@@ -60,7 +60,7 @@ html.sgyr .sgyr-me__tile {
   min-height: 82px;
   padding: 11px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 14px;
+  border-radius: var(--sgyr-radius-lg);
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font: inherit;
@@ -79,7 +79,7 @@ html.sgyr .sgyr-me__tile.is-picking {
 html.sgyr .sgyr-me__tile-label {
   overflow: hidden;
   max-width: 100%;
-  font-size: 13px;
+  font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -90,10 +90,10 @@ html.sgyr .sgyr-me__tile-edit {
   top: 10px;
   right: 10px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent-soft);
   color: var(--sgyr-accent);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   opacity: 0;
   transition: opacity 120ms ease;
@@ -123,7 +123,7 @@ html.sgyr .sgyr-me__row {
   margin: 0 !important;
   padding: 7px 8px 7px 6px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 12px;
+  border-radius: var(--sgyr-radius-lg);
   background: var(--sgyr-surface);
   cursor: grab;
   transition: border-color 120ms ease, background 120ms ease, opacity 120ms ease;
@@ -156,7 +156,7 @@ html.sgyr .sgyr-me__row-label {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -185,7 +185,7 @@ html.sgyr .sgyr-me__icon-btn {
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: var(--sgyr-text-muted);
   cursor: pointer;
@@ -198,10 +198,10 @@ html.sgyr .sgyr-me__icon-btn.is-remove:hover { background: var(--sgyr-danger-sof
 
 html.sgyr .sgyr-me__lock {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-surface-3);
   color: var(--sgyr-text-muted);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   white-space: nowrap;
 }
 
@@ -213,11 +213,11 @@ html.sgyr .sgyr-me__add {
   width: 100%;
   min-height: 42px;
   border: 1.5px dashed var(--sgyr-border-strong);
-  border-radius: 12px;
+  border-radius: var(--sgyr-radius-lg);
   background: transparent;
   color: var(--sgyr-text-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--sgyr-text-xs);
   font-weight: var(--sgyr-weight-semibold);
   cursor: pointer;
   transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
@@ -229,7 +229,7 @@ html.sgyr .sgyr-me__add:hover {
   color: var(--sgyr-accent);
 }
 
-html.sgyr .sgyr-me__plus { font-size: 17px; line-height: 1; }
+html.sgyr .sgyr-me__plus { font-size: var(--sgyr-text-lg); line-height: 1; }
 
 /* Picker ----------------------------------------------------------------------- */
 
@@ -239,7 +239,7 @@ html.sgyr .sgyr-me__picker {
   gap: 10px;
   padding: 12px;
   border: 1px solid var(--sgyr-accent);
-  border-radius: 14px;
+  border-radius: var(--sgyr-radius-lg);
   background: var(--sgyr-surface-2);
   box-shadow: 0 0 0 4px var(--sgyr-accent-soft);
   animation: sgyr-me-in 160ms ease;
@@ -255,7 +255,7 @@ html.sgyr .sgyr-me__picker-head {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: var(--sgyr-text-xs);
 }
 
 html.sgyr .sgyr-me__tabs {
@@ -263,18 +263,18 @@ html.sgyr .sgyr-me__tabs {
   grid-template-columns: 1fr 1fr;
   gap: 2px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface-3);
 }
 
 html.sgyr .sgyr-me__tab {
   height: 28px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: var(--sgyr-text-muted);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-semibold);
   cursor: pointer;
 }
@@ -290,7 +290,7 @@ html.sgyr .sgyr-me__search-wrap {
   height: 36px;
   padding: 0 10px;
   border: 1px solid var(--sgyr-control-border, var(--sgyr-border));
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface);
   color: var(--sgyr-text-muted);
 }
@@ -309,7 +309,7 @@ html.sgyr .sgyr-me__search {
   box-shadow: none !important;
   color: var(--sgyr-text) !important;
   font: inherit;
-  font-size: 13px !important;
+  font-size: var(--sgyr-text-xs) !important;
 }
 
 html.sgyr .sgyr-me__options {
@@ -326,9 +326,9 @@ html.sgyr .sgyr-me.is-compact .sgyr-me__options { max-height: 260px; }
 html.sgyr .sgyr-me__group-name {
   margin: 0 0 6px !important;
   color: var(--sgyr-text-muted) !important;
-  font-size: 11px !important;
+  font-size: var(--sgyr-text-3xs) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -349,11 +349,11 @@ html.sgyr .sgyr-me__option {
   min-height: 40px;
   padding: 6px 8px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-medium);
   text-align: left;
   cursor: pointer;
@@ -363,7 +363,7 @@ html.sgyr .sgyr-me__option {
 html.sgyr .sgyr-me__option:hover { border-color: var(--sgyr-accent); background: var(--sgyr-accent-soft); }
 html.sgyr .sgyr-me__option.is-current { border-color: var(--sgyr-accent); }
 html.sgyr .sgyr-me__option .sgyr-me__chip.sgyr-am__icon,
-html.sgyr .sgyr-me__option .sgyr-me__chip.sgyr-subject-chip { width: 24px; height: 24px; border-radius: 6px; }
+html.sgyr .sgyr-me__option .sgyr-me__chip.sgyr-subject-chip { width: 24px; height: 24px; border-radius: var(--sgyr-radius-sm); }
 
 html.sgyr .sgyr-me__option-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -374,16 +374,16 @@ html.sgyr .sgyr-me__badge {
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent);
   color: var(--sgyr-text-on-accent);
-  font-size: 10.5px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-bold);
 }
 
 html.sgyr .sgyr-me__badge.is-swap { background: var(--sgyr-surface-3); color: var(--sgyr-text-muted); }
 
-html.sgyr .sgyr-me__empty { margin: 4px 0 !important; color: var(--sgyr-text-muted); font-size: 12.5px; }
+html.sgyr .sgyr-me__empty { margin: 4px 0 !important; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-2xs); }
 
 /* Custom link -------------------------------------------------------------------- */
 
@@ -393,11 +393,11 @@ html.sgyr .sgyr-me__input {
   margin: 0 !important;
   padding: 0 10px !important;
   border: 1px solid var(--sgyr-control-border, var(--sgyr-border)) !important;
-  border-radius: 10px !important;
+  border-radius: var(--sgyr-radius-md) !important;
   background: var(--sgyr-surface) !important;
   color: var(--sgyr-text) !important;
   font: inherit;
-  font-size: 13px !important;
+  font-size: var(--sgyr-text-xs) !important;
 }
 
 html.sgyr .sgyr-me__icons {
@@ -412,7 +412,7 @@ html.sgyr .sgyr-me__icon-pick {
   height: 34px;
   padding: 0;
   border: 1px solid var(--sgyr-border);
-  border-radius: 9px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface);
   color: var(--sgyr-text-muted);
   cursor: pointer;
@@ -422,7 +422,7 @@ html.sgyr .sgyr-me__icon-pick:hover { color: var(--sgyr-text); }
 html.sgyr .sgyr-me__icon-pick.is-on { border-color: var(--sgyr-accent); background: var(--sgyr-accent-soft); color: var(--sgyr-accent); }
 
 html.sgyr .sgyr-me__link-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-html.sgyr .sgyr-me__msg { flex: 1 1 auto; margin: 0 !important; color: var(--sgyr-danger); font-size: 12px; }
+html.sgyr .sgyr-me__msg { flex: 1 1 auto; margin: 0 !important; color: var(--sgyr-danger); font-size: var(--sgyr-text-2xs); }
 
 html.sgyr .sgyr-me__primary,
 html.sgyr .sgyr-me__ghost {
@@ -432,11 +432,11 @@ html.sgyr .sgyr-me__ghost {
   height: 32px;
   padding: 0 12px;
   border: 1px solid var(--sgyr-border-strong);
-  border-radius: 9px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-semibold);
   cursor: pointer;
 }

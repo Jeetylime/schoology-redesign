@@ -444,7 +444,7 @@ html.sgyr .sgyr-task__check {
   height: 22px;
   padding: 0;
   border: 1.5px solid var(--sgyr-control-border);
-  border-radius: 6px;
+  border-radius: var(--sgyr-radius-sm);
   background: var(--sgyr-surface);
   color: transparent;
   cursor: pointer;
@@ -757,7 +757,7 @@ html.sgyr #right-column h3.submissions-title {
   color: var(--sgyr-text-muted) !important;
   font-size: var(--sgyr-text-xs) !important;
   font-weight: var(--sgyr-weight-semibold) !important;
-  letter-spacing: 0.05em !important;
+  letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
 }
 
@@ -1126,7 +1126,7 @@ html.sgyr[data-sgyr-contrast="more"] .sgyr-now__seg {
   }
 
   html.sgyr .sgyr-now__seg-id {
-    font-size: 10px;
+    font-size: var(--sgyr-text-3xs);
   }
 }
 
@@ -1200,7 +1200,7 @@ html.sgyr .sgyr-sday__ring-icon { color: var(--c); }
 
 html.sgyr .sgyr-sday__ring-num {
   color: var(--sgyr-text);
-  font-size: 17px;
+  font-size: var(--sgyr-text-lg);
   font-weight: var(--sgyr-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -1209,7 +1209,7 @@ html.sgyr .sgyr-sday__ring-num {
 html.sgyr .sgyr-sday__ring-num small {
   margin-top: 2px;
   color: var(--sgyr-text-muted);
-  font-size: 10px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1245,7 +1245,7 @@ html.sgyr .sgyr-sday__plan-head { display: flex; align-items: center; justify-co
 html.sgyr .sgyr-sday__heading {
   overflow: hidden;
   color: var(--sgyr-text-muted);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   letter-spacing: 0.06em;
   text-overflow: ellipsis;
@@ -1262,7 +1262,7 @@ html.sgyr .sgyr-sday__link {
   margin: -4px 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: var(--sgyr-text-muted);
   cursor: pointer;
@@ -1292,7 +1292,7 @@ html.sgyr .sgyr-sday__row {
   min-width: 0;
   height: 30px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   color: var(--sgyr-text) !important;
   font-size: var(--sgyr-text-sm);
   text-decoration: none !important;
@@ -1349,8 +1349,8 @@ html.sgyr .sgyr-due-filter {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 11px;
   border: 1px solid var(--sgyr-border);
   border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-surface);
@@ -1367,10 +1367,10 @@ html.sgyr .sgyr-due-filter.is-empty { opacity: 0.5; }
 html.sgyr .sgyr-due-filter__n {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-surface-3);
   color: var(--sgyr-text);
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   line-height: 18px;
   text-align: center;
 }
@@ -1405,14 +1405,14 @@ html.sgyr[data-sgyr-page="home"] #body ol.sgy-tabbed-navigation:not(.sgyr-s) {
   margin: 8px 0 12px !important;
   padding: 3px !important;
   border: 0 !important;
-  border-radius: 11px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface-3) !important;
 }
 
 html.sgyr[data-sgyr-page="home"] #body ol.sgy-tabbed-navigation > li > a:not(.sgyr-s) {
   min-height: 30px;
   padding: 0 14px !important;
-  border-radius: 8px !important;
+  border-radius: var(--sgyr-radius-md) !important;
   background: transparent !important;
   font-size: var(--sgyr-text-sm) !important;
   box-shadow: none !important;
@@ -1453,6 +1453,16 @@ html.sgyr[data-sgyr-page="home"] .sgyr-feed-filters > #edge-filters {
   margin: 0 !important;
 }
 
+/* Schoology's "Most Recent" menu, sized like the filter chips beside it. */
+html.sgyr[data-sgyr-page="home"] #body .sgyr-feed-filters #edge-filters-btn {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 12px !important;
+  border-radius: var(--sgyr-radius-pill) !important;
+  font-size: var(--sgyr-text-xs) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+}
+
 /* Tabs, filters and cards share one left edge. */
 html.sgyr[data-sgyr-page="home"] #home-feed-container .item-list,
 html.sgyr[data-sgyr-page="home"] #home-feed-container .feed {
@@ -1478,9 +1488,19 @@ html.sgyr .sgyr-feed-filter {
 
 html.sgyr .sgyr-feed-filter:hover { border-color: var(--sgyr-border-strong); }
 html.sgyr .sgyr-feed-filter.is-new { color: var(--sgyr-accent); }
-html.sgyr .sgyr-feed-filter__n { color: var(--sgyr-text-muted); font-size: 11px; }
+/* Same count badge as What's due's filters. */
+html.sgyr .sgyr-feed-filter__n {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--sgyr-radius-pill);
+  background: var(--sgyr-surface-3);
+  color: var(--sgyr-text);
+  font-size: var(--sgyr-text-3xs);
+  line-height: 18px;
+  text-align: center;
+}
 html.sgyr .sgyr-feed-filter[aria-pressed="true"] { border-color: var(--sgyr-accent); background: var(--sgyr-accent); color: var(--sgyr-text-on-accent); }
-html.sgyr .sgyr-feed-filter[aria-pressed="true"] .sgyr-feed-filter__n { color: inherit; opacity: 0.8; }
+html.sgyr .sgyr-feed-filter[aria-pressed="true"] .sgyr-feed-filter__n { background: color-mix(in srgb, var(--sgyr-text-on-accent) 25%, transparent); color: var(--sgyr-text-on-accent); }
 
 html.sgyr #body ul.s-edge-feed > li[data-sgyr-hide] { display: none !important; }
 
@@ -1547,7 +1567,7 @@ html.sgyr #body ul.s-edge-feed > li[data-sgyr-post] .update-body img {
   max-width: min(100%, 360px) !important;
   max-height: 200px !important;
   height: auto !important;
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   object-fit: cover;
 }
 

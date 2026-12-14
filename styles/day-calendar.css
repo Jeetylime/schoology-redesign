@@ -12,14 +12,14 @@ html.sgyr .sgyr-dc {
   overflow: auto;
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--sgyr-border-strong) 72%, transparent);
-  border-radius: 16px;
+  border-radius: var(--sgyr-radius-lg);
   background: color-mix(in srgb, var(--sgyr-surface-raised) 92%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
   backdrop-filter: blur(18px) saturate(1.3);
   box-shadow: var(--sgyr-shadow-lg);
   color: var(--sgyr-text);
   font-family: var(--sgyr-font-body);
-  font-size: 13px;
+  font-size: var(--sgyr-text-xs);
   line-height: 1.35;
   outline: 0;
   animation: sgyr-dc-in 160ms ease;
@@ -40,7 +40,7 @@ html.sgyr .sgyr-dc__head {
   margin-bottom: 12px;
 }
 
-html.sgyr .sgyr-dc__range { font-size: 15px; font-weight: var(--sgyr-weight-bold); }
+html.sgyr .sgyr-dc__range { font-size: var(--sgyr-text-md); font-weight: var(--sgyr-weight-bold); }
 
 html.sgyr .sgyr-dc__nav { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -50,16 +50,16 @@ html.sgyr .sgyr-dc__btn {
   height: 28px;
   padding: 0 10px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 8px;
+  border-radius: var(--sgyr-radius-md);
   background: var(--sgyr-surface);
   color: var(--sgyr-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-semibold);
   cursor: pointer;
 }
 
-html.sgyr .sgyr-dc__icon { width: 28px; padding: 0; font-size: 17px; line-height: 1; }
+html.sgyr .sgyr-dc__icon { width: 28px; padding: 0; font-size: var(--sgyr-text-lg); line-height: 1; }
 html.sgyr .sgyr-dc__icon:hover,
 html.sgyr .sgyr-dc__today-btn:hover,
 html.sgyr .sgyr-dc__btn:hover { background: var(--sgyr-surface-3); }
@@ -80,7 +80,7 @@ html.sgyr .sgyr-dc__day {
   min-height: 190px;
   padding: 10px 8px;
   border: 1px solid var(--sgyr-border);
-  border-radius: 12px;
+  border-radius: var(--sgyr-radius-lg);
   background: var(--sgyr-surface);
 }
 
@@ -96,18 +96,18 @@ html.sgyr .sgyr-dc__day-head {
   margin: 0 2px 8px;
 }
 
-html.sgyr .sgyr-dc__dow { grid-area: dow; color: var(--sgyr-text-muted); font-size: 11px; font-weight: var(--sgyr-weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
+html.sgyr .sgyr-dc__dow { grid-area: dow; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-3xs); font-weight: var(--sgyr-weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; }
 html.sgyr .sgyr-dc__day.is-today .sgyr-dc__dow { color: var(--sgyr-accent); }
-html.sgyr .sgyr-dc__date { grid-area: date; font-size: 22px; font-weight: var(--sgyr-weight-bold); line-height: 1.1; }
+html.sgyr .sgyr-dc__date { grid-area: date; font-size: var(--sgyr-text-xl); font-weight: var(--sgyr-weight-bold); line-height: 1.1; }
 
 html.sgyr .sgyr-dc__rot {
   grid-area: rot;
   justify-self: end;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--sgyr-radius-pill);
   background: var(--sgyr-accent-soft);
   color: var(--sgyr-accent-soft-text, var(--sgyr-accent));
-  font-size: 11px;
+  font-size: var(--sgyr-text-3xs);
   font-weight: var(--sgyr-weight-semibold);
   white-space: nowrap;
 }
@@ -122,11 +122,11 @@ html.sgyr .sgyr-dc__item {
   gap: 1px;
   min-width: 0;
   padding: 5px 7px 5px 9px;
-  border-radius: 7px;
+  border-radius: var(--sgyr-radius-sm);
   background: color-mix(in srgb, var(--dot, var(--sgyr-accent)) 12%, transparent);
   box-shadow: inset 3px 0 0 var(--dot, var(--sgyr-accent));
   color: var(--sgyr-text) !important;
-  font-size: 12px;
+  font-size: var(--sgyr-text-2xs);
   text-decoration: none !important;
 }
 
@@ -135,9 +135,9 @@ html.sgyr .sgyr-dc__item.is-allday { background: color-mix(in srgb, var(--dot, v
 html.sgyr .sgyr-dc__item.is-school { --dot: var(--sgyr-accent); }
 html.sgyr .sgyr-dc__item.is-due { --dot: var(--sgyr-warning); }
 
-html.sgyr .sgyr-dc__time { color: var(--sgyr-text-muted); font-size: 10.5px; font-weight: var(--sgyr-weight-semibold); }
+html.sgyr .sgyr-dc__time { color: var(--sgyr-text-muted); font-size: var(--sgyr-text-3xs); font-weight: var(--sgyr-weight-semibold); }
 html.sgyr .sgyr-dc__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--sgyr-weight-medium); }
-html.sgyr .sgyr-dc__empty { margin: 4px 2px !important; color: var(--sgyr-text-muted); font-size: 12px; }
+html.sgyr .sgyr-dc__empty { margin: 4px 2px !important; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-2xs); }
 
 /* Notes, footer, setup ------------------------------------------------------------ */
 
@@ -148,17 +148,17 @@ html.sgyr .sgyr-dc__connect {
   margin-top: 10px;
   padding: 7px 12px;
   border: 1px dashed var(--sgyr-border-strong);
-  border-radius: 10px;
+  border-radius: var(--sgyr-radius-md);
   background: transparent;
   color: var(--sgyr-text-2);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-semibold);
   cursor: pointer;
 }
 
 html.sgyr .sgyr-dc__connect:hover { border-color: var(--sgyr-accent); color: var(--sgyr-accent); }
-html.sgyr .sgyr-dc__warn { margin: 10px 0 0 !important; color: var(--sgyr-danger); font-size: 12px; }
+html.sgyr .sgyr-dc__warn { margin: 10px 0 0 !important; color: var(--sgyr-danger); font-size: var(--sgyr-text-2xs); }
 
 html.sgyr .sgyr-dc__foot {
   display: flex;
@@ -178,7 +178,7 @@ html.sgyr .sgyr-dc__link {
   background: none;
   color: var(--sgyr-text-2) !important;
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--sgyr-text-2xs);
   font-weight: var(--sgyr-weight-medium);
   text-decoration: none !important;
   cursor: pointer;
@@ -188,8 +188,8 @@ html.sgyr .sgyr-dc__link:hover { color: var(--sgyr-accent) !important; }
 html.sgyr .sgyr-dc__foot > a.sgyr-dc__link { margin-left: auto; }
 
 html.sgyr .sgyr-dc__setup { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
-html.sgyr .sgyr-dc__setup h3 { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 15px !important; }
-html.sgyr .sgyr-dc__steps { margin: 0 !important; padding-left: 18px !important; color: var(--sgyr-text-2); font-size: 12.5px; line-height: 1.6; }
+html.sgyr .sgyr-dc__setup h3 { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: var(--sgyr-text-md) !important; }
+html.sgyr .sgyr-dc__steps { margin: 0 !important; padding-left: 18px !important; color: var(--sgyr-text-2); font-size: var(--sgyr-text-2xs); line-height: 1.6; }
 html.sgyr .sgyr-dc__steps a { color: var(--sgyr-link) !important; }
 html.sgyr .sgyr-dc__row { display: flex; gap: 8px; }
 html.sgyr .sgyr-dc__row .sgyr-field-form { display: contents; }
@@ -201,18 +201,18 @@ html.sgyr .sgyr-dc__input {
   margin: 0 !important;
   padding: 0 10px !important;
   border: 1px solid var(--sgyr-control-border, var(--sgyr-border)) !important;
-  border-radius: 8px !important;
+  border-radius: var(--sgyr-radius-md) !important;
   background: var(--sgyr-surface) !important;
   color: var(--sgyr-text) !important;
   font: inherit;
-  font-size: 12.5px !important;
+  font-size: var(--sgyr-text-2xs) !important;
 }
 
-html.sgyr .sgyr-dc__msg { margin: 0 !important; color: var(--sgyr-text-2); font-size: 12.5px; }
+html.sgyr .sgyr-dc__msg { margin: 0 !important; color: var(--sgyr-text-2); font-size: var(--sgyr-text-2xs); }
 html.sgyr .sgyr-dc__msg:empty { display: none; }
-html.sgyr .sgyr-dc__fine { margin: 0 !important; color: var(--sgyr-text-muted); font-size: 11.5px; }
+html.sgyr .sgyr-dc__fine { margin: 0 !important; color: var(--sgyr-text-muted); font-size: var(--sgyr-text-3xs); }
 
 html.sgyr .sgyr-dc__feeds { margin: 0 !important; padding: 0 !important; list-style: none !important; display: flex; flex-direction: column; gap: 4px; }
-html.sgyr .sgyr-dc__feeds li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--sgyr-border); border-radius: 9px; }
+html.sgyr .sgyr-dc__feeds li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--sgyr-border); border-radius: var(--sgyr-radius-md); }
 html.sgyr .sgyr-dc__swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
 html.sgyr .sgyr-dc__feed-name { flex: 1 1 auto; font-weight: var(--sgyr-weight-semibold); }
