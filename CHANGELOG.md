@@ -9,6 +9,15 @@ release is a `##` heading inside its group, newest first.
 
 Submitting work looks right in dark mode, Schoology can notify you on the desktop, and search answers questions about your inbox.
 
+## 2026-12-15 — 1.0.127 · Desktop notification tests
+
+### Added
+- **Developer → Pop-outs → Desktop notifications** has tools for testing desktop notifications:
+  - **Status:** whether Brave has given permission, whether notifications are on, and which kinds are.
+  - **Test buttons:** a sample of each kind (Notification, Message, Post, Pop-out). Tests skip the on/off setting and the once-only filter, but still need Brave's permission.
+  - **Run the inbox check now** checks for new notifications and messages without waiting.
+  - **Forget what was announced** clears the record of what's already been shown.
+
 ## 2026-12-15 — 1.0.126 · Dark submission boxes, desktop notifications, inbox questions
 
 ### Added

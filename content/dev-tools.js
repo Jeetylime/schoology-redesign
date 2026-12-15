@@ -203,6 +203,26 @@
     const customTone = h('select', { class: 'sgyr-devv__input', 'aria-label': 'Color' }, ['accent', 'blue', 'amber', 'violet', 'green', 'red', 'slate'].map((t) => h('option', { value: t }, t)));
     const customPri = h('select', { class: 'sgyr-devv__input', 'aria-label': 'Priority' }, [0, 1, 2, 3].map((p) => h('option', { value: String(p) }, 'Priority ' + p)));
 
+    // Desktop notification tests (content/desktop-notify.js, background/service-worker.js).
+    const DESK_SAMPLES = [
+      ['Notification', { title: 'Ms. West posted Unit 5 Quiz in English 11', message: '', kind: 'alerts' }],
+      ['Message', { title: 'Savannah West', message: 'Reminder — The Crucible essay is due Friday', kind: 'messages' }],
+      ['Post', { title: 'Caitlin Boyle · RHS Library Resources', message: 'Make it Monday in the Library during Knight Time!', kind: 'posts' }],
+      ['Pop-out', { title: 'Test tomorrow', message: 'Pre-Calculus · Unit 5 Quiz', kind: 'popouts' }]
+    ];
+    const deskStatus = note('Checking…');
+    const ask = (msg) => new Promise((resolve) => { try { chrome.runtime.sendMessage(msg).then(resolve, () => resolve(null)); } catch (err) { resolve(null); } });
+    ask({ type: 'sgyr:notify-status' }).then((st) => {
+      const s = SGYR.state.settings || {};
+      deskStatus.textContent = !st ? 'The extension’s background isn’t answering (reload it).'
+        : (st.permission ? 'Permission granted' : 'No permission yet (turn them on from the toolbar button)') + ' · ' + (s.desktopNotify ? 'on' : 'off') + ' · kinds: ' + ['notifyAlerts', 'notifyMessages', 'notifyPosts', 'notifyPopouts'].filter((k) => s[k] !== false).map((k) => k.replace('notify', '').toLowerCase()).join(', ');
+    });
+    function sendTest(sample, b) {
+      ask({ type: 'sgyr:notify', test: true, items: [Object.assign({ id: 'test-' + Date.now(), url: location.origin + '/home' }, sample)] }).then((r) => {
+        flash(b, r && r.ok ? 'Sent' : r && r.reason === 'no-permission' ? 'No permission yet' : 'Not sent');
+      });
+    }
+
     const popoutPanel = () => (!D
       ? note('Pop-outs are not running on this page.')
       : h('div', { class: 'sgyr-devv__panel' },
@@ -218,13 +238,14 @@
           }, 'is-primary')),
           note('Reads your real feed and shows the alert as if your two newest posts were new. Nothing is marked as seen.')),
         group('Desktop notifications',
-          row(btn('Send a test notification', (e, b) => {
-            const s = SGYR.state.settings || {};
-            if (!s.desktopNotify) { flash(b, 'Turn them on in the toolbar menu first'); return; }
-            if (SGYR.desktopNotify) SGYR.desktopNotify.send([{ id: 'test-' + Date.now(), title: 'Test notification', message: 'Desktop notifications are working.', url: '/home', kind: 'popouts' }]);
-            flash(b, 'Sent');
+          deskStatus,
+          chips(...DESK_SAMPLES.map(([label, sample]) => btn(label, (e, b) => sendTest(sample, b)))),
+          row(btn('Run the inbox check now', (e, b) => {
+            SGYR.settingsStore.kv.set('sgyrDeskCheck', 0).then(() => SGYR.desktopNotify && SGYR.desktopNotify.check()).then(() => flash(b, 'Checked'), () => flash(b, 'Failed'));
+          }), btn('Forget what was announced', (e, b) => {
+            SGYR.settingsStore.kv.set('sgyrDeskSeen', null).then(() => flash(b, 'Forgot (next check only records)'));
           })),
-          note('Turn them on from the extension’s toolbar button (Brave asks for permission there).')),
+          note('Test notifications skip the on/off setting and the once-only filter, but Brave’s permission is still needed: turn them on once from the extension’s toolbar button.')),
         group('Real checks at the current time',
           row(btn('Run time checks', (e, b) => {
             const was = D.ignoreOnce;

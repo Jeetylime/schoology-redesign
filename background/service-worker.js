@@ -39,8 +39,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return false;
 
   if (message.type === 'sgyr:notify') {
-    notify(message.items, sender).then(sendResponse, () => sendResponse({ ok: false }));
+    notify(message.items, sender, message.test === true).then(sendResponse, () => sendResponse({ ok: false }));
     return true;
+  }
+
+  if (message.type === 'sgyr:notify-status') {
+    sendResponse({ permission: !!chrome.notifications });
+    return false;
   }
 
   if (message.type === 'sgyr:ps-fetch') {
@@ -168,10 +173,11 @@ async function remind() {
 const NOTIFY_KEY = 'sgyrNotified'; // storage.session: { id: { at, url } }
 const NOTIFY_KIND = { alerts: 'notifyAlerts', posts: 'notifyPosts', messages: 'notifyMessages', popouts: 'notifyPopouts' };
 
-async function notify(items, sender) {
+/** test (Developer view): skips the on/off settings and the once-only filter. */
+async function notify(items, sender, test) {
   if (!chrome.notifications || !Array.isArray(items)) return { ok: false, reason: 'no-permission' };
   const settings = await settingsStore.load();
-  if (!settings.enabled || !settings.desktopNotify) return { ok: false, reason: 'off' };
+  if (!test && (!settings.enabled || !settings.desktopNotify)) return { ok: false, reason: 'off' };
   const origin = sender && sender.origin && SCHOOLOGY_ORIGIN_RE.test(sender.origin) ? sender.origin : 'https://schoology.wcasd.net';
   const store = chrome.storage.session || chrome.storage.local;
   const got = await store.get(NOTIFY_KEY).catch(() => ({}));
@@ -181,10 +187,10 @@ async function notify(items, sender) {
   for (const item of items.slice(0, 4)) {
     if (!item || typeof item.title !== 'string' || !item.title) continue;
     const kind = NOTIFY_KIND[item.kind] ? item.kind : 'popouts';
-    if (settings[NOTIFY_KIND[kind]] === false) continue;
+    if (!test && settings[NOTIFY_KIND[kind]] === false) continue;
     const key = String(item.id || item.title).slice(0, 200);
     // Several open tabs can report the same thing: once per 12 hours.
-    if (seen[key] && now - seen[key].at < 12 * 3600 * 1000) continue;
+    if (!test && seen[key] && now - seen[key].at < 12 * 3600 * 1000) continue;
     // Only Schoology pages open from a notification.
     let url = origin + '/home';
     try { const u = new URL(item.url, origin); if (u.origin === origin) url = u.href; } catch (err) { /* keep Home */ }
