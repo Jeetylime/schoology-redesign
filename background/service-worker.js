@@ -38,6 +38,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Only accept requests from this extension's own content scripts/pages.
   if (sender.id !== chrome.runtime.id) return false;
 
+  if (message.type === 'sgyr:notify') {
+    notify(message.items, sender).then(sendResponse, () => sendResponse({ ok: false }));
+    return true;
+  }
+
   if (message.type === 'sgyr:ps-fetch') {
     psFetchHome().then(sendResponse, () => sendResponse({ ok: false, reason: 'network' }));
     return true;
@@ -158,13 +163,70 @@ async function remind() {
   });
 }
 
+/* Desktop notifications (content/desktop-notify.js) -------------------------- */
+
+const NOTIFY_KEY = 'sgyrNotified'; // storage.session: { id: { at, url } }
+const NOTIFY_KIND = { alerts: 'notifyAlerts', posts: 'notifyPosts', messages: 'notifyMessages', popouts: 'notifyPopouts' };
+
+async function notify(items, sender) {
+  if (!chrome.notifications || !Array.isArray(items)) return { ok: false, reason: 'no-permission' };
+  const settings = await settingsStore.load();
+  if (!settings.enabled || !settings.desktopNotify) return { ok: false, reason: 'off' };
+  const origin = sender && sender.origin && SCHOOLOGY_ORIGIN_RE.test(sender.origin) ? sender.origin : 'https://schoology.wcasd.net';
+  const store = chrome.storage.session || chrome.storage.local;
+  const got = await store.get(NOTIFY_KEY).catch(() => ({}));
+  const seen = (got && got[NOTIFY_KEY]) || {};
+  const now = Date.now();
+  let shown = 0;
+  for (const item of items.slice(0, 4)) {
+    if (!item || typeof item.title !== 'string' || !item.title) continue;
+    const kind = NOTIFY_KIND[item.kind] ? item.kind : 'popouts';
+    if (settings[NOTIFY_KIND[kind]] === false) continue;
+    const key = String(item.id || item.title).slice(0, 200);
+    // Several open tabs can report the same thing: once per 12 hours.
+    if (seen[key] && now - seen[key].at < 12 * 3600 * 1000) continue;
+    // Only Schoology pages open from a notification.
+    let url = origin + '/home';
+    try { const u = new URL(item.url, origin); if (u.origin === origin) url = u.href; } catch (err) { /* keep Home */ }
+    const id = 'sgyr-n-' + now.toString(36) + '-' + shown;
+    seen[key] = { at: now, url, id };
+    chrome.notifications.create(id, {
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('assets/icons/icon-128.png'),
+      title: item.title.slice(0, 120),
+      message: String(item.message || '').slice(0, 240),
+      contextMessage: { alerts: 'Schoology notification', posts: 'Recent Activity', messages: 'Message', popouts: 'Schoology' }[kind],
+      priority: kind === 'messages' ? 2 : 1
+    });
+    shown += 1;
+  }
+  // Keep the newest 200.
+  const keys = Object.keys(seen).sort((a, b) => seen[b].at - seen[a].at).slice(0, 200);
+  await store.set({ [NOTIFY_KEY]: Object.fromEntries(keys.map((k) => [k, seen[k]])) }).catch(() => {});
+  return { ok: true, shown };
+}
+
+async function openNotification(id) {
+  const store = chrome.storage.session || chrome.storage.local;
+  const got = await store.get(NOTIFY_KEY).catch(() => ({}));
+  const seen = (got && got[NOTIFY_KEY]) || {};
+  const entry = Object.values(seen).find((e) => e.id === id);
+  chrome.tabs.create({ url: entry ? entry.url : 'https://schoology.wcasd.net/home' });
+  chrome.notifications.clear(id);
+}
+
 // The optional APIs appear only once granted: attach their listeners then.
-let reminderListeners = false;
+let alarmListener = false;
+let clickListener = false;
 function attachReminderListeners() {
-  if (reminderListeners || !chrome.alarms || !chrome.notifications) return;
-  reminderListeners = true;
-  chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === REMINDER_ALARM) remind(); });
+  if (!alarmListener && chrome.alarms) {
+    alarmListener = true;
+    chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === REMINDER_ALARM) remind(); });
+  }
+  if (clickListener || !chrome.notifications) return;
+  clickListener = true;
   chrome.notifications.onClicked.addListener(async (id) => {
+    if (id.startsWith('sgyr-n-')) { openNotification(id); return; }
     if (id !== 'sgyr-due') return;
     const summary = await readSummary();
     const origin = summary && SCHOOLOGY_ORIGIN_RE.test(summary.origin || '') ? summary.origin : 'https://schoology.wcasd.net';

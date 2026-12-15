@@ -84,6 +84,17 @@
           </select>
           <input type="checkbox" role="switch" id="opt-reminders" aria-describedby="popup-reminder-hint">
         </div>
+        <label class="switch-row" for="opt-desktop">
+          <span class="switch-row__text"><span class="switch-row__title">Desktop notifications</span><span class="switch-row__hint" id="popup-notify-hint">New notifications, messages, posts and pop-outs while a Schoology tab is open</span></span>
+          <input type="checkbox" role="switch" id="opt-desktop" aria-describedby="popup-notify-hint">
+        </label>
+        <fieldset class="popup__notify-kinds" id="popup-notify-kinds" hidden>
+          <legend class="sgyr-visually-hidden">Notify me about</legend>
+          <label><input type="checkbox" data-setting="notifyAlerts" data-label="Notifications"> Notifications</label>
+          <label><input type="checkbox" data-setting="notifyMessages" data-label="Messages"> Messages</label>
+          <label><input type="checkbox" data-setting="notifyPosts" data-label="Posts"> Posts</label>
+          <label><input type="checkbox" data-setting="notifyPopouts" data-label="Pop-outs"> Pop-outs</label>
+        </fieldset>
         <label class="switch-row" for="opt-shortcuts">
           <span class="switch-row__text">
             <span class="switch-row__title">Keyboard shortcuts</span>

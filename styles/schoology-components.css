@@ -1069,3 +1069,220 @@ html.sgyr .sgyr-copy-link.is-copied {
   background: var(--sgyr-success-soft);
   color: var(--sgyr-success);
 }
+
+/* ===================================================================== */
+/* Submitting work: Schoology's submission box (Upload · Create ·         */
+/* Resources), its rich-text editor, and external tools such as Google    */
+/* Assignments.                                                            */
+/* ===================================================================== */
+
+/* "Submit Assignment": the assignment icon in the button's own text colour. */
+html.sgyr #body #main-content-wrapper a.dropbox-submit:not(.sgyr-s) span {
+  filter: brightness(0) invert(1);
+}
+
+/* Tabs: one segmented control instead of a white strip. */
+html.sgyr .popups-box ul.popups-tabs {
+  display: inline-flex !important;
+  gap: 2px;
+  margin: 0 0 var(--sgyr-space-3) !important;
+  padding: 3px !important;
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface-2) !important;
+  background-image: none !important;
+  list-style: none;
+}
+
+/* Each tab is the <li> itself (role="button"), sometimes with a link inside. */
+html.sgyr .popups-box ul.popups-tabs > li.popups-tab {
+  float: none !important;
+  margin: 0 !important;
+  padding: 5px 14px !important;
+  border: 0 !important;
+  border-radius: var(--sgyr-radius-sm) !important;
+  background: transparent !important;
+  color: var(--sgyr-text-muted) !important;
+  font-size: var(--sgyr-text-sm) !important;
+  font-weight: var(--sgyr-weight-semibold) !important;
+  line-height: 1.4 !important;
+  cursor: pointer;
+}
+
+html.sgyr .popups-box ul.popups-tabs > li.popups-tab:hover { color: var(--sgyr-text) !important; }
+
+html.sgyr .popups-box ul.popups-tabs > li.popups-tab > a {
+  padding: 0 !important;
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+html.sgyr .popups-box ul.popups-tabs > li.popups-tab.active {
+  background: var(--sgyr-surface) !important;
+  color: var(--sgyr-text) !important;
+  box-shadow: var(--sgyr-shadow-sm), 0 0 0 1px var(--sgyr-border-strong);
+}
+
+/* The button bar (Submit · Save Draft · Cancel / Import · Cancel). */
+/* Schoology pins this bar to the box's bottom (absolute, fixed width):
+   edge to edge here, with room kept for it below the last field. */
+html.sgyr .popups-box .submit-buttons {
+  display: flex !important;
+  justify-content: flex-end;
+  gap: var(--sgyr-space-2);
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  box-sizing: border-box;
+  width: auto !important;
+  padding: var(--sgyr-space-3) var(--sgyr-space-5) !important;
+  border-top: 1px solid var(--sgyr-divider) !important;
+  border-radius: 0 0 var(--sgyr-radius-lg) var(--sgyr-radius-lg);
+  background: var(--sgyr-surface) !important;
+  background-image: none !important;
+}
+
+/* Room for that bar under the box's last field. */
+html.sgyr .popups-box .popups-body:has(.submit-buttons) { padding-bottom: 76px !important; }
+
+/* Schoology fixes the submission box's height when it opens (sized for its
+   own, shorter bar): let it fit its content. */
+html.sgyr .popups-box.popups-dropbox-submit { height: auto !important; }
+
+html.sgyr .popups-box input.form-submit[value="Import"] {
+  background: var(--sgyr-accent) !important;
+  border-color: var(--sgyr-accent) !important;
+  color: var(--sgyr-text-on-accent) !important;
+}
+
+html.sgyr .popups-box input.form-submit[value="Submit"]:hover,
+html.sgyr .popups-box input.form-submit[value="Import"]:hover,
+html.sgyr .popups-box input.form-submit[value="Post"]:hover {
+  background: var(--sgyr-accent-hover) !important;
+  border-color: var(--sgyr-accent-hover) !important;
+}
+
+/* Upload: the File / Resources / link buttons beside the file field. */
+html.sgyr .popups-box #attachment-selector {
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md) !important;
+  background: var(--sgyr-surface-2) !important;
+}
+
+html.sgyr .popups-box #attachment-links { border-color: var(--sgyr-border) !important; border-radius: var(--sgyr-radius-md); }
+html.sgyr .popups-box #attachment-selector > li { border-color: var(--sgyr-border) !important; }
+
+html.sgyr[data-sgyr-scheme="dark"] .popups-box #attachment-selector > li > a,
+html.sgyr[data-sgyr-scheme="dark"] .popups-box .resources-menu-icon:not(.personal) {
+  filter: invert(1) brightness(1.4);
+}
+
+/* Resources: the folder pane takes what's left beside the folder tree
+   (its fixed 558px width wrapped it under the tree, so its "Home" heading
+   showed below the buttons). */
+html.sgyr .popups-box #library-wrapper #library-main,
+html.sgyr .popups-box #library-wrapper #collection-view {
+  float: none !important;
+  width: auto !important;
+}
+
+html.sgyr .popups-box #library-wrapper #library-main { overflow: hidden; }
+
+/* Rich-text editor (TinyMCE 3): comments, messages, discussion replies and
+   the Create tab. The page inside it is coloured by content/editor-dark.js. */
+html.sgyr .mceEditor table.mceLayout {
+  border: 1px solid var(--sgyr-border) !important;
+  border-radius: var(--sgyr-radius-md);
+  overflow: hidden;
+  background: var(--sgyr-surface) !important;
+}
+
+html.sgyr .mceEditor table.mceLayout td {
+  border-color: var(--sgyr-border) !important;
+}
+
+html.sgyr .mceEditor td.mceToolbar,
+html.sgyr .mceEditor .mceToolbar table,
+html.sgyr .mceEditor td.mceStatusbar {
+  background: var(--sgyr-surface-2) !important;
+  background-image: none !important;
+  color: var(--sgyr-text-muted) !important;
+}
+
+html.sgyr .mceEditor td.mceIframeContainer {
+  background: var(--sgyr-surface) !important;
+}
+
+html.sgyr .mceEditor a.mceButton,
+html.sgyr .mceEditor .mceListBox a,
+html.sgyr .mceEditor .mceSplitButton a {
+  border-radius: var(--sgyr-radius-sm);
+}
+
+html.sgyr .mceEditor a.mceButton:hover,
+html.sgyr .mceEditor a.mceButtonActive,
+html.sgyr .mceEditor a.mceButtonSelected {
+  background-color: var(--sgyr-surface-3) !important;
+  border-color: var(--sgyr-border-strong) !important;
+}
+
+html.sgyr .mceEditor .mceListBox .mceText {
+  background: var(--sgyr-surface) !important;
+  border-color: var(--sgyr-border) !important;
+  color: var(--sgyr-text) !important;
+}
+
+/* Icons are dark glyphs on a light sprite: inverted, then "screen" drops
+   the (now black) background so only the light glyph shows. */
+html.sgyr[data-sgyr-scheme="dark"] .mceEditor .mceIcon,
+html.sgyr[data-sgyr-scheme="dark"] .mceEditor .mceOpen,
+html.sgyr[data-sgyr-scheme="dark"] .mceEditor .mceSeparator,
+html.sgyr[data-sgyr-scheme="dark"] .mceEditor a.mceAction,
+html.sgyr[data-sgyr-scheme="dark"] .tinymce-html-btn {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+html.sgyr[data-sgyr-scheme="dark"] .mceEditor .mceListBox .mceOpen,
+html.sgyr[data-sgyr-scheme="dark"] .mceEditor .mceListBox .mceText {
+  border-color: var(--sgyr-border) !important;
+}
+
+/* Menus the editor opens (font size, colours, table). */
+html.sgyr .mceMenu,
+html.sgyr .mceMenu table,
+html.sgyr .mceColorSplitMenu {
+  border-color: var(--sgyr-border) !important;
+  background: var(--sgyr-surface-raised, var(--sgyr-surface)) !important;
+  color: var(--sgyr-text) !important;
+}
+
+html.sgyr .mceMenu .mceText,
+html.sgyr .mceMenu a { color: var(--sgyr-text) !important; }
+html.sgyr .mceMenu .mceMenuItemActive,
+html.sgyr .mceMenu tr:hover { background: var(--sgyr-surface-3) !important; }
+
+/* External tools (Google Assignments and other LTI apps): another site we
+   can't restyle. In dark mode the whole frame is inverted and its colours
+   turned back (white pages turn dark; hues stay about the same).
+   content/editor-dark.js adds a switch to turn it off per tool. */
+html.sgyr #body #s-lti-launch-frame-wrapper {
+  overflow: hidden;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-lg);
+  background: var(--sgyr-surface);
+}
+
+html.sgyr[data-sgyr-scheme="dark"] #body #s-lti-launch-frame-wrapper:not([data-sgyr-tool-light]) iframe#external-tool-iframe {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+html.sgyr .sgyr-tool-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sgyr-space-2);
+  margin: 0 0 var(--sgyr-space-2);
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-2xs);
+}

@@ -217,6 +217,14 @@
             SGYR.features.checkFeed(true).then((r) => done(r || 'Done'), () => done('Couldn’t read the feed'));
           }, 'is-primary')),
           note('Reads your real feed and shows the alert as if your two newest posts were new. Nothing is marked as seen.')),
+        group('Desktop notifications',
+          row(btn('Send a test notification', (e, b) => {
+            const s = SGYR.state.settings || {};
+            if (!s.desktopNotify) { flash(b, 'Turn them on in the toolbar menu first'); return; }
+            if (SGYR.desktopNotify) SGYR.desktopNotify.send([{ id: 'test-' + Date.now(), title: 'Test notification', message: 'Desktop notifications are working.', url: '/home', kind: 'popouts' }]);
+            flash(b, 'Sent');
+          })),
+          note('Turn them on from the extension’s toolbar button (Brave asks for permission there).')),
         group('Real checks at the current time',
           row(btn('Run time checks', (e, b) => {
             const was = D.ignoreOnce;

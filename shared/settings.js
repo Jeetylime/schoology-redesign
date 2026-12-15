@@ -82,6 +82,13 @@
     toolbarBadge: { type: 'boolean', default: true },
     reminders: { type: 'boolean', default: false },
     reminderTime: { type: 'enum', values: ['15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'], default: '20:00' },
+    // Desktop notifications (content/desktop-notify.js → service worker).
+    // Turned on from the toolbar popup, which asks for the permission.
+    desktopNotify: { type: 'boolean', default: false },
+    notifyAlerts: { type: 'boolean', default: true },
+    notifyPosts: { type: 'boolean', default: true },
+    notifyMessages: { type: 'boolean', default: true },
+    notifyPopouts: { type: 'boolean', default: true },
     // Today widget dashboard (content/today.js): completely off, its own
     // view, or shown in place of Home; top-bar button; open on start.
     todayMode: { type: 'enum', values: ['off', 'separate', 'home'], default: 'separate' },

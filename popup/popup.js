@@ -100,6 +100,29 @@
   });
   remTime.addEventListener('change', () => SGYR.settingsStore.save({ reminderTime: remTime.value }));
 
+  /* Desktop notifications: ask for the notifications permission first. */
+  const deskToggle = document.getElementById('opt-desktop');
+  const deskKinds = document.getElementById('popup-notify-kinds');
+  const deskHint = document.getElementById('popup-notify-hint');
+  SGYR.settingsStore.load().then((s) => {
+    deskToggle.checked = !!s.desktopNotify;
+    deskKinds.hidden = !s.desktopNotify;
+  });
+  deskToggle.addEventListener('change', async () => {
+    if (deskToggle.checked) {
+      let ok = false;
+      try { ok = await chrome.permissions.request({ permissions: ['notifications'] }); } catch (err) { ok = false; }
+      if (!ok) {
+        deskToggle.checked = false;
+        deskHint.textContent = 'Brave needs permission to show notifications.';
+        return;
+      }
+    }
+    deskKinds.hidden = !deskToggle.checked;
+    await SGYR.settingsStore.save({ desktopNotify: deskToggle.checked });
+    deskHint.textContent = deskToggle.checked ? 'Choose what to be told about:' : 'New notifications, messages, posts and pop-outs while a Schoology tab is open';
+  });
+
   // All settings is a pop-up on Schoology: open it in this tab when it's
   // Schoology, otherwise open Schoology with it showing.
   document.getElementById('open-options').addEventListener('click', async () => {

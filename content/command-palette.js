@@ -23,10 +23,12 @@
 
   const { h, owned, icon } = SGYR.dom;
   // Answer: replies to questions ("next class", "what's due friday"), from content/search-brain.js.
-  const GROUP_ORDER = ['Answer', 'Recent', 'Due soon', 'Go to', 'Courses', 'Materials', 'Groups', 'Actions'];
+  // Searches: your recent searches, shown while the box is empty.
+  const GROUP_ORDER = ['Answer', 'Searches', 'Recent', 'Due soon', 'Go to', 'Courses', 'Materials', 'Groups', 'Actions'];
   // Materials only show for a typed search (there can be hundreds).
-  const GROUP_LIMIT = { Answer: 0, Recent: 5, 'Due soon': 5, 'Go to': 12, Courses: 40, Materials: 0, Groups: 12, Actions: 8 };
-  const GROUP_LIMIT_QUERY = { Answer: 9, Recent: 4, 'Due soon': 5, 'Go to': 6, Courses: 8, Materials: 8, Groups: 5, Actions: 5 };
+  const GROUP_LIMIT = { Answer: 0, Searches: 4, Recent: 5, 'Due soon': 5, 'Go to': 12, Courses: 40, Materials: 0, Groups: 12, Actions: 8 };
+  const GROUP_LIMIT_QUERY = { Answer: 9, Searches: 0, Recent: 4, 'Due soon': 5, 'Go to': 6, Courses: 8, Materials: 8, Groups: 5, Actions: 5 };
+  const SEARCHES_KEY = 'sgyrRecentSearches';
   const PREFIX_GROUPS = { '>': ['Actions'], '@': ['Courses', 'Groups'], '!': ['Due soon'] };
   const KIND_ICON = { folder: 'folder', link: 'link', discussion: 'discussion' };
   const KIND_LABEL = { folder: 'Folder', link: 'Link', discussion: 'Discussion', assignment: 'Assignment', test: 'Test or quiz', page: 'Page', file: 'File' };
@@ -52,6 +54,7 @@
   let poolAt = 0; // when cachedPool was built
   let renderedFor = null; // { pool, raw, box } of the list on screen
   let scrollRaf = 0;
+  let recentSearches = []; // newest first (kv SEARCHES_KEY)
 
   /* ------------------------------------------------------------------ */
   /* Items                                                               */
@@ -226,6 +229,27 @@
     if (u.startsWith(location.origin)) u = u.slice(location.origin.length);
     return u.replace(/[?#].*$/, '').replace(/\/info\/?$/, '').replace(/\/$/, '');
   };
+
+  /** Put text in the search box (the dialog's, or the account menu's) and search. */
+  function setQuery(text) {
+    if (embedded && embedded.field) {
+      embedded.field.value = text;
+      embedded.field.dispatchEvent(new Event('input', { bubbles: true }));
+      embedded.field.focus();
+      return;
+    }
+    input.value = text;
+    showSearch(true);
+  }
+
+  /** Keep what was searched when a result is picked (newest first, 8 at most). */
+  function rememberSearch() {
+    const text = input && input.value.trim();
+    if (!text || text.length < 2 || /^[>@!?]+$/.test(text)) return;
+    recentSearches = [text].concat(recentSearches.filter((t) => t.toLowerCase() !== text.toLowerCase())).slice(0, 8);
+    SGYR.settingsStore.kv.set(SEARCHES_KEY, recentSearches).catch(() => {});
+    renderedFor = null;
+  }
 
   /** The To-Do list: live on Home, else the copy saved on the last Home visit. */
   function dueItems() {
@@ -441,6 +465,10 @@
       const s = query ? scoreQuery(item, query, tokens, plain) : 1;
       if (s > 0) grouped.get(item.group).push({ item, s });
     }
+    // Empty box: your recent searches first, to run again.
+    if (!query && !prefix) {
+      recentSearches.slice(0, GROUP_LIMIT.Searches).forEach((text, i) => grouped.get('Searches').push({ s: 10 - i, item: { id: 'search-' + text, group: 'Searches', title: text, subtitle: 'Search again', icon: 'search', fill: text } }));
+    }
     // Questions get answers first ("next class", "what's due friday", "45/50").
     if (query && !prefix && SGYR.ask) {
       const answers = SGYR.safe('search: answer', () => SGYR.ask.answer(raw, { due: dueItems(), courses: directory.courses })) || [];
@@ -556,6 +584,11 @@
     const entry = options[index];
     if (!entry) return;
     const { item } = entry;
+    if (item.fill) {
+      setQuery(item.fill);
+      return;
+    }
+    rememberSearch();
     if (item.guide) {
       showGuide();
       return;
@@ -889,6 +922,10 @@
     if (SGYR.state.active && SGYR.minimal && SGYR.minimal() && (!dialog || !dialog.isConnected)) build();
     if (warmed) return warmed;
     const tasks = [];
+    tasks.push(SGYR.settingsStore.kv.get(SEARCHES_KEY, []).then((list) => {
+      if (Array.isArray(list)) recentSearches = list.filter((t) => typeof t === 'string').slice(0, 8);
+      if (recentSearches.length && showing() && input && !input.value.trim()) { renderedFor = null; render(); }
+    }).catch(() => {}));
     if (SGYR.library) {
       tasks.push(SGYR.library.items().then((lib) => {
         library = lib;

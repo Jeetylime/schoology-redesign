@@ -270,6 +270,9 @@
     ['lunch', /\blunch\b/],
     ['schoolOn', /\b(is there|do (i|we) have|any|got) school\b|\bschool (today|tomorrow|on)\b|\b(a )?day off\b|\bno school\b|\bsnow day\b|\bdelay(ed)?\b|\bhalf day\b|\bearly dismissal\b/],
     ['day', /\bwhat day\b|\bday number\b|\b(which|what) rotation\b|\bis (it|today|tomorrow) (a )?day \d\b|\brotation day\b|^day$/],
+    ['missed', /\bwhat did i miss\b|\bcatch me up\b|\bcatch up\b|\bwhat is new in\b|\banything new in\b|\bwhat happened in\b/],
+    ['messages', /\bmessages?\b|\binbox\b|\bdms?\b|\bwho (messaged|texted|emailed) me\b/],
+    ['notifications', /\bnotifications?\b|\balerts?\b|\banything new\b|\bunread\b/],
     ['missing', /\bmissing\b|\bdid ?n'?t (turn|hand|do)\b|\bnot turned in\b/],
     ['tests', /\b(tests?|quiz(zes)?|exams?|assessments?|midterms?|finals?)\b/],
     ['due', /\b(due|homework|assignments?|to ?do|todo|deadlines?|overdue|late work|work)\b/],
@@ -299,6 +302,8 @@
     // A course and a page of it: "english grades", "chem updates".
     if (found && (!intent || intent === 'grade') && /\b(updates|materials|grades? page|gradebook|members|posts)\b/.test(text)) intent = 'coursePage';
     if (intent === 'day' && /\bdue\b/.test(text)) intent = 'due';
+    // "message my english teacher" is about the teacher, not your inbox.
+    if ((intent === 'messages' || intent === 'notifications') && /\b(teacher|teaches)\b/.test(text)) intent = 'teacher';
     return { intent, when, course: found ? found.course : null, courseText: found ? found.text : '', text };
   }
 
@@ -327,6 +332,8 @@
   let ps = null;
   let psMissing = null;
   let warming = null;
+  let notes = null; // saved notifications (account menu feed)
+  let msgs = null;  // saved message threads
 
   /** Read PowerSchool's saved grades (and missing work) for answers; onUpdate when ready. */
   function warm(onUpdate) {
@@ -341,6 +348,14 @@
           for (const l of lists || []) for (const a of l.assignments || []) if ((a.flags || []).includes('missing')) psMissing.push({ title: a.title, course: l.course && l.course.name, due: a.due || '' });
         }).catch(() => {}));
       }
+    }
+    const V = SGYR.accountViews;
+    if (V && V.savedFeed) {
+      tasks.push(V.savedFeed('notifications').then((f) => { notes = f && Array.isArray(f.value) ? f.value : notes; }).catch(() => {}));
+      tasks.push(V.savedFeed('messages').then((f) => { msgs = f && Array.isArray(f.value) ? f.value : msgs; }).catch(() => {}));
+      // Fresh copies too (they also update the account menu's counts).
+      if (V.notifications) tasks.push(V.notifications().then((l) => { notes = l; }).catch(() => {}));
+      if (V.messages) tasks.push(V.messages().then((l) => { msgs = l; }).catch(() => {}));
     }
     warming = Promise.all(tasks).then(() => { if (onUpdate) onUpdate(); }).finally(() => { setTimeout(() => { warming = null; }, 30000); });
     return warming;
@@ -578,6 +593,49 @@
     })];
   }
 
+  /** "Ms. West posted Unit 5 Quiz in English 11" from a notification's parts. */
+  function noteText(n) {
+    let out = '';
+    (n.parts || []).forEach((part, i) => { out += part + (i < (n.args || []).length ? n.args[i] : ''); });
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  function answerNotifications(q) {
+    if (!notes) return [item({ id: 'ask-notes', title: 'Reading your notifications…', icon: 'inbox', run: () => SGYR.accountMenu && SGYR.accountMenu.open('notifications') })];
+    let list = notes;
+    if (q.course) { const name = fullName(q.course).toLowerCase(); list = list.filter((n) => noteText(n).toLowerCase().includes(name) || (n.args || []).some((a) => String(a).toLowerCase() === name)); }
+    const unread = list.filter((n) => n.unread);
+    const show = (unread.length ? unread : list).slice(0, 6);
+    const out = [item({ id: 'ask-notes', title: unread.length ? unread.length + ' unread notification' + (unread.length === 1 ? '' : 's') : 'No unread notifications', subtitle: (q.course ? shortName(q.course) + ' · ' : '') + 'Open notifications', icon: 'inbox', run: () => SGYR.accountMenu && SGYR.accountMenu.open('notifications') })];
+    for (const n of show) out.push(item({ id: 'ask-note-' + (n.key || noteText(n)), title: noteText(n) || 'Notification', subtitle: [n.unread ? 'Unread' : '', n.when].filter(Boolean).join(' · '), icon: n.unread ? 'alert' : 'inbox', url: n.url }));
+    return out;
+  }
+
+  function answerMessages(q) {
+    if (!msgs) return [item({ id: 'ask-msgs', title: 'Reading your messages…', icon: 'mail', url: '/messages' })];
+    const from = /\bfrom ([a-z .'-]{2,40})$/.exec(q.text);
+    let list = msgs;
+    let who = '';
+    if (from) {
+      const words = from[1].replace(/\b(mr|mrs|ms|miss|dr|mx)\.?\b/g, '').trim().split(/\s+/).filter((w) => w.length >= 2);
+      who = from[1].trim();
+      list = list.filter((m) => words.every((w) => String(m.name || '').toLowerCase().includes(w)));
+    }
+    const unread = list.filter((m) => m.unread && !m.mine);
+    const out = [item({ id: 'ask-msgs', title: who ? (list.length ? list.length + ' conversation' + (list.length === 1 ? '' : 's') + ' with ' + cap(who) : 'No messages from ' + cap(who)) : unread.length ? unread.length + ' unread message' + (unread.length === 1 ? '' : 's') : 'No unread messages', subtitle: 'Open Messages', icon: 'mail', url: '/messages' })];
+    for (const m of (who ? list : (unread.length ? unread : list)).slice(0, 6)) out.push(item({ id: 'ask-msg-' + m.id, title: m.name || 'Message', subtitle: [m.unread && !m.mine ? 'Unread' : '', m.title, m.preview].filter(Boolean).join(' · '), icon: 'mail', url: m.url }));
+    return out;
+  }
+
+  /** "what did I miss in chem": that class's notifications and work this week. */
+  function answerMissed(q, now, due) {
+    if (!q.course) return answerNotifications(q);
+    const out = [item({ id: 'ask-missed', title: 'Catch up on ' + shortName(q.course), subtitle: 'Open its updates', icon: 'discussion', subject: subjectOf(q.course), url: courseUrl(q.course, 'updates') })];
+    const notesFor = answerNotifications(q).slice(1, 4);
+    const week = answerWork({ intent: 'due', course: q.course, when: { from: startOf(now), to: endOf(addDays(now, 7)), single: false, label: 'this week' }, text: '' }, now, due).slice(1, 4);
+    return out.concat(notesFor, week);
+  }
+
   function answerCalc(q) {
     const frac = /^(\d+(?:\.\d+)?)\s*(?:\/|out of|of)\s*(\d+(?:\.\d+)?)$/.exec(q.text.replace(/^what is /, ''));
     const v = frac ? Number(frac[1]) / Number(frac[2]) : calc(q.text);
@@ -623,6 +681,12 @@
       case 'teacher':
       case 'room':
         return answerPerson(q);
+      case 'notifications':
+        return answerNotifications(q);
+      case 'messages':
+        return answerMessages(q);
+      case 'missed':
+        return answerMissed(q, now, (ctx && ctx.due) || []);
       case 'coursePage':
         return answerCoursePage(q);
       default:
@@ -640,6 +704,7 @@
     { title: 'Days and breaks', icon: 'calendar', examples: ['what day is it', 'is there school friday', 'what day is tomorrow', 'when is winter break', 'what time is it'] },
     { title: 'Work', icon: 'checkCircle', examples: ['what’s due tomorrow', 'homework this week', 'tests this week', 'overdue', 'chem homework', 'missing work'] },
     { title: 'Classes', icon: 'book', examples: ['chem', 'english grades', 'my grade in pre-calc', 'my grades', 'who teaches history', 'email my english teacher', 'what room is cs in'] },
+    { title: 'Inbox', icon: 'inbox', examples: ['unread notifications', 'my messages', 'messages from west', 'what did I miss in chem', 'catch me up'] },
     { title: 'Quick tools', icon: 'grid', examples: ['45/50', '38 out of 42', '(88 + 92 + 79) / 3', 'week planner', 'focus mode', 'dark mode'] }
   ]);
 

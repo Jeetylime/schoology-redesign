@@ -163,3 +163,25 @@ html.sgyr .popup__select {
   font: inherit;
   font-size: var(--sgyr-text-sm);
 }
+
+html.sgyr .popup__notify-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 2px 0 10px;
+  border: 0;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .popup__notify-kinds[hidden] { display: none; }
+html.sgyr .popup__notify-kinds label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+html.sgyr .popup__notify-kinds .sgyr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -68,6 +68,8 @@
    */
   function show(item, force) {
     if (!host || (!force && !allowed(item.priority || 0))) return;
+    // In a background tab nobody sees it: copy it to the desktop too.
+    if (!force && document.hidden && SGYR.desktopNotify) SGYR.safe('desktop pop-out', () => SGYR.desktopNotify.popout(item));
     const next = Object.assign({ priority: 0, duration: 4200, tone: 'accent', icon: 'sparkle' }, item);
     dev.log.unshift({ at: now(), text: next.text, priority: next.priority });
     dev.log.length = Math.min(dev.log.length, 12);

@@ -193,6 +193,10 @@
       'english grades page': 'coursePage', 'chem updates': 'coursePage',
       '45/50': 'calc', '12*8+1': 'calc', '38 out of 42': 'calc',
       'what time is it': 'time',
+      'unread notifications': 'notifications', 'anything new': 'notifications',
+      'my messages': 'messages', 'messages from west': 'messages', 'inbox': 'messages',
+      'message my english teacher': 'teacher',
+      'what did i miss in chem': 'missed', 'catch me up': 'missed',
       'chemistry': null, 'calendar': null, 'grade report': 'grade', 'ap': null
     };
     for (const [q, want] of Object.entries(cases)) t.eq(intent(q), want, '“' + q + '”');

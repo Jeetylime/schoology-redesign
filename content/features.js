@@ -372,7 +372,10 @@
   async function checkFeed(test) {
     const s = SGYR.state.settings;
     if (!SGYR.island || !s) return 'Pop-outs aren’t running here';
-    if (!test && (SGYR.minimal() || s.feedAlerts === false || s.popouts === 'off')) return 'Off';
+    // Pop-out (feedAlerts) and/or desktop notification (desktopNotify + notifyPosts).
+    const popOn = !SGYR.minimal() && s.feedAlerts !== false && s.popouts !== 'off';
+    const deskOn = !!(s.desktopNotify && s.notifyPosts !== false);
+    if (!test && !popOn && !deskOn) return 'Off';
     const kv = SGYR.settingsStore.kv;
     const [seen, saved] = await Promise.all([kv.get(FEED_SEEN_KEY, 0).catch(() => 0), kv.get(FEED_ALERT_KEY, null).catch(() => null)]);
     const last = saved && typeof saved === 'object' ? saved : { at: 0, ts: 0 };
@@ -397,6 +400,8 @@
     const first = fresh[0];
     const where = first.realm ? SGYR.courseNames.simplify(first.realm).name || first.realm : '';
     const onHome = (SGYR.state.page || {}).type === 'home';
+    if (!test && deskOn && SGYR.desktopNotify) SGYR.desktopNotify.posts(fresh);
+    if (!test && !popOn) return fresh.length + ' new';
     pop({
       id: 'feed-new', icon: 'inbox', tone: 'blue', priority: 2, duration: 7500,
       text: fresh.length === 1 ? 'New post' + (where ? ' · ' + where : '') : fresh.length + ' new posts in Recent Activity',
@@ -1095,7 +1100,8 @@
       setTimeout(() => { checkPopouts().catch(() => {}); writeSummary().catch(() => {}); }, 2600);
       setTimeout(() => checkFeed().catch(() => {}), 4000);
       // checkFeed keeps its own 4-minute gap, shared by every open tab.
-      feedTick = SGYR.ticker.every(60 * 1000, () => checkFeed().catch(() => {}));
+      // Background tabs too (for desktop notifications); checkFeed keeps its own gap.
+      feedTick = SGYR.ticker.every(60 * 1000, () => checkFeed().catch(() => {}), { background: true });
       tick = stopTick(tick);
       tick = SGYR.ticker.every(5 * 60 * 1000, () => {
         checkPopouts().catch(() => {});

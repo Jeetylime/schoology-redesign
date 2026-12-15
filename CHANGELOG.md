@@ -5,6 +5,34 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Dark submissions, desktop notifications & inbox search
+
+Submitting work looks right in dark mode, Schoology can notify you on the desktop, and search answers questions about your inbox.
+
+## 2026-12-15 — 1.0.126 · Dark submission boxes, desktop notifications, inbox questions
+
+### Added
+- **Desktop notifications** for new Schoology notifications, messages, Recent Activity posts and pop-outs raised in a background tab.
+  - **Turning them on:** use the switch in the extension's toolbar menu (Brave asks for permission), then pick which kinds you want.
+  - **Clicking one** opens the right page.
+  - **When they work:** while a Schoology tab is open, even in the background. Each item notifies once, however many tabs are open.
+  - **Testing:** Developer → Pop-outs has a test button.
+- **Search answers about your inbox:**
+  - "unread notifications" and "anything new" show your unread notifications.
+  - "my messages" and "messages from west" show unread messages or your conversations with that person.
+  - "what did I miss in chem" and "catch me up" show that class's notifications and this week's work.
+- **Recent searches** show at the top when the search box is empty. Click one to run it again.
+
+### Fixed
+- **Schoology's submission box in dark mode:**
+  - **All tabs:** the tab strip and button bar are no longer white, and the buttons no longer run off the edge or cover the comment box.
+  - **Upload:** the file buttons can be seen.
+  - **Create:** the editor is dark, with light icons.
+  - **Resources:** your files sit beside the folder tree, and Import is the main button.
+- **The text editor in dark mode:** comments, messages and discussion replies have a dark editing area, toolbar and menus.
+- **Google Assignments and other outside tools** are shown dark in dark mode. A "Dark view for this tool" switch turns it off per tool, if pictures look wrong.
+- **The "Submit Assignment" button** shows a white icon instead of a green square.
+
 # Smarter search
 
 Search understands plain questions and answers them from your schedule, To-Do list and PowerSchool, with a guide to everything you can type.
