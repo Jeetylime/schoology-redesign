@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Today: a widget dashboard (docs/TODAY-PLAN.md).
+ * Redesign for Schoology — Today: a widget dashboard (docs/TODAY-PLAN.md).
  *
  * A full-screen overlay (#sgyr-today, outside Schoology's markup) of
  * Apple-style widgets in four sizes — s 1×1, m 2×1, l 2×2, xl 4×1 — that

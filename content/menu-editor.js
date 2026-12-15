@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — profile menu editor.
+ * Redesign for Schoology — profile menu editor.
  *
  * Used by Settings → Menu (in the profile menu) and All settings → Profile
  * menu. It looks like the menu it edits:

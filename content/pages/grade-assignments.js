@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — PowerSchool assignment list for the Grades page:
+ * Redesign for Schoology — PowerSchool assignment list for the Grades page:
  * filters, sorting, the what-if simulator, Grade Insights and the per-course
  * panel with its term chips and "Show Schoology gradebook" toggle.
  *

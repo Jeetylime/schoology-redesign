@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — messages (/messages, /messages/sent).
+ * Redesign for Schoology — messages (/messages, /messages/sent).
  *
  * Every row's delete control is announced only as "Delete". Script work:
  *  - Give each delete link a specific name, "Delete message: <subject>",

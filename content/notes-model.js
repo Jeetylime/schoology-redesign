@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Quick Notes helpers: ids, titles, course names, which
+ * Redesign for Schoology — Quick Notes helpers: ids, titles, course names, which
  * scopes (assignment / material / course / general) the current page offers,
  * and Markdown export. No drawer state; used by content/notes.js.
  */

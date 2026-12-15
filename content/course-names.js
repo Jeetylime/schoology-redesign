@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — simpler course names for display.
+ * Redesign for Schoology — simpler course names for display.
  *
  * Schoology names courses like "Eng 11 Hon", "Pre-Calc Hon",
  * "RHS - Post Secondary Planning" and sections like "2(A-E) 3(B)". For

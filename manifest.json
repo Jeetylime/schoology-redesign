@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Schoology Redesign",
-  "short_name": "Schoology Redesign",
-  "version": "1.0.130",
-  "version_name": "1.0.130 · 2026-12-15",
-  "description": "A modern, accessible, responsive student interface for Schoology, with optional PowerSchool grade sync. Runs entirely on your device — no tracking.",
+  "name": "Redesign for Schoology",
+  "short_name": "Redesign",
+  "version": "1.0.131",
+  "version_name": "1.0.131 · 2026-12-15",
+  "description": "A modern, accessible student interface for Schoology with optional PowerSchool sync. No tracking. Not affiliated with Schoology.",
   "minimum_chrome_version": "114",
   "permissions": [
     "storage",
@@ -16,7 +16,7 @@
     "service_worker": "background/service-worker.js"
   },
   "action": {
-    "default_title": "Schoology Redesign",
+    "default_title": "Redesign for Schoology",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "assets/icons/icon-16.png",

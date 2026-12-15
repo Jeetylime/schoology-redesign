@@ -1,4 +1,4 @@
-# Schoology Redesign — Architecture
+# Redesign for Schoology — Architecture
 
 How the extension is put together, as of 1.0.43. It started as a plan written
 after inspecting the live site (`schoology.wcasd.net`) page by page — Home

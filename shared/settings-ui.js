@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — settings form binding shared by the popup and the
+ * Redesign for Schoology — settings form binding shared by the popup and the
  * All settings pop-up.
  *
  * Markup contract (all native controls, so they are accessible by default):

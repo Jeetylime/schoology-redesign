@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/icons/icon-128.png" width="96" height="96" alt="Schoology Redesign icon">
+<img src="assets/icons/icon-128.png" width="96" height="96" alt="Redesign for Schoology icon">
 
-# Schoology Redesign
+# Redesign for Schoology
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.130-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.131-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![Permissions](https://img.shields.io/badge/permissions-minimal-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
@@ -19,7 +19,7 @@
 
 ---
 
-Schoology Redesign restyles and extends Schoology in the browser. It puts what
+Redesign for Schoology restyles and extends Schoology in the browser. It puts what
 a student needs first — what's due, what class is next, where everything is —
 in a calm, consistent design with light, dark and high-contrast themes.
 

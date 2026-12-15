@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — service worker.
+ * Redesign for Schoology — service worker.
  *
  * Deliberately small:
  *  - On install/update, store a normalised copy of the settings so every
@@ -26,7 +26,7 @@ chrome.runtime.onInstalled.addListener(async () => {
     const current = await settingsStore.load();
     await chrome.storage.local.set({ [settingsStore.STORAGE_KEY]: current });
   } catch (err) {
-    console.error('[Schoology Redesign] Could not initialise settings', err);
+    console.error('[Redesign for Schoology] Could not initialise settings', err);
   }
 });
 

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — design tokens (light theme + setting-driven tokens).
+ * Redesign for Schoology — design tokens (light theme + setting-driven tokens).
  *
  * Every component consumes these custom properties. Theme overrides live in
  * themes.css. Settings map to data attributes on <html> (see

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — PowerSchool (ps.wcasd.net) local cache and sync
+ * Redesign for Schoology — PowerSchool (ps.wcasd.net) local cache and sync
  * client. Parsing and course matching live in shared/powerschool-parse.js.
  *
  * Read-only & local-only: grades are read from the student's already-signed-in

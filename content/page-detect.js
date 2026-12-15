@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — page detection.
+ * Redesign for Schoology — page detection.
  *
  * Two stages:
  *  1. URL classification (`detect`) — available at document_start, decides

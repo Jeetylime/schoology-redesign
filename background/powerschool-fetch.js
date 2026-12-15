@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — PowerSchool network access (service worker only).
+ * Redesign for Schoology — PowerSchool network access (service worker only).
  *
  * Read-only fetches of the student's own, already-signed-in PowerSchool
  * pages (ps.wcasd.net). Nothing is sent anywhere else, and no credentials

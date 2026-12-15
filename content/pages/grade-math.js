@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — grade maths for the Grades page: score parsing,
+ * Redesign for Schoology — grade maths for the Grades page: score parsing,
  * percent → GPA, what-if totals, category breakdowns, cumulative trend,
  * the goal solver and the sparkline SVG. Pure functions, no DOM state;
  * used by content/pages/grade-assignments.js and content/pages/grades.js.

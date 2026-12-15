@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — understands plain-language searches.
+ * Redesign for Schoology — understands plain-language searches.
  *
  * The command palette (content/command-palette.js) asks SGYR.ask.answer()
  * for every query. Questions such as "next class", "what's due tomorrow",

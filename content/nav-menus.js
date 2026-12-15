@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — compact Courses and Groups menus.
+ * Redesign for Schoology — compact Courses and Groups menus.
  *
  * Schoology's header Courses / Groups buttons open full-width panels of
  * picture cards. Clicks on them are caught (capture phase on window, before

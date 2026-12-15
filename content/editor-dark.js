@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — dark mode inside frames.
+ * Redesign for Schoology — dark mode inside frames.
  *
  *  - Rich-text editors (TinyMCE 3: comments, messages, discussion replies,
  *    the submission box's Create tab) type into a page of their own, which

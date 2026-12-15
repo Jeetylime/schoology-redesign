@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — one fold-out menu for the header's right side.
+ * Redesign for Schoology — one fold-out menu for the header's right side.
  *
  * Schoology's own Search, Apps, Calendar, Messages, Notifications and
  * profile buttons stay in the (React) header but are hidden by CSS

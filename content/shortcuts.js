@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — configurable keyboard shortcuts.
+ * Redesign for Schoology — configurable keyboard shortcuts.
  *
  *  - Every shortcut needs Ctrl, Alt or Command (no single-character keys,
  *    WCAG 2.1.4); all are remappable and can be turned off together or one by

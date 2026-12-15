@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — All settings.
+ * Redesign for Schoology — All settings.
  *
  * One pop-up over Schoology for every setting (it replaces the extension's
  * old options page):
@@ -771,7 +771,7 @@
     const sidebar = h('div', { class: 'sgyr-as__side' },
       h('div', { class: 'sgyr-as__brand' },
         h('span', { class: 'sgyr-as__brand-mark', 'aria-hidden': 'true' }, icon('sliders', { size: 18 })),
-        h('span', null, h('h2', { id: 'sgyr-as-title', class: 'sgyr-as__title' }, 'Settings'), h('span', { class: 'sgyr-as__subtitle' }, 'Schoology Redesign'))),
+        h('span', null, h('h2', { id: 'sgyr-as-title', class: 'sgyr-as__title' }, 'Settings'), h('span', { class: 'sgyr-as__subtitle' }, 'Redesign for Schoology'))),
       h('label', { class: 'sgyr-as__search' }, icon('search', { size: 15 }), SGYR.dom.fieldForm ? SGYR.dom.fieldForm(searchInput) : searchInput, h('kbd', { 'aria-hidden': 'true' }, '/')),
       navEl,
       h('label', { class: 'sgyr-as__master', for: enabledId },

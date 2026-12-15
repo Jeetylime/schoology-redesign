@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Day badge and "School schedule" dialog.
+ * Redesign for Schoology — Day badge and "School schedule" dialog.
  *
  *  - Day badge: "Day 2" (or "No school") in the header bar, right of the
  *    main links. It lives in an extension-owned overlay positioned over the
@@ -338,7 +338,7 @@
   function buildIcs(until) {
     const S = SGYR.schedule;
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Schoology Redesign//Class schedule//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Class schedule'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Redesign for Schoology//Class schedule//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Class schedule'];
     let count = 0;
     for (let d = S.fromYmd(S.ymd(new Date())); d <= until && count < 4000; d.setDate(d.getDate() + 1)) {
       const day = S.dayOf(d);

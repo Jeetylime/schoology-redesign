@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — top bar layout (Full and Balanced; Minimal has its
+ * Redesign for Schoology — top bar layout (Full and Balanced; Minimal has its
  * own menu bar).
  *
  * Schoology's bar left everything at the far left (logo, Courses, Groups,

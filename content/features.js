@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — feature pack (docs/FEATURE-IDEAS.md, 1.0.119).
+ * Redesign for Schoology — feature pack (docs/FEATURE-IDEAS.md, 1.0.119).
  *
  * Shared local state and helpers other modules call (SGYR.features):
  *  - isTest(title): tests, quizzes and exams stand out everywhere.
@@ -168,7 +168,7 @@
     const start = new Date(item.due.getTime() - 30 * 60000);
     const link = item.url ? new URL(item.url, location.origin).href : location.href;
     const lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Schoology Redesign//EN', 'CALSCALE:GREGORIAN',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Redesign for Schoology//EN', 'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       'UID:' + icsStamp(item.due) + '-' + Math.abs(hash(link)) + '@schoology-redesign',
       'DTSTAMP:' + icsStamp(new Date()),

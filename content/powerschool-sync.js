@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — read-only PowerSchool (ps.wcasd.net) grade sync.
+ * Redesign for Schoology — read-only PowerSchool (ps.wcasd.net) grade sync.
  *
  * Runs at document_idle on ps.wcasd.net with zero DOM or CSS edits: reads
  * #quickLookup course grades when signed in and writes them to

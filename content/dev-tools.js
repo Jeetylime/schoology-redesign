@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Developer view of the account menu.
+ * Redesign for Schoology — Developer view of the account menu.
  *
  * Hidden on purpose. Ways in:
  *   - click the photo at the top of the account menu 5 times quickly

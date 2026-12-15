@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — "Submit my school".
+ * Redesign for Schoology — "Submit my school".
  *
  * Turns your school schedule (bell times, Day rotation, days off and half
  * days) into a community school entry and opens a pre-filled GitHub issue.
@@ -84,7 +84,7 @@
     return [
       '**School:** ' + school.name + ' — ' + school.place + (school.district ? ' (' + school.district + ')' : ''),
       '',
-      'Submitted from Schoology Redesign' + (version ? ' ' + version : '') + '. Please check the times against the school’s official bell schedule before adding it.',
+      'Submitted from Redesign for Schoology' + (version ? ' ' + version : '') + '. Please check the times against the school’s official bell schedule before adding it.',
       '',
       '```json',
       JSON.stringify(school, null, 2),
@@ -95,7 +95,7 @@
   }
 
   function issueUrl(school, body) {
-    const params = new URLSearchParams({ title: 'School: ' + school.name + ' (' + school.place + ')', labels: 'school-submission', body });
+    const params = new URLSearchParams({ template: 'school.md', title: 'School: ' + school.name + ' (' + school.place + ')', labels: 'school-submission', body });
     return REPO + '/issues/new?' + params.toString();
   }
 
@@ -162,7 +162,7 @@
       if (url.length > MAX_URL) {
         let copied = false;
         try { await navigator.clipboard.writeText(text); copied = true; } catch (err) { /* no clipboard */ }
-        url = issueUrl(school, copied ? 'The schedule is on my clipboard: paste it here.' : 'Paste the schedule from Schoology Redesign here.');
+        url = issueUrl(school, copied ? 'The schedule is on my clipboard: paste it here.' : 'Paste the schedule from Redesign for Schoology here.');
         result.textContent = copied ? 'The schedule is long, so it’s on your clipboard. Paste it into the GitHub issue.' : 'Use Copy, then paste it into the GitHub issue.';
       } else {
         result.textContent = 'GitHub opened in a new tab. Check it and press Submit there. Thanks!';

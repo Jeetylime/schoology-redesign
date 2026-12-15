@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — selector registry.
+ * Redesign for Schoology — selector registry.
  *
  * Every Schoology-specific selector used by the JavaScript lives here.
  * Stylesheets necessarily reference the same anchors; each stylesheet lists

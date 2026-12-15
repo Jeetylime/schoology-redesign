@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Home dashboard.
+ * Redesign for Schoology — Home dashboard.
  *
  * Source of truth: Schoology's own To-Do panel (#todo). Each item is a
  * `.upcoming-event` with a `data-start` Unix timestamp, a title link, a course

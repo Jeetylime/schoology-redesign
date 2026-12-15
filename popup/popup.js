@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — toolbar popup.
+ * Redesign for Schoology — toolbar popup.
  * Quick settings; everything is saved instantly and applied live to open
  * Schoology tabs. The popup itself follows the chosen theme.
  */

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Google Calendar (read-only, via secret iCal links).
+ * Redesign for Schoology — Google Calendar (read-only, via secret iCal links).
  *
  * You paste a calendar's "Secret address in iCal format" (Google Calendar →
  * Settings → your calendar → Integrate calendar). The service worker fetches

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — searchable course materials and "Recently opened".
+ * Redesign for Schoology — searchable course materials and "Recently opened".
  *
  * Materials index (chrome.storage key sgyrMaterials)
  *  - Files, links, pages, assignments and folders listed on course

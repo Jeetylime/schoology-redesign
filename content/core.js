@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — core runtime: namespace, logging, safe execution,
+ * Redesign for Schoology — core runtime: namespace, logging, safe execution,
  * session lifecycle, DOM construction, ownership and attribute patching,
  * and date helpers.
  *
@@ -15,7 +15,7 @@
   const SGYR = (globalThis.SGYR = globalThis.SGYR || {});
   if (SGYR.dom) return;
 
-  const PREFIX = '[Schoology Redesign]';
+  const PREFIX = '[Redesign for Schoology]';
 
   SGYR.state = SGYR.state || { settings: null, page: null, active: false };
   SGYR.diagnostics = SGYR.diagnostics || { missing: [], errors: [] };

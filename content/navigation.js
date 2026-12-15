@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — global navigation.
+ * Redesign for Schoology — global navigation.
  *
  * The native React header is restyled by CSS (styles/layout.css). On narrow
  * screens its text destinations (Courses, Groups, Resources, Grades) are

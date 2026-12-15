@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — asks Chrome for an optional site (opened by the
+ * Redesign for Schoology — asks Chrome for an optional site (opened by the
  * service worker when you turn on PowerSchool sync or add a calendar).
  * Content scripts can't show Chrome's permission prompt themselves.
  */
@@ -29,7 +29,7 @@
     if (globalThis.SGYR && SGYR.appearance) SGYR.appearance.apply(Object.assign(SGYR.settingsStore.normalize(got && got.sgyrSettings), { textScale: 1 }));
   }).catch(() => {});
 
-  document.title = kind.title + ' · Schoology Redesign';
+  document.title = kind.title + ' · Redesign for Schoology';
   $('grant-title').textContent = kind.title;
   $('grant-text').textContent = kind.text;
   $('grant-sites').replaceChildren(...kind.sites.map((s) => Object.assign(document.createElement('li'), { textContent: s })));

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — targeted, debounced MutationObserver registry and
+ * Redesign for Schoology — targeted, debounced MutationObserver registry and
  * URL-change detection.
  *
  *  - Observers are attached to specific containers, never to the whole

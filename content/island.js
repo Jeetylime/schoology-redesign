@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — pop-outs from the account menu ("island").
+ * Redesign for Schoology — pop-outs from the account menu ("island").
  *
  * Short, glanceable chips that slide out to the left of the avatar pill,
  * one at a time, then tuck back in. Hover holds one open; clicking acts.

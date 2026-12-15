@@ -9,6 +9,14 @@ release is a `##` heading inside its group, newest first.
 
 Ready for the Chrome Web Store: works for any school (with or without PowerSchool), asks for less access, has a privacy policy, and lets students share their school's schedule.
 
+## 2026-12-15 — 1.0.131 · Redesign for Schoology
+
+### Changed
+- **New name: Redesign for Schoology.** A name that doesn't start with Schoology's trademark is safer for the Chrome Web Store. The short name is "Redesign", and the store description says it isn't affiliated with Schoology.
+
+### Added
+- **School submission issue template.** Submit my school uses it, so submitted schools get the `school-submission` label even from people who can't add labels themselves.
+
 ## 2026-12-15 — 1.0.130 · Any school, community schools, security pass
 
 ### Added

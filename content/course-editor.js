@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — "Customize courses" dialog.
+ * Redesign for Schoology — "Customize courses" dialog.
  *
  * Lists every discovered course in period order. For each course:
  *  - a "Show" switch: off hides it from the header Courses menu, the

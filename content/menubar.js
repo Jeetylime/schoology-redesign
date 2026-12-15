@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Minimal mode's menu bar (macOS style).
+ * Redesign for Schoology — Minimal mode's menu bar (macOS style).
  *
  * In Minimal, Schoology's top bar is replaced by one thin bar that controls
  * all of Schoology:
@@ -58,7 +58,7 @@
 
   function appMenu() {
     return [
-      { label: 'About Schoology Redesign', run: () => SGYR.allSettings && SGYR.allSettings.open('whats-new') },
+      { label: 'About Redesign for Schoology', run: () => SGYR.allSettings && SGYR.allSettings.open('whats-new') },
       sep,
       { label: 'Settings…', icon: 'sliders', run: () => SGYR.allSettings && SGYR.allSettings.open() },
       { label: 'Profile Menu…', run: () => SGYR.allSettings && SGYR.allSettings.open('menu') },

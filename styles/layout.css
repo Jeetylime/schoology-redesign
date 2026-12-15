@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — header and page shell.
+ * Redesign for Schoology — header and page shell.
  *
  * Depends on (verified on every inspected page):
  *   #header > header > nav[aria-label="Header Navigation"] > ul (left, right)

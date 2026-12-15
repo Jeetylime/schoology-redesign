@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — welcome tour.
+ * Redesign for Schoology — welcome tour.
  *
  * A short spotlight walkthrough of what the redesign adds. It starts by
  * itself once, on the first session after install (kv 'sgyrTour'), and can
@@ -23,7 +23,7 @@
   // control: school (pick your school), calendar (connect one), groups
   // (group icons), look (Light / Dark / Auto and All settings).
   const STEPS = [
-    { icon: 'sparkle', title: 'Welcome to Schoology Redesign', text: 'A cleaner, faster Schoology with your day, your due work and your courses up front. Here’s a one-minute look around.' },
+    { icon: 'sparkle', title: 'Welcome to Redesign for Schoology', text: 'A cleaner, faster Schoology with your day, your due work and your courses up front. Here’s a one-minute look around.' },
     { icon: 'home', title: 'Pick your school', text: 'Your school sets the bell times and Day rotation behind the class timer and the Day badge. Not listed? Set up your own. Everything else works either way.', school: true },
     { target: '.sgyr-tb-due', icon: 'clock', title: 'What’s due next', text: 'The top bar always shows the next thing to hand in. It turns amber when it’s due today and red when something’s overdue. Clicking it opens the full list, shown here.', open: () => openMenu('due'), spot: '.sgyr-am__panel', place: 'left-start' },
     { target: '#sgyr-day .sgyr-day-badge', icon: 'calendar', title: 'Your next few days', text: 'Today’s Day and the class you’re in. Clicking it opens your next few days, with due work, school events and your own Google or iCloud calendar.', open: () => { const b = document.querySelector('#sgyr-day .sgyr-day-badge'); if (b && SGYR.dayCalendar && !SGYR.dayCalendar.isOpen) SGYR.dayCalendar.open(b); }, spot: '.sgyr-dc', place: 'below-end', calendar: true },

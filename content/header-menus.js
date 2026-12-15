@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — header Courses / Groups menus.
+ * Redesign for Schoology — header Courses / Groups menus.
  *
  * Schoology renders these menus (React) as large picture cards. They're now
  * replaced by compact menus (nav-menus.js); these styles still apply when

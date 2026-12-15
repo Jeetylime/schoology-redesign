@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — simpler course names on every page.
+ * Redesign for Schoology — simpler course names on every page.
  *
  * Course pages, menus, My Courses and the Grade Report label their own
  * course names. This module covers the rest, on any page:

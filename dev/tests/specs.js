@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — tests for the parts that don't need a Schoology page.
+ * Redesign for Schoology — tests for the parts that don't need a Schoology page.
  * Run them in Node:            node dev/tests/run.js
  * or in the browser (adds the tests marked dom: true): open the extension's
  *   dev/tests/index.html, e.g. chrome-extension://<id>/dev/tests/index.html

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — Quick Notes (per-course & per-assignment scratchpad drawer).
+ * Redesign for Schoology — Quick Notes (per-course & per-assignment scratchpad drawer).
  *
  * Persists under `sgyrNotes` in `chrome.storage.local` via `SGYR.settingsStore.kv`
  * (and is included in Settings backups). Scopes automatically to the current

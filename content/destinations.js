@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — navigation destinations.
+ * Redesign for Schoology — navigation destinations.
  *
  * Static destinations are only URLs observed in Schoology's own header,
  * profile menu and home tabs. Courses and groups are discovered from links

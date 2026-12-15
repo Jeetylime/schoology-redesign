@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — content script entry point.
+ * Redesign for Schoology — content script entry point.
  * All modules have registered themselves on `globalThis.SGYR` by now
  * (manifest order); start the lifecycle.
  */

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — instant pages (Home, courses, Grades, Calendar…).
+ * Redesign for Schoology — instant pages (Home, courses, Grades, Calendar…).
  *
  * Schoology's server takes most of a second (often more) to send a course
  * page, and the page stays hidden until the redesign has built it. To fill

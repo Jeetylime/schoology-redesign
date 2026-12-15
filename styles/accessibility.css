@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — accessibility layer (loaded last so it wins).
+ * Redesign for Schoology — accessibility layer (loaded last so it wins).
  *
  *  - Visible focus on every focusable element (WCAG 2.4.7 / 2.4.11).
  *  - Enhanced focus setting: thicker ring plus a halo.

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — courses: My Courses (/courses), course shell
+ * Redesign for Schoology — courses: My Courses (/courses), course shell
  * (/course/:id/*) and the Course Dashboard home tab.
  *
  * Most of the redesign here is CSS (styles/pages/courses.css). Script work:

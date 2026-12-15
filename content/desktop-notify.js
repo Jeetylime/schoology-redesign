@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — desktop notifications.
+ * Redesign for Schoology — desktop notifications.
  *
  * Turned on in All settings, the toolbar popup or Developer mode
  * (settings.desktopNotify; the notifications permission is in the manifest). While any Schoology tab is open — even in the

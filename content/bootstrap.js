@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — lifecycle.
+ * Redesign for Schoology — lifecycle.
  *
  * document_start
  *   1. Classify the URL. Evaluation and sign-in pages: stop here, touch nothing.
@@ -262,7 +262,7 @@
         setPageFlags(page);
       });
       SGYR.dom.onReady(startSession);
-      if (prev && !prev.enabled) SGYR.dom.onReady(() => SGYR.a11y.announce('Schoology Redesign turned on.'));
+      if (prev && !prev.enabled) SGYR.dom.onReady(() => SGYR.a11y.announce('Redesign for Schoology turned on.'));
       return;
     }
     SGYR.appearance.apply(next);

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — the Day badge's calendar: the next few days at a
+ * Redesign for Schoology — the Day badge's calendar: the next few days at a
  * glance. Each day shows its school Day (or "No school"), then everything on
  * it, in time order:
  *   Google Calendar events (content/google-calendar.js), Schoology events

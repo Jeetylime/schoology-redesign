@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — reads Schoology's Recent Activity feed
+ * Redesign for Schoology — reads Schoology's Recent Activity feed
  * (/home/feed?page=0 answers { output: "<div class=item-list>…" }).
  * Used by the new-post alerts (content/features.js); kept on its own so
  * dev/tests can check it against a sample of the real markup.

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — school day rotation and bell times.
+ * Redesign for Schoology — school day rotation and bell times.
  *
  * Settings (settings.schoolSchedule, shared/settings.js):
  *   anchorDate / anchorDay  a known school day and its rotation day

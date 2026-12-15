@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — accessibility helpers.
+ * Redesign for Schoology — accessibility helpers.
  *
  *  - Adds a responsive viewport meta tag (Schoology ships without one), so
  *    the page can reflow at 320 CSS px / 400% zoom. Removed on teardown.

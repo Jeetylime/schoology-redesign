@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — command palette (Ctrl+K / Cmd+K).
+ * Redesign for Schoology — command palette (Ctrl+K / Cmd+K).
  *
  * Accessibility
  *  - A <dialog> opened with show() and marked aria-modal, over a backdrop of
@@ -655,14 +655,14 @@
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => showSearch(true) } }, 'Back to search')),
       s.shortcutsEnabled
         ? h('dl', { class: 'sgyr-help__list', 'aria-labelledby': 'sgyr-help-title' }, rows)
-        : h('p', { class: 'sgyr-muted' }, 'Keyboard shortcuts are turned off. Turn them on in Schoology Redesign settings.'),
+        : h('p', { class: 'sgyr-muted' }, 'Keyboard shortcuts are turned off. Turn them on in Redesign for Schoology settings.'),
       minimal && s.shortcutsEnabled ? h('h4', { class: 'sgyr-help__subtitle' }, 'Minimal keyboard navigation') : null,
       minimal && s.shortcutsEnabled ? h('dl', { class: 'sgyr-help__list' }, minimalRows.map(([label, keys]) => h('div', { class: 'sgyr-help__row' },
         h('dt', null, label), h('dd', null, keys.map((k) => h('kbd', { class: 'sgyr-kbd' }, k)))))) : null,
       h('h4', { class: 'sgyr-help__subtitle' }, 'In this palette'),
       h('dl', { class: 'sgyr-help__list' }, paletteKeys.map(([label, keys]) => h('div', { class: 'sgyr-help__row' },
         h('dt', null, label), h('dd', null, keys.map((k) => h('kbd', { class: 'sgyr-kbd' }, k)))))),
-      h('p', { class: 'sgyr-muted sgyr-help__note' }, 'Change or turn off shortcuts in Schoology Redesign settings.'));
+      h('p', { class: 'sgyr-muted sgyr-help__note' }, 'Change or turn off shortcuts in Redesign for Schoology settings.'));
     helpView.hidden = false;
     listbox.hidden = true;
     emptyState.hidden = true;

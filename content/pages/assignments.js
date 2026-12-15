@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — assignment pages (/assignment/:id, /assignment/:id/info).
+ * Redesign for Schoology — assignment pages (/assignment/:id, /assignment/:id/info).
  *
  * Layout and readability are CSS (styles/pages/assignments.css). Script:
  *  - Reads Schoology's own due line ("Due: Saturday, November 14, 2026 at

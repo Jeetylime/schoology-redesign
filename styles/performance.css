@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — lite performance profile (html[data-sgyr-perf="lite"]).
+ * Redesign for Schoology — lite performance profile (html[data-sgyr-perf="lite"]).
  *
  * For low-powered devices (school Chromebooks): settings.performance 'lite',
  * or 'auto' on a device SGYR.settingsStore.deviceIsLowEnd() flags. Drops the

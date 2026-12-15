@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — group icons.
+ * Redesign for Schoology — group icons.
  *
  * Every group gets an icon from the subject-icon library
  * (styles/subject-icons.css, dev/build-subject-icons.py):

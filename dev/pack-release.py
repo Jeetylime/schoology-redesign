@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Package a clean release zip of Schoology Redesign (without .git, dev, docs, etc.).
+Package a clean release zip of Redesign for Schoology (without .git, dev, docs, etc.).
 
 Usage:
     python3 dev/pack-release.py

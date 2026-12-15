@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — slide-in views and data for the account menu.
+ * Redesign for Schoology — slide-in views and data for the account menu.
  *
  * Feeds (same-origin, the ones Schoology's own header dropdowns use):
  *   /iapi2/site-navigation/notifications  { data: [{ type, sentence, args, viewed, created, realm, realmId }] }

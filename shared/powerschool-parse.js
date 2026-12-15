@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — PowerSchool (ps.wcasd.net) page parsing: the home
+ * Redesign for Schoology — PowerSchool (ps.wcasd.net) page parsing: the home
  * page's course/term grade table, scores.html and XTE assignment lists,
  * and matching Schoology courses to PowerSchool rows. Pure functions over
  * documents/HTML/JSON — no storage, no network. shared/powerschool.js builds

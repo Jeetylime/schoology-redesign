@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — icon set.
+ * Redesign for Schoology — icon set.
  *
  * Simple 24×24 stroke icons drawn for this project. Each icon is a single
  * path; colour comes from `currentColor`. Icons are always decorative

@@ -141,7 +141,7 @@ options page is tested from `dev/out/options-preview.html` served with
 Install via *Load unpacked*, then on Schoology:
 
 **Foundation**
-- [ ] Pages load without a flash of the old design; no console errors tagged `[Schoology Redesign]`.
+- [ ] Pages load without a flash of the old design; no console errors tagged `[Redesign for Schoology]`.
 - [ ] Popup: switch the redesign off → original Schoology instantly; on → redesign returns.
 - [ ] Popup theme System/Light/Dark/High contrast applies instantly; persists after closing Chrome.
 - [ ] Options page opens from the popup; every control saves and applies live.

@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — applies settings to the page.
+ * Redesign for Schoology — applies settings to the page.
  *
  * Everything is expressed as data attributes and CSS custom properties on
  * <html>, so stylesheets react instantly without a reload, and `clear()`

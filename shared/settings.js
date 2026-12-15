@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — shared settings schema, validation, storage and
+ * Redesign for Schoology — shared settings schema, validation, storage and
  * keyboard-shortcut helpers.
  *
  * Loaded by: content scripts, popup, options page and the service worker
@@ -804,10 +804,10 @@
   async function importBackup(raw) {
     let obj = raw;
     if (typeof raw === 'string') {
-      try { obj = JSON.parse(raw); } catch (err) { throw new Error('That file isn’t a Schoology Redesign backup.'); }
+      try { obj = JSON.parse(raw); } catch (err) { throw new Error('That file isn’t a Redesign for Schoology backup.'); }
     }
     if (!obj || obj.app !== BACKUP_APP || obj.kind !== 'backup' || !obj.settings || typeof obj.settings !== 'object') {
-      throw new Error('That file isn’t a Schoology Redesign backup.');
+      throw new Error('That file isn’t a Redesign for Schoology backup.');
     }
     if (obj.format > 1) throw new Error('This backup is from a newer version. Update the extension first.');
     const local = area();

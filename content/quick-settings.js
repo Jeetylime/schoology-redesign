@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — "Redesign settings" view of the account menu.
+ * Redesign for Schoology — "Redesign settings" view of the account menu.
  *
  * The settings live inside the account menu panel (content/account-menu.js):
  * choosing Settings slides the menu over to this view, in the same panel,

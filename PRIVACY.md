@@ -1,8 +1,8 @@
-# Privacy policy — Schoology Redesign
+# Privacy policy — Redesign for Schoology
 
 _Last updated: December 15, 2026_
 
-Schoology Redesign is a browser extension that restyles Schoology and adds
+Redesign for Schoology is a browser extension that restyles Schoology and adds
 student tools: your schedule, due work, search and notifications. It runs entirely in
 your browser. **It has no server, collects no analytics, and sends your data to
 no one**: not the developer, and not any third party.

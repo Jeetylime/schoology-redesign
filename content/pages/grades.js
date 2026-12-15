@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — grades (/grades/grades and /course/:id/student_grades).
+ * Redesign for Schoology — grades (/grades/grades and /course/:id/student_grades).
  *
  * When PowerSchool (ps.wcasd.net) sync is enabled and available, PowerSchool's
  * official term grades and full assignment lists are the primary view.

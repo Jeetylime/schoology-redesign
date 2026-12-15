@@ -1,5 +1,5 @@
 /*
- * Schoology Redesign — calendar (/calendar, /user-calendar).
+ * Redesign for Schoology — calendar (/calendar, /user-calendar).
  *
  * The calendar is FullCalendar (v1) rendered by Schoology; its header
  * buttons already have a roving tabindex. Script work:
