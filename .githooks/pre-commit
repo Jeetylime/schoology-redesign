@@ -1,4 +1,6 @@
 #!/bin/sh
+# Community schools: the generated list must match schools/*.json.
+python3 dev/build-community-schools.py --check || exit 1
 # Stamp manifest.json (and the README's version badge) with this commit's
 # number (dev/set-version.py) so the version shown in chrome://extensions
 # matches the commit.

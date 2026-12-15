@@ -156,6 +156,97 @@
     t.eq(sch.status(at(bells[bells.length - 1].end, 10)).state, 'after', 'after the last bell');
   });
 
+  test('schedule: another school with no rotation and no bell times yet', (t) => {
+    useSettings({ schoolSchedule: { school: 'other', cycle: 1, bells: [] } });
+    const sch = S().schedule;
+    const monday = new Date(2026, 11, 14, 9, 30);
+    t.eq(S().state.settings.schoolSchedule.bells.length, 0, 'no Rustin bells for another school');
+    t.eq(sch.rotates(), false, 'no rotation');
+    t.eq(sch.dayOf(monday), 1, 'every school day is the same day');
+    t.eq(sch.dayLabel(sch.dayOf(monday)), '', 'no "Day 1" label');
+    t.eq(sch.status(monday).state, 'setup', 'asks for bell times');
+    t.eq(sch.isSchoolDay(new Date(2026, 11, 24, 10)), true, 'no built-in WCASD breaks');
+  });
+
+  test('schedule: built-in school keeps its rotation and bells', (t) => {
+    useSettings({ schoolSchedule: { school: 'rustin', bells: [] } });
+    const sch = S().schedule;
+    t.ok(S().state.settings.schoolSchedule.bells.length > 0, 'Rustin bells filled in');
+    t.eq(sch.rotates(), true, 'rotates');
+    const day = sch.dayOf(new Date(2026, 11, 14, 9, 30));
+    t.eq(sch.dayLabel(day), 'Day ' + day, 'labelled Day n');
+    t.eq(sch.isSchoolDay(new Date(2026, 11, 24, 10)), false, 'winter break from the WCASD calendar');
+  });
+
+  test('schedule: first visit picks the school from the site', (t) => {
+    const norm = (patch) => S().settingsStore.normalize({ schoolSchedule: patch }).schoolSchedule;
+    const wcasd = norm(S().schedule.firstSchool('schoology.wcasd.net'));
+    t.eq(wcasd.school, 'rustin', 'WCASD keeps Rustin');
+    t.eq(wcasd.cycle, 5, 'with its 5-day rotation');
+    t.ok(wcasd.bells.length > 0, 'and its bells');
+    const other = norm(S().schedule.firstSchool('lincolnhs.schoology.com'));
+    t.eq(other.school, 'other', 'another site is another school');
+    t.eq(other.cycle, 1, 'with no rotation');
+    t.eq(other.bells.length, 0, 'and no bells until entered');
+  });
+
+  test('community school: listed with its own bells, rotation and calendar', (t) => {
+    const store = S().settingsStore;
+    const school = store.SCHOOLS['test-valley-hs'];
+    t.ok(school && school.community, 'listed as a community school');
+    useSettings({ schoolSchedule: { school: 'test-valley-hs', cycle: 2, anchorDate: '2026-12-14', anchorDay: 1, bells: [] } });
+    const sch = S().schedule;
+    t.eq(S().state.settings.schoolSchedule.bells[0].start, '08:10', 'its own regular bells, not Rustin’s');
+    t.eq(sch.dayOf(new Date(2026, 11, 14, 9)), 1, 'anchor Monday is Day 1');
+    t.eq(sch.dayOf(new Date(2026, 11, 15, 9)), 2, 'Tuesday is Day 2');
+    t.eq(sch.isSchoolDay(new Date(2026, 11, 21, 9)), false, 'its winter break');
+    t.eq(sch.kindOf(new Date(2026, 11, 18, 9)), 'half', 'its half day');
+    t.eq(sch.bellsFor(new Date(2026, 11, 18, 9)).length, 2, 'half-day bells');
+    t.eq(sch.isSchoolDay(new Date(2026, 11, 24, 9)), true, 'no WCASD break');
+  });
+
+  test('community school: one that was removed falls back to your own times', (t) => {
+    const n = S().settingsStore.normalize({ schoolSchedule: { school: 'gone-high-school', bells: [{ id: '1', start: '08:00', end: '09:00' }] } }).schoolSchedule;
+    t.eq(n.school, 'other', 'not listed');
+    t.eq(n.bells.length, 1, 'times kept');
+  });
+
+  test('submit my school: what goes into the issue', (t) => {
+    useSettings({ schoolSchedule: { school: 'other', cycle: 2, anchorDate: '2026-12-14', anchorDay: 1,
+      bells: [{ id: '1', start: '08:00', end: '09:00' }, { id: '2', start: '09:10', end: '10:10' }],
+      noSchool: ['2026-12-21', '2027-08-01'], special: { '2026-12-18': 'half', '2026-12-17': 'delay' } } });
+    const SS = S().schoolSubmit;
+    const e = SS.entry({ name: '  Lincoln High <School> ', place: 'Portland, OR', district: '', website: 'javascript:alert(1)', first: '2026-08-31', last: '2027-06-11', offReasons: {} });
+    t.eq(e.id, 'lincoln-high-school-portland-or', 'id from name and place');
+    t.eq(e.name, 'Lincoln High School', 'name trimmed, no angle brackets');
+    t.eq(e.website, undefined, 'only https links');
+    t.eq(e.cycle, 2, 'rotation');
+    t.eq(e.anchor.day, 1, 'anchor');
+    t.eq(e.bells.regular.length, 2, 'bells');
+    t.eq(Object.keys(e.calendars[0].off).join(), '2026-12-21', 'days off inside the year only');
+    t.eq(e.calendars[0].half.join(), '2026-12-18', 'half days, not delays');
+    t.eq(e.calendars[0].year, '2026–27', 'year label');
+    const url = SS.issueUrl(e, SS.issueBody(e));
+    t.ok(url.startsWith(SS.REPO + '/issues/new?'), 'GitHub new-issue link');
+    t.ok(url.length < 7000, 'short enough to pre-fill');
+  });
+
+  test('submit my school: a correction keeps the school’s own calendar', (t) => {
+    useSettings({ schoolSchedule: { school: 'test-valley-hs', cycle: 2, anchorDate: '2026-12-14', anchorDay: 1, bells: [], noSchool: ['2027-01-04'], special: { '2026-12-18': 'regular' } } });
+    const e = S().schoolSubmit.entry({ name: 'Test Valley High School', place: 'Springfield, ZZ', first: '2026-08-20', last: '2027-06-04', offReasons: {} });
+    t.eq(Object.keys(e.calendars[0].off).join(), '2026-12-21,2027-01-04', 'built-in break plus your day off');
+    t.eq(e.calendars[0].off['2026-12-21'], 'Winter break', 'its reason kept');
+    t.eq(e.calendars[0].half.length, 0, 'a half day you changed back to regular is left out');
+  });
+
+  test('settings: rotation from none to 10 days', (t) => {
+    const n = (cycle) => S().settingsStore.normalize({ schoolSchedule: { cycle } }).schoolSchedule.cycle;
+    t.eq(n(1), 1, 'none');
+    t.eq(n(10), 10, 'ten');
+    t.eq(n(0), 5, 'zero is invalid');
+    t.eq(n(11), 5, 'eleven is invalid');
+  });
+
   /* Plain-language search (content/search-brain.js) --------------------- */
 
   const COURSES = [

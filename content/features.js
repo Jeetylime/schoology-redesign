@@ -327,7 +327,7 @@
       const when = isTomorrow ? 'Tomorrow' : new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(nd.date);
       pop({
         id: 'tomorrow', icon: 'sunrise', tone: 'blue', priority: 1, duration: 7000, run: () => openPlanner(),
-        text: when + ': Day ' + nd.day + (first ? ' · ' + first + ' first' : ''),
+        text: (S().rotates() ? when + ': Day ' + nd.day : when) + (first ? (S().rotates() ? ' · ' : ': ') + first + ' first' : ''),
         sub: [dueNext.length ? dueNext.length + ' due' : 'Nothing due', testNext ? testNext + (testNext === 1 ? ' test' : ' tests') : ''].filter(Boolean).join(' · ')
       });
     }
@@ -426,14 +426,14 @@
     const slotOut = (slot) => (slot ? { label: slot.label, course: slot.course ? shortName(slot.course) : '', start: slot.start, end: slot.end } : null);
     const summary = {
       at: Date.now(),
-      day: st && st.day ? st.day : null,
+      day: st && st.day && SGYR.schedule.rotates() ? st.day : null,
       today: items.filter((i) => i.bucket === 'today').length,
       overdue: items.filter((i) => i.bucket === 'overdue').length,
       tomorrow: items.filter((i) => i.bucket === 'tomorrow').length,
       tests: items.filter((i) => isTest(i.title) && (i.bucket === 'today' || i.bucket === 'tomorrow')).length,
       items: items.filter((i) => i.bucket !== 'later').slice(0, 8).map((i) => ({ title: i.title, course: i.course, due: i.due ? i.due.getTime() : 0, bucket: i.bucket, url: new URL(i.url, location.origin).href, test: isTest(i.title) })),
       slots: st && st.slots ? st.slots.map(slotOut) : [],
-      nextDay: st && st.nextDay ? { day: st.nextDay.day, date: st.nextDay.date.getTime() } : null,
+      nextDay: st && st.nextDay ? { day: SGYR.schedule.rotates() ? st.nextDay.day : null, date: st.nextDay.date.getTime() } : null,
       origin: location.origin,
       badge: settings().toolbarBadge !== false
     };
@@ -575,7 +575,7 @@
       return h('section', { class: 'sgyr-plan__day' + (key === sched.ymd(SGYR.clock.now()) ? ' is-today' : '') + (off ? ' is-off' : '') },
         h('header', { class: 'sgyr-plan__head' },
           h('strong', null, fmtDay.format(date)),
-          day ? h('span', { class: 'sgyr-plan__badge' }, 'Day ' + day) : h('span', { class: 'sgyr-plan__badge is-off' }, off),
+          day ? (sched.rotates() ? h('span', { class: 'sgyr-plan__badge' }, 'Day ' + day) : null) : h('span', { class: 'sgyr-plan__badge is-off' }, off),
           kind && kind !== 'regular' ? h('span', { class: 'sgyr-plan__badge is-' + kind }, kind === 'half' ? 'Half day' : 'Delay') : null),
         due.length ? h('ul', { class: 'sgyr-plan__due' }, due.map((i) => h('li', { class: isTest(i.title) ? 'is-test' : '' },
           h('a', { href: i.url }, isTest(i.title) ? h('span', { class: 'sgyr-test-tag' }, 'Test') : null, i.title),
@@ -812,7 +812,7 @@
   function exportSchedule() {
     const c = SGYR.schedule && SGYR.schedule.config();
     if (!c) return;
-    const share = { kind: 'schoology-redesign-schedule', v: 1, school: c.school || '', bells: c.bells || [], bellSets: c.bellSets || undefined, rotation: c.rotation || undefined, noSchool: c.noSchool || [], special: c.special || {}, anchorDate: c.anchorDate, anchorDay: c.anchorDay };
+    const share = { kind: 'schoology-redesign-schedule', v: 1, school: c.school || '', cycle: c.cycle, bells: c.bells || [], noSchool: c.noSchool || [], special: c.special || {}, anchorDate: c.anchorDate, anchorDay: c.anchorDay };
     const blob = new Blob([JSON.stringify(share, null, 2)], { type: 'application/json' });
     const a = h('a', { href: URL.createObjectURL(blob), download: 'school-schedule.json' });
     document.body.append(a);
@@ -833,7 +833,7 @@
           const data = JSON.parse(await file.text());
           if (!data || data.kind !== 'schoology-redesign-schedule') return resolve(false);
           const patch = {};
-          for (const k of ['bells', 'noSchool', 'special', 'anchorDate', 'anchorDay', 'school']) if (data[k] !== undefined) patch[k] = data[k];
+          for (const k of ['bells', 'noSchool', 'special', 'anchorDate', 'anchorDay', 'school', 'cycle']) if (data[k] !== undefined) patch[k] = data[k];
           await SGYR.settingsStore.save({ schoolSchedule: patch });
           resolve(true);
         } catch (err) { resolve(false); }

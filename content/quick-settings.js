@@ -308,11 +308,11 @@
       syncBtn.addEventListener('click', async () => {
         syncBtn.disabled = true;
         syncBtn.textContent = 'Syncing…';
-        const res = await PS.requestSync();
+        const res = await PS.requestSync({ ask: true });
         syncBtn.disabled = false;
         syncBtn.textContent = 'Sync now';
         if (res.ok) await paintStatus();
-        else status.textContent = res.reason === 'signed-out' ? 'Not signed in on ps.wcasd.net.' : 'Could not reach ps.wcasd.net.';
+        else status.textContent = res.reason === 'signed-out' ? 'Not signed in on ps.wcasd.net.' : res.reason === 'no-access' ? 'PowerSchool access wasn’t allowed.' : 'Could not reach ps.wcasd.net.';
       });
     }
 
@@ -449,7 +449,7 @@
             minimal ? null : toggle('sgyr-qs-feed-alerts', 'feedAlerts', 'New post alerts', 'A pop-out when Recent Activity has new posts'),
             toggle('sgyr-qs-badge', 'toolbarBadge', 'Toolbar badge', 'Count of work due today on the extension button')),
           minimal ? null : segmented('sgyr-qs-popouts', 'popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']])),
-        powerschoolSection()
+        SGYR.powerschool && SGYR.powerschool.available() ? powerschoolSection() : null
       ].filter(Boolean),
       menu: [
         h('section', { class: 'sgyr-qs__card sgyr-qs-menu' },

@@ -671,7 +671,7 @@
         syncBtn.disabled = true;
         syncLabel.textContent = 'Syncing…';
         signInLink.hidden = true;
-        const res = await PS.requestSync();
+        const res = await PS.requestSync({ ask: true });
         syncBtn.disabled = false;
         if (res.ok) {
           psData = res.data;

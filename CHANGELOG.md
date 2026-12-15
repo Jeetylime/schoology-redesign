@@ -5,6 +5,36 @@ the commit number (set automatically by the pre-commit hook). Releases are
 grouped by topic under `#` headings, each with a one-line summary; every
 release is a `##` heading inside its group, newest first.
 
+# Store-ready: any school, privacy & community schools
+
+Ready for the Chrome Web Store: works for any school (with or without PowerSchool), asks for less access, has a privacy policy, and lets students share their school's schedule.
+
+## 2026-12-15 — 1.0.130 · Any school, community schools, security pass
+
+### Added
+- **Community schools.** Students at any school can share their schedule so classmates can pick it during setup.
+  - **Submit my school** (schedule dialog, All settings → School, the tour or search) asks for the school's name, city, district and website, and the first and last day of school. It shows exactly what's included, then opens a pre-filled GitHub issue. Nothing is posted until you press Submit on GitHub.
+  - Only the schedule is included: bell times, Day rotation, days off and half days. No names, courses or grades.
+  - Reviewed schools ship with the next update and appear under **Community schools** in the tour and in All settings. Nothing is downloaded. Maintainer steps are in `docs/COMMUNITY-SCHOOLS.md`.
+- **Day rotation setting:** None, 2 days (A/B), or up to 10 days, in the tour, All settings and the schedule dialog. With None, "Day N" disappears everywhere and the badge reads "Today · Chem · 12 min left".
+- **Privacy policy** (`PRIVACY.md`) for the store listing.
+
+### Changed
+- **Setup works for any school.**
+  - On a first visit, WCASD's Schoology keeps Bayard Rustin. Any other Schoology site starts with no bell times, rotation or WCASD days off.
+  - The tour's school step lets another school pick its rotation and enter bell times.
+  - Choosing a school sets its Day number too.
+- **PowerSchool and calendars ask for access when you turn them on** instead of at install. A small window explains why, then Chrome asks. Turning PowerSchool off gives the access back.
+- **PowerSchool options only appear on WCASD's Schoology**, in settings, the tour and search.
+- **README** describes the permissions and requests accurately.
+
+### Fixed
+- **Release zip** now includes the changelog, so What's new isn't empty.
+- **Shared schedule files** keep the Day rotation.
+- **Turning the rotation off and on again** keeps your Day number.
+- **Two links** built from page data now go through the same safety check as every other link. The last `innerHTML` use was replaced with DOM calls.
+- **Placeholder names** replace two real-looking names in code comments.
+
 # Dark submissions, desktop notifications & inbox search
 
 Submitting work looks right in dark mode, Schoology can notify you on the desktop, and search answers questions about your inbox.

@@ -489,7 +489,7 @@
       for (const [periodId, course] of classes.entries()) {
         if (String(course.id) !== idStr) continue;
         const bell = S.bellsFor(d).find((b) => String(b.id) === String(periodId));
-        const dayName = i === 1 ? 'Tomorrow' : new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(d) + ' (Day ' + day + ')';
+        const dayName = i === 1 ? 'Tomorrow' : new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(d) + (S.rotates() ? ' (Day ' + day + ')' : '');
         return {
           text: 'Next class: ' + S.PERIOD_LABEL(periodId) + ' · ' + dayName + (bell ? ' at ' + S.timeLabel(bell.start) : ''),
           live: false

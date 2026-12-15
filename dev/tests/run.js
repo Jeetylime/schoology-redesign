@@ -14,10 +14,12 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const FILES = [
+  'dev/tests/fixture-schools.js',
   'shared/settings.js',
   'content/core.js',
   'content/course-names.js',
   'content/schedule.js',
+  'content/school-submit.js',
   'shared/feed-parse.js',
   'content/search-brain.js',
   'dev/tests/specs.js'
@@ -29,7 +31,7 @@ const stub = () => ({
 });
 const session = new Map();
 const sandbox = {
-  console, setTimeout, clearTimeout, setInterval, clearInterval, Intl, URL, AbortController, performance,
+  console, setTimeout, clearTimeout, setInterval, clearInterval, Intl, URL, URLSearchParams, AbortController, performance,
   sessionStorage: { getItem: (k) => (session.has(k) ? session.get(k) : null), setItem: (k, v) => session.set(k, String(v)), removeItem: (k) => session.delete(k) },
   document: {
     hidden: false, addEventListener() {}, removeEventListener() {}, dispatchEvent() {},

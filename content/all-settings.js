@@ -233,10 +233,10 @@
     const sync = button('Sync now', async () => {
       if (!PS) return;
       sync.disabled = true;
-      const res = await PS.requestSync();
+      const res = await PS.requestSync({ ask: true });
       sync.disabled = false;
       if (res.ok) await paint();
-      else status.textContent = res.reason === 'signed-out' ? 'Not signed in on ps.wcasd.net. Open PowerSchool, sign in, then try again.' : 'Couldn’t reach ps.wcasd.net right now.';
+      else status.textContent = res.reason === 'signed-out' ? 'Not signed in on ps.wcasd.net. Open PowerSchool, sign in, then try again.' : res.reason === 'no-access' ? 'PowerSchool access wasn’t allowed.' : 'Couldn’t reach ps.wcasd.net right now.';
     }, 'ghost', 'restore');
     const clear = button('Clear saved grades', async () => { if (PS) { await PS.clear(); await paint(); } }, 'ghost');
     return [
@@ -249,23 +249,39 @@
   function school() {
     const store = SGYR.settingsStore;
     const id = uid('school');
+    const schools = Object.values(store.SCHOOLS);
+    const community = schools.filter((s) => s.community);
     const select = h('select', { id, class: 'sgyr-as__select' },
-      Object.values(store.SCHOOLS).map((s) => h('option', { value: s.id }, s.name)),
+      schools.filter((s) => !s.community).map((s) => h('option', { value: s.id }, s.name)),
+      community.length ? h('optgroup', { label: 'Community schools' }, community.map((s) => h('option', { value: s.id }, s.name + (s.place ? ' · ' + s.place : '')))) : null,
       h('option', { value: 'other' }, 'My school isn’t listed'));
-    const paint = (settings) => { select.value = (settings.schoolSchedule && settings.schoolSchedule.school) || 'rustin'; };
-    select.addEventListener('change', async () => {
-      const known = store.SCHOOLS[select.value];
-      await store.save({ schoolSchedule: known ? { school: known.id, cycle: known.cycle, bells: [] } : { school: 'other' } });
-    });
+    const rotationId = uid('rotation');
+    const rotation = rotationSelect(rotationId);
+    rotation.addEventListener('change', () => { SGYR.schedule.setCycle(Number(rotation.value)).catch(() => {}); });
+    const paint = (settings) => {
+      select.value = (settings.schoolSchedule && settings.schoolSchedule.school) || 'rustin';
+      rotation.value = String((settings.schoolSchedule && settings.schoolSchedule.cycle) || 1);
+    };
+    select.addEventListener('change', () => { SGYR.schedule.setSchool(select.value).catch(() => {}); });
     schoolPaint = paint;
     return [
       row({ label: 'School', hint: 'Bell times and the Day rotation for Now / Next, the Day badge and pop-outs.', id, keys: 'bell schedule rotation day', control: select }),
+      row({ label: 'Day rotation', hint: 'Schools that rotate classes count Day 1, Day 2… Choose None if your classes are the same every day.', id: rotationId, keys: 'rotation cycle day a b block', control: rotation }),
       row({ label: 'School schedule', hint: 'Bell times, rotation and days off.', keys: 'bells periods day rotation', control: button('Edit schedule', () => { close(); if (SGYR.scheduleUI) SGYR.scheduleUI.open(); }, 'ghost', 'clock') }),
+      row({ label: 'Share your school', hint: 'Submit your bell times and days off so classmates can pick your school.', keys: 'submit community school share add', control: button('Submit my school', () => { close(); if (SGYR.schoolSubmit) SGYR.schoolSubmit.open(); }, 'ghost', 'users') }),
       row({ label: 'Courses', hint: 'Hide courses and set period labels.', keys: 'hide course period label customize', control: button('Customize courses', () => { close(); if (SGYR.courseEditor) SGYR.courseEditor.open(); }, 'ghost', 'book') }),
       row({ label: 'Group icons', hint: 'Icons are picked from each group’s name. Choose your own from the library.', keys: 'group club team icon logo picture', control: button('Choose icons', () => { close(); if (SGYR.groupIcons) SGYR.groupIcons.open(); }, 'ghost', 'users') })
     ];
   }
   let schoolPaint = null;
+
+  /** None, A/B (2 days) … 10 days. */
+  function rotationSelect(id) {
+    return h('select', { id, class: 'sgyr-as__select' },
+      h('option', { value: '1' }, 'None'),
+      h('option', { value: '2' }, '2 days (A/B)'),
+      Array.from({ length: 8 }, (_, i) => h('option', { value: String(i + 3) }, (i + 3) + ' days')));
+  }
 
   function accessibility() {
     return [
@@ -571,7 +587,7 @@
     { id: 'layout', title: 'Layout', icon: 'grid', desc: 'Density, course pages and the top bar.', build: layout },
     { id: 'features', title: 'Features', icon: 'sparkle', desc: 'Today, Quick Notes and pop-outs.', build: features },
     { id: 'menu', title: 'Profile menu', icon: 'user', desc: 'What’s in the menu under your avatar. The preview updates as you go.', build: profileMenu },
-    { id: 'school', title: 'School', icon: 'calendar', desc: 'Bell schedule, courses, groups and grades.', build: () => [...school(), sub('Grades'), ...grades()] },
+    { id: 'school', title: 'School', icon: 'calendar', desc: 'Bell schedule, courses, groups and grades.', build: () => [...school()].concat(SGYR.powerschool && SGYR.powerschool.available() ? [sub('Grades'), ...grades()] : []) },
     { id: 'accessibility', title: 'Accessibility & speed', icon: 'eye', desc: 'Motion, focus, contrast and how much the redesign does.', build: () => [...accessibility(), sub('Performance'), ...performanceSection()] },
     { id: 'shortcuts', title: 'Shortcuts', icon: 'keyboard', desc: 'Change any keyboard shortcut.', build: shortcuts },
     { id: 'about', title: 'About & data', icon: 'book', desc: 'What’s new, backups, privacy and fonts.', build: () => [sub('What’s new'), ...whatsNew(), sub('Backup & reset'), ...backup(), sub('Privacy & fonts'), ...about()] }

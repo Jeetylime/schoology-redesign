@@ -126,6 +126,16 @@
     return null;
   }
 
+  /** Does this school use a Day rotation? (cycle 1 = the same classes every day) */
+  function rotates(cfg) {
+    return (cfg || config()).cycle > 1;
+  }
+
+  /** "Day 3", or '' when there's no rotation. */
+  function dayLabel(day) {
+    return day && rotates() ? 'Day ' + day : '';
+  }
+
   function letterOf(day) {
     return LETTERS[day - 1] || '';
   }
@@ -252,6 +262,34 @@
     return SGYR.settingsStore.save({ schoolSchedule: { noSchool: [...noSchool], schoolOn: [...schoolOn] } });
   }
 
+  /**
+   * Choose a school: a built-in one brings its own rotation and bell times;
+   * "other" keeps times you entered yourself but drops the built-in ones.
+   */
+  function setSchool(id) {
+    const known = SGYR.settingsStore.SCHOOLS[id];
+    if (known) {
+      const patch = { school: known.id, cycle: known.cycle, bells: [] };
+      if (known.anchor) Object.assign(patch, { anchorDate: known.anchor.date, anchorDay: known.anchor.day });
+      return SGYR.settingsStore.save({ schoolSchedule: patch });
+    }
+    const c = config();
+    const builtIn = SGYR.settingsStore.BELL_PRESETS.regular;
+    const same = c.bells.length === builtIn.length && c.bells.every((b, i) => b.id === builtIn[i].id && b.start === builtIn[i].start && b.end === builtIn[i].end);
+    return SGYR.settingsStore.save({ schoolSchedule: same ? { school: 'other', bells: [] } : { school: 'other' } });
+  }
+
+  /** Days in the rotation (1 = none); today keeps its Day number when it can. */
+  function setCycle(cycle) {
+    const c = config();
+    const patch = { cycle };
+    // Only re-anchor between two real rotations: switching to None (or back)
+    // leaves the saved Day alone, so turning it back on picks up where it was.
+    const today = c.cycle > 1 && cycle > 1 ? dayOf(SGYR.clock.now(), c) : null;
+    if (today) Object.assign(patch, { anchorDate: ymd(SGYR.clock.now()), anchorDay: today <= cycle ? today : 1 });
+    return SGYR.settingsStore.save({ schoolSchedule: patch });
+  }
+
   function setBells(bells) {
     return SGYR.settingsStore.save({ schoolSchedule: { bells } });
   }
@@ -346,8 +384,23 @@
     return school.name + ' ' + school.calendars.map((cal) => cal.year).join(', ');
   }
 
+  /**
+   * First visit: choose the school from the Schoology site. WCASD's own site
+   * keeps the built-in Rustin schedule (what an unset school always meant);
+   * any other school starts with no bell times or rotation of its own, until
+   * the welcome tour or Edit schedule sets them.
+   */
+  function firstSchool(host) {
+    return host === 'schoology.wcasd.net' ? { school: 'rustin' } : { school: 'other', cycle: 1, bells: [] };
+  }
+
+  function pickSchoolOnce() {
+    if (config().school) return;
+    SGYR.settingsStore.save({ schoolSchedule: firstSchool(location.hostname) }).catch(() => {});
+  }
+
   SGYR.schedule = Object.freeze({
-    PERIOD_LABEL, KIND_LABEL, kindOf, bellsFor, setKind, ymd, fromYmd, isSchoolDay, dayOf, nextSchoolDay, letterOf, meetsOn, classesOn,
-    status, timeLabel, minutesUntil, progress, setToday, setNoSchool, setBells, config, offReason, upcomingBuiltIn, calendarName, describeDate, allBuiltIn
+    PERIOD_LABEL, KIND_LABEL, kindOf, bellsFor, setKind, ymd, fromYmd, isSchoolDay, dayOf, nextSchoolDay, rotates, dayLabel, letterOf, meetsOn, classesOn,
+    status, timeLabel, minutesUntil, progress, setToday, setNoSchool, setBells, setCycle, setSchool, firstSchool, pickSchoolOnce, config, offReason, upcomingBuiltIn, calendarName, describeDate, allBuiltIn
   });
 })();

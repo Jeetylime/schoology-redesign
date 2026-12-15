@@ -2,19 +2,15 @@
   "manifest_version": 3,
   "name": "Schoology Redesign",
   "short_name": "Schoology Redesign",
-  "version": "1.0.129",
-  "version_name": "1.0.129 · 2026-12-15",
-  "description": "A modern, accessible, responsive student interface for Schoology with optional local PowerSchool (ps.wcasd.net) grade sync. Runs strictly on your device — no tracking.",
+  "version": "1.0.130",
+  "version_name": "1.0.130 · 2026-12-15",
+  "description": "A modern, accessible, responsive student interface for Schoology, with optional PowerSchool grade sync. Runs entirely on your device — no tracking.",
   "minimum_chrome_version": "114",
   "permissions": [
     "storage",
     "declarativeNetRequestWithHostAccess",
-    "notifications"
-  ],
-  "host_permissions": [
-    "https://ps.wcasd.net/*",
-    "https://calendar.google.com/*",
-    "https://*.icloud.com/*"
+    "notifications",
+    "scripting"
   ],
   "background": {
     "service_worker": "background/service-worker.js"
@@ -85,6 +81,7 @@
         "styles/minimal.css"
       ],
       "js": [
+        "shared/community-schools.js",
         "shared/settings.js",
         "shared/powerschool-parse.js",
         "shared/powerschool.js",
@@ -119,6 +116,7 @@
         "content/google-calendar.js",
         "content/day-calendar.js",
         "content/schedule-ui.js",
+        "content/school-submit.js",
         "content/shortcuts.js",
         "content/pages/home.js",
         "content/pages/courses.js",
@@ -141,18 +139,6 @@
         "content/bootstrap.js",
         "content/content.js"
       ]
-    },
-    {
-      "matches": [
-        "https://ps.wcasd.net/*"
-      ],
-      "run_at": "document_idle",
-      "all_frames": false,
-      "js": [
-        "shared/powerschool-parse.js",
-        "shared/powerschool.js",
-        "content/powerschool-sync.js"
-      ]
     }
   ],
   "web_accessible_resources": [
@@ -168,5 +154,10 @@
   ],
   "optional_permissions": [
     "alarms"
+  ],
+  "optional_host_permissions": [
+    "https://ps.wcasd.net/*",
+    "https://calendar.google.com/*",
+    "https://*.icloud.com/*"
   ]
 }

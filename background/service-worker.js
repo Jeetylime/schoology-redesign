@@ -7,18 +7,21 @@
  *  - Open Schoology with the All settings pop-up (the toolbar button's
  *    "All settings" when no Schoology tab is open), and serve CHANGELOG.md
  *    to Settings → What's new.
- *  - Relay PowerSchool fetches (background/powerschool-fetch.js) for the
- *    content scripts, which cannot send credentialed cross-origin requests.
- * No tabs permission, no analytics.
+ *  - Relay PowerSchool and calendar fetches (background/powerschool-fetch.js)
+ *    for the content scripts, which cannot send cross-origin requests. Those
+ *    sites are optional permissions, asked for when you turn the feature on.
+ *  - The toolbar badge, reminders and desktop notifications.
+ * No tabs permission, no analytics, no remote code.
  */
 /* global importScripts */
-importScripts('../shared/settings.js', 'powerschool-fetch.js');
+importScripts('../shared/community-schools.js', '../shared/settings.js', 'powerschool-fetch.js');
 
 const { settingsStore } = globalThis.SGYR;
 const { ensurePsHeaderRule, psFetchHome, psFetchScores } = globalThis.SGYR_PS_FETCH;
 
 chrome.runtime.onInstalled.addListener(async () => {
   ensurePsHeaderRule();
+  syncPsScript();
   try {
     const current = await settingsStore.load();
     await chrome.storage.local.set({ [settingsStore.STORAGE_KEY]: current });
@@ -30,6 +33,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 if (chrome.runtime.onStartup) {
   chrome.runtime.onStartup.addListener(() => {
     ensurePsHeaderRule();
+    syncPsScript();
   });
 }
 
@@ -48,24 +52,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
+  if (message.type === 'sgyr:access') {
+    // { what: 'powerschool' | 'calendar', ask } → { granted }
+    if (!SITE_ACCESS[message.what]) { sendResponse({ granted: false }); return false; }
+    (message.ask ? requestAccess(message.what) : hasAccess(message.what).then((granted) => ({ granted })))
+      .then(sendResponse, () => sendResponse({ granted: false }));
+    return true;
+  }
+
   if (message.type === 'sgyr:ps-fetch') {
-    psFetchHome().then(sendResponse, () => sendResponse({ ok: false, reason: 'network' }));
+    withAccess('powerschool', psFetchHome).then(sendResponse, () => sendResponse({ ok: false, reason: 'network' }));
     return true;
   }
 
   if (message.type === 'sgyr:ps-fetch-scores') {
-    psFetchScores(message.url).then(sendResponse, () => sendResponse({ ok: false, reason: 'network' }));
+    withAccess('powerschool', () => psFetchScores(message.url)).then(sendResponse, () => sendResponse({ ok: false, reason: 'network' }));
     return true;
   }
 
   if (message.type === 'sgyr:ics-fetch') {
-    // Google Calendar's secret iCal address (read-only). Only that exact
-    // shape of URL is fetched; no cookies are sent.
-    // Google's secret iCal address, or an iCloud public calendar link.
+    // Google Calendar's secret iCal address or an iCloud public calendar
+    // link (read-only). Only those exact URL shapes are fetched; no cookies.
     const ok = typeof message.url === 'string' && (/^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]{3,200}\/(?:private-[a-z0-9]{8,64}|public)\/basic\.ics$/i.test(message.url)
       || /^https:\/\/p\d{1,3}-caldav\.icloud\.com\/published\/2\/[A-Za-z0-9_-]{20,400}$/.test(message.url));
     if (!ok) { sendResponse({ ok: false, reason: 'bad-url' }); return false; }
-    fetch(message.url, { credentials: 'omit', cache: 'no-store', redirect: 'follow' })
+    withAccess('calendar', () => fetch(message.url, { credentials: 'omit', cache: 'no-store', redirect: 'follow' })
       .then(async (r) => {
         if (!r.ok) return { ok: false, reason: r.status === 404 ? 'not-found' : 'http-' + r.status };
         const host = new URL(r.url).hostname;
@@ -73,7 +84,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const text = await r.text();
         if (!/^BEGIN:VCALENDAR/m.test(text)) return { ok: false, reason: 'not-ics' };
         return { ok: true, text: text.slice(0, 5 * 1024 * 1024) };
-      })
+      }))
       .then(sendResponse, () => sendResponse({ ok: false, reason: 'network' }));
     return true;
   }
@@ -98,10 +109,78 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
+/* Optional site access -------------------------------------------------------
+ * PowerSchool and the calendar sites are optional host permissions, asked
+ * for only when you turn those features on (nothing to approve at install for
+ * schools that don't use them). Content scripts can't show Chrome's prompt,
+ * so a small extension window (popup/grant.html) asks; requestAccess resolves
+ * once you answer or close it. */
+const { SITE_ACCESS } = settingsStore;
+const accessPending = new Map();
+
+function hasAccess(what) {
+  return chrome.permissions.contains({ origins: [...SITE_ACCESS[what]] }).catch(() => false);
+}
+
+async function withAccess(what, fn) {
+  if (!(await hasAccess(what))) return { ok: false, reason: 'no-access' };
+  return fn();
+}
+
+function requestAccess(what) {
+  if (accessPending.has(what)) return accessPending.get(what);
+  const pending = (async () => {
+    if (await hasAccess(what)) return { granted: true };
+    const win = await chrome.windows.create({ url: chrome.runtime.getURL('popup/grant.html#' + what), type: 'popup', width: 440, height: 400, focused: true });
+    return new Promise((resolve) => {
+      const done = (granted) => {
+        chrome.permissions.onAdded.removeListener(added);
+        chrome.windows.onRemoved.removeListener(closed);
+        resolve({ granted });
+      };
+      const added = () => { hasAccess(what).then((ok) => { if (ok) done(true); }); };
+      const closed = (id) => { if (id === win.id) hasAccess(what).then(done); };
+      chrome.permissions.onAdded.addListener(added);
+      chrome.windows.onRemoved.addListener(closed);
+    });
+  })().finally(() => accessPending.delete(what));
+  accessPending.set(what, pending);
+  return pending;
+}
+
+// Syncing when you open PowerSchool yourself: registered only while the
+// extension has PowerSchool access.
+const PS_SCRIPT = Object.freeze({
+  id: 'sgyr-powerschool',
+  matches: [...SITE_ACCESS.powerschool],
+  js: ['shared/powerschool-parse.js', 'shared/powerschool.js', 'content/powerschool-sync.js'],
+  runAt: 'document_idle',
+  persistAcrossSessions: true
+});
+
+async function syncPsScript() {
+  if (!chrome.scripting || !chrome.scripting.registerContentScripts) return;
+  const on = await hasAccess('powerschool');
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [PS_SCRIPT.id] }).catch(() => []);
+  if (on && !existing.length) await chrome.scripting.registerContentScripts([Object.assign({}, PS_SCRIPT, { matches: [...PS_SCRIPT.matches], js: [...PS_SCRIPT.js] })]).catch(() => {});
+  if (!on && existing.length) await chrome.scripting.unregisterContentScripts({ ids: [PS_SCRIPT.id] }).catch(() => {});
+}
+chrome.permissions.onAdded.addListener(syncPsScript);
+chrome.permissions.onRemoved.addListener(syncPsScript);
+
+/** Turning PowerSchool sync on asks for access (off again if you decline); turning it off gives the access back. */
+async function powerschoolSwitched(on) {
+  if (on) {
+    const { granted } = await requestAccess('powerschool');
+    if (!granted) await settingsStore.save({ powerschoolSync: false }).catch(() => {});
+  } else {
+    await chrome.permissions.remove({ origins: [...SITE_ACCESS.powerschool] }).catch(() => {});
+  }
+}
+
 /** Open the Schoology site you last used with All settings showing. */
 async function openSettingsTab(section) {
-  const origin = await settingsStore.kv.get('sgyrOrigin', '').catch(() => '');
-  const base = /^https:\/\/([a-z0-9-]+\.)*(schoology\.com|schoology\.wcasd\.net)$/.test(origin) ? origin : 'https://schoology.wcasd.net';
+  const base = await homeOrigin();
   await chrome.tabs.create({ url: base + '/home#sgyr-open=settings' + section });
 }
 
@@ -114,6 +193,12 @@ async function openSettingsTab(section) {
 const BADGE_KEY = 'sgyrBadgeSummary';
 const REMINDER_ALARM = 'sgyr-reminder';
 const SCHOOLOGY_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)*(schoology\.com|schoology\.wcasd\.net)$/;
+
+/** The Schoology site you last used (app.schoology.com before any visit). */
+async function homeOrigin() {
+  const origin = await settingsStore.kv.get('sgyrOrigin', '').catch(() => '');
+  return SCHOOLOGY_ORIGIN_RE.test(origin) ? origin : 'https://app.schoology.com';
+}
 
 async function readSummary() {
   const got = await chrome.storage.local.get(BADGE_KEY).catch(() => ({}));
@@ -178,7 +263,7 @@ async function notify(items, sender, test) {
   if (!chrome.notifications || !Array.isArray(items)) return { ok: false, reason: 'no-permission' };
   const settings = await settingsStore.load();
   if (!test && (!settings.enabled || !settings.desktopNotify)) return { ok: false, reason: 'off' };
-  const origin = sender && sender.origin && SCHOOLOGY_ORIGIN_RE.test(sender.origin) ? sender.origin : 'https://schoology.wcasd.net';
+  const origin = sender && sender.origin && SCHOOLOGY_ORIGIN_RE.test(sender.origin) ? sender.origin : await homeOrigin();
   const store = chrome.storage.session || chrome.storage.local;
   const got = await store.get(NOTIFY_KEY).catch(() => ({}));
   const seen = (got && got[NOTIFY_KEY]) || {};
@@ -217,7 +302,7 @@ async function openNotification(id) {
   const got = await store.get(NOTIFY_KEY).catch(() => ({}));
   const seen = (got && got[NOTIFY_KEY]) || {};
   const entry = Object.values(seen).find((e) => e.id === id);
-  chrome.tabs.create({ url: entry ? entry.url : 'https://schoology.wcasd.net/home' });
+  chrome.tabs.create({ url: entry ? entry.url : (await homeOrigin()) + '/home' });
   chrome.notifications.clear(id);
 }
 
@@ -235,7 +320,7 @@ function attachReminderListeners() {
     if (id.startsWith('sgyr-n-')) { openNotification(id); return; }
     if (id !== 'sgyr-due') return;
     const summary = await readSummary();
-    const origin = summary && SCHOOLOGY_ORIGIN_RE.test(summary.origin || '') ? summary.origin : 'https://schoology.wcasd.net';
+    const origin = summary && SCHOOLOGY_ORIGIN_RE.test(summary.origin || '') ? summary.origin : await homeOrigin();
     chrome.tabs.create({ url: origin + '/home' });
     chrome.notifications.clear(id);
   });
@@ -250,6 +335,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     const prev = changes[settingsStore.STORAGE_KEY].oldValue || {};
     const next = changes[settingsStore.STORAGE_KEY].newValue || {};
     if (prev.reminders !== next.reminders || prev.reminderTime !== next.reminderTime || prev.enabled !== next.enabled) scheduleReminder();
+    if (!!prev.powerschoolSync !== !!next.powerschoolSync && changes[settingsStore.STORAGE_KEY].oldValue) powerschoolSwitched(next.powerschoolSync === true);
   }
 });
 

@@ -136,7 +136,7 @@
       parts.push(h('p', { class: 'sgyr-nm__empty' }, 'Your courses will show here after Schoology lists them. ', h('a', { href: '/courses' }, 'Open My Courses')));
     } else if (day && today.length) {
       const kind = S.kindOf(new Date());
-      parts.push(h('h3', { class: 'sgyr-nm__group' }, 'Today · Day ' + day + (kind !== 'regular' ? ' · ' + S.KIND_LABEL[kind] : '')),
+      parts.push(h('h3', { class: 'sgyr-nm__group' }, ['Today', S.dayLabel(day), kind !== 'regular' ? S.KIND_LABEL[kind] : ''].filter(Boolean).join(' · ')),
         h('ul', { class: 'sgyr-nm__list' }, today.map(courseRow)));
       if (other.length) parts.push(h('h3', { class: 'sgyr-nm__group' }, 'Other days'), h('ul', { class: 'sgyr-nm__list' }, other.map(courseRow)));
     } else {
@@ -150,7 +150,7 @@
     if (!S) return '';
     const now = new Date();
     const day = S.dayOf(now);
-    if (day) return 'Day ' + day + ' · ' + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(now);
+    if (day) return (S.rotates() ? 'Day ' + day + ' · ' : '') + new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(now);
     const reason = S.offReason(now);
     const next = S.nextSchoolDay(now);
     return (reason && reason !== 'Marked by you' ? reason : 'No school today') + (next ? ' · back ' + new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(next.date) : '');

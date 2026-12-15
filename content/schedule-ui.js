@@ -35,7 +35,7 @@
     const day = S.dayOf(now);
     if (!day) return 'No school';
     const kind = S.kindOf(now);
-    let text = 'Day ' + day + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
+    let text = (S.dayLabel(day) || 'Today') + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
     // What's happening now: the class and time left, or the next class.
     try {
       const st = S.status(now);
@@ -163,17 +163,30 @@
       announce('Today uses the ' + S.KIND_LABEL[kind.value] + ' schedule.');
     }, { signal: SGYR.session.signal });
 
+    const rotation = h('select', { id: 'sgyr-sched-cycle', class: 'sgyr-sched__select' },
+      h('option', { value: '1' }, 'None'),
+      h('option', { value: '2' }, '2 days (A/B)'),
+      Array.from({ length: 8 }, (_, i) => h('option', { value: String(i + 3) }, (i + 3) + ' days')));
+    rotation.value = String(cfg.cycle);
+    rotation.addEventListener('change', async () => {
+      await S.setCycle(Number(rotation.value));
+      announce(rotation.value === '1' ? 'No day rotation: the same classes every day.' : 'A ' + rotation.value + '-day rotation.');
+    }, { signal: SGYR.session.signal });
+
     return h('section', { class: 'sgyr-sched__section', 'aria-labelledby': 'sgyr-sched-today' },
       h('h3', { id: 'sgyr-sched-today', class: 'sgyr-sched__heading' }, longDate(now)),
       h('div', { class: 'sgyr-sched__row' },
+        h('label', { for: 'sgyr-sched-cycle' }, 'Day rotation'),
+        rotation),
+      S.rotates() ? h('div', { class: 'sgyr-sched__row' },
         h('label', { for: 'sgyr-sched-day' }, 'Today is'),
-        select),
+        select) : null,
       h('div', { class: 'sgyr-sched__row' },
         h('label', { for: 'sgyr-sched-kind' }, 'Bell schedule'),
         kind),
       h('label', { class: 'sgyr-sched__switch', for: 'sgyr-sched-off' },
         h('span', null, !weekday ? 'Weekend — no school' : !day && S.offReason(now) && S.offReason(now) !== 'Marked by you' ? 'No school today · ' + S.offReason(now) : 'No school today'), off),
-      next ? h('p', { class: 'sgyr-sched__hint' }, 'Next school day: ' + longDate(next.date) + ' · Day ' + next.day) : null);
+      next ? h('p', { class: 'sgyr-sched__hint' }, 'Next school day: ' + longDate(next.date) + (S.rotates() ? ' · Day ' + next.day : '')) : null);
   }
 
   function daysOffSection() {
@@ -301,9 +314,12 @@
     const cfg = (SGYR.state.settings && SGYR.state.settings.schoolSchedule) || {};
     const school = store.SCHOOLS[cfg.school || 'rustin'];
     if (!school) return 'Your school’s regular times: enter when each period starts and ends. Delay and half days keep these times.';
-    const auto = school.calendars && school.calendars.length
-      ? ' Half days on the school calendar switch to Half-Day times by themselves; for a 2-Hour Delay, pick it under Bell schedule that day.'
-      : ' 2-Hour Delay and Half-Day times are built in: pick them under Bell schedule on those days.';
+    const p = school.presets || {};
+    const auto = !p.delay && !p.half
+      ? ' Delay and half days keep these times.'
+      : school.calendars && school.calendars.length
+        ? ' Half days on the school calendar switch to Half-Day times by themselves; for a 2-Hour Delay, pick it under Bell schedule that day.'
+        : ' 2-Hour Delay and Half-Day times are built in: pick them under Bell schedule on those days.';
     return school.name + ' times, editable.' + (school.id === 'rustin' ? ' Lunch & Learn is the Golden Knight Block.' : '') + auto;
   }
 
@@ -339,7 +355,7 @@
           'DTSTART:' + icsStamp(d, bell.start),
           'DTEND:' + icsStamp(d, bell.end),
           'SUMMARY:' + icsEscape(name),
-          'DESCRIPTION:' + icsEscape(S.PERIOD_LABEL(bell.id) + ' · Day ' + day + (kind !== 'regular' ? ' · ' + S.KIND_LABEL[kind] : '') + '\n' + location.origin + '/course/' + course.id + '/materials'),
+          'DESCRIPTION:' + icsEscape([S.PERIOD_LABEL(bell.id), S.dayLabel(day)].filter(Boolean).join(' · ') + (kind !== 'regular' ? ' · ' + S.KIND_LABEL[kind] : '') + '\n' + location.origin + '/course/' + course.id + '/materials'),
           'URL:' + location.origin + '/course/' + course.id + '/materials',
           'END:VEVENT');
         count += 1;
@@ -409,7 +425,10 @@
       h('div', { class: 'sgyr-sched__row' },
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => { F.exportSchedule(); result.textContent = 'Downloaded school-schedule.json.'; } } }, icon('download', { size: 16 }), 'Save file'),
         h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => F.importSchedule().then((ok) => { result.textContent = ok ? 'Schedule loaded.' : 'That file isn’t a shared school schedule.'; if (ok) render(); }) } }, icon('restore', { size: 16 }), 'Load file…')),
-      result);
+      result,
+      SGYR.schoolSubmit ? h('div', { class: 'sgyr-sched__submit' },
+        h('p', { class: 'sgyr-sched__hint' }, 'Or add your school for everyone: it shows under Community schools when classmates set up.'),
+        h('button', { type: 'button', class: 'sgyr-button', on: { click: () => SGYR.schoolSubmit.open() } }, icon('users', { size: 16 }), 'Submit my school')) : null);
   }
 
   function render() {

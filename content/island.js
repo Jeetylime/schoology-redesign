@@ -166,9 +166,9 @@
     const hr = at.getHours();
     const hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     if (kind !== 'regular') {
-      show({ id: 'day', icon: 'alert', tone: 'amber', text: S().KIND_LABEL[kind] + ' today', sub: 'Day ' + day + ' · bell times adjusted', priority: 2, duration: 6000, run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() });
+      show({ id: 'day', icon: 'alert', tone: 'amber', text: S().KIND_LABEL[kind] + ' today', sub: S().rotates() ? 'Day ' + day + ' · bell times adjusted' : 'Bell times adjusted', priority: 2, duration: 6000, run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() });
     } else {
-      show({ id: 'day', icon: hr < 12 ? 'sunrise' : 'sun', tone: 'accent', text: hello + ' · Day ' + day, priority: 1 });
+      show({ id: 'day', icon: hr < 12 ? 'sunrise' : 'sun', tone: 'accent', text: S().rotates() ? hello + ' · Day ' + day : hello, priority: 1 });
     }
   }
 
@@ -289,6 +289,22 @@
       text: 'PowerSchool signed out',
       sub: 'Click to sign in to ps.wcasd.net',
       run: () => window.open('https://ps.wcasd.net/public/', '_blank', 'noopener')
+    });
+  }
+
+  /** PowerSchool sync is on but the extension can't reach ps.wcasd.net yet. */
+  function psNoAccess() {
+    const dayKey = S() ? S().ymd(now()) : new Date().toISOString().slice(0, 10);
+    if (!once('ps-no-access:' + dayKey)) return;
+    show({
+      id: 'ps-no-access',
+      icon: 'alert',
+      tone: 'amber',
+      priority: 2,
+      duration: 9000,
+      text: 'PowerSchool needs access',
+      sub: 'Click to allow grade sync',
+      run: () => { if (SGYR.powerschool) SGYR.powerschool.askAccess().then((ok) => { if (ok) SGYR.powerschool.requestSync(); }); }
     });
   }
 
@@ -476,5 +492,5 @@
     gradeDrops.length = 0;
   }
 
-  SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, psSignedOut, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO), dev: devApi });
+  SGYR.island = Object.freeze({ start, stop, show, dismiss, onSettings, dueSeen, gradeSeen, psSignedOut, psNoAccess, copied, opening, demo, DEMO_KINDS: Object.keys(DEMO), dev: devApi });
 })();

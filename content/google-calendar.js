@@ -50,6 +50,9 @@
     if (!url) return { ok: false, message: 'That isn’t a calendar link. Use Google’s “Secret address in iCal format” or an iCloud public calendar link (webcal://p…-caldav.icloud.com/published/…).' };
     const list = await feeds();
     if (list.some((f) => f.url === url)) return { ok: false, message: 'That calendar is already connected.' };
+    // Calendar sites are an optional permission: a small window asks first.
+    const access = await chrome.runtime.sendMessage({ type: 'sgyr:access', what: 'calendar', ask: true }).catch(() => null);
+    if (!access || !access.granted) return { ok: false, message: 'The calendar can’t be added without access to it. Try again and choose Allow.' };
     const res = await fetchFeed(url);
     if (!res.ok) return { ok: false, message: failText(res.reason) };
     const name = calName(res.text) || (/icloud/.test(url) ? 'iCloud Calendar' : 'Google Calendar');
@@ -70,6 +73,7 @@
       case 'not-found': return 'That calendar wasn’t found. Copy the link again (it changes if sharing is reset or turned off).';
       case 'not-ics': return 'That address didn’t return a calendar.';
       case 'bad-url': return 'That isn’t a Google or iCloud calendar link.';
+      case 'no-access': return 'Calendar access was turned off. Remove the calendar and add it again to allow it.';
       default: return 'Couldn’t reach the calendar right now.';
     }
   }

@@ -6,9 +6,9 @@
 
 **A modern, accessible student interface for Schoology — built as a Chrome extension.**
 
-![Version](https://img.shields.io/badge/version-1.0.129-3451d1)
+![Version](https://img.shields.io/badge/version-1.0.130-3451d1)
 ![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
-![Permissions](https://img.shields.io/badge/permissions-storage%20only-2ea44f)
+![Permissions](https://img.shields.io/badge/permissions-minimal-2ea44f)
 ![Tracking](https://img.shields.io/badge/tracking-none-2ea44f)
 ![Build](https://img.shields.io/badge/build%20step-none-555)
 ![License](https://img.shields.io/badge/license-proprietary-lightgrey)
@@ -27,11 +27,12 @@ It changes **how Schoology looks and how you get around**, never what
 Schoology does: grades, submissions and forms are untouched, and the original
 interface is one click away.
 
-> **Target site:** `https://schoology.wcasd.net` (also matches `*.schoology.com`).
-> The welcome tour asks for your school: Bayard Rustin High School is built in
+> **Works on** any `*.schoology.com` site and `schoology.wcasd.net`.
+> The welcome tour asks for your school. Bayard Rustin High School is built in
 > (bell times, delay and half-day schedules, 5-day rotation, and the WCASD
-> 2026–27 calendar of days off and half days); for any other school, enter
-> your own bell times and days off.
+> 2026–27 calendar of days off and half days). Any other school picks its Day
+> rotation (or none) and enters its own bell times and days off; everything
+> that doesn't depend on bell times works straight away.
 
 ## Features
 
@@ -133,9 +134,15 @@ update (opens What's new). Choose **All**, **Important** or **Off**.
 - **Performance profile** — on school Chromebooks and other low-powered
   devices, **Lite** (picked automatically) turns off blur, shadows and
   animation and does less work in the background.
-- **Welcome tour** on first run, including picking your school and optional
-  PowerSchool sync; replay it any time by searching "tour".
-- **Optional PowerSchool sync (`ps.wcasd.net`)** — opt-in local sync from
+- **Community schools** — anyone can set up their school (bell times, Day
+  rotation, days off) and press **Submit my school** to open a pre-filled
+  GitHub issue. Reviewed schools ship in the next update and show under
+  Community schools when picking a school. See
+  [docs/COMMUNITY-SCHOOLS.md](docs/COMMUNITY-SCHOOLS.md).
+- **Welcome tour** on first run, including picking your school, its Day
+  rotation and (on WCASD) optional PowerSchool sync; replay it any time by
+  searching "tour".
+- **Optional PowerSchool sync (WCASD, `ps.wcasd.net`)** — opt-in local sync from
   your signed-in PowerSchool session for official term grades, full assignment
   lists, Missing/Late/category filter chips, an inline What-if grade simulator,
   and 4+ point grade-drop warning pop-outs (with Schoology's gradebook kept
@@ -207,18 +214,28 @@ the extension removes every change from the page immediately.
 
 ## Privacy and safety
 
-- **One permission:** `storage`. No host permissions beyond the content-script
-  matches, no remote code, no analytics. Desktop reminders are optional: they
-  ask for `alarms` and `notifications` only when you turn them on.
-- **Talks only to Schoology.** All requests are same-origin `GET`s to the
-  Schoology site you're on, the same ones its own pages make: your course list,
-  the To-Do / upcoming lists, the header's notifications and messages feeds,
-  and a light daily read of each course's top-level materials (capped) for
-  search. Responses are parsed with `DOMParser`; no scripts run.
+See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
+
+- **Permissions:** `storage`, `notifications` (desktop notifications, off
+  until you turn them on), `scripting` and `declarativeNetRequestWithHostAccess`
+  (PowerSchool sync only). Sites: Schoology only. PowerSchool
+  (`ps.wcasd.net`) and Google / iCloud calendars are *optional*: Chrome asks
+  when you turn those features on, and turning PowerSchool off gives the
+  access back. `alarms` is asked for only by desktop reminders. No remote
+  code, no analytics, no tracking.
+- **Talks only to the sites you use.** Requests go to the Schoology site
+  you're on, the same ones its own pages make: your course list, the To-Do /
+  upcoming lists, the header's notifications and messages feeds, and a light
+  daily read of each course's top-level materials (capped) for search. The
+  one write is **Mark read** on a message, which you click, using the inbox's
+  own form. With the optional features on: your signed-in PowerSchool pages
+  (read-only) and the calendar links you add. Responses are parsed with
+  `DOMParser`; no scripts run.
 - **Stored locally only:** settings, course names and links, the materials index,
-  recent pages, pop-out memory, and the last notifications, messages and
-  grades read (so the menu opens instantly). Nothing leaves your device;
-  backups are files you save yourself and contain only your setup.
+  recent pages and saved copies of them (for instant loading), pop-out memory,
+  and the last notifications, messages and grades read (so the menu opens
+  instantly). Nothing leaves your device; backups are files you save yourself
+  and contain only your setup.
 - **Never runs on** tests, quizzes or other assessment pages, sign-in / SSO
   pages, or inside iframes (LTI tools, embedded content).
 - **Never modifies** forms, hidden fields, CSRF tokens, grades, submissions or
@@ -284,6 +301,9 @@ When Schoology changes its markup, update `selectors/schoology.js`. See
 - Only one school has built-in bell times and a calendar so far; other
   schools enter theirs by hand, and their delay / half days keep the regular
   times.
+- PowerSchool sync supports WCASD's PowerSchool (`ps.wcasd.net`) only.
+- Districts whose Schoology isn't on `*.schoology.com` (other than WCASD)
+  aren't covered yet.
 
 ## License
 

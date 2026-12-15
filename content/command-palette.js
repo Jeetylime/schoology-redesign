@@ -79,6 +79,7 @@
       { id: 'action-planner', group: 'Actions', title: 'Week planner', subtitle: 'The next five school days: classes, due work and tests', icon: 'grid', keywords: 'week planner plan agenda tomorrow due tests schedule', shortcutId: 'planner', run: () => F.openPlanner() },
       { id: 'action-focus', group: 'Actions', title: F.isFocus() ? 'Leave focus mode' : 'Focus mode', subtitle: 'Hide side columns, feeds and pop-outs', icon: 'eye', keywords: 'focus mode distraction free zen hide', shortcutId: 'focus', run: () => F.toggleFocus() },
       { id: 'action-print-grades', group: 'Actions', title: 'Print grades', subtitle: 'A clean copy of the Grade Report (or save it as a PDF)', icon: 'download', keywords: 'print pdf grades report export', run: () => { if (/^\/grades/.test(location.pathname)) window.print(); else location.assign('/grades/grades#print'); } },
+      { id: 'action-submit-school', group: 'Actions', title: 'Submit my school', subtitle: 'Share your bell times and days off with classmates', icon: 'users', keywords: 'submit add community school share bells rotation', run: () => SGYR.schoolSubmit && SGYR.schoolSubmit.open() },
       { id: 'action-share-schedule', group: 'Actions', title: 'Share school schedule', subtitle: 'Save bells, rotation and days off as a file', icon: 'download', keywords: 'share export school schedule bells rotation file friend', run: () => F.exportSchedule() }
     ];
     // "next class" is answered by content/search-brain.js.

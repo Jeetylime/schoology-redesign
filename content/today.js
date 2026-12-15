@@ -83,9 +83,17 @@
   function ring(pct, label, size) {
     const r = 42;
     const c = 2 * Math.PI * r;
-    const svg = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="sgyr-tw__ring-track" cx="50" cy="50" r="' + r + '"/><circle class="sgyr-tw__ring-fill" cx="50" cy="50" r="' + r + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - Math.max(0, Math.min(1, pct)))) + '"/></svg>';
-    const el = h('div', { class: 'sgyr-tw__ring' + (size ? ' is-' + size : '') });
-    el.innerHTML = svg;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('aria-hidden', 'true');
+    const circle = (cls, extra) => {
+      const el = document.createElementNS(NS, 'circle');
+      for (const [k, v] of Object.entries(Object.assign({ class: cls, cx: 50, cy: 50, r }, extra))) el.setAttribute(k, String(v));
+      return el;
+    };
+    svg.append(circle('sgyr-tw__ring-track'), circle('sgyr-tw__ring-fill', { 'stroke-dasharray': c, 'stroke-dashoffset': c * (1 - Math.max(0, Math.min(1, Number(pct) || 0))) }));
+    const el = h('div', { class: 'sgyr-tw__ring' + (size ? ' is-' + size : '') }, svg);
     el.append(h('span', { class: 'sgyr-tw__ring-label' }, label));
     return el;
   }
@@ -209,7 +217,7 @@
       const next = st.nextDay;
       const first = next ? (() => { const bells = S().bellsFor(next.date); const classes = S().classesOn(next.day); const b = bells.find((x) => classes.get(x.id)); return b ? classes.get(b.id) : null; })() : null;
       out.push(h('p', { class: 'sgyr-tw__kicker' }, st.state === 'after' ? 'School’s out' : 'No school today'),
-        h('p', { class: 'sgyr-tw__title' }, next ? fmt({ weekday: 'long' }, next.date) + ' · Day ' + next.day : 'Enjoy the break'),
+        h('p', { class: 'sgyr-tw__title' }, next ? [fmt({ weekday: 'long' }, next.date), S().dayLabel(next.day)].filter(Boolean).join(' · ') : 'Enjoy the break'),
         // Large lists the whole day below, so the first class isn't repeated.
         first && size === 'm' ? h('p', { class: 'sgyr-tw__muted' }, 'First class: ', h('a', { class: 'sgyr-tw__link', href: courseUrl(first) }, courseName(first))) : null);
     } else {
@@ -336,7 +344,7 @@
     }
     return [h('div', { class: 'sgyr-tw__week is-' + size }, days.map(({ d, info, due }) => h('div', { class: 'sgyr-tw__day' + (S().ymd(d) === S().ymd(SGYR.clock.now()) ? ' is-today' : '') + (info.kind === 'off' ? ' is-off' : '') },
       h('p', { class: 'sgyr-tw__day-name' }, S().ymd(d) === S().ymd(SGYR.clock.now()) ? 'Today' : dayShort(d), h('span', null, String(d.getDate()))),
-      h('p', { class: 'sgyr-tw__day-tag' + (info.type === 'half' ? ' is-half' : '') }, info.kind === 'off' ? (info.reason || 'No school') : 'Day ' + info.day + (info.type === 'half' ? ' · Half' : info.type === 'delay' ? ' · Delay' : '')),
+      h('p', { class: 'sgyr-tw__day-tag' + (info.type === 'half' ? ' is-half' : '') }, info.kind === 'off' ? (info.reason || 'No school') : (S().dayLabel(info.day) || 'School') + (info.type === 'half' ? ' · Half' : info.type === 'delay' ? ' · Delay' : '')),
       due.length
         ? h('ul', { class: 'sgyr-tw__day-list' }, due.slice(0, size === 'xl' ? 3 : 2).map((t) => h('li', { class: isTest(t.title) ? 'is-test' : '' }, h('a', { href: t.url, title: t.title }, t.title))))
         : h('p', { class: 'sgyr-tw__day-none' }, info.kind === 'off' ? '' : 'Nothing due'),
@@ -437,7 +445,7 @@
       const next = st.nextDay;
       const classes = S().classesOn(next.day);
       slots = S().bellsFor(next.date).filter((b) => classes.get(b.id)).map((b) => ({ id: b.id, start: b.start, state: 'future', course: classes.get(b.id) }));
-      lead = h('p', { class: 'sgyr-tw__kicker' }, fmt({ weekday: 'long' }, next.date) + ' · Day ' + next.day);
+      lead = h('p', { class: 'sgyr-tw__kicker' }, [fmt({ weekday: 'long' }, next.date), S().dayLabel(next.day)].filter(Boolean).join(' · '));
     }
     if (!slots.length) return [empty('Your classes will show here.')];
     return [lead, h('div', { class: 'sgyr-tw__tiles is-' + size }, slots.slice(0, size === 'l' ? 9 : 4).map((s) => h('a', { class: 'sgyr-tw__tile is-' + s.state, href: '/course/' + s.course.id + '/materials' },
@@ -652,7 +660,7 @@
     const hr = now.getHours();
     const hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     const kind = S() ? S().kindOf(now) : 'regular';
-    const eyebrow = fmt({ weekday: 'long', month: 'long', day: 'numeric' }, now) + (day ? ' · Day ' + day + (kind !== 'regular' ? ' · ' + S().KIND_LABEL[kind] : '') : '');
+    const eyebrow = fmt({ weekday: 'long', month: 'long', day: 'numeric' }, now) + (day ? (S().dayLabel(day) ? ' · ' + S().dayLabel(day) : '') + (kind !== 'regular' ? ' · ' + S().KIND_LABEL[kind] : '') : '');
     const buttonsNormal = [
       homeMode ? h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost', on: { click: () => close() } }, 'Classic Home') : null,
       h('button', { type: 'button', class: 'sgyr-button sgyr-button--ghost sgyr-today__editbtn', on: { click: () => setEditing(true) } }, icon('sliders', { size: 15 }), 'Edit'),

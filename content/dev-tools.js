@@ -170,7 +170,7 @@
     function describe(when) {
       if (!S()) return '';
       const st = S().status(when);
-      const day = st.day ? 'Day ' + st.day + (st.kind && st.kind !== 'regular' ? ' · ' + S().KIND_LABEL[st.kind] : '') : 'No school';
+      const day = st.day ? (S().dayLabel(st.day) || 'School day') + (st.kind && st.kind !== 'regular' ? ' · ' + S().KIND_LABEL[st.kind] : '') : 'No school';
       const where = st.state === 'class' && st.now ? st.now.label + ' until ' + S().timeLabel(st.now.end)
         : (st.state === 'before' || st.state === 'passing') && st.next ? 'Next: ' + st.next.label + ' at ' + S().timeLabel(st.next.start)
           : st.state === 'after' ? 'After school' : st.state === 'setup' ? 'No bell times' : '';

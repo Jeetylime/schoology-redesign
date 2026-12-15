@@ -18,10 +18,10 @@ STAGE_DIR = OUT_DIR / "release"
 RUNTIME_ITEMS = [
     "manifest.json",
     "LICENSE",
+    "CHANGELOG.md",
     "assets",
     "background",
     "content",
-    "options",
     "popup",
     "selectors",
     "shared",

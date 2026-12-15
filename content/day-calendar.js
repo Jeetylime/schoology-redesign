@@ -66,7 +66,7 @@
       const n = S.dayOf(day);
       if (n) {
         const kind = S.kindOf(day);
-        return { text: 'Day ' + n + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half' : ''), school: true };
+        return { text: (S.dayLabel(n) || 'School day') + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half' : ''), school: true };
       }
       const wd = day.getDay();
       return { text: wd === 0 || wd === 6 ? 'Weekend' : 'No school', school: false };

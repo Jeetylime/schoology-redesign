@@ -1,0 +1,47 @@
+/* Schoology Redesign — the "Allow access" window (popup/grant.html). */
+
+html.sgyr body {
+  margin: 0;
+  background: var(--sgyr-bg);
+  color: var(--sgyr-text);
+  font-family: var(--sgyr-font, system-ui, sans-serif);
+}
+
+html.sgyr .grant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sgyr-space-3);
+  max-width: 420px;
+  padding: var(--sgyr-space-5, 24px);
+}
+
+html.sgyr .grant img { border-radius: 10px; }
+
+html.sgyr .grant h1 {
+  margin: 0;
+  font-size: var(--sgyr-text-lg);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .grant p { margin: 0; font-size: var(--sgyr-text-sm); line-height: 1.5; }
+
+html.sgyr .grant__sites {
+  margin: 0;
+  padding: var(--sgyr-space-2) var(--sgyr-space-3);
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  list-style: none;
+  font-family: var(--sgyr-font-mono, ui-monospace, monospace);
+  font-size: var(--sgyr-text-xs);
+}
+
+html.sgyr .grant__note { color: var(--sgyr-text-muted); }
+html.sgyr .grant__status:empty { display: none; }
+
+html.sgyr .grant__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sgyr-space-2);
+  margin-top: var(--sgyr-space-2);
+}

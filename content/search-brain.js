@@ -388,7 +388,7 @@
     const info = sched.describeDate ? sched.describeDate(date) : null;
     const day = sched.dayOf(date);
     const kind = sched.kindOf ? sched.kindOf(date) : 'regular';
-    if (day) return { school: true, text: 'Day ' + day + (kind !== 'regular' && sched.KIND_LABEL ? ' · ' + sched.KIND_LABEL[kind] : ''), day };
+    if (day) return { school: true, text: ((sched.dayLabel && sched.dayLabel(day)) || 'School day') + (kind !== 'regular' && sched.KIND_LABEL ? ' · ' + sched.KIND_LABEL[kind] : ''), day };
     if (info && info.kind === 'weekend') return { school: false, text: 'Weekend' };
     return { school: false, text: (info && info.reason) || 'No school' };
   }
@@ -415,7 +415,7 @@
           out.push(item({ id: 'ask-next', title: 'That’s your last class today', subtitle: slotName(st.now) + ' ends at ' + sched.timeLabel(st.now.end), icon: 'check' }));
         } else {
           const f = nextDayFirst();
-          if (f) out.push(classItem(f.slot, 'First class ' + fmtShort(f.nd.date) + ' (Day ' + f.nd.day + ') · ' + sched.timeLabel(f.slot.start), 'ask-next'));
+          if (f) out.push(classItem(f.slot, 'First class ' + fmtShort(f.nd.date) + (sched.rotates() ? ' (Day ' + f.nd.day + ')' : '') + ' · ' + sched.timeLabel(f.slot.start), 'ask-next'));
         }
         break;
       }
@@ -534,7 +534,11 @@
   }
 
   function answerMissing(q) {
-    if (!SGYR.powerschool || !SGYR.powerschool.enabled()) return [item({ id: 'ask-missing', title: 'Missing work comes from PowerSchool', subtitle: 'Turn on PowerSchool sync in settings to see it here', icon: 'alert', run: () => SGYR.allSettings && SGYR.allSettings.open() })];
+    if (!SGYR.powerschool || !SGYR.powerschool.enabled()) {
+      return [SGYR.powerschool && SGYR.powerschool.available()
+        ? item({ id: 'ask-missing', title: 'Missing work comes from PowerSchool', subtitle: 'Turn on PowerSchool sync in settings to see it here', icon: 'alert', run: () => SGYR.allSettings && SGYR.allSettings.open() })
+        : item({ id: 'ask-missing', title: 'Check your grades for missing work', subtitle: 'Open the Grade Report', icon: 'alert', url: '/grades/grades' })];
+    }
     if (!psMissing) return [item({ id: 'ask-missing', title: 'Checking PowerSchool…', subtitle: 'Missing work', icon: 'clock' })];
     let list = psMissing;
     if (q.course) { const short = SGYR.courseNames.simplify(q.course.title).name; list = list.filter((m) => SGYR.courseNames.simplify(m.course || '').name === short); }
@@ -552,7 +556,7 @@
     const P = SGYR.powerschool;
     if (!P || !P.enabled() || !ps) {
       const url = q.course ? courseUrl(q.course, 'student_grades') : '/grades/grades';
-      return [item({ id: 'ask-grade', title: q.course ? 'Grades for ' + shortName(q.course) : 'Your grades', subtitle: P && P.enabled() ? 'Reading PowerSchool…' : 'Open the Grade Report (PowerSchool sync adds live grades here)', icon: 'chart', url })];
+      return [item({ id: 'ask-grade', title: q.course ? 'Grades for ' + shortName(q.course) : 'Your grades', subtitle: P && P.enabled() ? 'Reading PowerSchool…' : P && P.available() ? 'Open the Grade Report (PowerSchool sync adds live grades here)' : 'Open the Grade Report', icon: 'chart', url })];
     }
     const age = P.ageText ? P.ageText(ps.syncedAt) : '';
     if (q.course) {
@@ -576,8 +580,8 @@
   function answerPerson(q) {
     if (!q.course) return [];
     const m = psFor(q.course);
-    if (!m) return [item({ id: 'ask-' + q.intent, title: shortName(q.course), subtitle: SGYR.powerschool && SGYR.powerschool.enabled() ? 'PowerSchool hasn’t listed this class yet' : 'Teacher and room come from PowerSchool sync (turn it on in settings)', icon: 'user', subject: subjectOf(q.course), url: courseUrl(q.course) })];
-    // PowerSchool lists "Winfield, Mark": show "Mark Winfield".
+    if (!m) return [item({ id: 'ask-' + q.intent, title: shortName(q.course), subtitle: SGYR.powerschool && SGYR.powerschool.enabled() ? 'PowerSchool hasn’t listed this class yet' : SGYR.powerschool && SGYR.powerschool.available() ? 'Teacher and room come from PowerSchool sync (turn it on in settings)' : 'Open the course to see its teacher', icon: 'user', subject: subjectOf(q.course), url: courseUrl(q.course) })];
+    // PowerSchool lists "Lee, Jordan": show "Jordan Lee".
     const teacher = String(m.teacher || '').replace(/^\s*([^,]+),\s*(.+?)\s*$/, '$2 $1');
     if (q.intent === 'room') return [item({ id: 'ask-room', title: m.room ? shortName(q.course) + ' is in room ' + m.room : 'No room listed for ' + shortName(q.course), subtitle: teacher ? 'with ' + teacher : '', icon: 'pin', subject: subjectOf(q.course), url: courseUrl(q.course) })];
     const email = /^[^\s@<>()"']+@[^\s@<>()"']+\.[a-z]{2,}$/i.test(m.email || '') ? m.email : '';
@@ -666,7 +670,7 @@
       case 'help':
         return [item({ id: 'ask-help', title: 'Search guide', subtitle: 'Everything you can type here, with examples to try', icon: 'sparkle', guide: true, keepOpen: true })];
       case 'time':
-        return [item({ id: 'ask-time', title: 'It’s ' + fmtTime(now), subtitle: fmtDay(now) + (S() && S().dayOf(now) ? ' · Day ' + S().dayOf(now) : ''), icon: 'clock' })];
+        return [item({ id: 'ask-time', title: 'It’s ' + fmtTime(now), subtitle: fmtDay(now) + (S() && S().dayLabel(S().dayOf(now)) ? ' · ' + S().dayLabel(S().dayOf(now)) : ''), icon: 'clock' })];
       case 'date':
         return [item({ id: 'ask-date', title: fmtDay(now), subtitle: S() ? describeDay(now).text : '', icon: 'calendar', run: () => SGYR.scheduleUI && SGYR.scheduleUI.open() })];
       case 'calc':

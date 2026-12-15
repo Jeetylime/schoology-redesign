@@ -248,3 +248,70 @@ html.sgyr .sgyr-sched__bells thead th {
 html.sgyr .sgyr-sched__bells .sgyr-sched__input {
   width: 100%;
 }
+
+/* Submit my school (content/school-submit.js) ------------------------------ */
+
+html.sgyr .sgyr-sched__submit {
+  display: grid;
+  justify-items: start;
+  gap: var(--sgyr-space-2);
+  margin-top: var(--sgyr-space-3);
+  padding-top: var(--sgyr-space-3);
+  border-top: 1px solid var(--sgyr-border);
+}
+
+html.sgyr .sgyr-submit__field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-submit__field label {
+  font-size: var(--sgyr-text-sm);
+  font-weight: var(--sgyr-weight-semibold);
+}
+
+html.sgyr .sgyr-submit__field .sgyr-sched__input { width: 100%; }
+html.sgyr .sgyr-submit__field .sgyr-sched__hint { margin: 0; }
+
+html.sgyr .sgyr-submit__dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sgyr-space-3);
+}
+
+html.sgyr .sgyr-submit__summary {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 var(--sgyr-space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-submit__summary li::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--sgyr-text-muted);
+}
+
+html.sgyr .sgyr-submit__details summary {
+  cursor: pointer;
+  color: var(--sgyr-accent);
+  font-size: var(--sgyr-text-sm);
+}
+
+html.sgyr .sgyr-submit__json {
+  max-height: 220px;
+  margin: var(--sgyr-space-2) 0 0;
+  padding: var(--sgyr-space-2) var(--sgyr-space-3);
+  overflow: auto;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-sm);
+  background: var(--sgyr-surface-2);
+  color: var(--sgyr-text);
+  font: var(--sgyr-text-2xs) / 1.45 var(--sgyr-font-mono, ui-monospace, monospace);
+  white-space: pre;
+}
+
+html.sgyr .sgyr-submit__actions { justify-content: flex-end; }

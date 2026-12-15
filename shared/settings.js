@@ -239,11 +239,26 @@
   });
 
   // Schools with built-in bell schedules, offered by the welcome tour and
-  // the options page. 'other' keeps whatever times you set yourself and has
-  // no built-in delay / half-day presets.
-  const SCHOOLS = Object.freeze({
-    rustin: Object.freeze({ id: 'rustin', name: 'Bayard Rustin High School', district: 'West Chester Area SD', cycle: 5, presets: BELL_PRESETS, calendars: Object.freeze([RUSTIN_2026_27]) })
-  });
+  // All settings: Rustin, plus community schools that other students
+  // submitted (shared/community-schools.js, generated from schools/*.json
+  // and shipped with each update). 'other' keeps whatever times you set
+  // yourself and has no built-in delay / half-day presets.
+  const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
+  const SCHOOL_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+){0,8}$/;
+  function communityEntry(c) {
+    if (!c || !SCHOOL_ID_RE.test(c.id) || c.id === 'rustin' || c.id === 'other' || !c.bells || !Array.isArray(c.bells.regular)) return null;
+    const presets = { regular: c.bells.regular };
+    if (Array.isArray(c.bells.delay)) presets.delay = c.bells.delay;
+    if (Array.isArray(c.bells.half)) presets.half = c.bells.half;
+    return deepFreeze({
+      id: c.id, name: String(c.name || ''), district: String(c.district || ''), place: String(c.place || ''),
+      website: c.website || '', community: true, cycle: Number.isInteger(c.cycle) ? c.cycle : 1,
+      anchor: c.anchor || null, presets, calendars: Array.isArray(c.calendars) ? c.calendars : []
+    });
+  }
+  const SCHOOLS = Object.freeze(Object.assign({
+    rustin: Object.freeze({ id: 'rustin', name: 'Bayard Rustin High School', district: 'West Chester Area SD', place: 'West Chester, PA', cycle: 5, anchor: Object.freeze({ date: '2026-12-03', day: 2 }), presets: BELL_PRESETS, calendars: Object.freeze([RUSTIN_2026_27]) })
+  }, Object.fromEntries((Array.isArray(SGYR.communitySchools) ? SGYR.communitySchools : []).map(communityEntry).filter(Boolean).map((c) => [c.id, c]))));
   const SCHOOL_IDS = [...Object.keys(SCHOOLS), 'other'];
 
   /**
@@ -288,11 +303,15 @@
   function normalizeSchedule(value) {
     const v = value && typeof value === 'object' ? value : {};
     const out = {
-      // '' = not chosen yet (treated as the first built-in school).
-      school: SCHOOL_IDS.includes(v.school) ? v.school : '',
+      // '' = not chosen yet (treated as the first built-in school until the
+      // first visit picks one from the Schoology site: content/schedule.js).
+      // A school that's no longer listed (a community school removed in an
+      // update) keeps your times as "not listed".
+      school: SCHOOL_IDS.includes(v.school) ? v.school : (typeof v.school === 'string' && SCHOOL_ID_RE.test(v.school) ? 'other' : ''),
       anchorDate: DATE_RE.test(v.anchorDate) ? v.anchorDate : SCHEDULE_DEFAULT.anchorDate,
       anchorDay: Number.isInteger(v.anchorDay) && v.anchorDay >= 1 && v.anchorDay <= 10 ? v.anchorDay : SCHEDULE_DEFAULT.anchorDay,
-      cycle: Number.isInteger(v.cycle) && v.cycle >= 2 && v.cycle <= 10 ? v.cycle : SCHEDULE_DEFAULT.cycle,
+      // 1 = no rotation (the same classes every day).
+      cycle: Number.isInteger(v.cycle) && v.cycle >= 1 && v.cycle <= 10 ? v.cycle : SCHEDULE_DEFAULT.cycle,
       noSchool: Array.isArray(v.noSchool) ? [...new Set(v.noSchool.filter((d) => DATE_RE.test(d)))].sort().slice(-400) : [],
       // Built-in days off you've marked as school after all (make-up days).
       schoolOn: Array.isArray(v.schoolOn) ? [...new Set(v.schoolOn.filter((d) => DATE_RE.test(d)))].sort().slice(-200) : [],
@@ -314,8 +333,9 @@
       }
       out.bells.sort((a, b) => a.start.localeCompare(b.start));
     }
-    // No bell times saved (or all cleared): the school's regular schedule.
-    if (!out.bells.length) out.bells = BELL_PRESETS.regular.map((x) => Object.assign({}, x));
+    // No bell times saved (or all cleared): a built-in school's regular
+    // schedule. Other schools stay empty until you enter your own times.
+    if (!out.bells.length && out.school !== 'other') out.bells = SCHOOLS[out.school || 'rustin'].presets.regular.map((x) => Object.assign({}, x));
     if (out.anchorDay > out.cycle) out.anchorDay = 1;
     return out;
   }
@@ -819,8 +839,16 @@
     return 'schoology-redesign-backup-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.json';
   }
 
+  // Optional host permissions (manifest optional_host_permissions), asked for
+  // only when you turn on the feature that needs them.
+  const SITE_ACCESS = Object.freeze({
+    powerschool: Object.freeze(['https://ps.wcasd.net/*']),
+    calendar: Object.freeze(['https://calendar.google.com/*', 'https://*.icloud.com/*'])
+  });
+
   SGYR.settingsStore = Object.freeze({
     STORAGE_KEY,
+    SITE_ACCESS,
     SCHEMA,
     LABELS,
     TEXT_SCALE_STEPS,

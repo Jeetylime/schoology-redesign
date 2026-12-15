@@ -473,7 +473,7 @@
       const day = SGYR.schedule.dayOf(now);
       if (!day) return 'No school today';
       const kind = SGYR.schedule.kindOf(now);
-      return 'Day ' + day + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
+      return (SGYR.schedule.dayLabel(day) || 'School today') + (kind === 'delay' ? ' · Delay' : kind === 'half' ? ' · Half day' : '');
     } catch (err) { return ''; }
   }
 

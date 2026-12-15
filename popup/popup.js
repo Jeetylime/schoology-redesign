@@ -50,7 +50,7 @@
     head.append(el('strong', null, sameDay && summary.day ? 'Day ' + summary.day : 'Today'));
     if (cur) head.append(el('span', 'popup__today-now', (cur.course || cur.label) + ' · ' + Math.max(0, mins(cur.end) - t) + ' min left'));
     else if (next) head.append(el('span', 'popup__today-now', 'Next: ' + (next.course || next.label) + ' · ' + label(next.start)));
-    else if (summary.nextDay) head.append(el('span', 'popup__today-now', 'Next school day: Day ' + summary.nextDay.day));
+    else if (summary.nextDay) head.append(el('span', 'popup__today-now', 'Next school day' + (summary.nextDay.day ? ': Day ' + summary.nextDay.day : '')));
     todayCard.append(head);
     const items = (summary.items || []).filter((i) => i.bucket !== 'week').slice(0, 4);
     if (items.length) {
@@ -59,7 +59,8 @@
       for (const i of items) {
         const li = el('li', 'is-' + i.bucket);
         const a = el('a', null, (i.test ? 'Test · ' : '') + i.title);
-        a.href = i.url;
+        // Only Schoology pages (the summary is written by the content script).
+        if (/^https:\/\/([a-z0-9-]+\.)*(schoology\.com|schoology\.wcasd\.net)\//.test(String(i.url || ''))) a.href = i.url;
         a.target = '_blank';
         a.rel = 'noopener';
         li.append(a, el('span', null, i.bucket === 'overdue' ? 'Overdue' : i.due ? (i.bucket === 'today' ? fmtTime.format(new Date(i.due)) : dayFmt.format(new Date(i.due))) : ''));

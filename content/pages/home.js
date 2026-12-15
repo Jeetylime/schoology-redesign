@@ -231,7 +231,7 @@
   function dateLine(now) {
     const day = SGYR.schedule ? SGYR.schedule.dayOf(now) : null;
     const kind = day ? SGYR.schedule.kindOf(now) : 'regular';
-    return T.formatLongDay(now) + (day ? ' · Day ' + day : '') + (kind !== 'regular' ? ' · ' + SGYR.schedule.KIND_LABEL[kind] : '');
+    return T.formatLongDay(now) + (SGYR.schedule.dayLabel(day) ? ' · ' + SGYR.schedule.dayLabel(day) : '') + (kind !== 'regular' ? ' · ' + SGYR.schedule.KIND_LABEL[kind] : '');
   }
 
   /* ------------------------------------------------------------------ */
@@ -311,7 +311,7 @@
     const nameOf = (slot) => (slot ? courseName(slot) || slot.label : '');
     const kindText = (kind) => (kind && kind !== 'regular' ? ' · ' + S.KIND_LABEL[kind] : '');
     let left;
-    let heading = st.day ? 'Today · Day ' + st.day + kindText(st.kind) : '';
+    let heading = st.day ? ['Today', S.dayLabel(st.day)].filter(Boolean).join(' · ') + kindText(st.kind) : '';
     let slots = st.slots || [];
     let stateOf = (slot) => slot.state;
     switch (st.state) {
@@ -349,7 +349,7 @@
         if (nd) {
           const classes = S.classesOn(nd.day);
           slots = S.bellsFor(nd.date).map((b) => ({ id: b.id, label: S.PERIOD_LABEL(b.id), course: classes.get(b.id) || null, start: b.start, end: b.end }));
-          heading = fmtWeekday.format(nd.date) + ' · Day ' + nd.day + kindText(S.kindOf(nd.date));
+          heading = [fmtWeekday.format(nd.date), S.dayLabel(nd.day)].filter(Boolean).join(' · ') + kindText(S.kindOf(nd.date));
           stateOf = () => 'future';
         }
       }
@@ -371,7 +371,7 @@
     renderNow();
     SGYR.clock.onChange(() => {
       renderNow();
-      // "Good evening, Jettison" follows a pretend time too.
+      // "Good evening, Alex" follows a pretend time too.
       const title = document.getElementById('sgyr-dash-title');
       if (title) title.textContent = T.greeting(SGYR.clock.now()) + title.textContent.replace(/^[^,]*/, '');
     });

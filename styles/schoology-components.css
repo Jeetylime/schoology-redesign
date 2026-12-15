@@ -892,6 +892,45 @@ html.sgyr .sgyr-tour__school-text span {
 
 html.sgyr .sgyr-tour__ps[hidden] { display: none; }
 
+html.sgyr .sgyr-tour__extra {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sgyr-space-2);
+}
+
+html.sgyr .sgyr-tour__extra:empty { display: none; }
+
+html.sgyr .sgyr-tour__group-label {
+  margin: var(--sgyr-space-1) 0 0 !important;
+  color: var(--sgyr-text-muted);
+  font-size: var(--sgyr-text-2xs);
+  font-weight: var(--sgyr-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.sgyr .sgyr-tour__community {
+  display: grid;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+html.sgyr .sgyr-tour__community [hidden] { display: none; }
+
+html.sgyr .sgyr-tour__filter {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--sgyr-border);
+  border-radius: var(--sgyr-radius-md);
+  background: var(--sgyr-surface);
+  color: var(--sgyr-text);
+  font: inherit;
+  font-size: var(--sgyr-text-sm);
+}
+
 html.sgyr .sgyr-tour__day {
   display: flex;
   align-items: center;

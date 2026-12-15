@@ -97,6 +97,7 @@
     SGYR.safe('quick settings stop', () => SGYR.quickSettings.stop());
     SGYR.safe('course editor stop', () => SGYR.courseEditor.stop());
     SGYR.safe('schedule stop', () => SGYR.scheduleUI.stop());
+    SGYR.safe('school submit stop', () => SGYR.schoolSubmit && SGYR.schoolSubmit.stop());
     SGYR.safe('navigation stop', () => SGYR.navigation.stop());
     SGYR.safe('header menus stop', () => SGYR.headerMenus.stop());
     SGYR.safe('nav menus stop', () => SGYR.navMenus.stop());
@@ -158,6 +159,7 @@
     running = true;
     SGYR.state.active = true;
 
+    SGYR.safe('pick school', () => SGYR.schedule.pickSchoolOnce());
     SGYR.safe('a11y start', () => SGYR.a11y.start());
     SGYR.safe('destinations start', () => SGYR.destinations.start());
     SGYR.safe('navigation start', () => SGYR.navigation.start());

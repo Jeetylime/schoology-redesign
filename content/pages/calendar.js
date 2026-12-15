@@ -119,7 +119,8 @@
       return { state: 'off', text: reason === 'Summer break' ? '' : reason, spoken: reason === 'No school' ? 'No school' : 'No school, ' + reason };
     }
     const extra = info.type === 'half' ? 'Half day' : info.type === 'delay' ? '2-Hour Delay' : '';
-    return { state: info.type === 'regular' ? 'school' : info.type, text: 'Day ' + info.day, extra, spoken: 'Day ' + info.day + (extra ? ', ' + extra : '') };
+    const label = SGYR.schedule.dayLabel(info.day);
+    return { state: info.type === 'regular' ? 'school' : info.type, text: label, extra, spoken: (label || 'School day') + (extra ? ', ' + extra : '') };
   }
 
   function clearMarks(root) {
@@ -391,7 +392,7 @@
       if (!due.length && !evs.length && i > 1) continue;
       days.push(h('section', { class: 'sgyr-agenda__day' + (i === 0 ? ' is-today' : '') },
         h('h3', { class: 'sgyr-agenda__date' }, i === 0 ? 'Today · ' + fmtDay.format(d) : i === 1 ? 'Tomorrow · ' + fmtDay.format(d) : fmtDay.format(d),
-          info && info.kind === 'school' ? h('span', { class: 'sgyr-plan__badge' }, 'Day ' + info.day) : info && info.kind === 'off' ? h('span', { class: 'sgyr-plan__badge is-off' }, info.reason) : null),
+          info && info.kind === 'school' ? (SGYR.schedule.rotates() ? h('span', { class: 'sgyr-plan__badge' }, 'Day ' + info.day) : null) : info && info.kind === 'off' ? h('span', { class: 'sgyr-plan__badge is-off' }, info.reason) : null),
         due.length || evs.length ? h('ul', { class: 'sgyr-agenda__list' },
           due.map((x) => h('li', { class: f && f.isTest(x.title) ? 'is-test' : '' },
             h('span', { class: 'sgyr-agenda__time' }, x.due ? fmtTime.format(x.due) : ''),

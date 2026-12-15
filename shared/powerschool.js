@@ -123,12 +123,38 @@
     await writeStore(SCORES_KEY, Object.fromEntries(entries));
   }
 
+  /**
+   * PowerSchool sync only works with ps.wcasd.net: offered on WCASD's
+   * Schoology (or if you already turned it on).
+   */
+  function available() {
+    const host = root.location ? root.location.hostname : '';
+    return host === 'schoology.wcasd.net' || enabled();
+  }
+
+  /** Ask for access to PowerSchool (a small window opens). → granted */
+  async function askAccess() {
+    try {
+      const res = await chrome.runtime.sendMessage({ type: 'sgyr:access', what: 'powerschool', ask: true });
+      return !!(res && res.granted);
+    } catch (err) { return false; }
+  }
+
   let syncInflight = null;
   let lastFailAt = 0;
 
-  async function requestSync() {
+  /**
+   * Sync the PowerSchool home page now. opts.ask (a click on Sync): without
+   * access yet, ask for it (a small window) and try again once allowed.
+   */
+  async function requestSync(opts) {
     if (!root.chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
       return { ok: false, reason: 'unavailable' };
+    }
+    if (opts && opts.ask) {
+      const res = await requestSync({ quiet: true });
+      if (res.ok || res.reason !== 'no-access') return res;
+      return (await askAccess()) ? requestSync() : res;
     }
     if (syncInflight) return syncInflight;
     syncInflight = (async () => {
@@ -138,6 +164,7 @@
           lastFailAt = Date.now();
           const reason = (res && res.reason) || 'error';
           if (reason === 'signed-out' && SGYR.island && SGYR.island.psSignedOut) SGYR.island.psSignedOut();
+          if (reason === 'no-access' && !(opts && opts.quiet) && SGYR.island && SGYR.island.psNoAccess) SGYR.island.psNoAccess();
           return { ok: false, reason };
         }
         const parsed = parseHtml(res.html, res.url || HOME_URL);
@@ -247,6 +274,8 @@
     scoreCacheKey,
     matchCourse,
     enabled,
+    available,
+    askAccess,
     load,
     save,
     loadHistory,

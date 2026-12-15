@@ -644,7 +644,7 @@
     } else {
       const nd = st.nextDay;
       main = st.state === 'off' ? 'No school today' : 'Done for today';
-      side = nd ? new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(nd.date) + ' · Day ' + nd.day : '';
+      side = nd ? [new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(nd.date), S.dayLabel(nd.day)].filter(Boolean).join(' · ') : '';
     }
     return h('button', {
       type: 'button',
@@ -689,7 +689,7 @@
           on: { click: (event) => (event.altKey ? showView('dev') : showView('profile')) }
         },
           h('span', { class: 'sgyr-am__name' }, name || 'Your account', h('span', { class: 'sgyr-am__name-arrow', 'aria-hidden': 'true' }, icon('chevronRight', { size: 14 }))),
-          h('span', { class: 'sgyr-am__sub' }, day && !barShowsDay() ? 'Day ' + day + ' · ' + shortDate : fullDate)),
+          h('span', { class: 'sgyr-am__sub' }, day && SGYR.schedule.rotates() && !barShowsDay() ? 'Day ' + day + ' · ' + shortDate : fullDate)),
         h('div', { class: 'sgyr-am__head-actions' }, themeToggle())),
       todayStrip(),
       searchField(),

@@ -616,7 +616,7 @@
         if (!(profileLinks && profileLinks.logout)) {
           harvestProfile(button).then((fresh) => {
             const a = confirm.querySelector('a');
-            if (a && fresh && fresh.logout) a.href = fresh.logout;
+            if (a && fresh && SGYR.safeUrl(fresh.logout)) a.href = SGYR.safeUrl(fresh.logout);
             const cancel = confirm.querySelector('button');
             if (cancel && !confirm.hidden && !view.contains(document.activeElement)) cancel.focus({ preventScroll: true });
           }).catch(() => {});
@@ -1021,7 +1021,7 @@
           syncBtn.disabled = true;
           syncLabel.textContent = 'Syncing…';
           if (psSignIn) psSignIn.hidden = true;
-          const res = await PS.requestSync();
+          const res = await PS.requestSync({ ask: true });
           syncBtn.disabled = false;
           if (res.ok) {
             psData = res.data;
