@@ -9,6 +9,14 @@ release is a `##` heading inside its group, newest first.
 
 Submitting work looks right in dark mode, Schoology can notify you on the desktop, and search answers questions about your inbox.
 
+## 2026-12-15 — 1.0.128 · Desktop notifications just work
+
+### Fixed
+- **Desktop notifications** no longer need a separate permission. Turning on notifications for the Schoology site in Brave didn't grant them to the extension. Now they're part of the extension itself, with no extra prompt or warning.
+
+### Added
+- **Desktop notification switches** in All settings and in Developer → Pop-outs: the main switch, plus one for each kind (notifications, messages, posts and pop-outs).
+
 ## 2026-12-15 — 1.0.127 · Desktop notification tests
 
 ### Added

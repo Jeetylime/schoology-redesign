@@ -215,7 +215,7 @@
     ask({ type: 'sgyr:notify-status' }).then((st) => {
       const s = SGYR.state.settings || {};
       deskStatus.textContent = !st ? 'The extension’s background isn’t answering (reload it).'
-        : (st.permission ? 'Permission granted' : 'No permission yet (turn them on from the toolbar button)') + ' · ' + (s.desktopNotify ? 'on' : 'off') + ' · kinds: ' + ['notifyAlerts', 'notifyMessages', 'notifyPosts', 'notifyPopouts'].filter((k) => s[k] !== false).map((k) => k.replace('notify', '').toLowerCase()).join(', ');
+        : (st.permission ? 'Permission granted' : 'No permission (reload the extension)') + ' · ' + (s.desktopNotify ? 'on' : 'off') + ' · kinds: ' + ['notifyAlerts', 'notifyMessages', 'notifyPosts', 'notifyPopouts'].filter((k) => s[k] !== false).map((k) => k.replace('notify', '').toLowerCase()).join(', ');
     });
     function sendTest(sample, b) {
       ask({ type: 'sgyr:notify', test: true, items: [Object.assign({ id: 'test-' + Date.now(), url: location.origin + '/home' }, sample)] }).then((r) => {
@@ -239,13 +239,14 @@
           note('Reads your real feed and shows the alert as if your two newest posts were new. Nothing is marked as seen.')),
         group('Desktop notifications',
           deskStatus,
+          switchRow('Desktop notifications on', 'Same as the switch in All settings', () => !!(SGYR.state.settings || {}).desktopNotify, (v) => SGYR.settingsStore.save({ desktopNotify: v })),
           chips(...DESK_SAMPLES.map(([label, sample]) => btn(label, (e, b) => sendTest(sample, b)))),
           row(btn('Run the inbox check now', (e, b) => {
             SGYR.settingsStore.kv.set('sgyrDeskCheck', 0).then(() => SGYR.desktopNotify && SGYR.desktopNotify.check()).then(() => flash(b, 'Checked'), () => flash(b, 'Failed'));
           }), btn('Forget what was announced', (e, b) => {
             SGYR.settingsStore.kv.set('sgyrDeskSeen', null).then(() => flash(b, 'Forgot (next check only records)'));
           })),
-          note('Test notifications skip the on/off setting and the once-only filter, but Brave’s permission is still needed: turn them on once from the extension’s toolbar button.')),
+          note('Test notifications skip the on/off switch and the once-only filter. If nothing appears, check that Brave is allowed to show notifications in your Mac’s System Settings → Notifications.')),
         group('Real checks at the current time',
           row(btn('Run time checks', (e, b) => {
             const was = D.ignoreOnce;

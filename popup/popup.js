@@ -111,7 +111,7 @@
   deskToggle.addEventListener('change', async () => {
     if (deskToggle.checked) {
       let ok = false;
-      try { ok = await chrome.permissions.request({ permissions: ['notifications'] }); } catch (err) { ok = false; }
+      try { ok = await chrome.permissions.contains({ permissions: ['notifications'] }) || await chrome.permissions.request({ permissions: ['notifications'] }); } catch (err) { ok = !!chrome.notifications; }
       if (!ok) {
         deskToggle.checked = false;
         deskHint.textContent = 'Brave needs permission to show notifications.';

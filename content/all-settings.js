@@ -198,6 +198,11 @@
     const minimal = SGYR.minimal && SGYR.minimal();
     return [
       minimal ? null : segRow('popouts', 'Pop-outs', [['all', 'All'], ['important', 'Important'], ['off', 'Off']], 'The small messages beside your avatar.', 'island toast notifications popup'),
+      switchRow('desktopNotify', 'Desktop notifications', 'New Schoology notifications, messages, Recent Activity posts and pop-outs from background tabs, as notifications from Brave. Works while a Schoology tab is open.', 'desktop notifications notify alerts messages posts system'),
+      switchRow('notifyAlerts', 'Desktop: notifications', 'New unread Schoology notifications.', 'desktop notifications alerts'),
+      switchRow('notifyMessages', 'Desktop: messages', 'New replies from other people.', 'desktop notifications messages inbox'),
+      switchRow('notifyPosts', 'Desktop: posts', 'New Recent Activity posts.', 'desktop notifications posts feed'),
+      switchRow('notifyPopouts', 'Desktop: pop-outs', 'Pop-outs raised while their tab is in the background.', 'desktop notifications popouts'),
       minimal ? null : switchRow('feedAlerts', 'New posts in Recent Activity', 'A pop-out when teachers or groups post something you haven’t seen on Home yet. Click it to see just the new posts.', 'recent activity feed posts updates announcements notification alert'),
       switchRow('notesButton', 'Quick Notes button', 'Floating button, bottom right. Notes are also in the profile menu and Alt+Shift+N.', 'fab notes'),
       switchRow('tabTimer', 'Class timer in the tab title', 'During class the tab shows “12m · Chemistry”, so you can see it from any other tab.', 'tab title timer countdown class minutes left'),

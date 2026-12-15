@@ -1,8 +1,8 @@
 /*
  * Schoology Redesign — desktop notifications.
  *
- * Turned on from the toolbar popup (the browser asks for permission there;
- * settings.desktopNotify). While any Schoology tab is open — even in the
+ * Turned on in All settings, the toolbar popup or Developer mode
+ * (settings.desktopNotify; the notifications permission is in the manifest). While any Schoology tab is open — even in the
  * background — new things become desktop notifications, shown by the
  * service worker (message 'sgyr:notify'):
  *   - Schoology notifications (notifyAlerts): new unread ones
