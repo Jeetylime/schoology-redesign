@@ -39,8 +39,9 @@ html.sgyr #header > header {
 
 html.sgyr #header nav[aria-label="Header Navigation"] {
   box-sizing: border-box;
-  /* Same edges as the page column (Schoology's #wrapper is 1240px). */
-  max-width: var(--sgyr-header-max, min(var(--sgyr-layout-max), 1240px));
+  /* The whole window on every page (it used to follow the 1240px page
+     column, so it changed width between Home and course pages). */
+  max-width: var(--sgyr-header-max, none);
   min-height: var(--sgyr-header-h);
   margin: 0 auto;
   padding: 0 var(--sgyr-space-6);

@@ -9,6 +9,11 @@ release is a `##` heading inside its group, newest first.
 
 Submitting work looks right in dark mode, Schoology can notify you on the desktop, and search answers questions about your inbox.
 
+## 2026-12-15 — 1.0.129 · Full-width top bar everywhere
+
+### Changed
+- **The top bar is full-width on every page.** It used to be centered at the page width on Home and other pages, but full-width on course pages. The page content keeps its width.
+
 ## 2026-12-15 — 1.0.128 · Desktop notifications just work
 
 ### Fixed
